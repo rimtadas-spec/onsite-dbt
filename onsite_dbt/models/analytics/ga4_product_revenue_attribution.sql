@@ -227,14 +227,9 @@ select customer_id
 	 , first_traffic_campaign
 	 , first_traffic_medium
 	 , first_traffic_source
-	 , days_before_transaction
-	 , select_item_cnt
-	 , touch_cnt
-	 , touch_rk_desc
-	 , touch_rk_asc
 	 , homefeed_campaign_click
 	 , homefeed_cql_click
-  	 , date_diff('day',  cast(event_timestamp as date), cast(order_date as date)) as days_before_transaction
+	 , date_diff('day',  cast(event_timestamp as date), cast(order_date as date)) as days_before_transaction
   	 , sum(case when event_name = 'select_item' then 1 else 0 end) over (partition by order_code, product_variant_id) as select_item_cnt
   	 , sum(case when event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by order_code, product_variant_id) as touch_cnt
 	 , row_number() over (partition by order_code, product_variant_id order by event_timestamp desc) as touch_rk_desc
