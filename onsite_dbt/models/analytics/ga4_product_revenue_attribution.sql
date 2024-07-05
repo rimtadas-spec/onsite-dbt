@@ -3,9 +3,12 @@
       materialized='incremental',
       unique_key='order_date',
       incremental_strategy='delete+insert',
-      tags=["ga4"]
+      tags=["ga4"],
+	  on_schema_change='append_new_columns',
+	  pre_hook=["set role role_onsite"]
     )
 }}
+
 
 
 
@@ -17,23 +20,22 @@ select distinct
 	 , max(b.session_id) as session_id
 	 , max(cast(a.event_timestamp as timestamp)) as transaction_timestamp
 	 , max(b.applicationenvironment) as applicationenvironment
-from {{ source('bigquery', 'ga4_transactions') }} a --bigquery.ga4.ga4_transactions 
+from {{ source('ga4', 'ga4_transactions') }} a -- bigquery.ga4.ga4_transactions 
 left join 
-     {{ source('bigquery', 'ga4_sessions_dim') }} b -- bigquery.ga4.ga4_sessions_dim
+     {{ source('ga4', 'ga4_sessions_dim') }} b -- bigquery.ga4.ga4_sessions_dim
 on a.event_date = b.event_date and a.user_pseudo_id = b.user_pseudo_id 
--- CHECK IF BELOW IS CORRECT - THE FIRST IF
 {% if is_incremental() %}
-and b.event_date >= date_add('day', -14, current_date)
+and b.event_date >= date_add('day', -2, current_date)
 {% endif %}
 where 1 = 1
 {% if is_incremental() %}
-    and a.event_date >= date_add('day', -14, current_date)
+    and a.event_date >= date_add('day', -2, current_date)
 {% endif %}
 group by a.transaction_id
 )
 
 
---Get all select/view item events last 42 days (14 days order + 28 days attribution window)
+--Get all select/view item events last 30 days (2 days order + 28 days attribution window)
 , attribution_events as (
 select user_id
 	 , session_id
@@ -56,11 +58,11 @@ select user_id
 	 , homefeed_campaign_click
 	 , homfeed_cql_firstevent_click
 	 , homefeed_cql_click
-from {{ source('bigquery', 'ga4_productattribution_events') }} --bigquery.ga4_staging.ga4_productattribution_events
+from {{ source('ga4_staging', 'ga4_productattribution_events') }} -- bigquery.ga4_staging.ga4_productattribution_events
 where 1 = 1 
 and user_id is not null
 {% if is_incremental() %}
-and event_date >= date_add('day', -42, current_date) --current_date  - interval '42' day
+and event_date >= date_add('day', -30, current_date)
 {% endif %}
 )
 
@@ -94,19 +96,19 @@ select distinct
 	 , ga.transaction_timestamp as ga_order_timestamp
 	 , ga.session_id as ga_order_session_id
 	 , ga.applicationenvironment as transaction_applicationenvironment
-from {{ source('iceberg', 'fct_order_item') }} o --iceberg.dat_core.fct_order_item
+from {{ source('dat_core', 'fct_order_item') }} o -- iceberg.dat_core.fct_order_item
 left join 
-     {{ source('iceberg', 'fct_order_item_return_prediction_product_variant') }} pr --iceberg.dat_core.fct_order_item_return_prediction_product_variant
+     {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }} pr --iceberg.dat_core.fct_order_item_return_prediction_product_variant
 on o.order_code = pr.order_code and o.product_variant_id =pr.product_variant_id
 left join 
      ga_trans ga 
 on o.order_code = ga.transaction_id
 left join 
-     {{ source('iceberg', 'dim_customer') }} cust --iceberg.dat_core.dim_customer
+     {{ source('dat_core', 'dim_customer') }} cust -- iceberg.dat_core.dim_customer
 on o.customer_id = cust.customer_id
 where 1 = 1
 {% if is_incremental() %}
-and o.order_date >= date_add('day',-14, current_date) --current_date  - interval '14' day
+and o.order_date >= date_add('day',-42, current_date)
 {% endif %}
 and o.is_webshop
 and not o.is_cancelled
@@ -123,13 +125,12 @@ select distinct
 	 , count(distinct b.session_id) as session_cnt
 from base a
 left join 
-     {{ source('bigquery', 'ga4_sessions_dim') }} b --bigquery.ga4.ga4_sessions_dim
+     {{ source('ga4', 'ga4_sessions_dim') }} b -- bigquery.ga4.ga4_sessions_dim
 on a.ga_customer_id = b.user_id
 and b.event_date between date_add('day', -28, a.order_date) and a.order_date
--- CHECK IF BELOW IS CORRECT
 {% if is_incremental() %}
 -- this line just to not query the entire sessions_dim table, we actually only need 35 days back maximum (28 days plus 7 days order dates)
-and b.event_date >= date_add('day',-42, current_date) --current_date  - interval '42' day
+and b.event_date >= date_add('day',-42, current_date)
 {% endif %}
 group by 1,2,3
 )

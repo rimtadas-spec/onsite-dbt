@@ -7,12 +7,13 @@
     )
 }}
 
+
 with session_data as (
     select distinct
            session_id_adj,
            min(event_date) as event_date,
            max(user_id) as user_id
-    from {{ source('bigquery', 'ga4_sessions_dim') }}
+    from {{ source('ga4', 'ga4_sessions_dim') }}
     where 1 = 1
     {% if is_incremental() %}
         and event_date >= date_add('day', -2, current_date)
