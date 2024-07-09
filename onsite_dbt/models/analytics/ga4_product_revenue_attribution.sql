@@ -5,37 +5,36 @@
       incremental_strategy='delete+insert',
       tags=["ga4"],
 	  on_schema_change='append_new_columns',
-	  pre_hook=["set role role_onsite"]
+	  pre_hook=["set role role_onsite"],
+	  full_refresh=false
     )
 }}
 
 
-
-
--- Get all transactions last 14 days in GA
+-- Get all transactions last 42 days in GA
 with ga_trans as (
-select distinct 
+select distinct
 	   a.transaction_id
 	 , max(a.user_pseudo_id) as user_pseudo_id
 	 , max(b.session_id) as session_id
 	 , max(cast(a.event_timestamp as timestamp)) as transaction_timestamp
 	 , max(b.applicationenvironment) as applicationenvironment
-from {{ source('ga4', 'ga4_transactions') }} a -- bigquery.ga4.ga4_transactions 
+from {{ source('ga4', 'ga4_transactions') }} a
 left join 
-     {{ source('ga4', 'ga4_sessions_dim') }} b -- bigquery.ga4.ga4_sessions_dim
+     {{ source('ga4', 'ga4_sessions_dim') }} b
 on a.event_date = b.event_date and a.user_pseudo_id = b.user_pseudo_id 
 {% if is_incremental() %}
-and b.event_date >= date_add('day', -2, current_date)
+	and b.event_date >= {{var("start_dt_43")}}
 {% endif %}
 where 1 = 1
 {% if is_incremental() %}
-    and a.event_date >= date_add('day', -2, current_date)
+    and a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% endif %}
 group by a.transaction_id
 )
 
 
---Get all select/view item events last 30 days (2 days order + 28 days attribution window)
+--Get all select/view item events last x days (x days order + 28 days attribution window)
 , attribution_events as (
 select user_id
 	 , session_id
@@ -58,11 +57,11 @@ select user_id
 	 , homefeed_campaign_click
 	 , homfeed_cql_firstevent_click
 	 , homefeed_cql_click
-from {{ source('ga4_staging', 'ga4_productattribution_events') }} -- bigquery.ga4_staging.ga4_productattribution_events
+from {{ source('ga4_staging', 'ga4_productattribution_events') }}
 where 1 = 1 
 and user_id is not null
 {% if is_incremental() %}
-and event_date >= date_add('day', -30, current_date)
+	and event_date between between {{var("start_dt_attr")}} and {{var("end_dt_1")}}
 {% endif %}
 )
 
@@ -85,18 +84,18 @@ select distinct
 	 , o.amt_nmv_before_return
 	 , o.qty_items_ordered
      --
-	 -- For the anticipated values, we use prediction up until 42 days after order date - thereafter we take the real value
-	 , case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_nmv
+	 -- For the anticipated values, we use prediction up until 40 days after order date - thereafter we take the real value
+	 , case when o.order_timestamp <  date_add('day',-{{var("anticipation_cut_over")}}, current_date) then o.amt_nmv
      		else pr.amt_nmv_prediction
        end as amt_anticipated_nmv
-     , case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_2
+     , case when o.order_timestamp <  date_add('day',-{{var("anticipation_cut_over")}}, current_date) then o.amt_pc_2
     	 	else pr.amt_pc_2_prediction
        end as amt_pc_2_anticipated
 	 --
 	 , ga.transaction_timestamp as ga_order_timestamp
 	 , ga.session_id as ga_order_session_id
 	 , ga.applicationenvironment as transaction_applicationenvironment
-from {{ source('dat_core', 'fct_order_item') }} o -- iceberg.dat_core.fct_order_item
+from {{ source('dat_core', 'fct_order_item') }} o
 left join 
      {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }} pr --iceberg.dat_core.fct_order_item_return_prediction_product_variant
 on o.order_code = pr.order_code and o.product_variant_id =pr.product_variant_id
@@ -104,11 +103,11 @@ left join
      ga_trans ga 
 on o.order_code = ga.transaction_id
 left join 
-     {{ source('dat_core', 'dim_customer') }} cust -- iceberg.dat_core.dim_customer
+     {{ source('dat_core', 'dim_customer') }} cust
 on o.customer_id = cust.customer_id
 where 1 = 1
 {% if is_incremental() %}
-and o.order_date >= date_add('day',-42, current_date)
+	and o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% endif %}
 and o.is_webshop
 and not o.is_cancelled
@@ -125,12 +124,12 @@ select distinct
 	 , count(distinct b.session_id) as session_cnt
 from base a
 left join 
-     {{ source('ga4', 'ga4_sessions_dim') }} b -- bigquery.ga4.ga4_sessions_dim
+     {{ source('ga4', 'ga4_sessions_dim') }} b
 on a.ga_customer_id = b.user_id
 and b.event_date between date_add('day', -28, a.order_date) and a.order_date
 {% if is_incremental() %}
--- this line just to not query the entire sessions_dim table, we actually only need 35 days back maximum (28 days plus 7 days order dates)
-and b.event_date >= date_add('day',-42, current_date)
+	-- this line just to not query the entire sessions_dim table, we actually only need 35 days back maximum (28 days plus 7 days order dates)
+	and b.event_date >= {{var("start_dt_43")}}
 {% endif %}
 group by 1,2,3
 )
@@ -198,22 +197,21 @@ select customer_id
 	 , product_variant_id
 	 , product_id
 	 , product_color_code
-	 , cast(order_timestamp as timestamp(3)) as order_timestamp
-	 , cast(order_timestamp_utc  as timestamp(3)) as order_timestamp_utc
+	 , cast(order_timestamp as timestamp(6)) as order_timestamp
+	 , cast(order_timestamp_utc  as timestamp(6)) as order_timestamp_utc
 	 , amt_pc_2
 	 , amt_nmv
 	 , amt_nmv_before_return
 	 , qty_items_ordered
 	 , amt_anticipated_nmv
 	 , amt_pc_2_anticipated
-	 , cast(ga_order_timestamp as timestamp(3)) as ga_order_timestamp
-	 , ga_order_session_id
+	 , cast(ga_order_timestamp as timestamp(6)) as ga_order_timestamp --
+	 , ga_order_session_id --
 	 , transaction_applicationenvironment
 	 , session_cnt
-	 --, user_id
 	 , session_id
 	 , event_date
-	 , cast(event_timestamp as timestamp(3)) as event_timestamp
+	 , cast(event_timestamp as timestamp(6)) as event_timestamp
 	 , event_name
 	 , applicationenvironment
 	 , item_id
