@@ -3,7 +3,7 @@
       materialized='incremental',
       unique_key='order_date',
       incremental_strategy='delete+insert',
-      tags=["ga4"],
+      tags=["ga4","starburst","attribution"],
 	  on_schema_change='append_new_columns',
 	  pre_hook=["set role role_onsite"],
 	  full_refresh=false
@@ -26,7 +26,7 @@ on a.event_date = b.event_date and a.user_pseudo_id = b.user_pseudo_id
 {% if is_incremental() %}
 	and b.event_date >= {{var("start_dt_43")}}
 {% endif %}
-where 1 = 1
+where a.event_date between date('2024-03-01') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 01.03.2024
 {% if is_incremental() %}
     and a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% endif %}
@@ -61,7 +61,7 @@ from {{ source('ga4_staging', 'ga4_productattribution_events') }}
 where 1 = 1 
 and user_id is not null
 {% if is_incremental() %}
-	and event_date between between {{var("start_dt_attr")}} and {{var("end_dt_1")}}
+	and event_date between {{var("start_dt_attr")}} and {{var("end_dt_1")}}
 {% endif %}
 )
 
@@ -97,7 +97,7 @@ select distinct
 	 , ga.applicationenvironment as transaction_applicationenvironment
 from {{ source('dat_core', 'fct_order_item') }} o
 left join 
-     {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }} pr --iceberg.dat_core.fct_order_item_return_prediction_product_variant
+     {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }} pr
 on o.order_code = pr.order_code and o.product_variant_id =pr.product_variant_id
 left join 
      ga_trans ga 
@@ -105,7 +105,7 @@ on o.order_code = ga.transaction_id
 left join 
      {{ source('dat_core', 'dim_customer') }} cust
 on o.customer_id = cust.customer_id
-where 1 = 1
+where o.order_date between date('2024-03-01') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 01.03.2024
 {% if is_incremental() %}
 	and o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% endif %}
@@ -225,6 +225,8 @@ select customer_id
 	 , first_traffic_campaign
 	 , first_traffic_medium
 	 , first_traffic_source
+	 , cast(homefeed_campaign_firstevent_click as timestamp(6)) as homefeed_campaign_firstevent_click
+	 , cast(homfeed_cql_firstevent_click as timestamp(6)) as homfeed_cql_firstevent_click
 	 , homefeed_campaign_click
 	 , homefeed_cql_click
 	 , date_diff('day',  cast(event_timestamp as date), cast(order_date as date)) as days_before_transaction

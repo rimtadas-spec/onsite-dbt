@@ -34,47 +34,166 @@ models:
     description: "A model that summarises the attributed touch points prior to each webshop order"
     columns:
       - name: customer_id
+        description: "The hash customer unique key same as in dim_customer table"
+        data_type: varchar
+        data_tests:
+          - not_null
       - name: ga_customer_id
+        description: "The hash customer from GA same as user_id in GA4"
+        data_type: varchar
+        data_tests:
+          - not_null
       - name: customer_country_code
+        description: "The customer's country code"
+        data_type: varchar
       - name: order_date
+        description: "The date when the order was placed by the customer"
+        data_type: date
+        data_tests:
+          - not_null
       - name: order_code
+        description: "The unique order code generated after the order was placed"
+        data_type: varchar
+        data_tests:
+          - not_null
       - name: product_variant_id
+        description: "The item_id which is combination of the product id and product color code"
+        data_type: varchar
       - name: product_id
+        description: "The product id of the product"
+        data_type: varchar
+        data_tests:
+          - not_null
       - name: product_color_code
+        description: "The color variant of the product"
+        data_type: varchar
       - name: order_timestamp
+        description: "The timestamp when the order was placed"
+        data_type: timestamp
       - name: order_timestamp_utc
+        description: "The timestamp in UTC when the order was placed"
+        data_type: timestamp
       - name: amt_pc_2
+        description: "Profit Contribution 2"
+        data_type: double
       - name: amt_nmv
+        description: "Net merchandise value after returns"
+        data_type: double
       - name: amt_nmv_before_return
+        description: "Net merchandise value before returns" 
+        data_type: double
       - name: qty_items_ordered
+        description: "Number of items order in the order"
+        data_type: decimal(38,8)
       - name: amt_anticipated_nmv
+        description: "For the anticipated NMV, we use prediction up until 42 days after order date - thereafter we take the real value"
+        data_type: double
       - name: amt_pc_2_anticipated
+        description: "For the anticipated PC2, we use prediction up until 42 days after order date - thereafter we take the real value"
+        data_type: double
       - name: ga_order_timestamp
+        description: "order timestamp captured in GA4"
+        data_type: timestamp
       - name: ga_order_session_id
+        description: "the session id GA4 in which the customer placed the order"
+        data_type: varchar
       - name: transaction_applicationenvironment
+        description: "Application environment which the customer used to place the order"
+        data_type: varchar
       - name: session_cnt
+        description: "Number of sessions of all select/view events of each item_id for lat 28 days"
+        data_type: bigint
       - name: session_id
+        description: "GA4 session_id of all select/view events of each item_id for lat 28 days"
+        data_type: varchar
       - name: event_date
+        description: "Event date of all select/view events of each item_id in last 28 days"
+        data_type: date
       - name: event_timestamp
+        description: "Event timestamp in UTC of all select/view events of each item_id in last 28 days"
+        data_type: timestamp
       - name: event_name
+        description: "select/view events of each item_id for lat 28 days"
+        data_type: varchar
       - name: applicationenvironment
+        description: "Application environment of all select/view events of each item_id in last 28 days"
+        data_type: varchar
       - name: item_id
+        description:  "itemid captured from GA4 - formatted as product_id+'__'+product_color_code"
+        data_type: varchar
       - name: page_screen_cleaned
+        description: "Page name for all the select events of each item_id in last 28 days"
+        data_type: varchar
       - name: item_list_id
+        description: "The Item list ID for all the select events of each item_id in last 28 days"
+        data_type: varchar
       - name: item_list_name
+        description: "Item list name for all the select events of each item_id in last 28 days"
+        data_type: varchar
       - name: item_list_index
+        description: "Item list name for all the select events of each item_id in last 28 days"
+        data_type: varchar
       - name: item_list_is_luxury
+        description: "true/false flag based on whether the item_id is luxury"
+        data_type: varchar
       - name: touch_product_id
+        description: "First part of the item_id containing the unique key of the product from GA4"
+        data_type: varchar
       - name: touch_product_color_code
+        description: "Second part of the item_id containing te color code of the product from GA4"
+        data_type: varchar
       - name: first_traffic_campaign
+        description: "The first traffic campaign of the session_id of all select/view events of each item_id in last 28 days"
+        data_type: varchar
       - name: first_traffic_medium
+        description: "The first traffic medium of the session_id of all select/view events of each item_id in last 28 days"
+        data_type: varchar
       - name: first_traffic_source
+        description: "The first traffic source of the session_id of all select/view events of each item_id in last 28 days"
+        data_type: varchar
       - name: homefeed_campaign_firstevent_click
+        description: "The event timestamp of the homefeed campaign click for the item_id in last 28 days"
+        data_type: timestamp
       - name: homfeed_cql_firstevent_click
+        description: "The event timestamp of the homefeed category quick link click for the item_id in last 28 days"
+        data_type: timestamp
       - name: homefeed_campaign_click
+        description: "Yes/No based on whether the product click was via homefeed campaign click for the item_id in last 28 days"
+        data_type: boolean
       - name: homefeed_cql_click
+        description: "Yes/No based on whether the product click was via homefeed category quick link click for the item_id in last 28 days"
+        data_type: boolean
       - name: days_before_transaction
+        description: "Number of days between select/view event date and the order date of the item_id"
+        data_type: bigint
       - name: select_item_cnt
+        description: "Number of click events on the item_id in last 28 days"
+        data_type: bigint
       - name: touch_cnt
+        description: "Number of click/view events on the item_id in last 28 days. This can be used to calculate U shape model:
+        case
+            when coalesce(touch_cnt,0) <=1 then amt_anticipated_nmv   -- if only one, then everything attributed to this
+            when touch_cnt = 2 then amt_anticipated_nmv  * 0.5 -- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc=1 then amt_anticipated_nmv  * 0.4 -- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc=1 then amt_anticipated_nmv  * 0.4  -- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then amt_anticipated_nmv  * 0.2 / (touch_cnt-2)   -- if >=3 and all between -> split the rest 20% equal
+        end"
+        data_type: bigint
       - name: touch_rk_desc
+        description: "For Last touch model use touch_rk_desc = 1 to consider only the last select/view event for the item_id for the revenue attribution"
+        data_type: bigint
       - name: touch_rk_asc
+        description: "For First touch model use touch_rk_asc = 1 to consider only the first select/view event for the item_id for the revenue attribution"
+        data_type: bigint
+  - name: test_date_variables
+    columns:
+      - name: run_dt
+        data_type: date
+      - name: start_dt_2
+        data_type: date
+      - name: start_dt_43
+        data_type: date
+      - name: start_dt_attr
+        data_type: date
+      - name: end_dt_1
+        data_type: date
