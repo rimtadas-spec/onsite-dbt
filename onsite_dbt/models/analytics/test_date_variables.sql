@@ -16,4 +16,4 @@
 -- 	 , {{var("start_dt_attr")}} as start_dt_attr
 -- 	 , {{var("end_dt_1")}} as end_dt_1
 
-select date( {{var('run_dt')}} ) as run_dt
+select date( {{var("run_dt")}} ) as run_dt
