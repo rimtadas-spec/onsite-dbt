@@ -205,8 +205,8 @@ select customer_id
 	 , qty_items_ordered
 	 , amt_anticipated_nmv
 	 , amt_pc_2_anticipated
-	 , cast(ga_order_timestamp as timestamp(6)) as ga_order_timestamp --
-	 , ga_order_session_id --
+	 , cast(ga_order_timestamp as timestamp(6)) as ga_order_timestamp
+	 , ga_order_session_id
 	 , transaction_applicationenvironment
 	 , session_cnt
 	 , session_id
