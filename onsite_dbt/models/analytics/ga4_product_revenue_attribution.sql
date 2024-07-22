@@ -55,7 +55,7 @@ select user_id
 	 , first_traffic_source
 	 , homefeed_campaign_firstevent_click
 	 , homefeed_campaign_click
-	 , homfeed_cql_firstevent_click
+	 , homefeed_cql_firstevent_click
 	 , homefeed_cql_click
 from {{ source('ga4_staging', 'ga4_productattribution_events') }}
 where 1 = 1 
@@ -176,7 +176,7 @@ select o.*
 	 , s.first_traffic_medium
 	 , s.first_traffic_source
 	 , s.homefeed_campaign_firstevent_click
-	 , s.homfeed_cql_firstevent_click
+	 , s.homefeed_cql_firstevent_click
 	 , case when s.homefeed_campaign_click = true then true else false end as homefeed_campaign_click
 	 , case when s.homefeed_cql_click = true then true else false end as homefeed_cql_click
 from base1 o
@@ -226,7 +226,7 @@ select customer_id
 	 , first_traffic_medium
 	 , first_traffic_source
 	 , cast(homefeed_campaign_firstevent_click as timestamp(6)) as homefeed_campaign_firstevent_click
-	 , cast(homfeed_cql_firstevent_click as timestamp(6)) as homfeed_cql_firstevent_click
+	 , cast(homefeed_cql_firstevent_click as timestamp(6)) as homefeed_cql_firstevent_click
 	 , homefeed_campaign_click
 	 , homefeed_cql_click
 	 , date_diff('day',  cast(event_timestamp as date), cast(order_date as date)) as days_before_transaction
