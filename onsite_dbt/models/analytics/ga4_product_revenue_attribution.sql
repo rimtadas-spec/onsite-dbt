@@ -19,6 +19,7 @@ select distinct
 	 , max(b.session_id) as session_id
 	 , max(cast(a.event_timestamp as timestamp)) as transaction_timestamp
 	 , max(b.applicationenvironment) as applicationenvironment
+	 , max(lower(b.device_category)) as device_category
 from {{ source('ga4', 'ga4_transactions') }} a
 left join 
      {{ source('ga4', 'ga4_sessions_dim') }} b
@@ -41,6 +42,7 @@ select user_id
 	 , event_date
 	 , cast(event_timestamp as timestamp) as event_timestamp
 	 , applicationEnvironment
+	 , device_category
 	 , event_name
 	 , item_id
 	 , product_id
@@ -95,6 +97,7 @@ select distinct
 	 , ga.transaction_timestamp as ga_order_timestamp
 	 , ga.session_id as ga_order_session_id
 	 , ga.applicationenvironment as transaction_applicationenvironment
+	 , ga.device_category as transaction_device_category
 from {{ source('dat_core', 'fct_order_item') }} o
 left join 
      {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }} pr
@@ -136,7 +139,7 @@ group by 1,2,3
 
 
 -- Add the tracking info to the base table
-, base1 as (
+, base_w_tracking as (
 select a.*
      , b.session_cnt
 from base a
@@ -149,14 +152,14 @@ left join order_tracked b on a.order_date = b.order_date and a.order_code = b.or
 select *
 from attribution_events
 where 1 = 1
-and user_id in (select distinct ga_customer_id from base1)
+and user_id in (select distinct ga_customer_id from base_w_tracking)
 )
 
 
 -- Join on the attributions to the order data, with key user id
 -- The attribution event must happenbefore the order, 28 day window attribution
 -- We join on the product id and not the item id, because we will attribute the list even if the product theoretically was found via colorselector
-, base2 as (
+, base_w_attribution as (
 select o.*
 	 , user_id
 	 , session_id
@@ -164,22 +167,48 @@ select o.*
 	 , cast(event_timestamp as timestamp) as event_timestamp
 	 , event_name
 	 , applicationEnvironment
+	 , device_category
 	 , item_id
 	 , page_Screen_cleaned
 	 , item_list_id
-	 , item_list_name
+	 , lower(item_list_name) as item_list_name
 	 , item_list_index
-	 , s.is_luxury as item_list_is_luxury
+	 , lower(s.is_luxury) as item_list_is_luxury
 	 , s.product_id as touch_product_id
 	 , s.product_color_code as touch_product_color_code
-	 , s.first_traffic_campaign
-	 , s.first_traffic_medium
-	 , s.first_traffic_source
+	 -- traffic campaign, medium and source are only relevant for view item touches, so only filled if there is no item_list_name
+	 , case when item_list_name is null or trim(lower(item_list_name)) in ('','(not set)') then lower(s.first_traffic_campaign) end as first_traffic_campaign
+	 , case when item_list_name is null or trim(lower(item_list_name)) in ('','(not set)') then coalesce(lower(s.first_traffic_medium), 'direct') end as first_traffic_medium
+	 , case when item_list_name is null or trim(lower(item_list_name)) in ('','(not set)') then coalesce(lower(s.first_traffic_source), 'direct') end as first_traffic_source
 	 , s.homefeed_campaign_firstevent_click
 	 , s.homefeed_cql_firstevent_click
 	 , case when s.homefeed_campaign_click = true then true else false end as homefeed_campaign_click
 	 , case when s.homefeed_cql_click = true then true else false end as homefeed_cql_click
-from base1 o
+	 , case when item_list_name is null or trim(lower(item_list_name)) in ('','(not set)') then 'undefined'
+			-- known PLPs
+			when lower(split_part(item_list_name,'/',2)) = 'campaigns' then 'stories list'
+	 		when lower(split_part(item_list_name,'/',2)) = 'designers' then 'designer list'
+	 		when lower(split_part(item_list_name,'/',2)) in ('search results','no search results') then 'search list'
+	       	-- category PLPs
+	       	when lower(coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1))) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') then 'category list'
+	       	-- you might also like (with similar products)
+			when regexp_like(item_list_name,'(?i)you might also like|similar') then 'you might also like'
+			-- your recently viewed items
+	       	when regexp_like(item_list_name,'(?i)your recently viewed items|last viewed products|lvp') then 'your recently viewed items'
+	       	-- matching products
+	       	when lower(item_list_name) = 'matching products' then lower(item_list_name)
+	       	-- favourite desinger
+	       	when regexp_like(item_list_name,'(?i)favourite designer') then 'favourite designer'
+	       	-- standard desinger
+	       	when regexp_like(item_list_name,'(?i)standard designer') then 'standard designer'
+	       	-- wishlist
+	       	when regexp_like(item_list_name,'(?i)wishlist') then 'wishlist'
+	       	-- top seller & topseller
+	       	when regexp_like(item_list_name,'(?i)top seller|topseller') then 'topseller'
+	       	-- other - lists such as 'magazine' or 'product ad'
+	       	else 'other'
+	   end as item_list_grp
+from base_w_tracking o
 left join 
      attribution_events_filtered s
 on o.ga_customer_id = s.user_id
@@ -188,7 +217,8 @@ and o.product_id = s.product_id
 )
 
 
--- final table and column formats
+-- final base table - calculate dimensions necessary for the final metrics' calculations
+, base_final as (
 select customer_id
 	 , ga_customer_id
 	 , customer_country_code
@@ -197,23 +227,30 @@ select customer_id
 	 , product_variant_id
 	 , product_id
 	 , product_color_code
-	 , cast(order_timestamp as timestamp(6)) as order_timestamp
-	 , cast(order_timestamp_utc  as timestamp(6)) as order_timestamp_utc
+	 , cast(order_timestamp as timestamp(3)) as order_timestamp
+	 , cast(order_timestamp_utc  as timestamp(3)) as order_timestamp_utc
 	 , amt_pc_2
 	 , amt_nmv
 	 , amt_nmv_before_return
 	 , qty_items_ordered
 	 , amt_anticipated_nmv
 	 , amt_pc_2_anticipated
-	 , cast(ga_order_timestamp as timestamp(6)) as ga_order_timestamp
+	 , cast(ga_order_timestamp as timestamp(3)) as ga_order_timestamp
 	 , ga_order_session_id
 	 , transaction_applicationenvironment
+	 , transaction_device_category
+	 --
+	 -- count of sessions
 	 , session_cnt
+	 -- with ga session flag
+	 , session_cnt > 0 as with_ga_session
+	 --
 	 , session_id
 	 , event_date
-	 , cast(event_timestamp as timestamp(6)) as event_timestamp
+	 , cast(event_timestamp as timestamp(3)) as event_timestamp
 	 , event_name
 	 , applicationenvironment
+	 , device_category
 	 , item_id
 	 , page_screen_cleaned
 	 , item_list_id
@@ -230,8 +267,103 @@ select customer_id
 	 , homefeed_campaign_click
 	 , homefeed_cql_click
 	 , date_diff('day',  cast(event_timestamp as date), cast(order_date as date)) as days_before_transaction
+	 --
+	 -- count of select_item
   	 , sum(case when event_name = 'select_item' then 1 else 0 end) over (partition by order_code, product_variant_id) as select_item_cnt
+	 -- with select_item flag
+	 , sum(case when event_name = 'select_item' then 1 else 0 end) over (partition by order_code, product_variant_id) > 0 as with_select_item
+	 --
+	 -- count of touches
   	 , sum(case when event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by order_code, product_variant_id) as touch_cnt
+	 -- with attribution touch flag
+	 , sum(case when event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by order_code, product_variant_id) > 0 as with_attribution_touch
+	 --
 	 , row_number() over (partition by order_code, product_variant_id order by event_timestamp desc) as touch_rk_desc
 	 , row_number() over (partition by order_code, product_variant_id order by event_timestamp asc) as touch_rk_asc
-from base2
+	 -- 
+	 , item_list_grp
+	 -- list gender - only consider lists that start with a gender, otherwise set as 'undefined'
+	 , coalesce(regexp_extract(item_list_name,'^women|^men|^kids'),'undefined') as gender
+	 -- category - 1st level
+	 , case when item_list_grp = 'category list' then split_part(item_list_name,'/',2) end as category_level_1
+	 -- category - 2nd level
+	 , case when item_list_grp = 'category list' then split_part(item_list_name,'/',3) end as category_level_2
+	 -- category - 3rd level
+	 , case when item_list_grp = 'category list' then split_part(item_list_name,'/',4) end as category_level_3
+	 -- category - number of levels - count the '/' in the item list name - the gender is not considered as a category
+	 , case when item_list_grp = 'category list' then cast(regexp_count(item_list_name,'/') as varchar) end as category_levels
+	 --
+	 -- extract story/campaign id
+	 , case when regexp_like(item_list_name,'(?i)campaigns\/campaign\_') then regexp_extract(item_list_name,'\d+') end as story_id
+	 --
+	 -- extract designer_id
+	 , case when item_list_grp = 'designer list' then regexp_extract(item_list_name,'\d+') end as designer_id
+	 --
+	 -- has search results flag
+	 , item_list_grp = 'search list' and split_part(item_list_name,'/',2) = 'search results' as has_search_result
+	 -- extract search term
+	 , case when item_list_grp = 'search list' then trim(replace(split_part(item_list_name,'/',3),'+',' ')) end as search_term
+	 -- count the number of words in the search term
+	 , case when item_list_grp = 'search list'
+	 		then length(trim(replace(split_part(item_list_name,'/',3),'+',' '))) - length(trim(replace(replace(split_part(item_list_name,'/',3),'+',''),' ',''))) + 1 
+	   end as search_term_word_count
+	 --
+	 -- create attribution level 1 grouping
+	 , case when item_list_grp in ('category list','search list','designer list','stories list','wishlist','you might also like','your recently viewed items') then item_list_grp
+	 		when item_list_grp = 'undefined' then
+				case when first_traffic_medium in ('pdp_share', 'direct') then first_traffic_medium
+					 when first_traffic_medium in ('email', 'push-notification') then 'crm activities'
+					 when first_traffic_medium not in ('pdp_share', 'direct', 'email', 'push-notification') then 'other traffic mediums'
+					 else 'other'
+				end
+			else 'other'
+	   end as attribution_level_1
+	 -- create attribution level 2 grouping
+	 , case when item_list_grp in ('category list','search list','designer list','stories list') then item_list_name
+	 		when item_list_grp = 'undefined' then first_traffic_medium
+			else item_list_grp
+	   end as attribution_level_2
+	 -- create attribution grouping
+	 , case when item_list_grp in ('category list','search list','designer list','stories list') then item_list_grp
+	 		else 'other'
+	   end as attribution_grouped
+from base_w_attribution
+)
+
+
+-- final output -- add final measure calcualtions
+select *
+	 --
+	 -- nmv anticipated
+	 , case when touch_rk_asc = 1 then amt_anticipated_nmv end as amt_anticipated_nmv_attributed_first_touch
+	 , case when touch_rk_desc = 1 then amt_anticipated_nmv end as amt_anticipated_nmv_attributed_last_touch
+	 , case when touch_rk_asc = 1 and item_list_grp = 'stories list' then amt_anticipated_nmv end as amt_anticipated_nmv_attributed_first_touch_stories
+	 , case when coalesce(touch_cnt,0) <= 1 then amt_anticipated_nmv   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then amt_anticipated_nmv * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then amt_anticipated_nmv  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then amt_anticipated_nmv  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then amt_anticipated_nmv * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end amt_anticipated_nmv_attributed_u_shape
+	 --
+	 -- nmv before return
+	 , case when touch_rk_asc = 1 then amt_nmv_before_return end as amt_nmv_before_return_attributed_first_touch
+   	 , case when touch_rk_desc = 1 then amt_nmv_before_return end as amt_nmv_before_return_attributed_last_touch
+   	 , case when touch_rk_asc = 1 and item_list_grp = 'stories list' then amt_nmv_before_return end as amt_nmv_before_return_attributed_first_touch_stories
+   	 , case when coalesce(touch_cnt,0) <= 1 then amt_nmv_before_return            		-- if only one, then everything attributed to this
+            when touch_cnt = 2 then amt_nmv_before_return * 0.5               			-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then amt_nmv_before_return  * 0.4	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then amt_nmv_before_return  * 0.4 -- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then amt_nmv_before_return * 0.2 / (touch_cnt - 2)      -- if >=3 and all between -> split the rest 20% equal
+       end amt_nmv_before_return_attributed_u_shape
+	 --
+	 -- pc2 anticipated
+	 , case when touch_rk_asc = 1 then amt_pc_2_anticipated end as amt_pc_2_anticipated_attributed_first_touch
+     , case when touch_rk_desc = 1 then amt_pc_2_anticipated end as amt_pc_2_anticipated_attributed_last_touch
+     , case when touch_rk_asc = 1 and item_list_grp = 'stories list' then amt_pc_2_anticipated end as amt_pc_2_anticipated_attributed_first_touch_stories
+     , case when coalesce(touch_cnt,0) <= 1 then amt_pc_2_anticipated            		-- if only one, then everything attributed to this
+          	when touch_cnt = 2 then amt_pc_2_anticipated * 0.5               			-- if 2 split 50/50
+          	when touch_cnt >= 3 and touch_rk_asc = 1 then amt_pc_2_anticipated  * 0.4   -- if >=3 and the first touch -> 40%
+          	when touch_cnt >= 3 and touch_rk_desc = 1 then amt_pc_2_anticipated  * 0.4	-- if >=3 and the last touch -> 40%
+          	when touch_cnt >= 3 then amt_pc_2_anticipated * 0.2 / (touch_cnt - 2)      	-- if >=3 and all between -> split the rest 20% equal
+     end amt_pc_2_anticipated_attributed_u_shape
+from base_final
