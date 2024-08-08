@@ -1,0 +1,45 @@
+---
+variables:
+  REGISTRY_NAME: bestsecretdockerregistry.azurecr.io
+  IMAGE_BASE_NAME: osa/osa-etl
+  IMAGE_NAME: $REGISTRY_NAME/$IMAGE_BASE_NAME
+
+before_script:
+  - mkdir -p /kaniko/.docker
+
+stages:
+  - .pre
+  - build
+
+include:
+  - local: /build/gitversion-plugin-extension.gitlab-ci.yml
+
+version:
+  extends: .gitversion_function
+
+build:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  tags:
+    - bestsecret
+  script:
+    - echo "{ \"auths\":{\"$REGISTRY_NAME\":{\"username\":\"$AZURE_CLIENT_ID\",\"password\":\"$AZURE_CLIENT_SECRET\"}}}" > /kaniko/.docker/config.json
+    - |
+      /kaniko/executor \
+        --context "$CI_PROJECT_DIR/$DIRECTORY" \
+        --dockerfile "$CI_PROJECT_DIR/$DIRECTORY/build/Dockerfile"\
+        --destination "$IMAGE_NAME:$SEMVER" \
+        --cache=true \
+        --cache-repo "$REGISTRY_NAME/$IMAGE_BASE_NAME" \
+        --cache-ttl 2190h0m0s
+    - echo "latest image $IMAGE_NAME:$SEMVER"
+  # rules:
+  #   - changes:
+  #       - "analyses/*"
+  #     when: never
+  #   - when: always
+  # Use this only for testing
+  only:
+    - branches
