@@ -2,14 +2,14 @@
 .gitversion_function:
   image:
     name: gittools/gitversion
-    entrypoint: ['']
+    entrypoint: [""]
   stage: .pre
   variables:
     GIT_STRATEGY: none
-  # yamllint disable rule:line-length
   script:
     - |
       echo Calculating SemVer
+      gitversion version
 
       git clone --filter=blob:none --no-checkout $CI_REPOSITORY_URL $CI_PROJECT_DIR
       git checkout $CI_COMMIT_SHA GitVersion.yml || true
@@ -19,8 +19,9 @@
       SEMVER=$(/tools/dotnet-gitversion /url $CI_REPOSITORY_URL /u gitlab-ci-token /p $CI_JOB_TOKEN /b $CI_COMMIT_REF_NAME /c $CI_COMMIT_SHA /dynamicRepoLocation $CI_PROJECT_DIR /showvariable FullSemVer)
       echo "SEMVER=${SEMVER}" > version.env
 
+      echo Finished
+
       cat version.env
-  # yamllint enable rule:line-length
   artifacts:
     reports:
       dotenv: version.env
