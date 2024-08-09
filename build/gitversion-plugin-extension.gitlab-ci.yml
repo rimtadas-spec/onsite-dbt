@@ -9,8 +9,21 @@
   script:
     - |
       echo Calculating SemVer
+
+      echo $CI_COMMIT_SHA
+
+      cd $CI_PROJECT_DIR
+
       ls -la
 
+      echo "running git version and setting version in pipeline variables using dotenv artifacts"
+
+      /tools/dotnet-gitversion /showvariable FullSemVer
+
+      SEMVER=$(/tools/dotnet-gitversion /showvariable FullSemVer)
+      echo "SEMVER=${SEMVER}" > version.env
+
+      cat version.env
   artifacts:
     reports:
       dotenv: version.env
