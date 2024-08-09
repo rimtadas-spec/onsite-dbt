@@ -1,16 +1,22 @@
 onsite_dbt:
-  target: onsite_dbt
+  target: prod
   outputs:
-    onsite_dbt:
+    base: &base
       type: trino
-      method: oauth
-      user: Lutz.Kuenneke@bestsecret.com
-      host: bs-starburst.prod.euwest.azure.bestsecrettec.com
       port: 443
+      password: "{{ env_var('DBT_ENV_STARBURST_OSA_PASSWORD') }}"
+      user: onsite_user
+      method: ldap
       database: iceberg
       schema: ons_analytics_mrt
-      threads: 4
+      threads: 2
       http_scheme: https
-      # roles: 
-      #   iceberg: role_onsite
-      #   bigquery: role_onsite
+    dev:
+      <<: *base
+      host: bs-starburst.dev.euwest.azure.bestsecrettec.com
+    prod:
+      <<: *base
+      host: bs-starburst.prod.euwest.azure.bestsecrettec.com
+
+config:
+  send_anonymous_usage_stats: false
