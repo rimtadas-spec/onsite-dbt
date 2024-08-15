@@ -9,7 +9,7 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-ENV DBT_PROFILES_DIR=/dbt/profiles
+ENV DBT_PROFILES_DIR=/profile
 
 RUN /usr/local/bin/python -m pip install --upgrade pip
 
