@@ -58,7 +58,7 @@ select user_id
      , cnt_addtocart 
      , cnt_addtowishlist
      , cnt_productclick
-from {{ source('ga4_staging', 'ga4_productattribution_events') }}
+from {{ source('ga4_staging', 'ga4_attribution_events_final') }}
 where 1 = 1
 and user_id is not null
 and event_date between date('2024-01-29') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 29.01.2024
