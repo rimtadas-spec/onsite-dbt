@@ -1,0 +1,243 @@
+{{
+    config(
+      materialized='incremental',
+      unique_key='order_date',
+      incremental_strategy='delete+insert',
+      tags=["ga4","starburst","attribution"],
+	  on_schema_change='append_new_columns',
+	  pre_hook=["set role role_onsite"],
+	  full_refresh=false
+    )
+}}
+
+
+-- Step 1: Create base tables with data from Google analytics
+
+-- Transactions from GA
+with ga_trans as (
+select distinct 
+	   a.transaction_id
+	 , max(a.user_pseudo_id) as user_pseudo_id
+	 , max(b.session_id) as session_id
+	 , max(cast(a.event_timestamp as timestamp)) as transaction_timestamp
+	 , max(lower(b.applicationEnvironment)) as application_environment
+	 , max(lower(b.device_category)) as device_category
+from {{ source('ga4', 'ga4_transactions') }} a
+left join 
+     {{ source('ga4', 'ga4_sessions_dim') }} b 
+on a.event_date = b.event_date and a.user_pseudo_id = b.user_pseudo_id
+where a.event_date between date('2024-02-12') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 12.02.2024
+{% if is_incremental() %}
+    and a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+{% endif %}
+group by a.transaction_id
+)
+
+
+-- Attribution events from GA
+, attributions as (
+select user_id
+	 , session_id
+	 , event_date
+	 , cast(event_timestamp as timestamp) as event_timestamp
+	 , event_name
+	 , lower(app_env_eventpar) as application_environment
+	 , event_traffic_source
+	 , regexp_replace(event_traffic_campaign,'%(25)*3A', ':') as event_traffic_campaign
+     , event_traffic_medium
+     , is_direct
+     , days_since_previous_nondirect,hours_since_previous_nondirect
+     , event_traffic_source_attributed
+     , regexp_replace(event_traffic_campaign_attributed, '%(25)*3A', ':') as event_traffic_campaign_attributed
+     , event_traffic_medium_attributed
+     , days_since_previous_nondirect_or_excl
+     , hours_since_previous_nondirect_or_excl
+     , event_traffic_source_attributed_w_excl
+     , regexp_replace(event_traffic_campaign_attributed_w_excl, '%(25)*3A', ':') as event_traffic_campaign_attributed_w_excl
+     , event_traffic_medium_attributed_w_excl
+     , cnt_addtocart 
+     , cnt_addtowishlist
+     , cnt_productclick
+from {{ source('ga4_staging', 'ga4_productattribution_events') }}
+where 1 = 1
+and user_id is not null
+and event_date between date('2024-01-29') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 29.01.2024
+{% if is_incremental() %}
+	and event_date between {{var("start_dt_attr_14")}} and {{var("end_dt_1")}}
+{% endif %}
+)
+
+
+
+-- Step 2: Start building the dataset
+
+-- Start with all orders, add the GA data from above. The key for joining is transaction id
+, base as (
+select distinct
+       o.order_code
+     , o.customer_id
+     , cust.ga_customer_id
+     , cust.customer_country_code
+     , o.order_date
+     , cast(o.order_timestamp as timestamp) as order_timestamp 
+     , cast(order_timestamp at time zone 'UTC' as timestamp) as order_timestamp_utc
+     , o.amt_pc_2
+     , o.amt_nmv
+     , o.amt_nmv_before_return
+     , o.qty_items_ordered
+     --
+     -- For the anticipated values, we use prediction up until 42 days after order date - thereafter we take the real value
+     , case when o.order_timestamp < date_add('day', -{{var("anticipation_cut_over")}}, current_date) then o.amt_nmv else pr.amt_nmv_prediction end as amt_anticipated_nmv
+     , case when o.order_timestamp < date_add('day', -{{var("anticipation_cut_over")}}, current_date) then o.amt_pc_2 else pr.amt_pc_2_prediction end as amt_pc_2_anticipated
+     --
+     , ga.transaction_timestamp as ga_order_timestamp
+     , ga.session_id as ga_order_session_id
+     , ga.application_environment as transaction_applicationenvironment
+     , ga.device_category as transcation_device_category
+from {{ source('dat_core', 'fct_order') }} o
+left join 
+     {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }} pr
+on o.order_code = pr.order_code
+left join 
+     ga_trans ga 
+on o.order_code = ga.transaction_id
+left join 
+     {{ source('dat_core', 'dim_customer') }} cust 
+on o.customer_id = cust.customer_id
+where o.order_date between date('2024-02-12') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 02.12.2024
+{% if is_incremental() %}
+	and o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+{% endif %}
+and o.is_webshop
+and not o.is_cancelled
+and not o.is_return_only
+)
+
+
+-- Now join on the attributions, with key user id together with condition that the touch must happen before the order timestamp
+-- We join 15 days back in time, but this is just to have a little buffer - later on the 7d and 14d windows will be created
+-- Finally, we add some calculations for session value calculations, and days before transactions
+, base_w_attribution as (
+select *
+     , coalesce(cnt_productclick,0) * 1 + coalesce(cnt_addtowishlist,0) * 10 + coalesce(cnt_addtocart,0) * 20 as session_value_v2
+     , date_diff('day', cast(event_timestamp as date), cast(order_date as date)) as days_before_transaction
+     , date_diff('day', cast(event_timestamp as date), cast(order_date as date))<=6  as attribution_window_7d
+     , date_diff('day', cast(event_timestamp as date), cast(order_date as date))<=13  as attribution_window_14d
+from (
+	  select o.*
+      	   , session_id
+      	   , event_date
+      	   , event_timestamp
+      	   , event_name
+      	   , application_environment
+      	   , event_traffic_source
+      	   , event_traffic_campaign
+      	   , event_traffic_medium
+      	   , is_direct
+      	   , event_traffic_source_attributed
+      	   , event_traffic_campaign_attributed
+      	   , event_traffic_medium_attributed
+      	   , days_since_previous_nondirect
+      	   , event_traffic_source_attributed_w_excl
+      	   , event_traffic_campaign_attributed_w_excl
+      	   , event_traffic_medium_attributed_w_excl
+      	   , days_since_previous_nondirect_or_excl
+      	   , cnt_addtocart
+      	   , cnt_addtowishlist
+      	   , cnt_productclick
+      	   , coalesce(cnt_addtocart,0) + coalesce(cnt_addtowishlist,0) as cnt_addto_events
+      from base o
+      left join attributions a on o.ga_customer_id = a.user_id and a.event_timestamp between date_add('day', -15, o.order_timestamp_utc) and o.order_timestamp_utc
+	 )
+)
+
+
+-- Final base with some additional dimension calculations
+select *
+	 -- Count the total number of touches within the 7d and 14 d periods
+	 , sum(case when attribution_window_7d then 1 end) over (partition by order_code) as touches_7d
+	 , sum(case when attribution_window_14d then 1 end) over (partition by order_code) as touches_14d
+	 --
+	 -- Count the ascening/descending touch rank for 7d (needed to be able to identify last and first touch)
+	 , case when attribution_window_7d then row_number() over (partition by order_code, attribution_window_7d order by event_timestamp asc) end as touch_7d_rk_desc
+	 , case when attribution_window_7d then row_number() over (partition by order_code, attribution_window_7d order by event_timestamp desc) end as touch_7d_rk_asc
+	 --
+	 -- Count the ascening/descending touch rank for 14d (needed to be able to identify last and first touch)
+	 , case when attribution_window_14d then row_number() over (partition by order_code, attribution_window_14d order by event_timestamp asc) end as touch_14d_rk_desc
+	 , case when attribution_window_14d then row_number() over (partition by order_code, attribution_window_14d order by event_timestamp desc) end as touch_14d_rk_asc
+	 --
+	 -- Count the total number of A2* Events within the 7d and 14 d periods
+	 , sum(case when attribution_window_7d then cnt_addto_events end) over (partition by order_code) as addto_events_7d
+	 , sum(case when attribution_window_14d then cnt_addto_events end) over (partition by order_code) as addto_events_14d
+	 --
+	 -- sesssion value sum within 7d and 14d
+	 , sum(case when attribution_window_7d then session_value_v2 end) over (partition by order_code) as sessionvalue_v2_7d
+	 , sum(case when attribution_window_14d then session_value_v2 end) over (partition by order_code) as sessionvalue_v2_14d
+	 --
+	 -- count total nbr of rows per order code
+	 , count(*) over (partition by order_code) as order_rows
+	 , row_number() over (partition by order_code order by event_timestamp asc) as order_row_rk
+	 --
+	 -- count total nbr of rows with a ga user_id
+	 , sum(case when session_id is not null then 1 end) over (partition by order_code) as order_rows_with_sessionid
+	 -- with a ga visit flag
+	 , coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 as with_ga_visit
+	 --
+	 -- tracked order in ga flag
+	 , ga_order_timestamp is not null as ga_order_tracked
+	 --
+	 -- calculate order tracking status dimension
+	 , case when ga_order_timestamp is not null and coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 then 'Traffic and order tracking'
+	 		when ga_order_timestamp is not null and not coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 then 'Order tracking'
+	 		when ga_order_timestamp is null and coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 then 'Traffic tracking'
+	 		else  'No tracking'
+	   end as order_tracking_status
+	 --
+	 -- Create the channel grouping.
+	 -- We need to do three new variables where the logic is the same:
+	 -- One for normal traffic
+	 -- One for the attribution
+	 -- One for the attribution excl. sources
+	 --
+	 -- normal traffic
+	 , case when (event_traffic_source = '(direct)' and event_traffic_medium = '(not set)') or event_traffic_medium in ('(none)','direct','organic') then 'Direct & Organic'
+            when event_traffic_medium in ('email', 'e-mail', 'e_main', 'e mail') or event_traffic_source in ('email', 'e-mail', 'e_main', 'e mail') then 'Email'
+            when event_traffic_medium in ('push-notification', 'in-app-message') then 'Push & In-APP notification'
+            when regexp_like(event_traffic_source, '^(twitter|facebook|fb|instagram|ig|linkedin|pinterest|tiktok)$') and regexp_like(event_traffic_medium, '^(.*cp.*|ppc|paid.*)$') then 'global_social'
+            when event_traffic_medium = 'global_social' then 'Paid social'
+            when event_traffic_medium = 'global_display' then 'Retargeting'
+            when event_traffic_medium = 'pdp_share' or event_traffic_source = 'invitation' then 'Viral'
+            when regexp_like(event_traffic_medium, '^(affiliate|affiliatesl)$') then 'Affiliates'
+            when event_traffic_medium = 'referral' then 'Referral'
+            when regexp_like(event_traffic_source, '^(google|bing)$') and regexp_like(event_traffic_medium, '^(.*cp.*|ppc|paid.*)$') then 'Paid search'
+            else 'other'
+	   end as channel_grouping
+	  --
+	  -- channel grouping attribution
+	   , case when (event_traffic_source_attributed = '(direct)' and event_traffic_medium_attributed = '(not set)') or event_traffic_medium_attributed in ('(none)','direct','organic') then 'Direct & Organic'
+              when event_traffic_medium_attributed in ('email', 'e-mail', 'e_main', 'e mail') or event_traffic_source_attributed in ('email', 'e-mail', 'e_main', 'e mail') then 'Email'
+              when event_traffic_medium_attributed in ('push-notification', 'in-app-message') then 'Push & In-APP notification'
+              when regexp_like(event_traffic_source_attributed, '^(twitter|facebook|fb|instagram|ig|linkedin|pinterest|tiktok)$') and regexp_like(event_traffic_medium_attributed, '^(.*cp.*|ppc|paid.*)$') then 'global_social'
+              when event_traffic_medium_attributed = 'global_social' then 'Paid social'
+              when event_traffic_medium_attributed = 'global_display' then 'Retargeting'
+              when event_traffic_medium_attributed = 'pdp_share' or event_traffic_source_attributed = 'invitation' then 'Viral'
+              when regexp_like(event_traffic_medium_attributed, '^(affiliate|affiliatesl)$') then 'Affiliates'
+              when event_traffic_medium_attributed = 'referral' then 'Referral'
+              when regexp_like(event_traffic_source_attributed, '^(google|bing)$') and regexp_like(event_traffic_medium_attributed, '^(.*cp.*|ppc|paid.*)$') then 'Paid search'
+              else 'other'
+	     end as channel_grouping_attributed
+	   --
+	   -- channel grouping attribution excl. sources
+	   , case when (event_traffic_source_attributed_w_excl = '(direct)' and event_traffic_medium_attributed_w_excl = '(not set)') or event_traffic_medium_attributed_w_excl in ('(none)','direct','organic') then 'Direct & Organic'
+              when event_traffic_medium_attributed_w_excl in ('email', 'e-mail', 'e_main', 'e mail') or event_traffic_source_attributed_w_excl in ('email', 'e-mail', 'e_main', 'e mail') then 'Email'
+              when event_traffic_medium_attributed_w_excl in ('push-notification','in-app-message') then 'Push & In-APP notification'
+              when regexp_like(event_traffic_source_attributed_w_excl, '^(twitter|facebook|fb|instagram|ig|linkedin|pinterest|tiktok)$') and regexp_like(event_traffic_medium_attributed_w_excl, '^(.*cp.*|ppc|paid.*)$') then 'global_social'
+              when event_traffic_medium_attributed_w_excl = 'global_social' then 'Paid social'
+              when event_traffic_medium_attributed_w_excl = 'global_display' then 'Retargeting'
+              when event_traffic_medium_attributed_w_excl = 'pdp_share' or event_traffic_source_attributed_w_excl = 'invitation' then 'Viral' 
+              when regexp_like(event_traffic_medium_attributed_w_excl, '^(affiliate|affiliatesl)$') then 'Affiliates'
+              when event_traffic_medium_attributed_w_excl = 'referral' then 'Referral'
+              when regexp_like(event_traffic_source_attributed_w_excl, '^(google|bing)$') and regexp_like(event_traffic_medium_attributed_w_excl, '^(.*cp.*|ppc|paid.*)$') then 'Paid search'
+              else 'other'
+	     end as channel_grouping_attributed_w_excl
+from base_w_attribution
