@@ -26,9 +26,11 @@ from {{ source('ga4', 'ga4_transactions') }} a
 left join 
      {{ source('ga4', 'ga4_sessions_dim') }} b 
 on a.event_date = b.event_date and a.user_pseudo_id = b.user_pseudo_id
-where a.event_date between date('2024-02-12') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 12.02.2024
+-- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-    and a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+    where a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+{% else %}
+    where a.event_date between date('2024-02-12') and {{var("end_dt_1")}} -- only take data from 12.02.2024
 {% endif %}
 group by a.transaction_id
 )
@@ -61,9 +63,11 @@ select user_id
 from {{ source('ga4_staging', 'ga4_attribution_events_final') }}
 where 1 = 1
 and user_id is not null
-and event_date between date('2024-01-29') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 29.01.2024
+-- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
 	and event_date between {{var("start_dt_attr_14")}} and {{var("end_dt_1")}}
+{% else %}
+    and event_date between date('2024-01-29') and {{var("end_dt_1")}} -- only take data from 29.01.2024
 {% endif %}
 )
 
@@ -104,9 +108,11 @@ on o.order_code = ga.transaction_id
 left join 
      {{ source('dat_core', 'dim_customer') }} cust 
 on o.customer_id = cust.customer_id
-where o.order_date between date('2024-02-12') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 02.12.2024
+-- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-	and o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+	where o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+{% else %}
+    where o.order_date between date('2024-02-12') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 02.12.2024
 {% endif %}
 and o.is_webshop
 and not o.is_cancelled
