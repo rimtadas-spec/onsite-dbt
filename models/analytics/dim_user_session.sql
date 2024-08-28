@@ -32,7 +32,7 @@ select distinct
      , max(lower(a.userClub)) as user_club
      , max(lower(a.userRegistrationChannel)) as user_registration_channel
      , max(lower(a.userRegistrationSource_acquisition)) as user_registration_source_acquisition
-     , max(a.userDaysSinceRegistration) as user_days_since_registration
+     , try(cast(max(a.userDaysSinceRegistration) as bigint)) as user_days_since_registration
      -- device dimensions
      , max(a.device_category) as device_category
      , max(lower(a.device_language)) as device_language
@@ -52,12 +52,12 @@ select distinct
 from {{ source('ga4', 'ga4_sessions_dim') }} a
 left join {{ source('ga4', 'ga4_sessions_traffic_attribution') }} tr on a.event_date = tr.event_date and a.session_id = tr.session_id and a.user_id = tr.user_id
 left join {{ source('ga4', 'ga4_screen_page_views') }} views         on a.event_date = views.event_date and a.session_id = views.session_id
-where 1 = 1
+where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-    and a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+    a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    and a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
+    a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
 and length(a.user_id) > 0
 group by 1

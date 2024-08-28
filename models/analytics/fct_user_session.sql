@@ -3,7 +3,6 @@
       materialized='incremental',
       unique_key='event_date',
       incremental_strategy='delete+insert',
-      schema='ons_analytics_stg',
       tags=["ga4","starburst"],
 	    on_schema_change='append_new_columns',
 	    pre_hook=["set role role_onsite"],
@@ -22,12 +21,12 @@ select distinct
      , sum(qty_open_sizeselector) as unique_sizeselector_opens
      , sum(qty_select_sizeselector) as unique_sizeselector_selects
 from {{ source('ga4', 'ga4_product_fact') }}
-where 1 = 1
+where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-    and event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    and event_date between date('2024-08-01') and {{var("end_dt_1")}}
+    event_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
 and qty_open_sizeselector > 0
 group by 1,2
@@ -70,12 +69,12 @@ select distinct
      , count(distinct case when with_addtowishlist >0 and addtowishlist_firsthit > list_firsthit then concat(item_list_name, is_luxury, item_id) end) as unique_list_addtowishlists
      , count(distinct case when with_transaction >0 and transaction_firsthit > list_firsthit then concat(item_list_name, is_luxury, item_id) end) as unique_list_transactions
 from {{ source('ga4_staging', 'ga4_productlist_metrics_raw') }}
-where 1 = 1
+where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-    and event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    and event_date between date('2024-08-01') and {{var("end_dt_1")}}
+    event_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
 group by 1,2,3
 )
@@ -130,12 +129,12 @@ select distinct
      , count(distinct case when regexp_like(search_results,'(?i)^0') then concat(search_results, search_term, search_source) end) as unique_searches
      , count(distinct case when not regexp_like(search_results,'(?i)^0') then concat(search_results, search_term, search_source) end) as unique_searches_no_result
 from {{ source('ga4', 'ga4_search_events') }}
-where 1 = 1
+where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-    and event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    and event_date between date('2024-08-01') and {{var("end_dt_1")}}
+    event_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
 group by 1,2
 )
@@ -216,19 +215,19 @@ left join {{ source('ga4', 'ga4_sessions_fact') }} fact on a.event_date = fact.e
 left join size_selector_data ss 	      	            on a.event_date = ss.event_date and a.session_id = ss.session_id
 left join list_data_agg list 	         	            on a.event_date = list.event_date and a.session_id = list.session_id
 left join search_data srch             		            on a.event_date = srch.event_date and a.session_id = srch.session_id
-where 1 = 1
+where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-    and a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+    a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    and a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
+    a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
 and length(a.user_id) > 0
 window w as (partition by a.session_id_adj order by a.start_timestamp)
 )
 
 
--- NORMALISE SESSIONS WITH FILTER APPLY AND PURCHASE
+-- normalise sessions with filter and purchase
 , apply_filter_purchase as (
 select session_id_adj
   	 , sum(qty_apply_filter) as sessions_qty_apply_filter
@@ -244,82 +243,82 @@ select distinct
 	   , a.session_id_adj as session_id
      , a.user_id
 	   -- A2*
-	   , count(distinct case when qty_addtocart >0 or qty_addtowishlist >0 then a.session_id_adj end) as sessions_w_addto
-	   , count(distinct case when qty_addtocart >0 then a.session_id_adj end) as sessions_w_addtocart
-	   , count(distinct case when qty_addtowishlist >0 then a.session_id_adj end) as sessions_w_addtowishlist
+	   , cast(count(distinct case when qty_addtocart >0 or qty_addtowishlist >0 then a.session_id_adj end) as double) as sessions_w_addto
+	   , cast(count(distinct case when qty_addtocart >0 then a.session_id_adj end) as double) as sessions_w_addtocart
+	   , cast(count(distinct case when qty_addtowishlist >0 then a.session_id_adj end) as double) as sessions_w_addtowishlist
 	   -- HOME
-	   , sum(qty_home) as sessions_home
-	   , count(distinct case when qty_home>0 and
-                                (cnt_campaignclick>0 or
-                                 qty_categoryicon_click>0 or
-                                 qty_luxurydesignerbanner_click>0 or
-                                 qty_designerslider_click>0 or
-                                 cnt_productclick_home>0)
-                           then a.session_id_adj
-                       end) as sessions_w_homefeedclick
+	   , cast(sum(qty_home) as double) as sessions_home
+	   , cast(count(distinct case when qty_home>0 and
+                                     (cnt_campaignclick>0 or
+                                      qty_categoryicon_click>0 or
+                                      qty_luxurydesignerbanner_click>0 or
+                                      qty_designerslider_click>0 or
+                                      cnt_productclick_home>0)
+                                then a.session_id_adj
+                           end) as double) as sessions_w_homefeedclick
 	   --  , count(distinct case when qty_home>0 and page_nav in ('home', '/home.htm', '/entrance/index.htm|/home.htm') then session_id_adj end) as sessions_w_homeonly
 	   -- VIRALITY
-	   , count(distinct case when qty_recommendation_visit >0 then a.session_id_adj end) as sessions_w_invitation_page
-	   , count(distinct case when qty_invitation_sent >0 then a.session_id_adj end) as sessions_w_invitation_sent
+	   , cast(count(distinct case when qty_recommendation_visit >0 then a.session_id_adj end) as double) as sessions_w_invitation_page
+	   , cast(count(distinct case when qty_invitation_sent >0 then a.session_id_adj end) as double) as sessions_w_invitation_sent
 	   -- CHECKOUT
-	   , count(distinct case when qty_view_shipping >0 then a.session_id_adj end) as sessions_w_view_shipping
-	   , count(distinct case when qty_click_purchase >0 then a.session_id_adj end) as sessions_w_click_purchase
-	   , count(distinct case when qty_purchase >0 then a.session_id_adj end) as sessions_w_purchase
+	   , cast(count(distinct case when qty_view_shipping >0 then a.session_id_adj end) as double) as sessions_w_view_shipping
+	   , cast(count(distinct case when qty_click_purchase >0 then a.session_id_adj end) as double) as sessions_w_click_purchase
+	   , cast(count(distinct case when qty_purchase >0 then a.session_id_adj end) as double) as sessions_w_purchase
 	   -- FILTER
-     , count(distinct case when qty_apply_filter >0 then a.session_id_adj end) as sessions_w_apply_filter
-     , sum(cnt_apply_filter) as count_apply_filters
+     , cast(count(distinct case when qty_apply_filter >0 then a.session_id_adj end) as double) as sessions_w_apply_filter
+     , cast(sum(cnt_apply_filter) as double) as count_apply_filters
        -- count distinct item_id per sessions with apply_filter
-     , sum(case when qty_apply_filter >0 then qty_distinct_itemid_viewed end) as unique_product_views_w_apply_filter
+     , cast(sum(case when qty_apply_filter >0 then qty_distinct_itemid_viewed end) as double) as unique_product_views_w_apply_filter
        -- count distinct item_id per sessions with no apply_filter
-     , sum(case when (qty_apply_filter =0 or qty_apply_filter is null) then qty_distinct_itemid_viewed end) as unique_product_views_wo_apply_filter
+     , cast(sum(case when (qty_apply_filter =0 or qty_apply_filter is null) then qty_distinct_itemid_viewed end) as double) as unique_product_views_wo_apply_filter
      	 -- session metrics with applied filter
-     , count(distinct case when qty_apply_filter >0 and qty_productclick >0 then a.session_id_adj end) as sessions_w_productclick_w_apply_filter
-     , count(distinct case when qty_apply_filter >0 and qty_addtocart >0 then a.session_id_adj end) as sessions_w_addtocart_w_apply_filter
-     , count(distinct case when qty_apply_filter >0 and cnt_addtowishlist >0 then a.session_id_adj end) as sessions_w_addtowishlist_w_apply_filter
-     , count(distinct case when sessions_qty_apply_filter >0 and sessions_qty_purchase >0 then a.session_id_adj end) as sessions_w_purchase_w_apply_filter
+     , cast(count(distinct case when qty_apply_filter >0 and qty_productclick >0 then a.session_id_adj end) as double) as sessions_w_productclick_w_apply_filter
+     , cast(count(distinct case when qty_apply_filter >0 and qty_addtocart >0 then a.session_id_adj end) as double) as sessions_w_addtocart_w_apply_filter
+     , cast(count(distinct case when qty_apply_filter >0 and cnt_addtowishlist >0 then a.session_id_adj end) as double) as sessions_w_addtowishlist_w_apply_filter
+     , cast(count(distinct case when sessions_qty_apply_filter >0 and sessions_qty_purchase >0 then a.session_id_adj end) as double) as sessions_w_purchase_w_apply_filter
 		   -- session metrics without applied filter
-     , count(distinct case when coalesce(sessions_qty_apply_filter,0) =0 and qty_productclick >0 then a.session_id_adj end) as sessions_w_productclick_wo_apply_filter
-     , count(distinct case when coalesce(sessions_qty_apply_filter,0) =0 and qty_addtocart >0 then a.session_id_adj end) as sessions_w_addtocart_wo_apply_filter
-     , count(distinct case when coalesce(sessions_qty_apply_filter,0) =0 and cnt_addtowishlist >0 then a.session_id_adj end) as sessions_w_addtowishlist_wo_apply_filter
-     , count(distinct case when coalesce(sessions_qty_apply_filter,0) =0 and sessions_qty_purchase >0 then a.session_id_adj end) as sessions_w_purchase_wo_apply_filter
+     , cast(count(distinct case when coalesce(sessions_qty_apply_filter,0) =0 and qty_productclick >0 then a.session_id_adj end) as double) as sessions_w_productclick_wo_apply_filter
+     , cast(count(distinct case when coalesce(sessions_qty_apply_filter,0) =0 and qty_addtocart >0 then a.session_id_adj end) as double) as sessions_w_addtocart_wo_apply_filter
+     , cast(count(distinct case when coalesce(sessions_qty_apply_filter,0) =0 and cnt_addtowishlist >0 then a.session_id_adj end) as double) as sessions_w_addtowishlist_wo_apply_filter
+     , cast(count(distinct case when coalesce(sessions_qty_apply_filter,0) =0 and sessions_qty_purchase >0 then a.session_id_adj end) as double) as sessions_w_purchase_wo_apply_filter
 	   --
 	   -- SIZE SELECTOR	
-	   , sum(unique_sizeselector_opens) as unique_sizeselector_opens
-	   , sum(unique_sizeselector_selects) as unique_sizeselector_selects
+	   , cast(sum(unique_sizeselector_opens) as double) as unique_sizeselector_opens
+	   , cast(sum(unique_sizeselector_selects) as double) as unique_sizeselector_selects
      -- VIEW-TO-*
         -- overall
-     , sum(unique_list_impressions) as unique_list_impressions
-     , sum(unique_list_clicks) as unique_list_clicks
-     , sum(unique_list_addtocarts) as unique_list_addtocarts
-     , sum(unique_list_addtowishlists) as unique_list_addtowishlists
-     , sum(unique_list_transactions) as unique_list_transactions
+     , cast(sum(unique_list_impressions) as double) as unique_list_impressions
+     , cast(sum(unique_list_clicks) as double) as unique_list_clicks
+     , cast(sum(unique_list_addtocarts) as double) as unique_list_addtocarts
+     , cast(sum(unique_list_addtowishlists) as double) as unique_list_addtowishlists
+     , cast(sum(unique_list_transactions) as double) as unique_list_transactions
         -- stories
-     , sum(unique_list_impressions_stories) as unique_list_impressions_stories
-     , sum(unique_list_clicks_stories) as unique_list_clicks_stories
-     , sum(unique_list_addtocarts_stories) as unique_list_addtocarts_stories
-     , sum(unique_list_addtowishlists_stories) as unique_list_addtowishlists_stories
-     , sum(unique_list_transactions_stories) as unique_list_transactions_stories
+     , cast(sum(unique_list_impressions_stories) as double) as unique_list_impressions_stories
+     , cast(sum(unique_list_clicks_stories) as double) as unique_list_clicks_stories
+     , cast(sum(unique_list_addtocarts_stories) as double) as unique_list_addtocarts_stories
+     , cast(sum(unique_list_addtowishlists_stories) as double) as unique_list_addtowishlists_stories
+     , cast(sum(unique_list_transactions_stories) as double) as unique_list_transactions_stories
         -- category
-     , sum(unique_list_impressions_category) as unique_list_impressions_category
-     , sum(unique_list_clicks_category) as unique_list_clicks_category
-     , sum(unique_list_addtocarts_category) as unique_list_addtocarts_category
-     , sum(unique_list_addtowishlists_category) as unique_list_addtowishlists_category
-     , sum(unique_list_transactions_category) as unique_list_transactions_category
+     , cast(sum(unique_list_impressions_category) as double) as unique_list_impressions_category
+     , cast(sum(unique_list_clicks_category) as double) as unique_list_clicks_category
+     , cast(sum(unique_list_addtocarts_category) as double) as unique_list_addtocarts_category
+     , cast(sum(unique_list_addtowishlists_category) as double) as unique_list_addtowishlists_category
+     , cast(sum(unique_list_transactions_category) as double) as unique_list_transactions_category
         -- designer
-     , sum(unique_list_impressions_designer) as unique_list_impressions_designer
-     , sum(unique_list_clicks_designer) as unique_list_clicks_designer
-     , sum(unique_list_addtocarts_designer) as unique_list_addtocarts_designer
-     , sum(unique_list_addtowishlists_designer) as unique_list_addtowishlists_designer
-     , sum(unique_list_transactions_designer) as unique_list_transactions_designer
+     , cast(sum(unique_list_impressions_designer) as double) as unique_list_impressions_designer
+     , cast(sum(unique_list_clicks_designer) as double) as unique_list_clicks_designer
+     , cast(sum(unique_list_addtocarts_designer) as double) as unique_list_addtocarts_designer
+     , cast(sum(unique_list_addtowishlists_designer) as double) as unique_list_addtowishlists_designer
+     , cast(sum(unique_list_transactions_designer) as double) as unique_list_transactions_designer
         -- search
-     , sum(unique_list_impressions_search) as unique_list_impressions_search
-     , sum(unique_list_clicks_search) as unique_list_clicks_search
-     , sum(unique_list_addtocarts_search) as unique_list_addtocarts_search
-     , sum(unique_list_addtowishlists_search) as unique_list_addtowishlists_search
-     , sum(unique_list_transactions_search) as unique_list_transactions_search
+     , cast(sum(unique_list_impressions_search) as double) as unique_list_impressions_search
+     , cast(sum(unique_list_clicks_search) as double) as unique_list_clicks_search
+     , cast(sum(unique_list_addtocarts_search) as double) as unique_list_addtocarts_search
+     , cast(sum(unique_list_addtowishlists_search) as double) as unique_list_addtowishlists_search
+     , cast(sum(unique_list_transactions_search) as double) as unique_list_transactions_search
      -- SEARCHES
-     , sum(unique_searches) as unique_searches
-     , sum(unique_searches_no_result) as unique_searches_no_result
+     , cast(sum(unique_searches) as double) as unique_searches
+     , cast(sum(unique_searches_no_result) as double) as unique_searches_no_result
 from base_data a
 left join apply_filter_purchase b on a.session_id_adj = b.session_id_adj
 group by 1,2,3

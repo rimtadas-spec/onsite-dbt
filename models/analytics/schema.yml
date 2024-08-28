@@ -286,7 +286,12 @@ models:
       - name: amt_pc_2_anticipated_attributed_u_shape
         description: ""
         data_type: double
-  - name: fct_transaction_revenue_attribution
+  - name: fct_traffic_attribution
+    config: 
+      contract:
+        enforced: true
+    access: public
+    description: "A model that summarises the attributed traffic sources prior to each webshop order"
     columns:
       - name: order_code
         description: ""
@@ -448,7 +453,7 @@ models:
         data_type: bigint
       - name: order_rows
         description: ""
-        data_type: double
+        data_type: bigint
       - name: order_row_rk
         description: ""
         data_type: bigint
@@ -485,7 +490,7 @@ models:
       - name: event_traffic_crm_journey_attributed
         description: ""
         data_type: varchar
-      - name: event_traffic_crm_journey_grouped_attributed
+      - name: event_traffic_crm_journey_attributed_grouped
         description: ""
         data_type: varchar
       - name: channel_grouping_attributed_w_excl
@@ -497,10 +502,15 @@ models:
       - name: event_traffic_crm_journey_attributed_w_excl
         description: ""
         data_type: varchar
-      - name: event_traffic_crm_journey_grouped_attributed_w_excl
+      - name: event_traffic_crm_journey_attributed_w_excl_grouped
         description: ""
         data_type: varchar
   - name: fct_user_session
+    config: 
+      contract:
+        enforced: true
+    access: public
+    description: "A fact table on daily user-session level"
     columns:
       - name: event_date
         description: ""
@@ -508,9 +518,13 @@ models:
       - name: session_id
         description: ""
         data_type: varchar
+        data_tests:
+          - not_null
       - name: user_id
         description: ""
         data_type: varchar
+        data_tests:
+          - not_null
       - name: sessions_w_addto
         description: ""
         data_type: double
@@ -665,13 +679,22 @@ models:
         description: ""
         data_type: double
   - name: dim_user_session
-    column:
+    config: 
+      contract:
+        enforced: true
+    access: public
+    description: "A user-session level dimension table with a normalised session_id dimension for sessions that are split up between app and web views"
+    columns:
       - name: session_id
         description: ""
         data_type: varchar
+        data_tests:
+          - not_null
       - name: user_id
         description: ""
         data_type: varchar
+        data_tests:
+          - not_null
       - name: event_date
         description: ""
         data_type: date

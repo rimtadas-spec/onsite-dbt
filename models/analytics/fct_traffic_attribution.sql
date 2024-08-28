@@ -26,12 +26,12 @@ from {{ source('ga4', 'ga4_transactions') }} a
 left join 
      {{ source('ga4', 'ga4_sessions_dim') }} b 
 on a.event_date = b.event_date and a.user_pseudo_id = b.user_pseudo_id
-where 1 = 1
+where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-    and a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+    a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
-    and a.event_date between date('2024-02-12') and {{var("end_dt_1")}} -- only take data from 12.02.2024
+    a.event_date between date('2024-02-12') and {{var("end_dt_1")}} -- only take data from 12.02.2024
 {% endif %}
 group by a.transaction_id
 )
@@ -62,8 +62,7 @@ select user_id
      , cnt_addtowishlist
      , cnt_productclick
 from {{ source('ga4_staging', 'ga4_attribution_events_final') }}
-where 1 = 1
-and user_id is not null
+where user_id is not null
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
 	and event_date between {{var("start_dt_attr_14")}} and {{var("end_dt_1")}}
@@ -109,12 +108,12 @@ on o.order_code = ga.transaction_id
 left join 
      {{ source('dat_core', 'dim_customer') }} cust 
 on o.customer_id = cust.customer_id
-where 1 = 1
+where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-	and o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+	o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
-    and o.order_date between date('2024-02-12') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 02.12.2024
+    o.order_date between date('2024-02-12') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 02.12.2024
 {% endif %}
 and o.is_webshop
 and not o.is_cancelled
@@ -150,9 +149,9 @@ from (
       	   , event_traffic_campaign_attributed_w_excl
       	   , event_traffic_medium_attributed_w_excl
       	   , days_since_previous_nondirect_or_excl
-      	   , cnt_addtocart
-      	   , cnt_addtowishlist
-      	   , cnt_productclick
+      	   , cnt_addtocart as cnt_addtocart
+      	   , cnt_addtowishlist as cnt_addtowishlist
+      	   , cnt_productclick as cnt_productclick
       	   , coalesce(cnt_addtocart,0) + coalesce(cnt_addtowishlist,0) as cnt_addto_events
       from base o
       left join attributions a on o.ga_customer_id = a.user_id and a.event_timestamp between date_add('day', -15, o.order_timestamp_utc) and o.order_timestamp_utc
@@ -160,8 +159,50 @@ from (
 )
 
 
--- Final base with some additional dimension calculations
-select *
+-- Final base 1) add some additional dimension calculations; 2) format all columns to schema
+select order_code
+	 , customer_id
+	 , ga_customer_id
+	 , customer_country_code
+	 , order_date
+	 , order_timestamp
+	 , order_timestamp_utc
+	 , amt_pc_2
+	 , amt_nmv
+	 , amt_nmv_before_return
+	 , cast(qty_items_ordered as double) as qty_items_ordered
+	 , amt_anticipated_nmv
+	 , amt_pc_2_anticipated
+	 , ga_order_timestamp
+	 , ga_order_session_id
+	 , transaction_applicationenvironment
+	 , transcation_device_category
+	 , session_id
+	 , event_date
+	 , event_timestamp
+	 , event_name
+	 , application_environment
+	 , event_traffic_source
+	 , event_traffic_campaign
+	 , event_traffic_medium
+	 , is_direct
+	 , event_traffic_source_attributed
+	 , event_traffic_campaign_attributed
+	 , event_traffic_medium_attributed
+	 , try(cast(days_since_previous_nondirect as bigint)) as days_since_previous_nondirect
+	 , event_traffic_source_attributed_w_excl
+	 , event_traffic_campaign_attributed_w_excl
+	 , event_traffic_medium_attributed_w_excl
+	 , try(cast(days_since_previous_nondirect_or_excl as bigint)) as days_since_previous_nondirect_or_excl
+	 , cast(cnt_addtocart as double) as cnt_addtocart
+	 , cast(cnt_addtowishlist as double) as cnt_addtowishlist
+	 , cast(cnt_productclick as double) as cnt_productclick
+	 , cast(cnt_addto_events as double) as cnt_addto_events
+	 , cast(session_value_v2 as bigint) as session_value_v2
+	 , cast(days_before_transaction as bigint) as days_before_transaction
+	 , attribution_window_7d
+	 , attribution_window_14d
+	 --
 	 -- Count the total number of touches within the 7d and 14 d periods
 	 , sum(case when attribution_window_7d then 1 end) over (partition by order_code) as touches_7d
 	 , sum(case when attribution_window_14d then 1 end) over (partition by order_code) as touches_14d
@@ -175,12 +216,12 @@ select *
 	 , case when attribution_window_14d then row_number() over (partition by order_code, attribution_window_14d order by event_timestamp desc) end as touch_14d_rk_asc
 	 --
 	 -- Count the total number of A2* Events within the 7d and 14 d periods
-	 , sum(case when attribution_window_7d then cnt_addto_events end) over (partition by order_code) as addto_events_7d
-	 , sum(case when attribution_window_14d then cnt_addto_events end) over (partition by order_code) as addto_events_14d
+	 , cast(sum(case when attribution_window_7d then cnt_addto_events end) over (partition by order_code) as double) as addto_events_7d
+	 , cast(sum(case when attribution_window_14d then cnt_addto_events end) over (partition by order_code) as double) as addto_events_14d
 	 --
 	 -- sesssion value sum within 7d and 14d
-	 , sum(case when attribution_window_7d then session_value_v2 end) over (partition by order_code) as sessionvalue_v2_7d
-	 , sum(case when attribution_window_14d then session_value_v2 end) over (partition by order_code) as sessionvalue_v2_14d
+	 , cast(sum(case when attribution_window_7d then session_value_v2 end) over (partition by order_code) as bigint) as sessionvalue_v2_7d
+	 , cast(sum(case when attribution_window_14d then session_value_v2 end) over (partition by order_code) as bigint) as sessionvalue_v2_14d
 	 --
 	 -- count total nbr of rows per order code
 	 , count(*) over (partition by order_code) as order_rows

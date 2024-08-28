@@ -23,13 +23,18 @@ select distinct
 from {{ source('ga4', 'ga4_transactions') }} a
 left join 
      {{ source('ga4', 'ga4_sessions_dim') }} b
-on a.event_date = b.event_date and a.user_pseudo_id = b.user_pseudo_id 
+on a.event_date = b.event_date and a.user_pseudo_id = b.user_pseudo_id
+-- if incremental, don't run the full ga4_sessions_dim table
 {% if is_incremental() %}
 	and b.event_date >= {{var("start_dt_43")}}
 {% endif %}
-where a.event_date between date('2024-03-01') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 01.03.2024
+--
+where
+-- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-    and a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+    a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+{% else %}
+    a.event_date between date('2024-03-01') and {{var("end_dt_1")}}
 {% endif %}
 group by a.transaction_id
 )
@@ -60,10 +65,12 @@ select user_id
 	 , homefeed_cql_firstevent_click
 	 , homefeed_cql_click
 from {{ source('ga4_staging', 'ga4_productattribution_events') }}
-where 1 = 1 
-and user_id is not null
+where user_id is not null
+-- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-	and event_date between {{var("start_dt_attr")}} and {{var("end_dt_1")}}
+    and event_date between {{var("start_dt_attr")}} and {{var("end_dt_1")}}
+{% else %}
+    and event_date between date('2024-02-02') and {{var("end_dt_1")}}
 {% endif %}
 )
 
@@ -108,9 +115,12 @@ on o.order_code = ga.transaction_id
 left join 
      {{ source('dat_core', 'dim_customer') }} cust
 on o.customer_id = cust.customer_id
-where o.order_date between date('2024-03-01') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 01.03.2024
+where 
+-- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-	and o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+	o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+{% else %}
+	o.order_date between date('2024-03-01') and {{var("end_dt_1")}} 
 {% endif %}
 and o.is_webshop
 and not o.is_cancelled
@@ -151,8 +161,7 @@ left join order_tracked b on a.order_date = b.order_date and a.order_code = b.or
 , attribution_events_filtered as (
 select *
 from attribution_events
-where 1 = 1
-and user_id in (select distinct ga_customer_id from base_w_tracking)
+where user_id in (select distinct ga_customer_id from base_w_tracking)
 )
 
 
