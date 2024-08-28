@@ -3,10 +3,11 @@
       materialized='incremental',
       unique_key='event_date',
       incremental_strategy='delete+insert',
+      schema='ons_analytics_stg',
       tags=["ga4","starburst"],
-	  on_schema_change='append_new_columns',
-	  pre_hook=["set role role_onsite"],
-	  full_refresh=false
+	    on_schema_change='append_new_columns',
+	    pre_hook=["set role role_onsite"],
+	    full_refresh=false
     )
 }}
 
@@ -40,29 +41,29 @@ select distinct
        event_date
      , session_id
      , case when item_list_name is null or trim(lower(item_list_name)) in ('','(not set)') then 'undefined'
-			-- known PLPs
-			when lower(split_part(item_list_name,'/',2)) = 'campaigns' then 'stories list'
-	 		when lower(split_part(item_list_name,'/',2)) = 'designers' then 'designer list'
-	 		when lower(split_part(item_list_name,'/',2)) in ('search results','no search results') then 'search list'
-	       	-- category PLPs
-	       	when lower(coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1))) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') then 'category list'
-	       	-- you might also like (with similar products)
-			when regexp_like(item_list_name,'(?i)you might also like|similar') then 'you might also like'
-			-- your recently viewed items
-	       	when regexp_like(item_list_name,'(?i)your recently viewed items|last viewed products|lvp') then 'your recently viewed items'
-	       	-- matching products
-	       	when lower(item_list_name) = 'matching products' then lower(item_list_name)
-	       	-- favourite desinger
-	       	when regexp_like(item_list_name,'(?i)favourite designer') then 'favourite designer'
-	       	-- standard desinger
-	       	when regexp_like(item_list_name,'(?i)standard designer') then 'standard designer'
-	       	-- wishlist
-	       	when regexp_like(item_list_name,'(?i)wishlist') then 'wishlist'
-	       	-- top seller & topseller
-	       	when regexp_like(item_list_name,'(?i)top seller|topseller') then 'topseller'
-	       	-- other - lists such as 'magazine' or 'product ad'
-	       	else 'other'
-	   end as item_list_grp
+			      -- known PLPs
+			      when lower(split_part(item_list_name,'/',2)) = 'campaigns' then 'stories list'
+	 		      when lower(split_part(item_list_name,'/',2)) = 'designers' then 'designer list'
+	 		      when lower(split_part(item_list_name,'/',2)) in ('search results','no search results') then 'search list'
+	       	  -- category PLPs
+	       	  when lower(coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1))) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') then 'category list'
+	       	  -- you might also like (with similar products)
+			      when regexp_like(item_list_name,'(?i)you might also like|similar') then 'you might also like'
+			      -- your recently viewed items
+	          when regexp_like(item_list_name,'(?i)your recently viewed items|last viewed products|lvp') then 'your recently viewed items'
+	          -- matching products
+	          when lower(item_list_name) = 'matching products' then lower(item_list_name)
+	          -- favourite desinger
+	          when regexp_like(item_list_name,'(?i)favourite designer') then 'favourite designer'
+	          -- standard desinger
+	          when regexp_like(item_list_name,'(?i)standard designer') then 'standard designer'
+	          -- wishlist
+	          when regexp_like(item_list_name,'(?i)wishlist') then 'wishlist'
+	          -- top seller & topseller
+	          when regexp_like(item_list_name,'(?i)top seller|topseller') then 'topseller'
+	          -- other - lists such as 'magazine' or 'product ad'
+	          else 'other'
+	     end as item_list_grp
      , count(distinct concat(item_list_name, is_luxury, item_id)) as unique_list_impressions
      , count(distinct case when select_item_firsthit > list_firsthit then concat(item_list_name, is_luxury, item_id) end) as unique_list_clicks
      , count(distinct case when with_addtocart >0 and addtocart_firsthit > list_firsthit then concat(item_list_name, is_luxury, item_id) end) as unique_list_addtocarts
@@ -124,8 +125,8 @@ group by 1,2
 -- SEARCH DATA - GA4
 , search_data as (
 select distinct
-	   event_date
-	 , session_id
+	     event_date
+	   , session_id
      , count(distinct case when regexp_like(search_results,'(?i)^0') then concat(search_results, search_term, search_source) end) as unique_searches
      , count(distinct case when not regexp_like(search_results,'(?i)^0') then concat(search_results, search_term, search_source) end) as unique_searches_no_result
 from {{ source('ga4', 'ga4_search_events') }}
@@ -144,30 +145,30 @@ group by 1,2
 -- MAIN BASE DATA TABLE
 , base_data as (
 select distinct
-	   a.session_id
-	 , a.session_id_adj
-	 , max(a.user_id) over w as user_id
-	 , min(a.event_date) over w as event_date
- 	 -- A2*
- 	 , fact.qty_addtocart
- 	 , fact.qty_addtowishlist
- 	 , fact.cnt_addtowishlist
- 	 -- HOME
- 	 , fact.qty_home
- 	 , fact.cnt_campaignclick
- 	 , fact.qty_categoryicon_click
- 	 , fact.qty_luxurydesignerbanner_click
- 	 , fact.qty_designerslider_click
- 	 , fact.cnt_productclick_home
- 	 -- VIRALITY
- 	 , fact.qty_recommendation_visit
- 	 , fact.qty_invitation_sent
- 	 -- CHECKOUT
- 	 , fact.qty_view_shipping
- 	 , fact.qty_click_purchase
- 	 , fact.qty_purchase
- 	 -- FILTER
- 	 , fact.qty_apply_filter
+	     a.session_id
+	   , a.session_id_adj
+	   , max(a.user_id) over w as user_id
+	   , min(a.event_date) over w as event_date
+ 	   -- A2*
+ 	   , fact.qty_addtocart
+ 	   , fact.qty_addtowishlist
+ 	   , fact.cnt_addtowishlist
+ 	   -- HOME
+ 	   , fact.qty_home
+ 	   , fact.cnt_campaignclick
+ 	   , fact.qty_categoryicon_click
+ 	   , fact.qty_luxurydesignerbanner_click
+ 	   , fact.qty_designerslider_click
+ 	   , fact.cnt_productclick_home
+ 	   -- VIRALITY
+ 	   , fact.qty_recommendation_visit
+ 	   , fact.qty_invitation_sent
+ 	   -- CHECKOUT
+ 	   , fact.qty_view_shipping
+ 	   , fact.qty_click_purchase
+ 	   , fact.qty_purchase
+ 	   -- FILTER
+ 	   , fact.qty_apply_filter
      , fact.cnt_apply_filter
      , fact.qty_distinct_productclicks_w_active_filter
      , fact.qty_distinct_productclicks_wo_active_filter
@@ -176,7 +177,7 @@ select distinct
      -- SIZE SELECTOR
      , ss.unique_sizeselector_opens
      , ss.unique_sizeselector_selects
-	 -- VIEW-TO-*
+	   -- VIEW-TO-*
        -- overall
      , list.unique_list_impressions
      , list.unique_list_clicks
@@ -231,7 +232,7 @@ window w as (partition by a.session_id_adj order by a.start_timestamp)
 , apply_filter_purchase as (
 select session_id_adj
   	 , sum(qty_apply_filter) as sessions_qty_apply_filter
- 	 , sum(qty_purchase) as sessions_qty_purchase
+ 	   , sum(qty_purchase) as sessions_qty_purchase
 from base_data
 group by 1
 )
@@ -239,54 +240,52 @@ group by 1
 
 -- FINAL TABLE
 select distinct
-	   a.event_date
-	 , a.session_id_adj as session_id
+	     a.event_date
+	   , a.session_id_adj as session_id
      , a.user_id
-	 -- A2*
-	 , count(distinct case when qty_addtocart >0 or qty_addtowishlist >0 then a.session_id_adj end) as sessions_w_addto
-	 , count(distinct case when qty_addtocart >0 then a.session_id_adj end) as sessions_w_addtocart
-	 , count(distinct case when qty_addtowishlist >0 then a.session_id_adj end) as sessions_w_addtowishlist
-	 -- HOME
-	 , sum(qty_home) as sessions_home
-	 , count(distinct case when qty_home>0 and
-                               (cnt_campaignclick>0 or
-                                qty_categoryicon_click>0 or
-                                qty_luxurydesignerbanner_click>0 or
-                                qty_designerslider_click>0 or
-                                cnt_productclick_home>0)
-                          then a.session_id_adj
-                     end) as sessions_w_homefeedclick
-	 --  , count(distinct case when qty_home>0 and page_nav in ('home', '/home.htm', '/entrance/index.htm|/home.htm') then session_id_adj end) as sessions_w_homeonly
-	 -- VIRALITY
-	 , count(distinct case when qty_recommendation_visit >0 then a.session_id_adj end) as sessions_w_invitation_page
-	 , count(distinct case when qty_invitation_sent >0 then a.session_id_adj end) as sessions_w_invitation_sent
-	 -- CHECKOUT
-	 , count(distinct case when qty_view_shipping >0 then a.session_id_adj end) as sessions_w_view_shipping
-	 , count(distinct case when qty_click_purchase >0 then a.session_id_adj end) as sessions_w_click_purchase
-	 , count(distinct case when qty_purchase >0 then a.session_id_adj end) as sessions_w_purchase
-	 -- FILTER
-	 --
-	 --Filter
+	   -- A2*
+	   , count(distinct case when qty_addtocart >0 or qty_addtowishlist >0 then a.session_id_adj end) as sessions_w_addto
+	   , count(distinct case when qty_addtocart >0 then a.session_id_adj end) as sessions_w_addtocart
+	   , count(distinct case when qty_addtowishlist >0 then a.session_id_adj end) as sessions_w_addtowishlist
+	   -- HOME
+	   , sum(qty_home) as sessions_home
+	   , count(distinct case when qty_home>0 and
+                                (cnt_campaignclick>0 or
+                                 qty_categoryicon_click>0 or
+                                 qty_luxurydesignerbanner_click>0 or
+                                 qty_designerslider_click>0 or
+                                 cnt_productclick_home>0)
+                           then a.session_id_adj
+                       end) as sessions_w_homefeedclick
+	   --  , count(distinct case when qty_home>0 and page_nav in ('home', '/home.htm', '/entrance/index.htm|/home.htm') then session_id_adj end) as sessions_w_homeonly
+	   -- VIRALITY
+	   , count(distinct case when qty_recommendation_visit >0 then a.session_id_adj end) as sessions_w_invitation_page
+	   , count(distinct case when qty_invitation_sent >0 then a.session_id_adj end) as sessions_w_invitation_sent
+	   -- CHECKOUT
+	   , count(distinct case when qty_view_shipping >0 then a.session_id_adj end) as sessions_w_view_shipping
+	   , count(distinct case when qty_click_purchase >0 then a.session_id_adj end) as sessions_w_click_purchase
+	   , count(distinct case when qty_purchase >0 then a.session_id_adj end) as sessions_w_purchase
+	   -- FILTER
      , count(distinct case when qty_apply_filter >0 then a.session_id_adj end) as sessions_w_apply_filter
      , sum(cnt_apply_filter) as count_apply_filters
-     	-- count distinct item_id per sessions with apply_filter
+       -- count distinct item_id per sessions with apply_filter
      , sum(case when qty_apply_filter >0 then qty_distinct_itemid_viewed end) as unique_product_views_w_apply_filter
-     	-- count distinct item_id per sessions with no apply_filter
+       -- count distinct item_id per sessions with no apply_filter
      , sum(case when (qty_apply_filter =0 or qty_apply_filter is null) then qty_distinct_itemid_viewed end) as unique_product_views_wo_apply_filter
-     	-- session metrics with applied filter
+     	 -- session metrics with applied filter
      , count(distinct case when qty_apply_filter >0 and qty_productclick >0 then a.session_id_adj end) as sessions_w_productclick_w_apply_filter
      , count(distinct case when qty_apply_filter >0 and qty_addtocart >0 then a.session_id_adj end) as sessions_w_addtocart_w_apply_filter
      , count(distinct case when qty_apply_filter >0 and cnt_addtowishlist >0 then a.session_id_adj end) as sessions_w_addtowishlist_w_apply_filter
      , count(distinct case when sessions_qty_apply_filter >0 and sessions_qty_purchase >0 then a.session_id_adj end) as sessions_w_purchase_w_apply_filter
-		-- session metrics without applied filter
+		   -- session metrics without applied filter
      , count(distinct case when coalesce(sessions_qty_apply_filter,0) =0 and qty_productclick >0 then a.session_id_adj end) as sessions_w_productclick_wo_apply_filter
      , count(distinct case when coalesce(sessions_qty_apply_filter,0) =0 and qty_addtocart >0 then a.session_id_adj end) as sessions_w_addtocart_wo_apply_filter
      , count(distinct case when coalesce(sessions_qty_apply_filter,0) =0 and cnt_addtowishlist >0 then a.session_id_adj end) as sessions_w_addtowishlist_wo_apply_filter
      , count(distinct case when coalesce(sessions_qty_apply_filter,0) =0 and sessions_qty_purchase >0 then a.session_id_adj end) as sessions_w_purchase_wo_apply_filter
-	 --
-	 -- SIZE SELECTOR	
-	 , sum(unique_sizeselector_opens) as unique_sizeselector_opens
-	 , sum(unique_sizeselector_selects) as unique_sizeselector_selects
+	   --
+	   -- SIZE SELECTOR	
+	   , sum(unique_sizeselector_opens) as unique_sizeselector_opens
+	   , sum(unique_sizeselector_selects) as unique_sizeselector_selects
      -- VIEW-TO-*
         -- overall
      , sum(unique_list_impressions) as unique_list_impressions
