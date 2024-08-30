@@ -31,13 +31,14 @@ and is_webshop = true
 
 
 select distinct
-	   cast(d.event_date as timestamp) as timestamp
-	 , d.user_id
---	 , d.session_id
-	--  , concat(d.user_id, '__', d.session_id) as user_id
-	 , case when regexp_like(d.application_environment,'app_i') then 'app_ios' else d.application_environment end as application_environment
-	 -- plp overall
-	 , cast(sum(f.unique_list_impressions) as double) as unique_list_impressions
+	   --cast(d.event_date as timestamp) as timestamp
+       d.event_date
+	, d.user_id
+--	, d.session_id
+	-- , concat(d.user_id, '__', d.session_id) as user_id
+	, case when regexp_like(d.application_environment,'app_i') then 'app_ios' else d.application_environment end as application_environment
+	-- plp overall
+	, cast(sum(f.unique_list_impressions) as double) as unique_list_impressions
      , cast(sum(f.unique_list_clicks) as double) as unique_list_clicks
      , cast(sum(f.unique_list_addtocarts) as double) as unique_list_addtocarts
      , cast(sum(f.unique_list_addtowishlists) as double) as unique_list_addtowishlists
