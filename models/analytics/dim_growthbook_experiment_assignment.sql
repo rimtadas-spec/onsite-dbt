@@ -14,9 +14,9 @@
 
 select distinct
 	   a.event_date
-	--  , a.user_id
+	 , a.user_id
 	--  , a.session_id
-	 , concat(a.user_id, '__',a.session_id) as user_id
+	--  , concat(a.user_id, '__',a.session_id) as user_id
 	 , b.experiment_id
 	 , cast(b.variation_id as varchar) as variation_id
 from {{ source('ons_analytics_mrt', 'dim_user_session') }} a
