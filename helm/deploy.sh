@@ -4,5 +4,5 @@ az acr login --name bestsecretdockerregistry
 
 helm upgrade dbt-osa-daily oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
     --install \
-    --namespace prc-optimize-prod \
+    --namespace osa-prod \
     --values helm/values.cron.yaml
