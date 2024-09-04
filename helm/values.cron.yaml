@@ -149,38 +149,33 @@ cronJob:
       name: "p-euw-osa-etl-kv"
       secrets:
         - name: "starburst-password"
-  #  identity:
-  #    clientID: "a499b48d-eb3d-40c9-9bf8-bf3d67e8ae72"
-  #  keyVault:
-  #    name: "d-euw-csp-helm-test-kv"
-  #    secrets:
-  #      - name: "testsecret"
-  #        version: "3ce06d883d9b45eeb6e4e258376f937e"
-
+  
   # Azure Workload Identity. If enabled it will be used to operate with Azure Services (like Keyvault) depending on your Service Principal permissions. You have to indicate the Service Account created by the custom namespaces pipeline that matches the proper service principal to use in your workload.
-  # azwiServiceAccount: "changeme"
+  azwiServiceAccount: "sa-4b94-osa-prod"
 
   # command -- Command used as entrypoint of the container
   # See [container command and args](https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/)
-  command:
-    - "dbt"
+  command: ["/bin/sh", "-c"]
 
   # To define arguments for the command, include the args field in the configuration file. 
   # The command and arguments that you define cannot be changed after the Pod is created
+
+  # args -- Arguments for the command
   args:
-    - "run"
-    - "--select=tag:ga4,+tag:starburst"
-    - "--target prod"
+    - dbt test --select=tag:ga4,+tag:starburst --target prod
 
   # extraEnvsFrom -- Set environment variables backed by a Config Map or Secret.
   # More info here [Reference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#envfromsource-v1-core)
-  extraEnvsFrom:
-    - secretRef:
-        name: p-euw-osa-etl-kv
+  extraEnvsFrom: []
 
   # extraEnvs -- Set environment variables in your container.
   # More info here [Reference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#envvar-v1-core)
-  extraEnvs: []
+  extraEnvs:
+    - name: DBT_ENV_STARBURST_OSA_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: dbt-osa-daily-best-secret-cron-secret 
+          key: starburst-password
 
   securityContext: {}
 

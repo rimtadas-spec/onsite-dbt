@@ -19449,3 +19449,982 @@ group by 1
 [0m15:32:46.302853 [debug] [MainThread]: Command `dbt run` succeeded at 15:32:46.302802 after 55.01 seconds
 [0m15:32:46.303117 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x1046b4740>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x104e030e0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x1046f97f0>]}
 [0m15:32:46.303287 [debug] [MainThread]: Flushing usage events
+[0m14:07:31.629145 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10489fb30>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x1055f99d0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x1055f9730>]}
+
+
+============================== 14:07:31.642998 | 37effee6-1e5d-4945-a540-4421a2223c61 ==============================
+[0m14:07:31.642998 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:07:31.643314 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/rimtadas/.dbt', 'debug': 'False', 'version_check': 'True', 'log_path': '/Users/rimtadas/Desktop/Git/onsite-dbt/logs', 'fail_fast': 'False', 'warn_error': 'None', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'invocation_command': 'dbt docs generate', 'introspect': 'True', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'True'}
+[0m14:07:31.990862 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'project_id', 'label': '37effee6-1e5d-4945-a540-4421a2223c61', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x1055b7980>]}
+[0m14:07:32.011486 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'adapter_info', 'label': '37effee6-1e5d-4945-a540-4421a2223c61', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x105193500>]}
+[0m14:07:32.011993 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:07:32.083139 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:07:32.396224 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:07:32.396895 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:07:32.402271 [warn ] [MainThread]: [[33mWARNING[0m]: Configuration paths exist in your dbt_project.yml file which do not apply to any resources.
+There are 1 unused configuration paths:
+- models.onsite_dbt.example
+[0m14:07:32.424461 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'load_project', 'label': '37effee6-1e5d-4945-a540-4421a2223c61', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10593db50>]}
+[0m14:07:32.464612 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'resource_counts', 'label': '37effee6-1e5d-4945-a540-4421a2223c61', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x1059cc5c0>]}
+[0m14:07:32.464979 [info ] [MainThread]: Found 7 models, 10 data tests, 18 sources, 439 macros
+[0m14:07:32.465159 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'runnable_timing', 'label': '37effee6-1e5d-4945-a540-4421a2223c61', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x105819fd0>]}
+[0m14:07:32.466663 [info ] [MainThread]: 
+[0m14:07:32.467001 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:07:32.469204 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m14:07:33.181142 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:07:33.181684 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:07:33.181865 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:07:38.106383 [debug] [ThreadPool]: SQL status: SUCCESS in 4.920 seconds
+[0m14:07:38.120992 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:07:38.121707 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:07:38.131520 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'runnable_timing', 'label': '37effee6-1e5d-4945-a540-4421a2223c61', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x105819fd0>]}
+[0m14:07:38.132463 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m14:07:38.132715 [info ] [MainThread]: 
+[0m14:07:38.142288 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_growthbook_experiment_assignment
+[0m14:07:38.142615 [debug] [Thread-2 (]: Began running node model.onsite_dbt.dim_user_session
+[0m14:07:38.142784 [debug] [Thread-3 (]: Began running node model.onsite_dbt.fct_growthbook_metrics
+[0m14:07:38.142941 [debug] [Thread-4 (]: Began running node model.onsite_dbt.fct_traffic_attribution
+[0m14:07:38.143213 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_mrt, now model.onsite_dbt.dim_growthbook_experiment_assignment)
+[0m14:07:38.143419 [debug] [Thread-2 (]: Acquiring new trino connection 'model.onsite_dbt.dim_user_session'
+[0m14:07:38.143606 [debug] [Thread-3 (]: Acquiring new trino connection 'model.onsite_dbt.fct_growthbook_metrics'
+[0m14:07:38.143790 [debug] [Thread-4 (]: Acquiring new trino connection 'model.onsite_dbt.fct_traffic_attribution'
+[0m14:07:38.143941 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_growthbook_experiment_assignment
+[0m14:07:38.144069 [debug] [Thread-2 (]: Began compiling node model.onsite_dbt.dim_user_session
+[0m14:07:38.144205 [debug] [Thread-3 (]: Began compiling node model.onsite_dbt.fct_growthbook_metrics
+[0m14:07:38.144335 [debug] [Thread-4 (]: Began compiling node model.onsite_dbt.fct_traffic_attribution
+[0m14:07:38.158822 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_growthbook_experiment_assignment"
+[0m14:07:38.162567 [debug] [Thread-2 (]: Writing injected SQL for node "model.onsite_dbt.dim_user_session"
+[0m14:07:38.173293 [debug] [Thread-3 (]: Writing injected SQL for node "model.onsite_dbt.fct_growthbook_metrics"
+[0m14:07:38.180091 [debug] [Thread-4 (]: Writing injected SQL for node "model.onsite_dbt.fct_traffic_attribution"
+[0m14:07:38.181544 [debug] [Thread-4 (]: Began executing node model.onsite_dbt.fct_traffic_attribution
+[0m14:07:38.181964 [debug] [Thread-4 (]: Finished running node model.onsite_dbt.fct_traffic_attribution
+[0m14:07:38.182155 [debug] [Thread-4 (]: Began running node model.onsite_dbt.fct_user_session
+[0m14:07:38.182402 [debug] [Thread-4 (]: Re-using an available connection from the pool (formerly model.onsite_dbt.fct_traffic_attribution, now model.onsite_dbt.fct_user_session)
+[0m14:07:38.182601 [debug] [Thread-4 (]: Began compiling node model.onsite_dbt.fct_user_session
+[0m14:07:38.189603 [debug] [Thread-4 (]: Writing injected SQL for node "model.onsite_dbt.fct_user_session"
+[0m14:07:38.192285 [debug] [Thread-2 (]: Began executing node model.onsite_dbt.dim_user_session
+[0m14:07:38.192471 [debug] [Thread-3 (]: Began executing node model.onsite_dbt.fct_growthbook_metrics
+[0m14:07:38.192626 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_growthbook_experiment_assignment
+[0m14:07:38.192989 [debug] [Thread-2 (]: Finished running node model.onsite_dbt.dim_user_session
+[0m14:07:38.193256 [debug] [Thread-3 (]: Finished running node model.onsite_dbt.fct_growthbook_metrics
+[0m14:07:38.193556 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_growthbook_experiment_assignment
+[0m14:07:38.193765 [debug] [Thread-2 (]: Began running node model.onsite_dbt.ga4_product_revenue_attribution
+[0m14:07:38.194025 [debug] [Thread-3 (]: Began running node model.onsite_dbt.test_date_variables
+[0m14:07:38.194218 [debug] [Thread-1 (]: Began running node test.onsite_dbt.not_null_fct_traffic_attribution_order_code.5af3180113
+[0m14:07:38.194401 [debug] [Thread-2 (]: Re-using an available connection from the pool (formerly model.onsite_dbt.dim_user_session, now model.onsite_dbt.ga4_product_revenue_attribution)
+[0m14:07:38.194569 [debug] [Thread-3 (]: Re-using an available connection from the pool (formerly model.onsite_dbt.fct_growthbook_metrics, now model.onsite_dbt.test_date_variables)
+[0m14:07:38.194721 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly model.onsite_dbt.dim_growthbook_experiment_assignment, now test.onsite_dbt.not_null_fct_traffic_attribution_order_code.5af3180113)
+[0m14:07:38.194889 [debug] [Thread-2 (]: Began compiling node model.onsite_dbt.ga4_product_revenue_attribution
+[0m14:07:38.195046 [debug] [Thread-3 (]: Began compiling node model.onsite_dbt.test_date_variables
+[0m14:07:38.195187 [debug] [Thread-1 (]: Began compiling node test.onsite_dbt.not_null_fct_traffic_attribution_order_code.5af3180113
+[0m14:07:38.202808 [debug] [Thread-2 (]: Writing injected SQL for node "model.onsite_dbt.ga4_product_revenue_attribution"
+[0m14:07:38.205680 [debug] [Thread-3 (]: Writing injected SQL for node "model.onsite_dbt.test_date_variables"
+[0m14:07:38.210653 [debug] [Thread-1 (]: Writing injected SQL for node "test.onsite_dbt.not_null_fct_traffic_attribution_order_code.5af3180113"
+[0m14:07:38.210822 [debug] [Thread-4 (]: Began executing node model.onsite_dbt.fct_user_session
+[0m14:07:38.211278 [debug] [Thread-4 (]: Finished running node model.onsite_dbt.fct_user_session
+[0m14:07:38.211495 [debug] [Thread-4 (]: Began running node test.onsite_dbt.not_null_dim_user_session_session_id.58b7f37d70
+[0m14:07:38.211677 [debug] [Thread-3 (]: Began executing node model.onsite_dbt.test_date_variables
+[0m14:07:38.211855 [debug] [Thread-1 (]: Began executing node test.onsite_dbt.not_null_fct_traffic_attribution_order_code.5af3180113
+[0m14:07:38.212016 [debug] [Thread-4 (]: Re-using an available connection from the pool (formerly model.onsite_dbt.fct_user_session, now test.onsite_dbt.not_null_dim_user_session_session_id.58b7f37d70)
+[0m14:07:38.212290 [debug] [Thread-3 (]: Finished running node model.onsite_dbt.test_date_variables
+[0m14:07:38.212521 [debug] [Thread-1 (]: Finished running node test.onsite_dbt.not_null_fct_traffic_attribution_order_code.5af3180113
+[0m14:07:38.212661 [debug] [Thread-4 (]: Began compiling node test.onsite_dbt.not_null_dim_user_session_session_id.58b7f37d70
+[0m14:07:38.212822 [debug] [Thread-3 (]: Began running node test.onsite_dbt.not_null_dim_user_session_user_id.5206313938
+[0m14:07:38.212981 [debug] [Thread-1 (]: Began running node test.onsite_dbt.not_null_fct_user_session_session_id.93edcff788
+[0m14:07:38.214350 [debug] [Thread-4 (]: Writing injected SQL for node "test.onsite_dbt.not_null_dim_user_session_session_id.58b7f37d70"
+[0m14:07:38.214514 [debug] [Thread-3 (]: Re-using an available connection from the pool (formerly model.onsite_dbt.test_date_variables, now test.onsite_dbt.not_null_dim_user_session_user_id.5206313938)
+[0m14:07:38.214672 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly test.onsite_dbt.not_null_fct_traffic_attribution_order_code.5af3180113, now test.onsite_dbt.not_null_fct_user_session_session_id.93edcff788)
+[0m14:07:38.214841 [debug] [Thread-3 (]: Began compiling node test.onsite_dbt.not_null_dim_user_session_user_id.5206313938
+[0m14:07:38.214987 [debug] [Thread-1 (]: Began compiling node test.onsite_dbt.not_null_fct_user_session_session_id.93edcff788
+[0m14:07:38.216342 [debug] [Thread-3 (]: Writing injected SQL for node "test.onsite_dbt.not_null_dim_user_session_user_id.5206313938"
+[0m14:07:38.218240 [debug] [Thread-1 (]: Writing injected SQL for node "test.onsite_dbt.not_null_fct_user_session_session_id.93edcff788"
+[0m14:07:38.218375 [debug] [Thread-4 (]: Began executing node test.onsite_dbt.not_null_dim_user_session_session_id.58b7f37d70
+[0m14:07:38.218717 [debug] [Thread-4 (]: Finished running node test.onsite_dbt.not_null_dim_user_session_session_id.58b7f37d70
+[0m14:07:38.218869 [debug] [Thread-4 (]: Began running node test.onsite_dbt.not_null_fct_user_session_user_id.021eee23b3
+[0m14:07:38.219031 [debug] [Thread-4 (]: Re-using an available connection from the pool (formerly test.onsite_dbt.not_null_dim_user_session_session_id.58b7f37d70, now test.onsite_dbt.not_null_fct_user_session_user_id.021eee23b3)
+[0m14:07:38.219163 [debug] [Thread-4 (]: Began compiling node test.onsite_dbt.not_null_fct_user_session_user_id.021eee23b3
+[0m14:07:38.220521 [debug] [Thread-4 (]: Writing injected SQL for node "test.onsite_dbt.not_null_fct_user_session_user_id.021eee23b3"
+[0m14:07:38.220710 [debug] [Thread-1 (]: Began executing node test.onsite_dbt.not_null_fct_user_session_session_id.93edcff788
+[0m14:07:38.220875 [debug] [Thread-3 (]: Began executing node test.onsite_dbt.not_null_dim_user_session_user_id.5206313938
+[0m14:07:38.221166 [debug] [Thread-1 (]: Finished running node test.onsite_dbt.not_null_fct_user_session_session_id.93edcff788
+[0m14:07:38.221439 [debug] [Thread-3 (]: Finished running node test.onsite_dbt.not_null_dim_user_session_user_id.5206313938
+[0m14:07:38.221569 [debug] [Thread-4 (]: Began executing node test.onsite_dbt.not_null_fct_user_session_user_id.021eee23b3
+[0m14:07:38.221937 [debug] [Thread-4 (]: Finished running node test.onsite_dbt.not_null_fct_user_session_user_id.021eee23b3
+[0m14:07:38.236734 [debug] [Thread-2 (]: Began executing node model.onsite_dbt.ga4_product_revenue_attribution
+[0m14:07:38.237207 [debug] [Thread-2 (]: Finished running node model.onsite_dbt.ga4_product_revenue_attribution
+[0m14:07:38.238508 [debug] [Thread-1 (]: Began running node test.onsite_dbt.not_null_ga4_product_revenue_attribution_customer_id.acbd19c9d2
+[0m14:07:38.238683 [debug] [Thread-3 (]: Began running node test.onsite_dbt.not_null_ga4_product_revenue_attribution_ga_customer_id.36140878a6
+[0m14:07:38.238895 [debug] [Thread-4 (]: Began running node test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_code.8db5abf939
+[0m14:07:38.239081 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly test.onsite_dbt.not_null_fct_user_session_session_id.93edcff788, now test.onsite_dbt.not_null_ga4_product_revenue_attribution_customer_id.acbd19c9d2)
+[0m14:07:38.239234 [debug] [Thread-2 (]: Began running node test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_date.65be11a30e
+[0m14:07:38.239397 [debug] [Thread-3 (]: Re-using an available connection from the pool (formerly test.onsite_dbt.not_null_dim_user_session_user_id.5206313938, now test.onsite_dbt.not_null_ga4_product_revenue_attribution_ga_customer_id.36140878a6)
+[0m14:07:38.239569 [debug] [Thread-4 (]: Re-using an available connection from the pool (formerly test.onsite_dbt.not_null_fct_user_session_user_id.021eee23b3, now test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_code.8db5abf939)
+[0m14:07:38.239722 [debug] [Thread-1 (]: Began compiling node test.onsite_dbt.not_null_ga4_product_revenue_attribution_customer_id.acbd19c9d2
+[0m14:07:38.239864 [debug] [Thread-2 (]: Re-using an available connection from the pool (formerly model.onsite_dbt.ga4_product_revenue_attribution, now test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_date.65be11a30e)
+[0m14:07:38.240006 [debug] [Thread-3 (]: Began compiling node test.onsite_dbt.not_null_ga4_product_revenue_attribution_ga_customer_id.36140878a6
+[0m14:07:38.240147 [debug] [Thread-4 (]: Began compiling node test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_code.8db5abf939
+[0m14:07:38.241938 [debug] [Thread-1 (]: Writing injected SQL for node "test.onsite_dbt.not_null_ga4_product_revenue_attribution_customer_id.acbd19c9d2"
+[0m14:07:38.242110 [debug] [Thread-2 (]: Began compiling node test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_date.65be11a30e
+[0m14:07:38.243500 [debug] [Thread-3 (]: Writing injected SQL for node "test.onsite_dbt.not_null_ga4_product_revenue_attribution_ga_customer_id.36140878a6"
+[0m14:07:38.244757 [debug] [Thread-4 (]: Writing injected SQL for node "test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_code.8db5abf939"
+[0m14:07:38.246085 [debug] [Thread-2 (]: Writing injected SQL for node "test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_date.65be11a30e"
+[0m14:07:38.255744 [debug] [Thread-3 (]: Began executing node test.onsite_dbt.not_null_ga4_product_revenue_attribution_ga_customer_id.36140878a6
+[0m14:07:38.256275 [debug] [Thread-3 (]: Finished running node test.onsite_dbt.not_null_ga4_product_revenue_attribution_ga_customer_id.36140878a6
+[0m14:07:38.256439 [debug] [Thread-2 (]: Began executing node test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_date.65be11a30e
+[0m14:07:38.256596 [debug] [Thread-4 (]: Began executing node test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_code.8db5abf939
+[0m14:07:38.256760 [debug] [Thread-1 (]: Began executing node test.onsite_dbt.not_null_ga4_product_revenue_attribution_customer_id.acbd19c9d2
+[0m14:07:38.256922 [debug] [Thread-3 (]: Began running node test.onsite_dbt.not_null_ga4_product_revenue_attribution_product_id.6dfb7c4f87
+[0m14:07:38.257224 [debug] [Thread-2 (]: Finished running node test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_date.65be11a30e
+[0m14:07:38.257521 [debug] [Thread-4 (]: Finished running node test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_code.8db5abf939
+[0m14:07:38.257764 [debug] [Thread-1 (]: Finished running node test.onsite_dbt.not_null_ga4_product_revenue_attribution_customer_id.acbd19c9d2
+[0m14:07:38.257933 [debug] [Thread-3 (]: Re-using an available connection from the pool (formerly test.onsite_dbt.not_null_ga4_product_revenue_attribution_ga_customer_id.36140878a6, now test.onsite_dbt.not_null_ga4_product_revenue_attribution_product_id.6dfb7c4f87)
+[0m14:07:38.258200 [debug] [Thread-3 (]: Began compiling node test.onsite_dbt.not_null_ga4_product_revenue_attribution_product_id.6dfb7c4f87
+[0m14:07:38.259936 [debug] [Thread-3 (]: Writing injected SQL for node "test.onsite_dbt.not_null_ga4_product_revenue_attribution_product_id.6dfb7c4f87"
+[0m14:07:38.260462 [debug] [Thread-3 (]: Began executing node test.onsite_dbt.not_null_ga4_product_revenue_attribution_product_id.6dfb7c4f87
+[0m14:07:38.260719 [debug] [Thread-3 (]: Finished running node test.onsite_dbt.not_null_ga4_product_revenue_attribution_product_id.6dfb7c4f87
+[0m14:07:38.261170 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:07:38.261298 [debug] [MainThread]: Connection 'test.onsite_dbt.not_null_ga4_product_revenue_attribution_customer_id.acbd19c9d2' was properly closed.
+[0m14:07:38.261401 [debug] [MainThread]: Connection 'test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_date.65be11a30e' was properly closed.
+[0m14:07:38.261498 [debug] [MainThread]: Connection 'test.onsite_dbt.not_null_ga4_product_revenue_attribution_product_id.6dfb7c4f87' was properly closed.
+[0m14:07:38.261594 [debug] [MainThread]: Connection 'test.onsite_dbt.not_null_ga4_product_revenue_attribution_order_code.8db5abf939' was properly closed.
+[0m14:07:38.262496 [debug] [MainThread]: Command end result
+[0m14:07:38.486571 [debug] [MainThread]: Acquiring new trino connection 'generate_catalog'
+[0m14:07:38.486936 [info ] [MainThread]: Building catalog
+[0m14:07:38.489957 [debug] [ThreadPool]: Acquiring new trino connection 'iceberg.information_schema'
+[0m14:07:38.490245 [debug] [ThreadPool]: Acquiring new trino connection 'bigquery.information_schema'
+[0m14:07:38.519778 [debug] [ThreadPool]: Using trino connection "iceberg.information_schema"
+[0m14:07:38.526644 [debug] [ThreadPool]: Using trino connection "bigquery.information_schema"
+[0m14:07:38.527225 [debug] [ThreadPool]: On iceberg.information_schema: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "iceberg.information_schema"} */
+
+    
+        with tables as (
+            select
+        table_catalog as "table_database",
+        table_schema as "table_schema",
+        table_name as "table_name",
+        table_type as "table_type",
+        null as "table_owner"
+    from "iceberg".INFORMATION_SCHEMA.tables
+            where
+        table_schema != 'information_schema'
+        and
+        (
+                    (
+                        table_schema = 'dat_core'
+                        and table_name = 'view_customer_segmentation'
+                    )
+                 or 
+                    (
+                        table_schema = 'dat_core'
+                        and table_name = 'fct_order_item'
+                    )
+                 or 
+                    (
+                        table_schema = 'dat_kafka_stg'
+                        and table_name = 'stg_webshop_abtesting_experimentassigned'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'dim_growthbook_experiment_assignment'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'fct_user_session'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'fct_growthbook_metrics'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'ga4_product_revenue_attribution'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'dim_user_session'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'test_date_variables'
+                    )
+                 or 
+                    (
+                        table_schema = 'dat_core'
+                        and table_name = 'fct_order'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'fct_traffic_attribution'
+                    )
+                 or 
+                    (
+                        table_schema = 'dat_core'
+                        and table_name = 'fct_order_item_return_prediction_product_variant'
+                    )
+                 or 
+                    (
+                        table_schema = 'dat_core'
+                        and table_name = 'dim_customer'
+                    )
+                )
+        ),
+        columns as (
+            select
+        table_catalog as "table_database",
+        table_schema as "table_schema",
+        table_name as "table_name",
+        column_name as "column_name",
+        ordinal_position as "column_index",
+        data_type as "column_type",
+        comment as "column_comment"
+    from "iceberg".INFORMATION_SCHEMA.columns
+            where
+        table_schema != 'information_schema'
+        and
+        (
+                    (
+                        table_schema = 'dat_core'
+                        and table_name = 'view_customer_segmentation'
+                    )
+                 or 
+                    (
+                        table_schema = 'dat_core'
+                        and table_name = 'fct_order_item'
+                    )
+                 or 
+                    (
+                        table_schema = 'dat_kafka_stg'
+                        and table_name = 'stg_webshop_abtesting_experimentassigned'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'dim_growthbook_experiment_assignment'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'fct_user_session'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'fct_growthbook_metrics'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'ga4_product_revenue_attribution'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'dim_user_session'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'test_date_variables'
+                    )
+                 or 
+                    (
+                        table_schema = 'dat_core'
+                        and table_name = 'fct_order'
+                    )
+                 or 
+                    (
+                        table_schema = 'ons_analytics_mrt'
+                        and table_name = 'fct_traffic_attribution'
+                    )
+                 or 
+                    (
+                        table_schema = 'dat_core'
+                        and table_name = 'fct_order_item_return_prediction_product_variant'
+                    )
+                 or 
+                    (
+                        table_schema = 'dat_core'
+                        and table_name = 'dim_customer'
+                    )
+                )
+        ),
+        table_comment as (
+            
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'dat_core'
+                    and table_name = 'view_customer_segmentation'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'dat_core'
+                    and table_name = 'fct_order_item'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'dat_kafka_stg'
+                    and table_name = 'stg_webshop_abtesting_experimentassigned'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ons_analytics_mrt'
+                    and table_name = 'dim_growthbook_experiment_assignment'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ons_analytics_mrt'
+                    and table_name = 'fct_user_session'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ons_analytics_mrt'
+                    and table_name = 'fct_growthbook_metrics'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ons_analytics_mrt'
+                    and table_name = 'ga4_product_revenue_attribution'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ons_analytics_mrt'
+                    and table_name = 'dim_user_session'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ons_analytics_mrt'
+                    and table_name = 'test_date_variables'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'dat_core'
+                    and table_name = 'fct_order'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ons_analytics_mrt'
+                    and table_name = 'fct_traffic_attribution'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'dat_core'
+                    and table_name = 'fct_order_item_return_prediction_product_variant'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'iceberg'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'dat_core'
+                    and table_name = 'dim_customer'
+                )
+            
+        )
+        select
+            table_database,
+            table_schema,
+            table_name,
+            table_type,
+            table_owner,
+            column_name,
+            column_index,
+            column_type,
+            column_comment,
+            table_comment
+        from tables
+        join columns using ("table_database", "table_schema", "table_name")
+        join table_comment using ("table_database", "table_schema", "table_name")
+        order by "column_index"
+[0m14:07:38.527978 [debug] [ThreadPool]: On bigquery.information_schema: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "bigquery.information_schema"} */
+
+    
+        with tables as (
+            select
+        table_catalog as "table_database",
+        table_schema as "table_schema",
+        table_name as "table_name",
+        table_type as "table_type",
+        null as "table_owner"
+    from "bigquery".INFORMATION_SCHEMA.tables
+            where
+        table_schema != 'information_schema'
+        and
+        (
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_sessions_dim'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_sessions_traffic_attribution'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_transactions'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_screen_page_views'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_sessions_fact'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4_staging'
+                        and table_name = 'ga4_productattribution_events'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4_staging'
+                        and table_name = 'ga4_productlist_metrics_raw'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_search_events'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4_staging'
+                        and table_name = 'ga4_attribution_events_final'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_product_fact'
+                    )
+                )
+        ),
+        columns as (
+            select
+        table_catalog as "table_database",
+        table_schema as "table_schema",
+        table_name as "table_name",
+        column_name as "column_name",
+        ordinal_position as "column_index",
+        data_type as "column_type",
+        comment as "column_comment"
+    from "bigquery".INFORMATION_SCHEMA.columns
+            where
+        table_schema != 'information_schema'
+        and
+        (
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_sessions_dim'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_sessions_traffic_attribution'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_transactions'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_screen_page_views'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_sessions_fact'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4_staging'
+                        and table_name = 'ga4_productattribution_events'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4_staging'
+                        and table_name = 'ga4_productlist_metrics_raw'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_search_events'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4_staging'
+                        and table_name = 'ga4_attribution_events_final'
+                    )
+                 or 
+                    (
+                        table_schema = 'ga4'
+                        and table_name = 'ga4_product_fact'
+                    )
+                )
+        ),
+        table_comment as (
+            
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'bigquery'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ga4'
+                    and table_name = 'ga4_sessions_dim'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'bigquery'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ga4'
+                    and table_name = 'ga4_sessions_traffic_attribution'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'bigquery'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ga4'
+                    and table_name = 'ga4_transactions'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'bigquery'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ga4'
+                    and table_name = 'ga4_screen_page_views'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'bigquery'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ga4'
+                    and table_name = 'ga4_sessions_fact'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'bigquery'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ga4_staging'
+                    and table_name = 'ga4_productattribution_events'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'bigquery'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ga4_staging'
+                    and table_name = 'ga4_productlist_metrics_raw'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'bigquery'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ga4'
+                    and table_name = 'ga4_search_events'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'bigquery'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ga4_staging'
+                    and table_name = 'ga4_attribution_events_final'
+                )
+            
+    union all
+    
+    select
+        catalog_name as "table_database",
+        schema_name as "table_schema",
+        table_name as "table_name",
+        comment as "table_comment"
+    from system.metadata.table_comments
+    where
+        catalog_name = 'bigquery'
+        and
+        schema_name != 'information_schema'
+        and
+        
+                (
+                    schema_name = 'ga4'
+                    and table_name = 'ga4_product_fact'
+                )
+            
+        )
+        select
+            table_database,
+            table_schema,
+            table_name,
+            table_type,
+            table_owner,
+            column_name,
+            column_index,
+            column_type,
+            column_comment,
+            table_comment
+        from tables
+        join columns using ("table_database", "table_schema", "table_name")
+        join table_comment using ("table_database", "table_schema", "table_name")
+        order by "column_index"
+[0m14:07:38.528363 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:07:38.528498 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:07:43.666363 [debug] [ThreadPool]: SQL status: SUCCESS in 5.137 seconds
+[0m14:07:43.696356 [debug] [ThreadPool]: On iceberg.information_schema: Close
+[0m14:07:44.056955 [debug] [ThreadPool]: SQL status: SUCCESS in 5.528 seconds
+[0m14:07:44.063472 [debug] [ThreadPool]: On bigquery.information_schema: Close
+[0m14:07:44.297510 [info ] [MainThread]: Catalog written to /Users/rimtadas/Desktop/Git/onsite-dbt/target/catalog.json
+[0m14:07:44.443252 [debug] [MainThread]: Resource report: {"command_name": "generate", "command_success": true, "command_wall_clock_time": 12.912785, "process_user_time": 1.108449, "process_kernel_time": 0.299433, "process_mem_max_rss": "106463232", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:07:44.443774 [debug] [MainThread]: Command `dbt docs generate` succeeded at 14:07:44.443707 after 12.91 seconds
+[0m14:07:44.443987 [debug] [MainThread]: Connection 'generate_catalog' was properly closed.
+[0m14:07:44.444173 [debug] [MainThread]: Connection 'iceberg.information_schema' was properly closed.
+[0m14:07:44.444302 [debug] [MainThread]: Connection 'bigquery.information_schema' was properly closed.
+[0m14:07:44.444475 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x106386510>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x1063863c0>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x1060eacc0>]}
+[0m14:07:44.444683 [debug] [MainThread]: Flushing usage events
+[0m14:07:51.554635 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'start', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x1095b3c80>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10b656060>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10bc313a0>]}
+
+
+============================== 14:07:51.557404 | b3d326e3-44c2-45df-9b2f-099c07e14eca ==============================
+[0m14:07:51.557404 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:07:51.557703 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/rimtadas/.dbt', 'version_check': 'True', 'debug': 'False', 'log_path': '/Users/rimtadas/Desktop/Git/onsite-dbt/logs', 'warn_error': 'None', 'fail_fast': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'static_parser': 'True', 'invocation_command': 'dbt docs serve', 'introspect': 'True', 'target_path': 'None', 'log_format': 'default', 'send_anonymous_usage_stats': 'True'}
+[0m14:07:51.667200 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'project_id', 'label': 'b3d326e3-44c2-45df-9b2f-099c07e14eca', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10960c1d0>]}
+[0m14:07:51.688048 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'adapter_info', 'label': 'b3d326e3-44c2-45df-9b2f-099c07e14eca', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10bdc0740>]}
+[0m14:19:36.782774 [error] [MainThread]: Encountered an error:
+
+[0m14:19:36.886384 [error] [MainThread]: Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/dbt/cli/requires.py", line 138, in wrapper
+    result, success = func(*args, **kwargs)
+                      ^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/dbt/cli/requires.py", line 101, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/dbt/cli/requires.py", line 218, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/dbt/cli/requires.py", line 247, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/dbt/cli/requires.py", line 294, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/dbt/cli/main.py", line 302, in docs_serve
+    results = task.run()
+              ^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/site-packages/dbt/task/docs/serve.py", line 28, in run
+    httpd.serve_forever()
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/socketserver.py", line 235, in serve_forever
+    ready = selector.select(poll_interval)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/selectors.py", line 415, in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+
+[0m14:19:36.904823 [debug] [MainThread]: Resource report: {"command_name": "serve", "command_wall_clock_time": 705.382, "process_user_time": 0.664993, "process_kernel_time": 0.197875, "process_mem_max_rss": "98811904", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:19:36.909166 [debug] [MainThread]: Command `dbt docs serve` failed at 14:19:36.908688 after 705.39 seconds
+[0m14:19:36.911293 [debug] [MainThread]: Sending event: {'category': 'dbt', 'action': 'invocation', 'label': 'end', 'context': [<snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10ba96420>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10bcc3f80>, <snowplow_tracker.self_describing_json.SelfDescribingJson object at 0x10c03d310>]}
+[0m14:19:36.913671 [debug] [MainThread]: Flushing usage events
