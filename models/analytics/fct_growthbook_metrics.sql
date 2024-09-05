@@ -67,10 +67,10 @@ select distinct
      -- order metrics
      , cast(count(distinct o.order_code) as double) as count_orders
      , cast(sum(o.amt_nmv_before_return) as double) as amt_nmv_before_return
-from {{ source('ons_analytics_mrt', 'dim_user_session') }} d
+from {{ ref('dim_user_session') }}d
 --
 left join 
-     {{ source('ons_analytics_mrt', 'fct_user_session') }} f 
+     {{ ref('fct_user_session') }} f 
 on d.event_date = f.event_date 
 and d.session_id = f.session_id
 -- adapt the date period depending on whether the load is incremental or not - no need to read the full table for the join

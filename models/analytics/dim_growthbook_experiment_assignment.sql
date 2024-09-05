@@ -19,7 +19,7 @@ select distinct
 	--  , concat(a.user_id, '__',a.session_id) as user_id
 	 , b.experiment_id
 	 , cast(b.variation_id as varchar) as variation_id
-from {{ source('ons_analytics_mrt', 'dim_user_session') }} a
+from {{ ref('dim_user_session') }} a
 inner join 
 	 {{ source('dat_kafka_stg', 'stg_webshop_abtesting_experimentassigned') }} b 
 on a.user_id = b.salted_hashed_webshop_account_id 
