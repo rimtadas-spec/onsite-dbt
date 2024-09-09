@@ -1,7 +1,7 @@
 {{
     config(
       materialized='incremental',
-      unique_key='timestamp',
+      unique_key='event_date',
       incremental_strategy='delete+insert',
       tags=["starburst","growthbook","level2"],
 	  on_schema_change='append_new_columns',
