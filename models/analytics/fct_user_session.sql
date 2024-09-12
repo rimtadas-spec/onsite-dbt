@@ -3,7 +3,7 @@
       materialized='incremental',
       unique_key='event_date',
       incremental_strategy='delete+insert',
-      tags=["ga4","starburst", "level1"],
+      tags=["ga4","starburst","level1"],
 	    on_schema_change='append_new_columns',
 	    pre_hook=["set role role_onsite"],
 	    full_refresh=false
@@ -63,11 +63,11 @@ select distinct
 	          -- other - lists such as 'magazine' or 'product ad'
 	          else 'other'
 	     end as item_list_grp
-     , count(distinct concat(item_list_name, is_luxury, item_id)) as unique_list_impressions
-     , count(distinct case when select_item_firsthit > list_firsthit then concat(item_list_name, is_luxury, item_id) end) as unique_list_clicks
-     , count(distinct case when with_addtocart >0 and addtocart_firsthit > list_firsthit then concat(item_list_name, is_luxury, item_id) end) as unique_list_addtocarts
-     , count(distinct case when with_addtowishlist >0 and addtowishlist_firsthit > list_firsthit then concat(item_list_name, is_luxury, item_id) end) as unique_list_addtowishlists
-     , count(distinct case when with_transaction >0 and transaction_firsthit > list_firsthit then concat(item_list_name, is_luxury, item_id) end) as unique_list_transactions
+     , count(distinct concat(item_list_name, is_luxury)) as unique_list_impressions
+     , count(distinct case when select_item_firsthit > list_firsthit then concat(item_list_name, is_luxury) end) as unique_list_clicks
+     , count(distinct case when with_addtocart >0 and addtocart_firsthit > list_firsthit then concat(item_list_name, is_luxury) end) as unique_list_addtocarts
+     , count(distinct case when with_addtowishlist >0 and addtowishlist_firsthit > list_firsthit then concat(item_list_name, is_luxury) end) as unique_list_addtowishlists
+     , count(distinct case when with_transaction >0 and transaction_firsthit > list_firsthit then concat(item_list_name, is_luxury) end) as unique_list_transactions
 from {{ source('ga4_staging', 'ga4_productlist_metrics_raw') }}
 where
 -- adapt the date period depending on whether the load is incremental or not
@@ -212,9 +212,9 @@ select distinct
      , srch.unique_searches_no_result
 from {{ source('ga4', 'ga4_sessions_dim') }} a
 left join {{ source('ga4', 'ga4_sessions_fact') }} fact on a.event_date = fact.event_date and a.session_id = fact.session_id
-left join size_selector_data ss 	      	            on a.event_date = ss.event_date and a.session_id = ss.session_id
-left join list_data_agg list 	         	            on a.event_date = list.event_date and a.session_id = list.session_id
-left join search_data srch             		            on a.event_date = srch.event_date and a.session_id = srch.session_id
+left join size_selector_data ss 	      	              on a.event_date = ss.event_date and a.session_id = ss.session_id
+left join list_data_agg list 	         	                on a.event_date = list.event_date and a.session_id = list.session_id
+left join search_data srch             		              on a.event_date = srch.event_date and a.session_id = srch.session_id
 where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}

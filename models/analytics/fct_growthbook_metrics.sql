@@ -4,9 +4,9 @@
       unique_key='event_date',
       incremental_strategy='delete+insert',
       tags=["starburst","growthbook","level2"],
-	  on_schema_change='append_new_columns',
-	  pre_hook=["set role role_onsite"],
-	  full_refresh=false
+	 on_schema_change='append_new_columns',
+	 pre_hook=["set role role_onsite"],
+	 full_refresh=false
     )
 }}
 
@@ -67,7 +67,7 @@ select distinct
      -- order metrics
      , cast(count(distinct o.order_code) as double) as count_orders
      , cast(sum(o.amt_nmv_before_return) as double) as amt_nmv_before_return
-from {{ ref('dim_user_session') }}d
+from {{ ref('dim_user_session') }} d
 --
 left join 
      {{ ref('fct_user_session') }} f 
