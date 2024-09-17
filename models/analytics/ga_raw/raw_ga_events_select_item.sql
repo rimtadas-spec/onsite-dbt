@@ -1,8 +1,7 @@
 {{
     config(
       unique_key='event_date',
-	  partition_by={'field': 'event_date','data_type': 'date'},
-      cluster_by=["event_name"],
+	    partition_by={'field': 'event_date','data_type': 'date'},
       tags=["starburst"],
     )
 }}
