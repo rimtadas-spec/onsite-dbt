@@ -2,7 +2,7 @@
     config(
       unique_key='event_date',
 	  partition_by={'field': 'event_date','data_type': 'date'},
-      tags=["starburst"],
+      tags=["starburst","level1"],
     )
 }}
 
@@ -10,13 +10,13 @@
 
 with base as (
 select a.event_date
-	 , cast(a.event_timestamp_utc at time zone 'Europe/Berlin' as timestamp(6)) as event_timestamp_local
-	 , cast(a.event_timestamp_utc at time zone 'UTC' as timestamp(6)) as event_timestamp_utc
-	 , a.event_name
+	, cast(a.event_timestamp_utc at time zone 'Europe/Berlin' as timestamp(6)) as event_timestamp_local
+	, cast(a.event_timestamp_utc at time zone 'UTC' as timestamp(6)) as event_timestamp_utc
+	, a.event_name
      , a.session_id
-	 , b.session_id_adj
-	 , a.user_pseudo_id
-	 , a.user_id
+	, b.session_id_adj
+	, a.user_pseudo_id
+	, a.user_id
      , a.item_id
      , a.item_list_id
      , a.item_list_name
@@ -25,6 +25,7 @@ select a.event_date
      , coalesce(a.is_luxury,false) = true as is_luxury
      , a.page_screen
      , a.active_filter
+     , b.ga_source
 from {{ source('ga_daily_raw', 'tmp_daily_ga4_raw') }} a
 left join {{ source('ga_daily_raw', 'ga_sessions_dim') }} b
 on a.event_date = b.event_date and a.session_id = b.session_id and b.event_date >= {{var("start_dt_2")}}
@@ -49,10 +50,11 @@ select event_date
      --
      -- group all item_id impressions and their possitions in a single array per event
 	 , array_agg( json_object( 'item_id': item_id, 'item_list_index': item_list_index ) order by item_list_index ) as items
-	 --
+	--
      -- count the total number of item list impressions
      , cast(count(*) as double) as count_item_list_impressions
      --
+     , ga_source
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
 from base
 group by event_date
@@ -69,3 +71,4 @@ group by event_date
        , is_luxury
        , page_screen
        , active_filter
+       , ga_source

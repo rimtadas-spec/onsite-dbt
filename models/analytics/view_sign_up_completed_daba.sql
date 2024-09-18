@@ -18,7 +18,7 @@ select distinct
      , a.invitation_campaign
      , b.operating_system
      , cast(count(*) as double) as count_signup_completed_events
-from {{ ref('raw_ga_events') }} a
+from {{ ref('ga_events') }} a
 left join 
      {{ source('ga_daily_raw', 'ga_sessions_dim') }} b 
 on a.event_date = b.event_date and a.session_id = b.session_id 

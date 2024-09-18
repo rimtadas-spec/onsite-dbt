@@ -3,7 +3,7 @@
       unique_key='event_date',
 	  partition_by={'field': 'event_date','data_type': 'date'},
       cluster_by=["event_name"],
-      tags=["starburst"],
+      tags=["starburst","level1"],
     )
 }}
 
@@ -58,6 +58,8 @@ select a.event_date
 	 , a.invitation_campaign
      , a.experiment_id
      , cast(a.variation_id as bigint) as variation_id
+	 --
+	 , b.ga_source
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
 from {{ source('ga_daily_raw', 'tmp_daily_ga4_raw') }} a
 left join {{ source('ga_daily_raw', 'ga_sessions_dim') }} b
