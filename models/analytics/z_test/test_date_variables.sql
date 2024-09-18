@@ -1,9 +1,9 @@
 {{
     config(
-      materialized='incremental',
+	  schema='ons_analytics_sandbox',
+      materialized='table',
       unique_key='run_dt',
-      incremental_strategy='delete+insert',
-      tags=["ga4", "starburst", "level1"],
+      tags=["test"],
 	  on_schema_change='append_new_columns',
 	  pre_hook=["set role role_onsite"],
 	  full_refresh=false
