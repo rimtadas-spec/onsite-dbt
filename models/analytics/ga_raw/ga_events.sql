@@ -65,4 +65,3 @@ from {{ source('ga_daily_raw', 'tmp_daily_ga4_raw') }} a
 left join {{ source('ga_daily_raw', 'ga_sessions_dim') }} b
 on a.event_date = b.event_date and a.session_id = b.session_id and b.event_date >= {{var("start_dt_2")}}
 where a.event_name != 'view_item_list'
--- and event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
