@@ -11,6 +11,7 @@
     )
 }}
 
+With productlist_position as (
 SELECT 
         a.event_date, 
         item_list_name,
@@ -94,3 +95,7 @@ SELECT
             {% endif %}
     GROUP BY 
         1, 2, 3, 4, 5, 6, 7, 8
+)
+select *,
+        cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+        from productlist_position
