@@ -84,7 +84,7 @@ SELECT
         cast(SUM(sessions_transaction) as double) AS unique_transactions
     FROM 
     {{ source('ga4_reporting', 'productlist_metrics') }} a 
-       where ( item_list_name is null or trim(item_list_name) in('','(not set)') or
+       where ( 
              lower(split_part(item_list_name,'/',2)) in ('campaigns','designers','search results','no search results') or
             lower(coalesce(split_part(item_list_name,'/', 2), split_part(item_list_name,'/',1))) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') )
             --
