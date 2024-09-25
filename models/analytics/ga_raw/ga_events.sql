@@ -58,6 +58,9 @@ select a.event_date
 	 , a.invitation_campaign
      , a.experiment_id
      , cast(a.variation_id as bigint) as variation_id
+     , a.voucher_category
+     , a.voucher_type
+     , a.voucher_value
 	 --
 	 , b.ga_source
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
