@@ -91,8 +91,8 @@ select distinct
      , o.qty_items_ordered
      --
      -- For the anticipated values, we use prediction up until 42 days after order date - thereafter we take the real value
-     , case when o.order_timestamp < date_add('day', -{{var("anticipation_cut_over")}}, current_date) then o.amt_nmv else pr.amt_nmv_prediction end as amt_anticipated_nmv
-     , case when o.order_timestamp < date_add('day', -{{var("anticipation_cut_over")}}, current_date) then o.amt_pc_2 else pr.amt_pc_2_prediction end as amt_pc_2_anticipated
+     , case when o.order_timestamp < date_add('day', -{{var("anticipation_cut_over")}}, {{var("run_dt")}}) then o.amt_nmv else pr.amt_nmv_prediction end as amt_anticipated_nmv
+     , case when o.order_timestamp < date_add('day', -{{var("anticipation_cut_over")}}, {{var("run_dt")}}) then o.amt_pc_2 else pr.amt_pc_2_prediction end as amt_pc_2_anticipated
      --
      , ga.transaction_timestamp as ga_order_timestamp
      , ga.session_id as ga_order_session_id
@@ -100,7 +100,7 @@ select distinct
      , ga.device_category as transcation_device_category
 from {{ source('dat_core', 'fct_order') }} o
 left join 
-     {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }} pr
+     {{ source('dat_core', 'fct_order_return_prediction') }} pr
 on o.order_code = pr.order_code
 left join 
      ga_trans ga 
