@@ -160,6 +160,7 @@ from (
 
 
 -- Final base 1) add some additional dimension calculations; 2) format all columns to schema
+, base_final as (
 select order_code
 	 , customer_id
 	 , ga_customer_id
@@ -310,4 +311,143 @@ select order_code
 	 , try(split(event_traffic_campaign_attributed_w_excl,':')[5]) as event_traffic_crm_journey_attributed_w_excl
 	 -- group by crm journey - when null fill in with the raw crm journey
 	 , coalesce(try(split( try(split(event_traffic_campaign_attributed_w_excl,':')[5]), '_')[1]), try(split(event_traffic_campaign_attributed_w_excl,':')[5])) as event_traffic_crm_journey_attributed_w_excl_grouped
+from base_w_attribution
+)
+
+
+select *
+	   --
+	   --
+	   -- calculate 7D metrics for the different attribution models
+	   -- anticipated NMV
+     , cast(
+			sum(case when order_rows = 1 then amt_anticipated_nmv
+     				 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then amt_anticipated_nmv
+     				 when touch_7d_rk_asc = 1 and attribution_window_7d = true then amt_anticipated_nmv
+      	   		end) 
+			as double) as amt_nmv_anticipated_attributed_last_sum_7d
+       --
+     , cast(
+			sum(case when order_rows = 1 then amt_anticipated_nmv
+      				 when coalesce(touches_7d, 0) = 0 and order_row_rk = 1 then amt_anticipated_nmv
+      				 when sessionvalue_v2_7d = 0 and attribution_window_7d = true then amt_anticipated_nmv / touches_7d
+      				 when sessionvalue_v2_7d > 0 and attribution_window_7d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_7d as double) * amt_anticipated_nmv
+       	   		end) 
+			as double) as amt_nmv_anticipated_attributed_sum_sessionvalue_v2_7d
+     	--
+     	-- Anticipated PC2
+     , cast(
+			sum(case when order_rows = 1 then amt_pc_2_anticipated
+			    	 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then amt_pc_2_anticipated
+			    	 when touch_7d_rk_asc = 1 and attribution_window_7d = true then amt_pc_2_anticipated
+      	   		end) 
+			as double) as amt_pc_2_anticipated_attributed_last_sum_7d
+     	--
+     , cast(
+			sum(case when order_rows = 1 then amt_pc_2_anticipated
+			    	when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then amt_pc_2_anticipated
+			    	when sessionvalue_v2_7d = 0 and attribution_window_7d = true then amt_pc_2_anticipated / touches_7d
+			    	when sessionvalue_v2_7d >0 and attribution_window_7d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_7d as double) * amt_pc_2_anticipated
+      	   		end)
+			as double) as amt_pc_2_anticipated_attributed_sessionvalue_v2_7d
+     	--
+     	-- Number of orders
+     , cast(
+			count(distinct case when order_rows = 1 then order_code
+						   		when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then order_code
+						   		when touch_7d_rk_asc = 1 and attribution_window_7d = true then order_code
+      				  	   end) 
+			as bigint) as order_quantity_attributed_last_sum_7d
+     	--
+     , cast(
+			round(sum(case when order_rows = 1 then 1
+		             	   when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then 1
+		             	   when coalesce(touches_7d,0) = 0 and sessionvalue_v2_7d = 0 then cast(1 as double) / order_rows
+		             	   when sessionvalue_v2_7d = 0 and attribution_window_7d = true then cast(1 as double) / touches_7d
+		             	   when sessionvalue_v2_7d > 0 and attribution_window_7d = true then cast(session_value_v2 as double) / cast(sessionvalue_v2_7d as double) * 1
+       	         	  end))
+			as bigint) as order_quantity_attributed_sum_sessionvalue_v2_7d
+     	--
+     	-- Number of items
+     , cast(
+			sum(case when order_rows = 1 then qty_items_ordered
+			    	 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then qty_items_ordered
+			    	 when touch_7d_rk_asc = 1 and attribution_window_7d = true then qty_items_ordered
+      	   		end)
+			as bigint) as order_items_attributed_last_7d
+     	--
+     , cast(
+			round(sum(case when order_rows = 1 then qty_items_ordered
+		              	   when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then qty_items_ordered
+		              	   when sessionvalue_v2_7d = 0 and attribution_window_7d = true then qty_items_ordered / touches_7d
+		              	   when sessionvalue_v2_7d > 0 and attribution_window_7d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_7d as double) * qty_items_ordered
+      	        	  end)) 
+			as bigint) as order_items_attributed_sessionvalue_v2_7d
+     	--
+     	--
+     	--
+     	-- calculate 14D metrics for the different attribution models
+	   -- anticipated NMV
+     , cast(
+			sum(case when order_rows = 1 then amt_anticipated_nmv
+     				 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then amt_anticipated_nmv
+     				 when touch_14d_rk_asc = 1 and attribution_window_14d = true then amt_anticipated_nmv
+      	   		end) 
+			as double) as amt_nmv_anticipated_attributed_last_sum_14d
+        --
+     , cast(
+			sum(case when order_rows = 1 then amt_anticipated_nmv
+      				 when coalesce(touches_14d, 0) = 0 and order_row_rk = 1 then amt_anticipated_nmv
+      				 when sessionvalue_v2_14d = 0 and attribution_window_14d = true then amt_anticipated_nmv / touches_14d
+      				 when sessionvalue_v2_14d > 0 and attribution_window_14d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_14d as double) * amt_anticipated_nmv
+       	   		end)
+			as double) as amt_nmv_anticipated_attributed_sum_sessionvalue_v2_14d
+     	--
+     	-- Anticipated PC2
+     , cast(
+			sum(case when order_rows = 1 then amt_pc_2_anticipated
+			   		 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then amt_pc_2_anticipated
+			    	 when touch_14d_rk_asc = 1 and attribution_window_14d = true then amt_pc_2_anticipated
+      	   		end)
+			as double) as amt_pc_2_anticipated_attributed_last_sum_14d
+     	--
+     , cast(
+			sum(case when order_rows = 1 then amt_pc_2_anticipated
+			    	 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then amt_pc_2_anticipated
+			    	 when sessionvalue_v2_14d = 0 and attribution_window_14d = true then amt_pc_2_anticipated / touches_14d
+			    	 when sessionvalue_v2_14d > 0 and attribution_window_14d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_14d as double) * amt_pc_2_anticipated
+      	   		end)
+			as double) as amt_pc_2_anticipated_attributed_sessionvalue_v2_14d
+     	--
+     	-- Number of orders
+     , cast(
+			count(distinct case when order_rows = 1 then order_code
+						   		when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then order_code
+						   		when touch_14d_rk_asc = 1 and attribution_window_14d = true then order_code
+      				  	   end)
+			as bigint) as order_quantity_attributed_last_sum_14d
+     	--
+     , cast(
+			round(sum(case when order_rows = 1 then 1
+		              	   when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then 1
+		              	   when coalesce(touches_14d,0) = 0 and sessionvalue_v2_14d = 0 then cast(1 as double) / order_rows
+		              	   when sessionvalue_v2_14d = 0 and attribution_window_14d = true then cast(1 as double) / touches_14d
+		              	   when sessionvalue_v2_14d > 0 and attribution_window_14d = true then cast(session_value_v2 as double) / cast(sessionvalue_v2_14d as double) * 1
+       	         	  end))
+		    as bigint) as order_quantity_attributed_sum_sessionvalue_v2_14d
+     	--
+     	-- Number of items
+     , cast(
+			sum(case when order_rows = 1 then qty_items_ordered
+			    	 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then qty_items_ordered
+			    	 when touch_14d_rk_asc = 1 and attribution_window_14d = true then qty_items_ordered
+      	   		end)
+		   as bigint) as order_items_attributed_last_14d
+     	--
+     , cast(round(sum(case when order_rows = 1 then qty_items_ordered
+		              	   when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then qty_items_ordered
+		              	   when sessionvalue_v2_14d = 0 and attribution_window_14d = true then qty_items_ordered / touches_14d
+		              	   when sessionvalue_v2_14d > 0 and attribution_window_14d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_14d as double) * qty_items_ordered
+      	         	  end))
+			as bigint) as order_items_attributed_sessionvalue_v2_14d
 from base_w_attribution
