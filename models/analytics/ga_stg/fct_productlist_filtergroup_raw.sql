@@ -29,7 +29,7 @@ WHERE
        {% if is_incremental() %}
            and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
        {% else %}
-           and event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+           and event_date BETWEEN DATE('2024-07-01') AND {{var("end_dt_1")}}
        {% endif %}
 group by 1,2,3,4,5,6
 )
@@ -51,7 +51,7 @@ is_luxury = true as is_luxury,
        {% if is_incremental() %}
            and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
        {% else %}
-           and event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+           and event_date BETWEEN DATE('2024-07-01') AND {{var("end_dt_1")}}
        {% endif %}
  group by 1,2,3,4,5,6,7
 )
@@ -82,7 +82,7 @@ event_name='add_to_cart'
        {% if is_incremental() %}
            and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
        {% else %}
-           and event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+           and event_date BETWEEN DATE('2024-07-01') AND {{var("end_dt_1")}}
        {% endif %}
 group by 1,2,3,4
 )
@@ -99,7 +99,7 @@ event_name='add_to_wishlist'
        {% if is_incremental() %}
            and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
        {% else %}
-           and event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+           and event_date BETWEEN DATE('2024-07-01') AND {{var("end_dt_1")}}
        {% endif %}
 group by 1,2,3,4
 )
@@ -120,7 +120,7 @@ where  event_name = 'purchase'
        {% if is_incremental() %}
            and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
        {% else %}
-           and event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+           and event_date BETWEEN DATE('2024-07-01') AND {{var("end_dt_1")}}
        {% endif %}
 group by 1,2,3,4
 )
