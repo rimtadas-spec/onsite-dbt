@@ -4,13 +4,15 @@
       unique_key='event_date',
       incremental_strategy='delete+insert',
       tags=["ga4","starburst","level1"],
-	  on_schema_change='append_new_columns',
-	  pre_hook=["set role role_onsite"],
-	  full_refresh=false
+	 on_schema_change='append_new_columns',
+	 pre_hook=["set role role_onsite"],
+	 full_refresh=false
     )
 }}
 
 
+
+with pdp_metrics as (
 select 'ga4' as data_source
      , event_date
      , item_id
@@ -48,7 +50,6 @@ select 'ga4' as data_source
      , cast(qty_addtowishlist_pdp_button as bigint) as qty_addtowishlist_pdp_button
      , cast(qty_addtowishlist_pdp_product_image as bigint) as qty_addtowishlist_pdp_product_image
 from {{ source('ga4_reporting', 'pdp_metrics') }}
---bigquery.ga4_reporting.pdp_metrics
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
@@ -57,3 +58,76 @@ where
     event_date between date('2024-09-16') and {{var("end_dt_1")}}
 {% endif %}
 --
+)
+
+
+-- get the discountrates
+, discountrates as (
+select a.report_date
+     , a.product_id
+     , p.product_color_code
+     , p.product_variant_id
+     , max(AMT_RRP) as amt_rrp
+     , max(AMT_SALES_PRICE) as amt_sales_price
+     , cast(max(AMT_RRP)-max(AMT_SALES_PRICE) as double)/cast(max(AMT_RRP) as double) as discount_rate
+from {{ source('dat_core', 'fct_product_inventory_variant') }} a
+left join {{ source('dat_core', 'dim_product_item') }} p 
+on a.product_variant_id = p.product_variant_id
+where a.report_date >= date('2023-11-01')
+group by 1,2,3,4
+)
+
+
+-- get discountrates for cp
+, discountrates_cp as (
+select a.report_date
+     , p.product_id
+     , p.product_color_code
+     , p.product_variant_id
+     , max(RRP.AMT_ITEM_PRICE) as amt_rrp
+     , max(PH.amt_item_price) as amt_sales_price
+     , cast(max(RRP.AMT_ITEM_PRICE)-max(PH.amt_item_price) as double)/cast(max(RRP.AMT_ITEM_PRICE) as double) as discount_rate
+from iceberg.dat_core.fct_cp_product_inventory_variant a
+left join {{ source('dat_core', 'dim_product_item') }} p 
+on a.product_variant_id = p.product_variant_id
+left join {{ source('dat_core', 'fct_item_sales_price_history') }} ph 
+on a.product_variant_id = ph.product_variant_id and a.report_date between ph.start_date and ph.end_date
+left join {{ source('dat_core', 'fct_item_rrp_history') }} RRP 
+on a.product_variant_id = RRP.product_variant_id and a.report_date between RRP.start_date and RRP.end_date
+where a.report_date >= date('2024-01-01')
+and a.is_online_available
+group by 1,2,3,4
+)
+
+
+-- merge the inventory tables
+, discountrates_merged as(
+select dr.* from discountrates dr
+union distinct
+select cp.* from discountrates_cp cp
+)
+
+-- get the max discountrate per productid / colorcode / report date
+-- this means that in case we have multiple discounts per productid and color code, we will pick the highest
+, discountrate_max as (
+select product_id
+     , product_color_code
+     , report_date
+     , max(discount_rate) as discount_rate
+     , max(amt_rrp) as amt_rrp
+     , max(amt_sales_price) as amt_sales_price
+from discountrates_merged
+where discount_rate is not null
+group by product_id, product_color_code, report_date
+)
+
+
+select a.*
+     , cast(dr.amt_rrp as double) as amt_rrp
+     , cast(dr.amt_sales_price as double) as amt_sales_price
+     , cast(dr.discount_rate as double) as discount_rate
+from pdp_metrics a
+left join discountrate_max dr
+on a.event_date = dr.report_date
+and a.product_id = dr.product_id
+and a.product_color_code = dr.product_color_code
