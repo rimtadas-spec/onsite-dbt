@@ -480,7 +480,7 @@ select *
 	 , case when coalesce(touches_7d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
             when attribution_window_7d = true then
               case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(channel_grouping_attributed, channel_grouping)
-                   else event_traffic_medium
+                   else channel_grouping
               end
             else 'Outside attribution window'
        end as channel_grouping_attr_7d
@@ -505,7 +505,7 @@ select *
               		case when regexp_like(coalesce(event_traffic_source_attributed_w_excl, event_traffic_source),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
               		 	 else coalesce(event_traffic_source_attributed_w_excl, event_traffic_source)
               		end
-              	   else event_traffic_campaign
+              	   else event_traffic_source
               end
             else 'Outside attribution window'
        end as event_traffic_source_attr_excl_src_7d
@@ -517,7 +517,7 @@ select *
               		case when regexp_like(coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
               		 	 else coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium)
               		end
-              	   else event_traffic_campaign
+              	   else event_traffic_medium
               end
             else 'Outside attribution window'
        end as event_traffic_medium_attr_excl_src_7d
@@ -526,7 +526,7 @@ select *
      , case when coalesce(touches_7d,0) = 0 then 'No tracking data'
             when attribution_window_7d = true then
               case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then coalesce(channel_grouping_attributed_w_excl, channel_grouping)
-              	   else event_traffic_campaign
+              	   else channel_grouping
               end
             else 'Outside attribution window'
        end as channel_grouping_attr_excl_src_7d
@@ -562,7 +562,7 @@ select *
 	 , case when coalesce(touches_14d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
             when attribution_window_14d = true then
               case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(channel_grouping_attributed, channel_grouping)
-                   else event_traffic_medium
+                   else channel_grouping
               end
             else 'Outside attribution window'
        end as channel_grouping_attr_14d
@@ -587,7 +587,7 @@ select *
               		case when regexp_like(coalesce(event_traffic_source_attributed_w_excl, event_traffic_source),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
               		 	 else coalesce(event_traffic_source_attributed_w_excl, event_traffic_source)
               		end
-              	   else event_traffic_campaign
+              	   else event_traffic_source
               end
             else 'Outside attribution window'
        end as event_traffic_source_attr_excl_src_14d
@@ -599,7 +599,7 @@ select *
               		case when regexp_like(coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
               		 	 else coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium)
               		end
-              	   else event_traffic_campaign
+              	   else event_traffic_medium
               end
             else 'Outside attribution window'
        end as event_traffic_medium_attr_excl_src_14d
@@ -608,7 +608,7 @@ select *
      , case when coalesce(touches_14d,0) = 0 then 'No tracking data'
             when attribution_window_14d = true then
               case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then coalesce(channel_grouping_attributed_w_excl, channel_grouping)
-              	   else event_traffic_campaign
+              	   else channel_grouping
               end
             else 'Outside attribution window'
        end as channel_grouping_attr_excl_src_14d
