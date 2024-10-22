@@ -150,6 +150,7 @@ select distinct
 	   , min(a.event_date) over w as event_date
  	   -- A2*
  	   , fact.qty_addtocart
+     , fact.cnt_addtocart
  	   , fact.qty_addtowishlist
  	   , fact.cnt_addtowishlist
  	   -- HOME
@@ -245,6 +246,7 @@ select distinct
 	   -- A2*
 	   , cast(count(distinct case when qty_addtocart >0 or qty_addtowishlist >0 then a.session_id_adj end) as double) as sessions_w_addto
 	   , cast(count(distinct case when qty_addtocart >0 then a.session_id_adj end) as double) as sessions_w_addtocart
+     , cast(sum(cnt_addtocart) as double) as count_addtocarts
 	   , cast(count(distinct case when qty_addtowishlist >0 then a.session_id_adj end) as double) as sessions_w_addtowishlist
 	   -- HOME
 	   , cast(sum(qty_home) as double) as sessions_home
