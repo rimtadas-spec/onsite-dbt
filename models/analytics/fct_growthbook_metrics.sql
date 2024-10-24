@@ -22,7 +22,7 @@ left join {{ source('dat_core','dim_customer') }} b on a.customer_id = b.custome
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-	order_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+	order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
 	order_date between date('2024-08-01') and {{var("end_dt_1")}} 
 {% endif %}
@@ -67,6 +67,8 @@ select distinct
      -- order metrics
      , cast(count(distinct o.order_code) as double) as count_orders
      , cast(sum(o.amt_nmv_before_return) as double) as amt_nmv_before_return
+     -- count events
+     , cast(sum(f.count_addtocarts) as double) as count_addtocarts
 from {{ ref('dim_user_session') }} d
 --
 left join 
@@ -75,7 +77,7 @@ on d.event_date = f.event_date
 and d.session_id = f.session_id
 -- adapt the date period depending on whether the load is incremental or not - no need to read the full table for the join
 {% if is_incremental() %}
-	and f.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+	and f.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
 	and f.event_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
@@ -86,7 +88,7 @@ on d.user_id = o.ga_customer_id
 and o.order_timestamp_utc between d.start_timestamp and d.last_timestamp
 -- adapt the date period depending on whether the load is incremental or not - no need to read the full table for the join
 {% if is_incremental() %}
-	and o.order_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+	and o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
 	and o.order_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
@@ -94,7 +96,7 @@ and o.order_timestamp_utc between d.start_timestamp and d.last_timestamp
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-	d.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+	d.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
 	d.event_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
