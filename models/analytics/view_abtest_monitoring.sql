@@ -243,7 +243,7 @@ where to_drop = 0
 , abtest_data_clean as (
 select * from abtest_data where abtest_id != 'ue48' -- all other tests
 union all
-select * from ue48_data where event_date between date'2024-07-12' and date'2024-07-14' or event_date between date'2024-08-02' and date'2024-05-04' -- tests 1 and 2
+select * from ue48_data where event_date between date'2024-07-12' and date'2024-07-14' or event_date between date'2024-08-02' and date'2024-08-04' -- tests 1 and 2
 union all
 (select a.*
  from ue48_data a
