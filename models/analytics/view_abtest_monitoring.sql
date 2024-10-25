@@ -296,6 +296,7 @@ select b.ga_customer_id
      , amt_nmv_before_return
      , pr.AMT_PC_2_PREDICTION as amt_pc_2_anticipated
      , pr.AMT_NMV_PREDICTION as amt_nmv_anticipated
+     , qty_items_sold
      , qty_items_ordered
      , qty_items_returned
 from {{ source('dat_core', 'fct_order') }} a
@@ -335,6 +336,7 @@ select distinct
      , sum(tr.amt_pc_2) as amt_pc_2
      , sum(tr.amt_nmv) as amt_nmv
      , sum(tr.amt_gmv) as amt_gmv
+     , sum(tr.qty_items_sold) as qty_items_sold
      , sum(tr.qty_items_ordered) as qty_items_ordered
      , sum(tr.qty_items_returned) as qty_items_returned
 from abtest_data_clean a
@@ -450,6 +452,7 @@ select a.session_id_adj
      , cast(b.amt_pc_2 as double) as amt_pc_2
      , cast(b.amt_nmv as double) as amt_nmv
      , cast(b.amt_gmv as double) as amt_gmv
+     , cast(b.qty_items_sold as double) as qty_items_sold
      , cast(b.qty_items_ordered as double) as qty_items_ordered
      , cast(b.qty_items_returned as double) as qty_items_returned
      , c.cohort_timestamp
