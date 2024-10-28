@@ -16,17 +16,23 @@ select b.ga_customer_id
 	 , a.order_date
 	 , cast(a.order_timestamp at time zone 'UTC' as timestamp) as order_timestamp_utc
 	 , a.order_code
-	 , a.amt_nmv_before_return
-from {{ source('dat_core','fct_order') }} a
+	 , sum(a.amt_nmv_before_return) as amt_nmv_before_return
+      , sum(case when a.order_timestamp <  date_add('day',-43, current_date) then a.amt_pc_2
+    	 	else pr.amt_pc_2_prediction
+       end) as amt_pc_2_anticipated
+from {{ source('dat_core','fct_order_item') }} a
+left join {{ source('dat_core','fct_order_item_return_prediction_product_variant') }} pr
+on a.order_code = pr.order_code and a.product_variant_id =pr.product_variant_id
 left join {{ source('dat_core','dim_customer') }} b on a.customer_id = b.customer_id
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-	order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+	a.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
-	order_date between date('2024-08-01') and {{var("end_dt_1")}} 
+	a.order_date between date('2024-08-01') and {{var("end_dt_1")}} 
 {% endif %}
-and is_webshop = true
+and a.is_webshop = true
+group by 1,2,3,4
 )
 
 
@@ -67,6 +73,7 @@ select distinct
      -- order metrics
      , cast(count(distinct o.order_code) as double) as count_orders
      , cast(sum(o.amt_nmv_before_return) as double) as amt_nmv_before_return
+     , cast(sum(o.amt_pc_2_anticipated) as double) as amt_pc_2_anticipated
      -- count events
      , cast(sum(f.count_addtocarts) as double) as count_addtocarts
 from {{ ref('dim_user_session') }} d
