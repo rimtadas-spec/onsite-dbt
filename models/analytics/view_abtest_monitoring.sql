@@ -5,7 +5,7 @@
       partition_by={'field': 'event_date','data_type': 'date'},
       cluster_by=["abtestgroup"],
       incremental_strategy='delete+insert',
-      tags=["ga4","level1"],
+      tags=["ga4","starburst","level1"],
 	  on_schema_change='append_new_columns',
 	  pre_hook=["set role role_onsite"],
 	  full_refresh=false
@@ -109,150 +109,150 @@ where abtest_treatment is not null
 
 
 
--- ######### FIX UE48 DATA #########
+-- -- ######### FIX UE48 DATA #########
 
--- fix data for ue48 test 3 (test 1 and test 2 dont need adjustment)
-, ue48_data as (
-select * 
-from (
-      select session_id_adj
-           , event_date
-           , cast(start_timestamp at time zone 'UTC' as timestamp(6)) as start_timestamp
-           , cast(last_timestamp at time zone 'UTC' as timestamp(6)) as last_timestamp
-           , user_id
-           , abtestgroup
-        --    , abtest_id
-           -- reassign the users who have been assigned to a group while neither of the three tests was active
-           , coalesce(
-                      (case when first_exposure between date'2024-07-15' and date'2024-08-01' or 
-                                 first_exposure between date'2024-08-05' and date'2024-10-13' or
-                                 first_exposure > date'2024-10-21'
-                            then 'uexx'                              
-                       end),
-                      abtest_id
-                     ) as abtest_id
-           , abtest_treatment
-           , application_country
-           , application_environment
-           , application_version
-           , application_version_num
-           , device_category
-           , first_exposure
-           , user_club
-           , days_since_registration
-           , qty_home
-           , qty_home_to_campaign_pl
-           , cnt_campaignclick
-           , qty_homefeedclick
-           , cnt_addtocart
-           , cnt_addtowishlist
-           , cnt_productclick
-           , qty_view_cart
-           , qty_view_shipping
-           , qty_view_billing
-           , qty_view_payment
-           , qty_view_summary
-           , qty_click_purchase
-           , qty_purchase
-           , qty_checkout_express
-           , qty_recommendation_visit
-           , qty_invitation_sent
-           , qty_impression_plp
-           , qty_click_plp
-           , qty_a2c_plp
-           , qty_a2w_plp
-           , qty_transaction_plp
-           , qty_impression_plp_campaign
-           , qty_click_plp_campaign
-           , qty_a2c_plp_campaign
-           , qty_a2w_plp_campaign
-           , qty_transaction_plp_campaign
-           , qty_impression_plp_category
-           , qty_click_plp_category
-           , qty_a2c_plp_category
-           , qty_a2w_plp_category
-           , qty_transaction_plp_category
-           , qty_impression_plp_designer
-           , qty_click_plp_designer
-           , qty_a2c_plp_designer
-           , qty_a2w_plp_designer
-           , qty_transaction_plp_designer
-           , qty_impression_plp_search
-           , qty_click_plp_search
-           , qty_a2c_plp_search
-           , qty_a2w_plp_search
-           , qty_transaction_plp_search
-           , qty_impression_ymal_pdp
-           , qty_click_ymal_pdp
-           , qty_a2c_ymal_pdp
-           , qty_a2w_ymal_pdp
-           , qty_transaction_ymal_pdp
-           , qty_impression_match_pdp
-           , qty_click_match_pdp
-           , qty_a2c_match_pdp
-           , qty_a2w_match_pdp
-           , qty_transaction_match_pdp
-           , qty_open_sizeselector
-           , qty_select_sizeselector
-      from abtest_data
-      where abtest_id = 'ue48' -- only ue48 data
-      and application_environment = 'app_ios'
-      and device_category = 'mobile'
-     ) 
-     where abtest_id = 'ue48' -- re-filter data after the reassign
-)
-
-
--- calculate the user count per group for test 3
-, ue48_test3_user_count as (
-select distinct
-       abtest_id
-     , count(distinct case when abtest_treatment = '0' then user_id end) as users_0
-     , count(distinct case when abtest_treatment = '1' then user_id end) as users_1
-from ue48_data
-where event_date between date'2024-10-14' and date'2024-10-20' -- test 3
-group by 1
-)
+-- -- fix data for ue48 test 3 (test 1 and test 2 dont need adjustment)
+-- , ue48_data as (
+-- select * 
+-- from (
+--       select session_id_adj
+--            , event_date
+--            , cast(start_timestamp at time zone 'UTC' as timestamp(6)) as start_timestamp
+--            , cast(last_timestamp at time zone 'UTC' as timestamp(6)) as last_timestamp
+--            , user_id
+--            , abtestgroup
+--         --    , abtest_id
+--            -- reassign the users who have been assigned to a group while neither of the three tests was active
+--            , coalesce(
+--                       (case when first_exposure between date'2024-07-15' and date'2024-08-01' or 
+--                                  first_exposure between date'2024-08-05' and date'2024-10-13' or
+--                                  first_exposure > date'2024-10-21'
+--                             then 'uexx'                              
+--                        end),
+--                       abtest_id
+--                      ) as abtest_id
+--            , abtest_treatment
+--            , application_country
+--            , application_environment
+--            , application_version
+--            , application_version_num
+--            , device_category
+--            , first_exposure
+--            , user_club
+--            , days_since_registration
+--            , qty_home
+--            , qty_home_to_campaign_pl
+--            , cnt_campaignclick
+--            , qty_homefeedclick
+--            , cnt_addtocart
+--            , cnt_addtowishlist
+--            , cnt_productclick
+--            , qty_view_cart
+--            , qty_view_shipping
+--            , qty_view_billing
+--            , qty_view_payment
+--            , qty_view_summary
+--            , qty_click_purchase
+--            , qty_purchase
+--            , qty_checkout_express
+--            , qty_recommendation_visit
+--            , qty_invitation_sent
+--            , qty_impression_plp
+--            , qty_click_plp
+--            , qty_a2c_plp
+--            , qty_a2w_plp
+--            , qty_transaction_plp
+--            , qty_impression_plp_campaign
+--            , qty_click_plp_campaign
+--            , qty_a2c_plp_campaign
+--            , qty_a2w_plp_campaign
+--            , qty_transaction_plp_campaign
+--            , qty_impression_plp_category
+--            , qty_click_plp_category
+--            , qty_a2c_plp_category
+--            , qty_a2w_plp_category
+--            , qty_transaction_plp_category
+--            , qty_impression_plp_designer
+--            , qty_click_plp_designer
+--            , qty_a2c_plp_designer
+--            , qty_a2w_plp_designer
+--            , qty_transaction_plp_designer
+--            , qty_impression_plp_search
+--            , qty_click_plp_search
+--            , qty_a2c_plp_search
+--            , qty_a2w_plp_search
+--            , qty_transaction_plp_search
+--            , qty_impression_ymal_pdp
+--            , qty_click_ymal_pdp
+--            , qty_a2c_ymal_pdp
+--            , qty_a2w_ymal_pdp
+--            , qty_transaction_ymal_pdp
+--            , qty_impression_match_pdp
+--            , qty_click_match_pdp
+--            , qty_a2c_match_pdp
+--            , qty_a2w_match_pdp
+--            , qty_transaction_match_pdp
+--            , qty_open_sizeselector
+--            , qty_select_sizeselector
+--       from abtest_data
+--       where abtest_id = 'ue48' -- only ue48 data
+--       and application_environment = 'app_ios'
+--       and device_category = 'mobile'
+--      ) 
+--      where abtest_id = 'ue48' -- re-filter data after the reassign
+-- )
 
 
--- calculate what percentage the control is from the treatment and randomly reduce the size of the treatment group by that percentage
-, ue48_test3_target_users as (
-select *
-from (
-      select distinct
-             a.user_id
-           , a.abtestgroup
-           -- , b.users_0
-           -- , b.users_1
-            -- calculate the share the control group is from the treatment group
-        --    , cast(b.users_0 as double) / cast(b.users_1 as double) * 100 as share
-           -- calculate the randomisation parameter ceeded in the user_id and therefore repeatable
-        --    , case when a.abtestgroup = 'ue48_0' then mod(abs(from_big_endian_64(xxhash64(cast(user_id as varbinary)))), 100) end as rand_param
-        --
-            -- flag random rows to drop from treatment group to equalize the distribution
-           , case when a.abtestgroup = 'ue48_1' and 
-                       mod(abs(from_big_endian_64(xxhash64(cast(user_id as varbinary)))), 100) > (cast(b.users_0 as double) / cast(b.users_1 as double) * 100) 
-                  then 1 else 0 end as to_drop
-      from ue48_data a
-      left join ue48_test3_user_count b on a.abtest_id = b.abtest_id
-      where a.event_date between date'2024-10-14' and date'2024-10-20' -- test 3
-     )
-where to_drop = 0 
-)
+-- -- calculate the user count per group for test 3
+-- , ue48_test3_user_count as (
+-- select distinct
+--        abtest_id
+--      , count(distinct case when abtest_treatment = '0' then user_id end) as users_0
+--      , count(distinct case when abtest_treatment = '1' then user_id end) as users_1
+-- from ue48_data
+-- where event_date between date'2024-10-14' and date'2024-10-20' -- test 3
+-- group by 1
+-- )
 
 
--- cleaned test data
-, abtest_data_clean as (
-select * from abtest_data where abtest_id != 'ue48' -- all other tests
-union all
-select * from ue48_data where event_date between date'2024-07-12' and date'2024-07-14' or event_date between date'2024-08-02' and date'2024-08-04' -- tests 1 and 2
-union all
-(select a.*
- from ue48_data a
- inner join ue48_test3_target_users b on a.user_id = b.user_id
- where a.event_date between date'2024-10-14' and date'2024-10-20' -- test 3
-)
-)
+-- -- calculate what percentage the control is from the treatment and randomly reduce the size of the treatment group by that percentage
+-- , ue48_test3_target_users as (
+-- select *
+-- from (
+--       select distinct
+--              a.user_id
+--            , a.abtestgroup
+--            -- , b.users_0
+--            -- , b.users_1
+--             -- calculate the share the control group is from the treatment group
+--         --    , cast(b.users_0 as double) / cast(b.users_1 as double) * 100 as share
+--            -- calculate the randomisation parameter ceeded in the user_id and therefore repeatable
+--         --    , case when a.abtestgroup = 'ue48_0' then mod(abs(from_big_endian_64(xxhash64(cast(user_id as varbinary)))), 100) end as rand_param
+--         --
+--             -- flag random rows to drop from treatment group to equalize the distribution
+--            , case when a.abtestgroup = 'ue48_1' and 
+--                        mod(abs(from_big_endian_64(xxhash64(cast(user_id as varbinary)))), 100) > (cast(b.users_0 as double) / cast(b.users_1 as double) * 100) 
+--                   then 1 else 0 end as to_drop
+--       from ue48_data a
+--       left join ue48_test3_user_count b on a.abtest_id = b.abtest_id
+--       where a.event_date between date'2024-10-14' and date'2024-10-20' -- test 3
+--      )
+-- where to_drop = 0 
+-- )
+
+
+-- -- cleaned test data
+-- , abtest_data_clean as (
+-- select * from abtest_data where abtest_id != 'ue48' -- all other tests
+-- union all
+-- select * from ue48_data where event_date between date'2024-07-12' and date'2024-07-14' or event_date between date'2024-08-02' and date'2024-08-04' -- tests 1 and 2
+-- union all
+-- (select a.*
+--  from ue48_data a
+--  inner join ue48_test3_target_users b on a.user_id = b.user_id
+--  where a.event_date between date'2024-10-14' and date'2024-10-20' -- test 3
+-- )
+-- )
 
 -- ######### END OF FIX UE48 DATA #########
 
@@ -341,7 +341,7 @@ select distinct
      , sum(tr.qty_items_sold) as qty_items_sold
      , sum(tr.qty_items_ordered) as qty_items_ordered
      , sum(tr.qty_items_returned) as qty_items_returned
-from abtest_data_clean a
+from abtest_data a
 left join inviter_data inv on a.user_id = inv.inviter_ga_customer_id and a.event_date <= inv.invitee_created
 left join transaction_data tr on a.user_id = tr.ga_customer_id and tr.order_timestamp between a.start_timestamp and a.last_timestamp
 group by 1,2,3,4,5
@@ -465,7 +465,7 @@ select a.session_id_adj
      --
      , 'ga4' as ga_source
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-from abtest_data_clean a
+from abtest_data a
 left join abtest_data_rich b on a.event_date = b.event_date and a.session_id_adj = b.session_id_adj
 left join new_customer c on a.user_id = c.ga_customer_id
 left join new_account d on a.user_id = d.ga_customer_id
