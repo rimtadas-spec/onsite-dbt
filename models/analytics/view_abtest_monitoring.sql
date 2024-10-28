@@ -5,7 +5,7 @@
       partition_by={'field': 'event_date','data_type': 'date'},
       cluster_by=["abtestgroup"],
       incremental_strategy='delete+insert',
-      tags=["ga4","starburst","level1"],
+      tags=["ga4","level1"],
 	  on_schema_change='append_new_columns',
 	  pre_hook=["set role role_onsite"],
 	  full_refresh=false
@@ -196,6 +196,8 @@ from (
            , qty_select_sizeselector
       from abtest_data
       where abtest_id = 'ue48' -- only ue48 data
+      and application_environment = 'app_ios'
+      and device_category = 'mobile'
      ) 
      where abtest_id = 'ue48' -- re-filter data after the reassign
 )
