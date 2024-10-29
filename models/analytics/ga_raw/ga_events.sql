@@ -63,6 +63,7 @@ select a.event_date
      , a.voucher_value
 	 , a.registration_id
 	 , a.acq_anonymous_id
+	 , a.cart_type
 	 --
 	 , b.ga_source
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
