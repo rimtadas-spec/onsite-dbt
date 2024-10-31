@@ -36,8 +36,8 @@ select distinct
      --
      -- SESSION START 
      , count(case when event_name = 'session_start' then event_timestamp_utc end) as count_session_start_events
-     , min(case when event_name = 'session_start' then event_timestamp_utc end) as first_timestamp_session_start_utc
-     , max(case when event_name = 'session_start' then event_timestamp_utc end) as last_timestamp_session_start_utc
+     , min(case when event_name = 'session_start' then event_timestamp_utc end) as first_session_timestamp_utc
+     , max(case when event_name = 'session_start' then event_timestamp_utc end) as last_session_timestamp_utc
      --
      -- REGISTRATION EVENTS
      , count(case when event_name like '%registration%' then event_timestamp_utc end) as count_registration_events
@@ -246,8 +246,8 @@ select f.event_date
      , land.session_exit_page
      --
      -- SESSION START
-     , f.first_timestamp_session_start_utc
-     , f.last_timestamp_session_start_utc
+     , f.first_session_timestamp_utc
+     , f.last_session_timestamp_utc
         --
      , cast(f.count_session_start_events as double) as count_session_start_events
      --
