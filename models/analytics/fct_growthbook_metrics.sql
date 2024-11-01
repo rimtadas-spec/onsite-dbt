@@ -20,6 +20,7 @@ select b.ga_customer_id
       , sum(case when a.order_timestamp <  date_add('day',-43, current_date) then a.amt_pc_2
     	 	else pr.amt_pc_2_prediction
        end) as amt_pc_2_anticipated
+      , sum(a.qty_items_sold) as count_items_sold
 from {{ source('dat_core','fct_order_item') }} a
 left join {{ source('dat_core','fct_order_item_return_prediction_product_variant') }} pr
 on a.order_code = pr.order_code and a.product_variant_id =pr.product_variant_id
@@ -74,6 +75,7 @@ select distinct
      , cast(count(distinct o.order_code) as double) as count_orders
      , cast(sum(o.amt_nmv_before_return) as double) as amt_nmv_before_return
      , cast(sum(o.amt_pc_2_anticipated) as double) as amt_pc_2_anticipated
+     , cast(sum(o.count_items_sold) as double) as count_items_sold
      -- count events
      , cast(sum(f.count_addtocarts) as double) as count_addtocarts
 from {{ ref('dim_user_session') }} d
