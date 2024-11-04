@@ -20,9 +20,9 @@ select distinct
 	 , max(cast(a.event_timestamp as timestamp)) as transaction_timestamp
 	 , max(b.applicationenvironment) as applicationenvironment
 	 , max(lower(b.device_category)) as device_category
-from {{ source('ga4', 'ga4_transactions') }} a
+from {{ ref('ga_transactions') }} a
 left join 
-     {{ source('ga4', 'ga4_sessions_dim') }} b
+     {{ ref('ga_sessions_dim') }} b
 on a.event_date = b.event_date and a.user_pseudo_id = b.user_pseudo_id
 -- if incremental, don't run the full ga4_sessions_dim table
 {% if is_incremental() %}
