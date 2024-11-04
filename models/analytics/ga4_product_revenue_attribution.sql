@@ -15,15 +15,15 @@
 with ga_trans as (
 select distinct
 	   a.transaction_id
-	 , max(a.user_pseudo_id) as user_pseudo_id
+	 , max(a.user_id) as user_id
 	 , max(b.session_id) as session_id
-	 , max(cast(a.event_timestamp as timestamp)) as transaction_timestamp
-	 , max(b.applicationenvironment) as applicationenvironment
+	 , max(cast(a.event_timestamp_utc as timestamp)) as transaction_timestamp
+	 , max(b.application_environment) as applicationenvironment
 	 , max(lower(b.device_category)) as device_category
 from {{ ref('ga_transactions') }} a
 left join 
      {{ ref('ga_sessions_dim') }} b
-on a.event_date = b.event_date and a.user_pseudo_id = b.user_pseudo_id
+on a.event_date = b.event_date and a.user_id = b.user_id
 -- if incremental, don't run the full ga4_sessions_dim table
 {% if is_incremental() %}
 	and b.event_date >= {{var("start_dt_43")}}
