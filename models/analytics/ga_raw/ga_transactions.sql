@@ -2,7 +2,7 @@
     config(
       materialized='incremental',
       unique_key='event_date',
-	  partition_by={'field': 'event_date','data_type': 'date'},
+      properties={"partitioning": "ARRAY['event_date']"},
       tags=["starburst","level2"],
     )
 }}

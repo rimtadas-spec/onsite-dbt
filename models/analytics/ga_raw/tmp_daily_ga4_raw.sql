@@ -2,8 +2,7 @@
     config(
       materialized='table',
       unique_key='event_date',
-	  partition_by={'field': 'event_date','data_type': 'date'},
-      cluster_by=["event_name"],
+      properties={"partitioning": "ARRAY['event_date']"},
       tags=["starburst","level0"],
     )
 }}
@@ -14,8 +13,8 @@
 select 'ga4' as data_source_
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      , event_date
-	 , cast(event_timestamp_utc at time zone 'Europe/Berlin' as timestamp(6)) as event_timestamp_local
-	 , cast(event_timestamp_utc at time zone 'UTC' as timestamp(6)) as event_timestamp_utc
+	   , cast(event_timestamp_utc at time zone 'Europe/Berlin' as timestamp(6)) as event_timestamp_local
+	   , cast(event_timestamp_utc at time zone 'UTC' as timestamp(6)) as event_timestamp_utc
      , event_name
      , session_id
      , user_pseudo_id
@@ -28,8 +27,8 @@ select 'ga4' as data_source_
      , page_screen
      , item_list_name
      , item_list_id
-	 , cast(item_list_index as bigint) as item_list_index
-	 , coalesce(is_luxury,false) = true as is_luxury
+	   , cast(item_list_index as bigint) as item_list_index
+	   , coalesce(is_luxury,false) = true as is_luxury
      , gender
      , item_id
      , promotion_id
@@ -51,8 +50,8 @@ select 'ga4' as data_source_
      , navigation_tree
      , selected_size
      , designer_click_option
-	 , cast(cart_qty as double) as cart_qty
-	 , coalesce(favourite_designer,false) = true as favourite_designer
+	   , cast(cart_qty as double) as cart_qty
+	   , coalesce(favourite_designer,false) = true as favourite_designer
      , method
      , error_message
      , sorting_group

@@ -1,7 +1,7 @@
 {{
     config(
       unique_key='event_date',
-	  partition_by={'field': 'event_date','data_type': 'date'},
+      properties={"partitioning": "ARRAY['event_date']"},
       tags=["starburst","growthbook","level3"],
     )
 }}
@@ -60,7 +60,7 @@ select distinct
      , max(b.user_id) as user_id
 from {{ ref('ga_events') }} a
 left join 
-	 {{ source('ga_daily_raw', 'ga_sessions_dim') }} b
+	 {{ ref('ga_sessions_dim') }} b
 on a.event_date = b.event_date and a.session_id = b.session_id
 where 
 -- adapt the date period depending on whether the load is incremental or not
