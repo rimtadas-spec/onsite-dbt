@@ -15,7 +15,6 @@
 with ga_trans as (
 select distinct
 	   a.transaction_id
-	 , max(a.user_id) as user_id
 	 , max(b.session_id) as session_id
 	 , max(cast(a.event_timestamp_utc as timestamp)) as transaction_timestamp
 	 , max(b.application_environment) as applicationenvironment
@@ -23,7 +22,7 @@ select distinct
 from {{ ref('ga_transactions') }} a
 left join 
      {{ ref('ga_sessions_dim') }} b
-on a.event_date = b.event_date and a.user_id = b.user_id
+on a.event_date = b.event_date and a.session_id = b.session_id
 -- if incremental, don't run the full ga4_sessions_dim table
 {% if is_incremental() %}
 	and b.event_date >= {{var("start_dt_43")}}
