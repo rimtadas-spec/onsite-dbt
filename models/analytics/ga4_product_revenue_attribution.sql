@@ -21,7 +21,7 @@ select distinct
 	 , max(lower(b.device_category)) as device_category
 from {{ ref('ga_transactions') }} a
 left join 
-     {{ ref('ga_sessions_dim') }} b
+     {{ ref('dim_ga_sessions') }} b
 on a.event_date = b.event_date and a.session_id = b.session_id
 -- if incremental, don't run the full ga4_sessions_dim table
 {% if is_incremental() %}
@@ -136,7 +136,7 @@ select distinct
 	 , count(distinct b.session_id) as session_cnt
 from base a
 left join 
-     {{ source('ga4', 'ga4_sessions_dim') }} b
+     {{ ref('dim_ga_sessions') }} b
 on a.ga_customer_id = b.user_id
 and b.event_date between date_add('day', -28, a.order_date) and a.order_date
 {% if is_incremental() %}

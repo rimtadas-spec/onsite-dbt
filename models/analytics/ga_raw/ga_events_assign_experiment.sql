@@ -9,7 +9,9 @@
 
 
 
-select event_date
+select data_source_
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
 	 , event_timestamp_local
 	 , event_timestamp_utc
 	 , event_name
@@ -18,9 +20,7 @@ select event_date
 	 , user_id
 	 , experiment_id
      , variation_id
-     , acq_anonymous_id 
-     , ga_source
-     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , acq_anonymous_id
 from {{ ref('ga_events') }}
 where
 -- adapt the date period depending on whether the load is incremental or not

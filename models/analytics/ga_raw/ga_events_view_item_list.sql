@@ -25,10 +25,10 @@ select distinct
      , a.active_filter
      -- count the total number of item list impressions
      , cast(count(*) as double) as count_item_list_impressions
-     , b.ga_source
+     , b.data_source_
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-from {{ ref('tmp_daily_ga4_raw') }} a
-left join {{ ref('ga_sessions_dim') }} b
+from {{ ref('tmp_ga_daily_raw') }} a
+left join {{ ref('dim_ga_sessions') }} b
 on a.event_date = b.event_date and a.session_id = b.session_id 
 --
 {% if is_incremental() %}
@@ -49,7 +49,7 @@ group by a.event_date
        , a.is_luxury
        , a.page_screen
        , a.active_filter
-       , b.ga_source
+       , b.data_source_
 
 
 

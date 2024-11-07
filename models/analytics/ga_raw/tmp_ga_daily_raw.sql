@@ -66,5 +66,5 @@ select 'ga4' as data_source_
      , registration_id
      , acq_anonymous_id
      , cart_type
-from {{ source('ga_daily_raw', 'tmp_daily_ga4_raw') }}
+from {{ source('ga_daily_raw', 'tmp_ga_daily_raw') }}
 where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}

@@ -32,7 +32,7 @@ select distinct
      , session_id_adj
      , max(user_id) as user_id
      , user_pseudo_id
-     , ga_source
+     , data_source_
      --
      -- SESSION START 
      , count(case when event_name = 'session_start' then event_timestamp_utc end) as count_session_start_events
@@ -374,7 +374,7 @@ select f.event_date
      -- VOUCHER ERROR
      , cast(f.count_redeem_voucher_errors as double) as count_redeem_voucher_errors
      --
-     , ga_source
+     , data_source_
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      --
 from base f

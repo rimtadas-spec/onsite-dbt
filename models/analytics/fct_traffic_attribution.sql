@@ -23,7 +23,7 @@ select distinct
 	 , max(lower(b.device_category)) as device_category
 from {{ ref('ga_transactions') }} a
 left join 
-     {{ ref('ga_sessions_dim') }} b 
+     {{ ref('dim_ga_sessions') }} b 
 on a.event_date = b.event_date and a.session_id = b.session_id
 where 
 -- adapt the date period depending on whether the load is incremental or not

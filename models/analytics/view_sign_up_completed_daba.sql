@@ -20,7 +20,7 @@ select distinct
      , cast(count(*) as double) as count_signup_completed_events
 from {{ ref('ga_events') }} a
 left join 
-     {{ source('ga_daily_raw', 'ga_sessions_dim') }} b 
+     {{ source('ga_daily_raw', 'dim_ga_sessions') }} b 
 on a.event_date = b.event_date and a.session_id = b.session_id 
 -- if incremental, don't run the full ga_sessions_dim table
 {% if is_incremental() %}

@@ -9,7 +9,9 @@
 
 
 
-select event_date
+select data_source_
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
 	 , event_timestamp_local
 	 , event_timestamp_utc
 	 , event_name
@@ -23,9 +25,7 @@ select event_date
      , gender
      , is_luxury
      , page_screen
-     , active_filter	 
-     , ga_source
-     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , active_filter 
 from {{ ref('ga_events') }}
 where
 -- adapt the date period depending on whether the load is incremental or not

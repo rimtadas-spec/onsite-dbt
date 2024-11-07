@@ -9,7 +9,7 @@
 
 
 
-select ga_source
+select data_source_
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      --
      , event_date
@@ -65,7 +65,7 @@ select ga_source
      , registration_traffic_source
      , operating_system
      , operating_system_version
-from {{ source('ga_daily_raw', 'ga_sessions_dim') }}
+from {{ source('ga_daily_raw', 'dim_ga_sessions') }}
 where
 --
 -- adapt the date period depending on whether the load is incremental or not
