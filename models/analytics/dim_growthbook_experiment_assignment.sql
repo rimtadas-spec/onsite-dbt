@@ -24,12 +24,12 @@ from {{ ref('dim_user_session') }} a
 inner join 
 	 {{ source('dat_kafka_stg', 'stg_webshop_abtesting_experimentassigned') }} b 
 on a.user_id = b.salted_hashed_webshop_account_id 
-and b.message_time between a.start_timestamp and a.last_timestamp
+and cast(b.message_time at time zone 'UTC' as timestamp(6)) between a.start_timestamp and a.last_timestamp
 -- adapt the date period depending on whether the load is incremental or not - no need to read the full table for the join
 {% if is_incremental() %}
-	and date(b.message_time) between {{var("start_dt_46")}} and {{var("end_dt_1")}}
+	and date(cast(b.message_time at time zone 'UTC' as timestamp(6))) between {{var("start_dt_46")}} and {{var("end_dt_1")}}
 {% else %}
-	and date(b.message_time) between date('2024-08-01') and {{var("end_dt_1")}}
+	and date(cast(b.message_time at time zone 'UTC' as timestamp(6))) between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
 --
 where 
