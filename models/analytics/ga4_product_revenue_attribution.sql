@@ -2,6 +2,7 @@
     config(
       materialized='incremental',
       unique_key='order_date',
+      properties={"partitioning": "ARRAY['order_date']"},
       incremental_strategy='delete+insert',
       tags=["ga4","starburst","attribution", "level1"],
 	  on_schema_change='append_new_columns',
@@ -26,6 +27,8 @@ on a.event_date = b.event_date and a.session_id = b.session_id
 -- if incremental, don't run the full ga4_sessions_dim table
 {% if is_incremental() %}
 	and b.event_date >= {{var("start_dt_43")}}
+{% else %}
+    and a.event_date >= date('2024-03-01')
 {% endif %}
 --
 where
@@ -114,6 +117,7 @@ on o.order_code = ga.transaction_id
 left join 
      {{ source('dat_core', 'dim_customer') }} cust
 on o.customer_id = cust.customer_id
+--
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}

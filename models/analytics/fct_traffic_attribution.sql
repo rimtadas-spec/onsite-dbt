@@ -2,6 +2,7 @@
     config(
       materialized='incremental',
       unique_key='order_date',
+      properties={"partitioning": "ARRAY['order_date']"},
       incremental_strategy='delete+insert',
       tags=["ga4","starburst","attribution","level1"],
 	  on_schema_change='append_new_columns',
@@ -24,7 +25,15 @@ select distinct
 from {{ ref('ga_transactions') }} a
 left join 
      {{ ref('dim_ga_sessions') }} b 
-on a.event_date = b.event_date and a.session_id = b.session_id
+on a.event_date = b.event_date 
+and a.session_id = b.session_id
+-- adapt the date period depending on whether the load is incremental or not
+    {% if is_incremental() %}
+        and b.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+    {% else %}
+        and b.event_date between date('2024-02-12') and {{var("end_dt_1")}}
+    {% endif %}
+--
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}

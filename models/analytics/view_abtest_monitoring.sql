@@ -2,7 +2,7 @@
     config(
       materialized='incremental',
       unique_key='event_date',
-      partition_by={'field': 'event_date','data_type': 'date'},
+      properties={"partitioning": "ARRAY['event_date']"},
       cluster_by=["abtestgroup"],
       incremental_strategy='delete+insert',
       tags=["ga4","starburst","level1"],
@@ -275,7 +275,7 @@ on a.inviter_hyb_customer_id = b.hyb_customer_id
 , transactions_ga as (
 select distinct 
        transaction_id 
-from {{ source('ga4', 'ga4_transactions') }}
+from {{ ref('ga_transactions') }}
 where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
@@ -310,6 +310,7 @@ left join {{ source('dat_core', 'fct_order_return_prediction') }} pr
 on a.order_code = pr.order_code
 --
 inner join transactions_ga ga on a.order_code = ga.transaction_id -- filter out orders that have not been tracked
+--
 where a.is_webshop
 and not a.is_cancelled
 and not a.is_return_only

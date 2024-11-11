@@ -2,6 +2,7 @@
     config(
       materialized='incremental',
       unique_key='event_date',
+      properties={"partitioning": "ARRAY['event_date']"},
       incremental_strategy='delete+insert',
       tags=["ga4","starburst","level1"],
 	    on_schema_change='append_new_columns',
@@ -128,7 +129,7 @@ select distinct
 	   , session_id
      , count(distinct case when regexp_like(search_results,'(?i)^0') then concat(search_results, search_term, search_source) end) as unique_searches
      , count(distinct case when not regexp_like(search_results,'(?i)^0') then concat(search_results, search_term, search_source) end) as unique_searches_no_result
-from {{ source('ga4', 'ga4_search_events') }}
+from {{ ref('ga_events_search') }}
 where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
@@ -212,10 +213,20 @@ select distinct
      , srch.unique_searches
      , srch.unique_searches_no_result
 from {{ source('ga4', 'ga4_sessions_dim') }} a
-left join {{ source('ga4', 'ga4_sessions_fact') }} fact on a.event_date = fact.event_date and a.session_id = fact.session_id
-left join size_selector_data ss 	      	              on a.event_date = ss.event_date and a.session_id = ss.session_id
-left join list_data_agg list 	         	                on a.event_date = list.event_date and a.session_id = list.session_id
-left join search_data srch             		              on a.event_date = srch.event_date and a.session_id = srch.session_id
+left join 
+     {{ source('ga4', 'ga4_sessions_fact') }} fact
+on a.event_date = fact.event_date 
+and a.session_id = fact.session_id
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+    and fact.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% else %}
+    and fact.event_date between date('2024-08-01') and {{var("end_dt_1")}}
+{% endif %}
+--
+left join size_selector_data ss on a.event_date = ss.event_date and a.session_id = ss.session_id
+left join list_data_agg list 	  on a.event_date = list.event_date and a.session_id = list.session_id
+left join search_data srch      on a.event_date = srch.event_date and a.session_id = srch.session_id
 where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
