@@ -2,12 +2,12 @@
     config(
       materialized='incremental',
       unique_key='event_date',
-      properties={"partitioning": "ARRAY['event_date']"},
+      properties={"partitioning": "ARRAY['week']"},
       incremental_strategy='delete+insert',
       tags=["ga4","starburst","view","level1"],
-	  on_schema_change='append_new_columns',
-	  pre_hook=["set role role_onsite"],
-	  full_refresh=false
+	    on_schema_change='append_new_columns',
+	    pre_hook=["set role role_onsite"],
+	    full_refresh=false
     )
 }}
 
@@ -68,7 +68,7 @@ select distinct event_date, user_id, max(application_country) over (partition by
 
 , engagement_data as (
 select a.*
-	 , b.qty_with_productimpression
+	   , b.qty_with_productimpression
      , b.qty_with_productclick     
      , b.qty_addtocart
      , b.qty_addtowishlist
@@ -76,15 +76,15 @@ select a.*
      , c.qty_open_sizeselector
      , c.qty_select_sizeselector
 from user_base a
-left join list_data b 		   on a.event_date = b.event_date and a.user_id = b.user_id
+left join list_data b 		     on a.event_date = b.event_date and a.user_id = b.user_id
 left join size_selector_data c on a.event_date = c.event_date and a.user_id = c.user_id
 )
 
 
 , transaction_data as (
 select distinct
-	   a.order_date
-	 , b.ga_customer_id
+	     a.order_date
+	   , b.ga_customer_id
      , count(distinct a.order_code) as cnt_orders
      , sum(a.amt_nmv_before_return) as nmv_br
 from {{ source('dat_core', 'fct_order') }} a
@@ -132,26 +132,26 @@ where women_shoe_size = true or women_overall = true or women_width = true or wo
 
 
 select distinct
-	   date_trunc('week',event_date) as week
-	 , coalesce(application_country,'undefined') as application_country
-	 , size_recommender_profile
-	 , cast(count(distinct case when qty_with_productimpression >0 then user_id end) as double) as users_with_impression
-	 , cast(sum(qty_with_productimpression) as double) as qty_with_productimpression
-	 , cast(sum(qty_with_productclick) as double) as qty_with_productclick
-	 , cast(sum(qty_addtocart) as double) as qty_addtocart
-	 , cast(sum(qty_addtowishlist) as double) as qty_addtowishlist
-	 , cast(sum(qty_withtransaction) as double) as qty_withtransaction
-	 , cast(sum(qty_open_sizeselector) as double) as qty_open_sizeselector
+	     date_trunc('week',event_date) as week
+	   , coalesce(application_country,'undefined') as application_country
+	   , size_recommender_profile
+	   , cast(count(distinct case when qty_with_productimpression >0 then user_id end) as double) as users_with_impression
+	   , cast(sum(qty_with_productimpression) as double) as qty_with_productimpression
+	   , cast(sum(qty_with_productclick) as double) as qty_with_productclick
+	   , cast(sum(qty_addtocart) as double) as qty_addtocart
+	   , cast(sum(qty_addtowishlist) as double) as qty_addtowishlist
+	   , cast(sum(qty_withtransaction) as double) as qty_withtransaction
+	   , cast(sum(qty_open_sizeselector) as double) as qty_open_sizeselector
      , cast(sum(qty_select_sizeselector) as double) as qty_select_sizeselector
      , cast(sum(cnt_orders) as double) as cnt_orders
      , cast(sum(nmv_br) as double) as nmv_br
 from (
-	  select a.*
-		   , b.cnt_orders
-		   , b.nmv_br
-		   , sr.ga_customer_id is not null as size_recommender_profile
-	  from engagement_data a
-	  left join transaction_data b           on a.event_date = b.order_date and a.user_id = b.ga_customer_id and a.qty_with_productimpression > 0
-	  left join size_recommender_profiles sr on a.event_date = sr.message_date and a.user_id = sr.ga_customer_id
-	 )
+	    select a.*
+		       , b.cnt_orders
+		       , b.nmv_br
+		       , sr.ga_customer_id is not null as size_recommender_profile
+	    from engagement_data a
+	    left join transaction_data b           on a.event_date = b.order_date and a.user_id = b.ga_customer_id and a.qty_with_productimpression > 0
+	    left join size_recommender_profiles sr on a.event_date = sr.message_date and a.user_id = sr.ga_customer_id
+	   )
 group by 1,2,3
