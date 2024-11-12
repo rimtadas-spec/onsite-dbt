@@ -1,7 +1,7 @@
 {{
     config(
       materialized='incremental',
-      unique_key='event_date',
+      unique_key='week',
       properties={"partitioning": "ARRAY['week']"},
       incremental_strategy='delete+insert',
       tags=["ga4","starburst","view","level1"],
@@ -45,7 +45,15 @@ select distinct
 from {{ source('ga4', 'ga4_product_fact') }} a
 inner join 
      {{ source('ga4', 'ga4_sessions_dim') }} b 
-on a.event_date = b.event_date and a.session_id = b.session_id
+on a.event_date = b.event_date 
+and a.session_id = b.session_id
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+    and b.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% else %}
+    and b.event_date between date('2024-08-14') and {{var("end_dt_1")}}
+{% endif %}
+--
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
