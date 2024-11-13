@@ -113,7 +113,7 @@ where
 {% if is_incremental() %}
     event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    event_date between date('2024-09-16') and {{var("end_dt_1")}}
+    event_date between date('2024-11-01') and {{var("end_dt_1")}}
 {% endif %}
 --
 and item_id is not null
