@@ -9,78 +9,29 @@
 
 
 
--- extract and aggregate impression product data
-with view_item_list as (
-select distinct
-       event_date
-     , session_id
-     , session_id_adj
-     , user_id
-     , item_id
-     , count(event_timestamp_utc) as count_item_impressions
-     --
-     -- calculate impressions with and active filter
-     -- ignore null, undefined, [object object], and JUST friendly_category active filter values
-     -- to simplify the logic, replace the non-word caracters (including staces) in the active_filter string -> price: 1, designer: 7, materials: 3, patterns: 1 == price,designer,materials,patterns / friendly_category: 8 == friendly_category
-     , count(case when active_filter is not null and not regexp_like(trim(regexp_replace(active_filter,'\W+\d+| ','')), '^\[object|undefined|^friendly_category$') then event_timestamp_utc end) as count_item_impressions_w_filter
-     --
-     , count(case when regexp_like(active_filter,'size') then event_timestamp_utc end) as count_item_impressions_w_size_filter
-     , count(case when regexp_like(active_filter,'price') then event_timestamp_utc end) as count_item_impressions_w_price_filter
-from {{ ref('ga_events_view_item_list_index') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-11-01') and {{var("end_dt_1")}}
-{% endif %}
---
-and item_id is not null
-group by 1,2,3,4,5
-)
-
-
--- extract and aggregate item click data
-, select_item as (
-select distinct
-       event_date
-     , session_id
-     , session_id_adj
-     , user_id
-     , item_id
-     , count(event_timestamp_utc) as count_item_clicks
-     --
-     -- calculate impressions with and active filter
-     -- ignore null, undefined, [object object], and JUST friendly_category active filter values
-     -- to simplify the logic, replace the non-word caracters (including staces) in the active_filter string -> price: 1, designer: 7, materials: 3, patterns: 1 == price,designer,materials,patterns / friendly_category: 8 == friendly_category
-     , count(case when active_filter is not null and not regexp_like(trim(regexp_replace(active_filter,'\W+\d+| ','')), '^\[object|undefined|^friendly_category$') then event_timestamp_utc end) as count_item_clicks_w_filter
-     --
-     , count(case when regexp_like(active_filter,'size') then event_timestamp_utc end) as count_item_clicks_w_size_filter
-     , count(case when regexp_like(active_filter,'price') then event_timestamp_utc end) as count_item_clicks_w_price_filter
-from {{ ref('ga_events_select_item') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-11-01') and {{var("end_dt_1")}}
-{% endif %}
---
-and item_id is not null
-group by 1,2,3,4,5
-)
-
-
 -- extract and aggredate other item engagement data
-, other_engagement as (
+with item_engagement as (
 select distinct
        event_date
      , session_id
      , session_id_adj
-     , user_id
      , item_id
-     --
+
+     -- Item Clicks
+     , count(case when event_name = 'select_item' then event_timestamp_utc end) as count_item_clicks
+     
+     -- calculate impressions with and active filter
+     -- ignore null, undefined, [object object], and JUST friendly_category active filter values
+     -- to simplify the logic, replace the non-word caracters (including staces) in the active_filter string -> price: 1, designer: 7, materials: 3, patterns: 1 == price,designer,materials,patterns / friendly_category: 8 == friendly_category
+     , count(case when event_name = 'select_item' and active_filter is not null and not regexp_like(trim(regexp_replace(active_filter,'\W+\d+| ','')), '^\[object|undefined|^friendly_category$') then event_timestamp_utc end) as count_item_clicks_w_filter
+     
+     , count(case when event_name = 'select_item' and regexp_like(active_filter,'size') then event_timestamp_utc end) as count_item_clicks_w_size_filter
+     , count(case when event_name = 'select_item' and regexp_like(active_filter,'price') then event_timestamp_utc end) as count_item_clicks_w_price_filter
+     
+     -- Item Views
      , count(case when event_name = 'view_item' then event_timestamp_utc end) as count_view_item
+
+     -- Item A2* events - overall
      , count(case when event_name = 'add_to_cart' then event_timestamp_utc end) as count_addtocart
      , count(case when event_name = 'add_to_wishlist' then event_timestamp_utc end) as count_addtowishlist 
 
@@ -102,6 +53,7 @@ select distinct
      , count(case when event_name = 'select_size_from_selector' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_select_sizeselector_wishlist
      , count(case when event_name = 'select_size_from_selector' and page_screen = '/cart.htm' then event_timestamp_utc end) as count_select_sizeselector_cart
 
+
      -- PDP product image
      , count(case when event_name = 'click_product_image' then event_timestamp_utc end) as count_click_productimage
      , count(case when event_name = 'click_product_image_zoom' then event_timestamp_utc end) as count_click_productimage_zoom
@@ -118,7 +70,7 @@ select distinct
      -- A2W split per location
      , count(case when event_name = 'add_to_wishlist' and page_screen in ('product detail', '/product.htm') then event_timestamp_utc end) as count_addtowishlist_pdp
      , count(case when event_name = 'add_to_wishlist' and (regexp_like(page_screen,'product list') or page_screen in ('/new_category.htm', '/category.htm','/designer_shop_category.htm', '/search.htm')) 
-                 then event_timestamp_utc
+                  then event_timestamp_utc
              end) as count_addtowishlist_plp
      , count(case when event_name = 'add_to_wishlist' and page_screen = '/cart.htm' then event_timestamp_utc end) as count_addtowishlist_cart
 
@@ -161,11 +113,12 @@ where
 {% if is_incremental() %}
     event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    event_date between date('2024-11-01') and {{var("end_dt_1")}}
+    event_date between date('2024-09-16') and {{var("end_dt_1")}}
 {% endif %}
 --
 and item_id is not null
 and event_name in (
+                   'select_item',
                    'view_item', 
                    'add_to_cart',
                    'add_to_wishlist',
@@ -183,74 +136,64 @@ and event_name in (
                    'click_notify_me',
                    'create_screenshot'
                   )
-group by 1,2,3,4,5
-)
-
-
--- create item_base data
-, item_base as (
-select distinct event_date, session_id, session_id_adj, user_id, item_id from view_item_list
-union distinct
-select distinct event_date, session_id, session_id_adj, user_id, item_id from select_item
-union distinct
-select distinct event_date, session_id, session_id_adj, user_id, item_id from other_engagement
+group by 1,2,3,4
 )
 
 
 -- merge all aggregation data together
 select 'ga4' as data_source_
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-     , a.*
-     , cast(i.count_item_impressions as double) as count_item_impressions
-     , cast(i.count_item_impressions_w_filter as double) as count_item_impressions_w_filter
-     , cast(i.count_item_impressions_w_size_filter as double) as count_item_impressions_w_size_filter
-     , cast(i.count_item_impressions_w_price_filter as double) as count_item_impressions_w_price_filter
-     , cast(c.count_item_clicks as double) as count_item_clicks
-     , cast(c.count_item_clicks_w_filter as double) as count_item_clicks_w_filter
-     , cast(c.count_item_clicks_w_size_filter as double) as count_item_clicks_w_size_filter
-     , cast(c.count_item_clicks_w_price_filter as double) as count_item_clicks_w_price_filter
-     , cast(e.count_view_item as double) as count_view_item
-     , cast(e.count_addtocart as double) as count_addtocart
-     , cast(e.count_addtowishlist as double) as count_addtowishlist 
-     , cast(e.count_open_sizeselector as double) as count_open_sizeselector
-     , cast(e.count_select_sizeselector as double) as count_select_sizeselector
-     , cast(e.count_view_sizeselector_tab as double) as count_view_sizeselector_tab
-     , cast(e.count_click_sizeselector_tab as double) as count_click_sizeselector_tab
-     , cast(e.count_click_sizeselector_tab_eu_size as double) as count_click_sizeselector_tab_eu_size
-     , cast(e.count_click_sizeselector_tab_brand_size as double) as count_click_sizeselector_tab_brand_size
-     , cast(e.count_open_sizeselector_pdp as double) as count_open_sizeselector_pdp
-     , cast(e.count_open_sizeselector_wishlist as double) as count_open_sizeselector_wishlist
-     , cast(e.count_open_sizeselector_cart as double) as count_open_sizeselector_cart
-     , cast(e.count_select_sizeselector_pdp as double) as count_select_sizeselector_pdp
-     , cast(e.count_select_sizeselector_wishlist as double) as count_select_sizeselector_wishlist
-     , cast(e.count_select_sizeselector_cart as double) as count_select_sizeselector_cart
-     , cast(e.count_click_productimage as double) as count_click_productimage
-     , cast(e.count_click_productimage_zoom as double) as count_click_productimage_zoom
-     , cast(e.count_view_colour_selector as double) as count_view_colour_selector
-     , cast(e.count_click_colour_selector as double) as count_click_colour_selector
-     , cast(e.count_addtocart_pdp as double) as count_addtocart_pdp
-     , cast(e.count_addtocart_wishlist as double) as count_addtocart_wishlist
-     , cast(e.count_addtocart_cart as double) as count_addtocart_cart
-     , cast(e.count_addtowishlist_pdp as double) as count_addtowishlist_pdp
-     , cast(e.count_addtowishlist_plp as double) as count_addtowishlist_plp
-     , cast(e.count_addtowishlist_cart as double) as count_addtowishlist_cart
-     , cast(e.count_click_size_chart as double) as count_click_size_chart
-     , cast(e.count_start_share_process as double) as count_start_share_process
-     , cast(e.count_complete_share_process as double) as count_complete_share_process
-     , cast(e.count_click_designer_name as double) as count_click_designer_name
-     , cast(e.count_notify_me as double) as count_notify_me
-     , cast(e.count_notify_me_pdp as double) as count_notify_me_pdp
-     , cast(e.count_notify_me_wishlist as double) as count_notify_me_wishlist
-     , cast(e.count_create_screenshot_pdp as double) as count_create_screenshot_pdp
-     , cast(e.count_addtocart_pdp_button as double) as count_addtocart_pdp_button
-     , cast(e.count_addtocart_pdp_product_image as double) as count_addtocart_pdp_product_image
-     , cast(e.count_addtowishlist_pdp_button as double) as count_addtowishlist_pdp_button
-     , cast(e.count_addtowishlist_pdp_product_image as double) as count_addtowishlist_pdp_product_image
-     , cast(e.count_view_product_information as double) as count_view_product_information
-     , cast(e.count_click_fit_and_measurements as double) as count_click_fit_and_measurements
-     , cast(e.count_click_materials_and_care as double) as count_click_materials_and_care
-     , cast(e.count_copy_voucher_code_from_banner_pdp as double) as count_copy_voucher_code_from_banner_pdp
-from item_base a
-left join view_item_list i   on a.event_date = i.event_date and a.session_id = i.session_id and a.user_id = i.user_id and a.item_id = i.item_id
-left join select_item c      on a.event_date = c.event_date and a.session_id = c.session_id and a.user_id = c.user_id and a.item_id = c.item_id
-left join other_engagement e on a.event_date = e.event_date and a.session_id = e.session_id and a.user_id = e.user_id and a.item_id = e.item_id
+     --
+     , event_date
+     , session_id
+     , session_id_adj
+     , item_id
+     , regexp_extract(item_id,'^\d+') as product_id
+     , regexp_extract(item_id,'\d+$') as product_color_code
+     --
+     , cast(count_item_clicks as double) as count_item_clicks
+     , cast(count_item_clicks_w_filter as double) as count_item_clicks_w_filter
+     , cast(count_item_clicks_w_size_filter as double) as count_item_clicks_w_size_filter
+     , cast(count_item_clicks_w_price_filter as double) as count_item_clicks_w_price_filter
+     , cast(count_view_item as double) as count_view_item
+     , cast(count_addtocart as double) as count_addtocart
+     , cast(count_addtowishlist as double) as count_addtowishlist 
+     , cast(count_open_sizeselector as double) as count_open_sizeselector
+     , cast(count_select_sizeselector as double) as count_select_sizeselector
+     , cast(count_view_sizeselector_tab as double) as count_view_sizeselector_tab
+     , cast(count_click_sizeselector_tab as double) as count_click_sizeselector_tab
+     , cast(count_click_sizeselector_tab_eu_size as double) as count_click_sizeselector_tab_eu_size
+     , cast(count_click_sizeselector_tab_brand_size as double) as count_click_sizeselector_tab_brand_size
+     , cast(count_open_sizeselector_pdp as double) as count_open_sizeselector_pdp
+     , cast(count_open_sizeselector_wishlist as double) as count_open_sizeselector_wishlist
+     , cast(count_open_sizeselector_cart as double) as count_open_sizeselector_cart
+     , cast(count_select_sizeselector_pdp as double) as count_select_sizeselector_pdp
+     , cast(count_select_sizeselector_wishlist as double) as count_select_sizeselector_wishlist
+     , cast(count_select_sizeselector_cart as double) as count_select_sizeselector_cart
+     , cast(count_click_productimage as double) as count_click_productimage
+     , cast(count_click_productimage_zoom as double) as count_click_productimage_zoom
+     , cast(count_view_colour_selector as double) as count_view_colour_selector
+     , cast(count_click_colour_selector as double) as count_click_colour_selector
+     , cast(count_addtocart_pdp as double) as count_addtocart_pdp
+     , cast(count_addtocart_wishlist as double) as count_addtocart_wishlist
+     , cast(count_addtocart_cart as double) as count_addtocart_cart
+     , cast(count_addtowishlist_pdp as double) as count_addtowishlist_pdp
+     , cast(count_addtowishlist_plp as double) as count_addtowishlist_plp
+     , cast(count_addtowishlist_cart as double) as count_addtowishlist_cart
+     , cast(count_click_size_chart as double) as count_click_size_chart
+     , cast(count_start_share_process as double) as count_start_share_process
+     , cast(count_complete_share_process as double) as count_complete_share_process
+     , cast(count_click_designer_name as double) as count_click_designer_name
+     , cast(count_notify_me as double) as count_notify_me
+     , cast(count_notify_me_pdp as double) as count_notify_me_pdp
+     , cast(count_notify_me_wishlist as double) as count_notify_me_wishlist
+     , cast(count_create_screenshot_pdp as double) as count_create_screenshot_pdp
+     , cast(count_addtocart_pdp_button as double) as count_addtocart_pdp_button
+     , cast(count_addtocart_pdp_product_image as double) as count_addtocart_pdp_product_image
+     , cast(count_addtowishlist_pdp_button as double) as count_addtowishlist_pdp_button
+     , cast(count_addtowishlist_pdp_product_image as double) as count_addtowishlist_pdp_product_image
+     , cast(count_view_product_information as double) as count_view_product_information
+     , cast(count_click_fit_and_measurements as double) as count_click_fit_and_measurements
+     , cast(count_click_materials_and_care as double) as count_click_materials_and_care
+     , cast(count_copy_voucher_code_from_banner_pdp as double) as count_copy_voucher_code_from_banner_pdp
+from item_engagement
