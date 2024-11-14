@@ -111,6 +111,14 @@ select a.event_date
      , cast(a.qty_addtocart_pdp_product_image as double) as qty_addtocart_pdp_product_image
      , cast(a.qty_addtowishlist_pdp_button as double) as qty_addtowishlist_pdp_button
      , cast(a.qty_addtowishlist_pdp_product_image as double) as qty_addtowishlist_pdp_product_image
+     , cast(a.qty_view_sizeselector_tab as double) as qty_view_sizeselector_tab
+     , cast(a.qty_click_sizeselector_tab as double) as qty_click_sizeselector_tab
+     , cast(a.qty_click_sizeselector_tab_eu_size as double) as qty_click_sizeselector_tab_eu_size
+     , cast(a.qty_click_sizeselector_tab_brand_size as double) as qty_click_sizeselector_tab_brand_size
+     , cast(a.qty_view_product_information as double) as qty_view_product_information
+     , cast(a.qty_click_fit_and_measurements as double) as qty_click_fit_and_measurements
+     , cast(a.qty_click_materials_and_care as double) as qty_click_materials_and_care
+     , cast(a.qty_copy_voucher_code_from_banner_pdp as double) as qty_copy_voucher_code_from_banner_pdp
      --
      , cast(dr.amt_rrp as double) as amt_rrp
      , cast(dr.amt_sales_price as double) as amt_sales_price
