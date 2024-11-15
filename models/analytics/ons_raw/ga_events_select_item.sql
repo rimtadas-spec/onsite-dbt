@@ -21,11 +21,21 @@ select data_source_
      , item_id
      , item_list_id
      , item_list_name
+     , split_part(item_list_name,'/',1) as item_list_name_1
+     , split_part(item_list_name,'/',2) as item_list_name_2
+     , split_part(item_list_name,'/',3) as item_list_name_3
 	 , item_list_index
      , gender
      , is_luxury
      , page_screen
-     , active_filter 
+     , active_filter
+     , case when active_filter is null then false
+            when (active_filter like 'friendly_category%' and strpos(active_filter,',') = 0) then false
+            when active_filter like '%object%' then false
+            when active_filter like '%undefined%' then false
+            else true
+       end as active_filter_flag
+     , search_source
 from {{ ref('ga_events') }}
 where
 -- adapt the date period depending on whether the load is incremental or not
