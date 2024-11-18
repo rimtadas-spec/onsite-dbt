@@ -15,28 +15,29 @@ select distinct
        event_date
      , session_id
      , session_id_adj
-     , user_id
+    --  , user_id
      , item_id
      , cast(count(event_timestamp_utc) as double) as count_item_impressions
      --
      -- calculate impressions with and active filter
      -- ignore null, undefined, [object object], and JUST friendly_category active filter values
      -- to simplify the logic, replace the non-word caracters (including staces) in the active_filter string -> price: 1, designer: 7, materials: 3, patterns: 1 == price,designer,materials,patterns / friendly_category: 8 == friendly_category
-     , cast(count(case when active_filter is not null and not regexp_like(trim(regexp_replace(active_filter,'\W+\d+| ','')), '^\[object|undefined|^friendly_category$') then event_timestamp_utc end) as double) as count_item_impressions_w_filter
+    --  , cast(count(case when active_filter is not null and not regexp_like(trim(regexp_replace(active_filter,'\W+\d+| ','')), '^\[object|undefined|^friendly_category$') then event_timestamp_utc end) as double) as count_item_impressions_w_filter
+     , cast(count(case when active_filter_flag = true then event_timestamp_utc end) as double) as count_item_impressions_w_filter
      --
-     , cast(count(case when regexp_like(active_filter,'size') then event_timestamp_utc end) as double) as count_item_impressions_w_size_filter
-     , cast(count(case when regexp_like(active_filter,'price') then event_timestamp_utc end) as double) as count_item_impressions_w_price_filter
+     , cast(count(case when active_filter like '%size%' then event_timestamp_utc end) as double) as count_item_impressions_w_size_filter
+     , cast(count(case when active_filter like '%price%' then event_timestamp_utc end) as double) as count_item_impressions_w_price_filter
 from {{ ref('ga_events_view_item_list_index') }}
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
     event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    event_date between date('2024-11-01') and {{var("end_dt_1")}}
+    event_date between date('2024-11-11') and {{var("end_dt_1")}}
 {% endif %}
 --
 and item_id is not null
-group by 1,2,3,4,5
+group by 1,2,3,4--,5
 )
 
 
@@ -46,28 +47,29 @@ select distinct
        event_date
      , session_id
      , session_id_adj
-     , user_id
+    --  , user_id
      , item_id
      , cast(count(event_timestamp_utc) as double) as count_item_clicks
      --
      -- calculate impressions with and active filter
      -- ignore null, undefined, [object object], and JUST friendly_category active filter values
      -- to simplify the logic, replace the non-word caracters (including staces) in the active_filter string -> price: 1, designer: 7, materials: 3, patterns: 1 == price,designer,materials,patterns / friendly_category: 8 == friendly_category
-     , cast(count(case when active_filter is not null and not regexp_like(trim(regexp_replace(active_filter,'\W+\d+| ','')), '^\[object|undefined|^friendly_category$') then event_timestamp_utc end) as double) as count_item_clicks_w_filter
+    --  , cast(count(case when active_filter is not null and not regexp_like(trim(regexp_replace(active_filter,'\W+\d+| ','')), '^\[object|undefined|^friendly_category$') then event_timestamp_utc end) as double) as count_item_clicks_w_filter
+     , cast(count(case when active_filter_flag = true then event_timestamp_utc end) as double) as count_item_clicks_w_filter
      --
-     , cast(count(case when regexp_like(active_filter,'size') then event_timestamp_utc end) as double) as count_item_clicks_w_size_filter
-     , cast(count(case when regexp_like(active_filter,'price') then event_timestamp_utc end) as double) as count_item_clicks_w_price_filter
+     , cast(count(case when active_filter like '%size%' then event_timestamp_utc end) as double) as count_item_clicks_w_size_filter
+     , cast(count(case when active_filter like '%price%' then event_timestamp_utc end) as double) as count_item_clicks_w_price_filter
 from {{ ref('ga_events_select_item') }}
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
     event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    event_date between date('2024-11-01') and {{var("end_dt_1")}}
+    event_date between date('2024-11-11') and {{var("end_dt_1")}}
 {% endif %}
 --
 and item_id is not null
-group by 1,2,3,4,5
+group by 1,2,3,4--,5
 )
 
 
@@ -77,7 +79,7 @@ select distinct
        event_date
      , session_id
      , session_id_adj
-     , user_id
+    --  , user_id
      , item_id
      --
      , cast(count(case when event_name = 'view_item' then event_timestamp_utc end) as double) as count_view_item
@@ -117,7 +119,7 @@ select distinct
 
      -- A2W split per location
      , cast(count(case when event_name = 'add_to_wishlist' and page_screen in ('product detail', '/product.htm') then event_timestamp_utc end) as double) as count_addtowishlist_pdp
-     , cast(count(case when event_name = 'add_to_wishlist' and (regexp_like(page_screen,'product list') or page_screen in ('/new_category.htm', '/category.htm','/designer_shop_category.htm', '/search.htm')) 
+     , cast(count(case when event_name = 'add_to_wishlist' and (page_screen like '%product list' or page_screen in ('/new_category.htm', '/category.htm','/designer_shop_category.htm', '/search.htm')) 
                        then event_timestamp_utc
                   end) as double) as count_addtowishlist_plp
      , cast(count(case when event_name = 'add_to_wishlist' and page_screen = '/cart.htm' then event_timestamp_utc end) as double) as count_addtowishlist_cart
@@ -161,7 +163,7 @@ where
 {% if is_incremental() %}
     event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    event_date between date('2024-11-01') and {{var("end_dt_1")}}
+    event_date between date('2024-11-11') and {{var("end_dt_1")}}
 {% endif %}
 --
 and item_id is not null
@@ -183,24 +185,49 @@ and event_name in (
                    'click_notify_me',
                    'create_screenshot'
                   )
-group by 1,2,3,4,5
+group by 1,2,3,4--,5
 )
 
 
 -- create item_base data
 , item_base as (
-select distinct event_date, session_id, session_id_adj, user_id, item_id from view_item_list
-union distinct
-select distinct event_date, session_id, session_id_adj, user_id, item_id from select_item
-union distinct
-select distinct event_date, session_id, session_id_adj, user_id, item_id from other_engagement
+-- select distinct event_date, session_id, session_id_adj, user_id, item_id from view_item_list
+-- union distinct
+-- select distinct event_date, session_id, session_id_adj, user_id, item_id from select_item
+-- union distinct
+-- select distinct event_date, session_id, session_id_adj, user_id, item_id from other_engagement
+
+select coalesce(a.event_date, b.event_date, c.event_date) as event_date
+     , coalesce(a.session_id, b.session_id, c.session_id) as session_id
+     , coalesce(a.session_id_adj, b.session_id_adj, c.session_id_adj) as session_id_adj
+    --  , coalesce(a.user_id, b.user_id, c.user_id) as user_id
+     , coalesce(a.item_id, b.item_id, c.item_id) as item_id 
+from view_item_list a
+full outer join
+     select_item b
+on a.event_date = b.event_date and a.session_id = b.session_id and a.session_id_adj = b.session_id_adj /*and a.user_id = b.user_id*/ and a.item_id = b.item_id
+full outer join
+     other_engagement c
+on a.event_date = c.event_date and a.session_id = c.session_id and a.session_id_adj = c.session_id_adj /*and a.user_id = c.user_id*/ and a.item_id = c.item_id
+
 )
+
+
+
 
 
 -- merge all aggregation data together
 select 'ga4' as data_source_
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-     , a.*
+     --
+     , a.event_date
+     , a.session_id
+     , a.session_id_adj
+    --  , a.user_id
+     , a.item_id
+     , regexp_extract(a.item_id,'^\d+') as product_id
+     , regexp_extract(a.item_id,'\d+$') as product_color_code
+     --
      , i.count_item_impressions
      , i.count_item_impressions_w_filter
      , i.count_item_impressions_w_size_filter
@@ -251,6 +278,6 @@ select 'ga4' as data_source_
      , e.count_click_materials_and_care
      , e.count_copy_voucher_code_from_banner_pdp
 from item_base a
-left join view_item_list i   on a.event_date = i.event_date and a.session_id = i.session_id and a.user_id = i.user_id and a.item_id = i.item_id
-left join select_item c      on a.event_date = c.event_date and a.session_id = c.session_id and a.user_id = c.user_id and a.item_id = c.item_id
-left join other_engagement e on a.event_date = e.event_date and a.session_id = e.session_id and a.user_id = e.user_id and a.item_id = e.item_id
+left join view_item_list i   on a.event_date = i.event_date and a.session_id = i.session_id /*and a.user_id = i.user_id*/ and a.item_id = i.item_id
+left join select_item c      on a.event_date = c.event_date and a.session_id = c.session_id /*and a.user_id = c.user_id*/ and a.item_id = c.item_id
+left join other_engagement e on a.event_date = e.event_date and a.session_id = e.session_id /*and a.user_id = e.user_id*/ and a.item_id = e.item_id
