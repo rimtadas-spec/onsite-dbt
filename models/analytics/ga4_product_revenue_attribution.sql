@@ -83,6 +83,11 @@ select distinct
 	   o.customer_id
 	 , cust.ga_customer_id 
 	 , cust.customer_country_code
+	 , case when lower(cust.customer_vip_level) like 'basic' then '0_Basic'
+			when lower(cust.customer_vip_level) like 'silver' then '1_Silver'
+			when lower(cust.customer_vip_level) like 'gold' then '2_Gold'
+			when lower(cust.customer_vip_level) like 'diamond' then '3_Diamond'
+			else 'undefined' end as user_club
 	 , o.order_date 
 	 , o.order_code 
 	 , o.product_variant_id
@@ -234,6 +239,7 @@ and o.product_id = s.product_id
 select customer_id
 	 , ga_customer_id
 	 , customer_country_code
+	 , user_club
 	 , order_date
 	 , order_code
 	 , product_variant_id
@@ -306,7 +312,11 @@ select customer_id
 	 , case when item_list_grp = 'category list' then cast(regexp_count(item_list_name,'/') as varchar) end as category_levels
 	 --
 	 -- extract story/campaign id
-	 , case when regexp_like(item_list_name,'(?i)campaigns\/campaign\_') then regexp_extract(item_list_name,'\d+') end as story_id
+	 , CASE 
+			WHEN REGEXP_LIKE(item_list_name, '(?i)campaign|^/campaign_|^campaignday_') 
+			THEN REGEXP_EXTRACT(item_list_name, '\d+')
+			ELSE NULL
+        END as story_id
 	 --
 	 -- extract designer_id
 	 , case when item_list_grp = 'designer list' then regexp_extract(item_list_name,'\d+') end as designer_id
