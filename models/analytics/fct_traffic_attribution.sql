@@ -92,7 +92,7 @@ select distinct
      , cust.customer_country_code
      , o.order_date
      , cast(o.order_timestamp as timestamp) as order_timestamp 
-     , cast(order_timestamp at time zone 'UTC' as timestamp) as order_timestamp_utc
+     , cast ( at_timezone ( with_timezone (o.order_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))  as order_timestamp_utc
      , o.amt_pc_2
      , o.amt_nmv
      , o.amt_nmv_before_return

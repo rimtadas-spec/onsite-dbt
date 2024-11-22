@@ -14,7 +14,7 @@
 with order_data as (
 select b.ga_customer_id
       , a.order_date
-      , cast(a.order_timestamp at time zone 'UTC' as timestamp) as order_timestamp_utc
+      , cast ( at_timezone ( with_timezone (a.order_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))  as order_timestamp_utc
       , a.order_code
       , sum(a.amt_nmv_before_return) as amt_nmv_before_return
      , sum(case when a.order_timestamp <  date_add('day',-42, current_date) then a.amt_pc_2

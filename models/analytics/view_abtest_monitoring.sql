@@ -290,7 +290,7 @@ where
 , transaction_data as (
 select b.ga_customer_id
      , a.order_code
-     , cast(a.order_timestamp  at time zone 'UTC' as timestamp(6)) as order_timestamp
+     , cast ( at_timezone ( with_timezone (a.order_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))  as order_timestamp
      , a.order_date
      , amt_pc_2
      , amt_nmv
