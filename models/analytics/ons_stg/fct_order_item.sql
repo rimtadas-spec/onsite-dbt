@@ -32,7 +32,8 @@ select distinct
      , cast ( at_timezone ( with_timezone (o.order_timestamp, 'Europe/Berlin'),  'UTC') as timestamp (6))  as order_timestamp_utc
 	 , o.order_code
 	 , o.product_id
-	 , o.product_color_code
+     , o.product_color_code
+	 , i.sap_style_id_with_cv_fallback
      , case when o.is_app = true then
                 case when o.operating_system = 'ios' then 'app_ios'
                      when o.operating_system = 'android' then 'app_android'
@@ -57,10 +58,16 @@ select distinct
        end as amt_pc_2_anticipated
      --
 from {{ source('dat_core', 'fct_order_item') }} o
+--
 left join
      order_prediction pr
 on o.order_code = pr.order_code 
 and o.product_variant_id = pr.product_variant_id
+--
+left join
+     {{ source('dat_core', 'dim_product_item') }} i
+on o.product_id = i.product_id
+and o.product_color_code = i.product_color_code
 --
 where 
 -- adapt the date period depending on whether the load is incremental or not
@@ -120,6 +127,7 @@ select o.order_date
      , o.order_code
      , o.product_id
      , o.product_color_code
+     , o.sap_style_id_with_cv_fallback
      , coalesce(ga.application_environment, o.application_environment) as application_environment
      , ga.transaction_id is not null as is_tracked
      , o.is_cancelled
@@ -136,4 +144,3 @@ left join
      ga_transactions ga
 on o.order_date = ga.event_date
 and o.order_code = ga.transaction_id
-order by 1,2,3,4
