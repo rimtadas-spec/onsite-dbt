@@ -63,6 +63,8 @@ select a.event_date
 	 , a.registration_id
 	 , a.acq_anonymous_id
 	 , a.cart_type
+	 , a.game_type
+	 , a.game_prize_won
 	 --
 	 , b.data_source_
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
