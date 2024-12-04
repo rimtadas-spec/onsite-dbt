@@ -60,5 +60,5 @@ select *
             when regexp_like(item_list_name,'top seller|topseller') then 'topseller'
             -- other - lists such as 'magazine' or 'product ad'
             else 'other'
-       end as item_list_grp
+       end as item_list_group
 from list_base
