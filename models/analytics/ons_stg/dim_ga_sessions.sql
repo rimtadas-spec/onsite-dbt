@@ -65,6 +65,9 @@ select data_source_
      , registration_traffic_source
      , operating_system
      , operating_system_version
+     , operating_system_version_major
+     , operating_system_version_minor
+     , operating_system_version_patch
 from {{ source('ga_daily_raw', 'dim_ga_sessions') }}
 where
 --
