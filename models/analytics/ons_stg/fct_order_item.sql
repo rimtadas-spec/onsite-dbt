@@ -26,6 +26,25 @@ where
 )
 
 
+, ga_transactions as (
+select distinct
+       a.event_date
+     , a.transaction_id
+     , max(a.session_id) as session_id
+from {{ ref('ga_transactions') }} a
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+	a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+{% else %}
+	a.event_date between date('2024-09-16') and {{var("end_dt_1")}}
+{% endif %}
+--
+group by 1,2
+)
+
+
 , order_data as (
 select distinct
 	  o.order_date
@@ -34,14 +53,15 @@ select distinct
 	, o.product_id
      , o.product_color_code
 	, i.sap_style_id_with_cv_fallback
+     , o.country_code as country_code_backend
      , case when o.is_app = true then
                 case when o.operating_system = 'ios' then 'app_ios'
                      when o.operating_system = 'android' then 'app_android'
                      else 'app_noplatform'
                 end
             else 'web_browser'
-       end as application_environment
-     , coalesce(o.device,'unknown') as device
+       end as application_environment_backend
+     , coalesce(o.device,'unknown') as device_backend
      , o.is_cancelled
      , o.is_return_only
 	, sum(o.amt_pc_2) as amt_pc_2
@@ -78,47 +98,7 @@ where
 {% endif %}
 --
 and o.is_webshop
-group by 1,2,3,4,5,6,7,8,9,10
-)
-
-
--- , ga_sessions as (
--- select event_date
--- 	, session_id
---      , case when regexp_like(application_environment, '(?i)app_i') then 'app_ios' else lower(application_environment) end as application_environment
--- from {{ ref('dim_ga_sessions') }}
--- --
--- where 
--- -- adapt the date period depending on whether the load is incremental or not
--- {% if is_incremental() %}
--- 	event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
--- {% else %}
--- 	event_date between date('2024-09-16') and {{var("end_dt_1")}}
--- {% endif %}
--- --
--- )
-
-
-, ga_transactions as (
-select distinct
-       a.event_date
-     , a.session_id
-     , a.transaction_id
-     -- , b.application_environment
-from {{ ref('ga_transactions') }} a
--- left join
---      ga_sessions b
--- on a.event_date = b.event_date 
--- and a.session_id = b.session_id
---
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-	a.event_date between date('2024-09-16') and {{var("end_dt_1")}}
-{% endif %}
---
+group by 1,2,3,4,5,6,7,8,9,10,11
 )
 
 
@@ -128,12 +108,13 @@ select o.order_date
      , o.product_id
      , o.product_color_code
      , o.sap_style_id_with_cv_fallback
-     , ga.session_id
-     , o.application_environment as application_environment_backend
-     , o.device as device_backend
-     , ga.transaction_id is not null as is_tracked
+     , o.country_code_backend
+     , o.application_environment_backend
+     , o.device_backend
      , o.is_cancelled
      , o.is_return_only
+     , ga.session_id
+     , ga.transaction_id is not null as is_tracked
      , cast(o.amt_pc_2 as double) as amt_pc_2
      , cast(o.amt_nmv as double) as amt_nmv
      , cast(o.amt_nmv_before_return as double) as amt_nmv_before_return
