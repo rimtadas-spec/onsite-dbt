@@ -1,0 +1,174 @@
+{{
+    config(
+      unique_key='event_date',
+      properties={"partitioning": "ARRAY['event_date']"},
+      tags=["starburst","level4","home"],
+    )
+}}
+
+with 
+
+--# Three different aggregation layers; position, element and entire feed
+
+position_aggr as (
+select event_date,
+        user_id,
+        user_club, 
+        application_country, 
+        application_environment, 
+        device_category,
+        user_days_since_registration,
+        cohort_timestamp_utc,
+        is_activated_account,
+        customer_activation_timestamp_utc,
+        customer_marketing_channel,
+        'position' as level, 
+        case 
+        when lower(creative_name) like '%luxurycampaign%' then 'LuxuryCampaigns'
+        when lower(creative_name) like '%promotioncampaign%' then 'PromotionCampaigns'
+        when lower(creative_name) like '%seasonaldiscountscampaign%' then 'SeasonalDiscountsCampaigns'
+        when lower(creative_name) like '%designercampaign%' then 'DesignerCampaigns'
+        when lower(creative_name) like '%topsellercampaign%' then 'TopsellerCampaigns'
+        when lower(creative_name) like '%inspocampaign%' then 'InspoCampaigns'
+        when lower(creative_name) like '%pricedropcampaign%' then 'PriceDropCampaigns'
+        when lower(creative_name) like '%newcampaign%' then 'NewCampaigns'
+        when lower(creative_name) like '%categorycampaign%' then 'CategoryCampaigns'
+        when lower(creative_name) like '%designericon%' then 'DesignerQuickLinks'
+        when lower(creative_name) like '%categoryicon%' then 'CategoryIcons'
+        when lower(creative_name) like '%campaign%' or lower(promotion_id) like 'campaign_%' then 'Campaigns'
+        else creative_name 
+        end as homefeed_element,
+        is_feed_element,
+        creative_name, 
+        promotion_id,
+        location_id,
+
+        count(distinct case when campaign_viewed >0 then session_id end) as sessions_viewed,
+        count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
+        -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtocart >0 then session_id end) as sessions_addtocart,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0 then session_id end) as sessions_transactions,
+
+        sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
+        sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
+
+        count(distinct case when campaign_viewed >0 and campaign_clicked >0 and campaignproduct_with_productclick >0 then session_id end) as sessions_product_clicked,
+        sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
+
+from {{ ref('fct_homefeed_attribution_sessionlevel') }}
+    {% if is_incremental() %}
+        where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+    {% else %}
+        where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+    {% endif %}
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+)
+
+
+,element_aggr as (
+select event_date,
+        user_id,
+        user_club, 
+        application_country, 
+        application_environment, 
+        device_category,
+        user_days_since_registration,
+        cohort_timestamp_utc,
+        is_activated_account,
+        customer_activation_timestamp_utc,
+        customer_marketing_channel,
+        'element' as level, 
+        case 
+        when lower(creative_name) like '%luxurycampaign%' then 'LuxuryCampaigns'
+        when lower(creative_name) like '%promotioncampaign%' then 'PromotionCampaigns'
+        when lower(creative_name) like '%seasonaldiscountscampaign%' then 'SeasonalDiscountsCampaigns'
+        when lower(creative_name) like '%designercampaign%' then 'DesignerCampaigns'
+        when lower(creative_name) like '%topsellercampaign%' then 'TopsellerCampaigns'
+        when lower(creative_name) like '%inspocampaign%' then 'InspoCampaigns'
+        when lower(creative_name) like '%pricedropcampaign%' then 'PriceDropCampaigns'
+        when lower(creative_name) like '%newcampaign%' then 'NewCampaigns'
+        when lower(creative_name) like '%categorycampaign%' then 'CategoryCampaigns'
+        when lower(creative_name) like '%designericon%' then 'DesignerQuickLinks'
+        when lower(creative_name) like '%categoryicon%' then 'CategoryIcons'
+        when lower(creative_name) like '%campaign%' or lower(promotion_id) like 'campaign_%' then 'Campaigns'
+        else creative_name 
+        end as homefeed_element,
+        is_feed_element,
+        '' creative_name, 
+        '' promotion_id,
+        '' location_id,
+
+
+        count(distinct case when campaign_viewed >0 then session_id end) as sessions_viewed,
+        count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
+        -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtocart >0 then session_id end) as sessions_addtocart,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0 then session_id end) as sessions_transactions,
+
+        sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
+        sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
+
+        count(distinct case when campaign_viewed >0 and campaign_clicked >0 and campaignproduct_with_productclick >0 then session_id end) as sessions_product_clicked,
+        sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
+
+from {{ ref('fct_homefeed_attribution_sessionlevel') }}
+    {% if is_incremental() %}
+        where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+    {% else %}
+        where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+    {% endif %}
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+)
+
+,feed_aggr as (
+select event_date,
+        user_id,
+        user_club, 
+        application_country, 
+        application_environment, 
+        device_category,
+        user_days_since_registration,
+        cohort_timestamp_utc,
+        is_activated_account,
+        customer_activation_timestamp_utc,
+        customer_marketing_channel,
+        'feed' as level,
+        '' as  homefeed_element,
+        is_feed_element,
+        '' as creative_name, 
+        '' as promotion_id,
+        '' as location_id,
+
+        count(distinct case when campaign_viewed >0 then session_id end) as sessions_viewed,
+        count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
+        -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtocart >0 then session_id end) as sessions_addtocart,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0 then session_id end) as sessions_transactions,
+
+        sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
+        sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
+        count(distinct case when campaign_viewed >0 and campaign_clicked >0 and campaignproduct_with_productclick >0 then session_id end) as sessions_product_clicked,
+        sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
+
+from {{ ref('fct_homefeed_attribution_sessionlevel') }}
+    {% if is_incremental() %}
+        where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+    {% else %}
+        where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+    {% endif %}
+and is_feed_element
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+)
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+* from position_Aggr 
+union distinct 
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+* from element_aggr
+union distinct 
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+* from feed_aggr
