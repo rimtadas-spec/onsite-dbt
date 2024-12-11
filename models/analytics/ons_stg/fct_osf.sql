@@ -57,9 +57,8 @@ where
 --
 and event_name = 'view_item'
 and session_id is not null
--- only events that have an item_id
-and regexp_like(item_id,'\d+')
-and not regexp_like(trim(item_id),'\s')
+-- only events that have a correctly formatted item_id
+and regexp_like(item_id,'^\d+$|^\d+__')
 )
 
 -- combine the select_item and view_item data
@@ -177,19 +176,36 @@ window w as (partition by a.event_name, a.session_id, a.event_timestamp_utc, a.i
 
 -- product data
 , dim_product_item as (
+     -- legacy colour codes
 select distinct
-	   product_id
+	  product_id
      , product_color_code
-     , sap_style_id_with_cv_fallback
- 	 -- normalise gender to list naming
-	 , case when is_women and is_men then 'unisex'
+ 	-- normalise gender to list naming
+	, case when is_women and is_men then 'unisex'
             when is_women then 'women'
             when is_men then 'men'
             when is_boys or is_girls or is_babies then 'kids'
             else 'unknown'
        end as item_gender
-	 , replace(product_size_code,'O.CUP','O_CUP') as product_size_code
+	, replace(product_size_code,'O.CUP','O_CUP') as product_size_code
 from {{ source('dat_core', 'dim_product_item') }}
+
+union distinct
+
+     -- sap colour codes
+select distinct
+	  product_id
+     , sap_style_id_with_cv_fallback as product_color_code
+ 	-- normalise gender to list naming
+	, case when is_women and is_men then 'unisex'
+            when is_women then 'women'
+            when is_men then 'men'
+            when is_boys or is_girls or is_babies then 'kids'
+            else 'unknown'
+       end as item_gender
+	, replace(product_size_code,'O.CUP','O_CUP') as product_size_code
+from {{ source('dat_core', 'dim_product_item') }}
+where length(sap_style_id_with_cv_fallback) > 0
 )
 
 
@@ -208,14 +224,13 @@ group by 1
 --get product dimension data and appaned unisex mapping to it
 , product_size_attributes as (
 select distinct
-	   a.product_id
+	  a.product_id
      , a.product_color_code
-	 , a.sap_style_id_with_cv_fallback
-	 , a.item_gender
-	 , b.product_size_attributes
+	, a.item_gender
+	, b.product_size_attributes
 from dim_product_item a
 left join
-	 unisex_mapping b
+	unisex_mapping b
 on a.product_size_code = b.product_size_code
 )
 
@@ -279,12 +294,13 @@ select distinct
      , a.session_id
      , a.product_id
      , a.product_color_code
-     , c.sap_style_id_with_cv_fallback
      , a.item_list_name
      , a.item_list_is_luxury
      -- filter flags
      , a.active_filter_flag as with_active_filter
-     , regexp_like(a.active_filter,'size') as with_active_size_filter
+     , regexp_like(active_filter,'size') as with_active_any_size_filter
+     , regexp_like(active_filter,'\bsize') as with_active_size_filter
+     , regexp_like(active_filter,'\bmysize') as with_active_mysize_filter
      --
      -- create a flag to identify whether each select_item/view event has a size recommender profile
      	-- 0. combine list and item gender - prioritising list gender
@@ -325,8 +341,8 @@ select distinct
      , cast(sum(a.count_addtocarts) as double) as count_addtocarts
 from view_item_base_w_engagement a
 left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
-left join product_size_attributes c on a.product_id = c.product_id and (a.product_color_code = c.sap_style_id_with_cv_fallback or a.product_color_code = c.product_color_code)
-group by 1,2,3,4,5,6,7,8,9,10
+left join product_size_attributes c on a.product_id = c.product_id and a.product_color_code = c.product_color_code
+group by 1,2,3,4,5,6,7,8,9,10,11
 
 -- 5. END
 --------------------
