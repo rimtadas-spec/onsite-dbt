@@ -38,28 +38,40 @@ and a.product_color_code = b.sap_style_id_with_cv_fallback
 )
 
 
+, base as (
+select distinct
+       report_date
+     , product_id
+     , product_color_code
+     , size_availability_rate
+     , false as is_sap_color
+     , is_reporting_relevant
+from fct_availability_rate
+
+union distinct
+
+select distinct
+       report_date
+     , product_id
+     , sap_style_id_with_cv_fallback as product_color_code
+     , size_availability_rate
+     , true as is_sap_color
+     , is_reporting_relevant
+from fct_availability_rate
+where length(sap_style_id_with_cv_fallback) > 2 -- sap colours only
+)
+
+
+-- normalise the data per day, id and color_code
+-- this is needed as there are some mismatches between product_color_code and sap_stype_id_with_cv_fallback in the original dim_product_item table
+-- for an example, check product_id = '32627750' and product_color_code = '20' 
 select 'starburst' as data_source_
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-     , *
-from (
-      select distinct
-             report_date
-           , product_id
-           , product_color_code
-           , size_availability_rate
-           , false as is_sap_color
-           , is_reporting_relevant
-      from fct_availability_rate
-      
-      union distinct
-      
-      select distinct
-             report_date
-           , product_id
-           , sap_style_id_with_cv_fallback as product_color_code
-           , size_availability_rate
-           , true as is_sap_color
-           , is_reporting_relevant
-      from fct_availability_rate
-      where length(sap_style_id_with_cv_fallback) > 2 -- sap colours only
-     )
+     , report_date
+     , product_id
+     , product_color_code
+     , min(size_availability_rate) as size_availability_rate
+     , max(is_sap_color) as is_sap_color
+     , max(is_reporting_relevant) as is_reporting_relevant
+from base
+group by report_date, product_id, product_color_code
