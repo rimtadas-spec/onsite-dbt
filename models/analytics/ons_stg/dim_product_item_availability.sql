@@ -1,6 +1,6 @@
 {{
     config(
-      materialized='table',
+      materialized='incremental',
       unique_key='report_date',
       properties={"partitioning": "ARRAY['report_date']"},
       tags=["starburst","level1"],
@@ -8,17 +8,58 @@
 }}
 
 
-select 'starburst' as data_source_
-     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-     , a.report_date
+with dim_product_item as (
+select distinct
+       product_id
+     , product_color_code
+     , sap_style_id_with_cv_fallback
+from {{ source('dat_core', 'dim_product_item') }}
+)
+
+
+, fct_availability_rate as (
+select a.report_date
      , a.product_id
-     , a.product_color_code as sap_style_id_with_cv_fallback
      , b.product_color_code
+     , a.product_color_code as sap_style_id_with_cv_fallback
      , cast(a.size_availability_rate as double) as size_availability_rate
      , a.is_reporting_relevant
 from {{ source('dat_core', 'fct_availability_rate') }} a
 left join
-     {{ source('dat_core', 'dim_product_item') }} b
+     dim_product_item b
 on a.product_id = b.product_id
-and (a.product_color_code = b.product_color_code or a.product_color_code = b.sap_style_id_with_cv_fallback)
-where a.report_date >= date'2023-11-01'
+and a.product_color_code = b.sap_style_id_with_cv_fallback
+--
+{% if is_incremental() %}
+    -- adapt the date period depending on whether the load is incremental or not
+    where a.report_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% endif %}
+--
+)
+
+
+select 'starburst' as data_source_
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , *
+from (
+      select distinct
+             report_date
+           , product_id
+           , product_color_code
+           , size_availability_rate
+           , false as is_sap_color
+           , is_reporting_relevant
+      from fct_availability_rate
+      
+      union distinct
+      
+      select distinct
+             report_date
+           , product_id
+           , sap_style_id_with_cv_fallback as product_color_code
+           , size_availability_rate
+           , true as is_sap_color
+           , is_reporting_relevant
+      from fct_availability_rate
+      where length(sap_style_id_with_cv_fallback) > 2 -- sap colours only
+     )
