@@ -7,6 +7,8 @@
 }}
 
 
+
+
 with luxury_designers as (
 select distinct
        designer_id
@@ -23,38 +25,137 @@ from {{ source('dat_core', 'dim_product_lifecycle') }}
 group by 1
 )
 
-select *
-     , lower(l2_mh_department) in ('apparel','shoes') as is_relevant_for_sizeselector
-from (
+
+
+, legacy_colour as (
+select product_id
+     , product_color_code
+     , product_variant_id
+     , false as is_sap_color
+     , product_bundle
+     , product_online_category
+     , product_label
+     , case when is_women and is_men then 'unisex'
+            when is_women then 'women'
+            when is_men then 'men'
+            when is_boys or is_girls or is_babies then 'kids'
+            else 'unknown' 
+       end as item_gender
+     , product_name
+     , is_marketplace_fbbs
+     , is_marketplace_fbp
+     , marketplace_partner
+     , is_sustainable
+     , product_designer_id
+     , product_designer
+     , product_designer_cluster
+     , season_type
+     , vendor_code
+     , vendor_name
+     , product_main_category
+     , product_responsibility_area
+     , product_type
+     , article_hierarchy_1
+     , article_hierarchy_2
+     , article_hierarchy_3
+     , article_hierarchy_1_code
+     , article_hierarchy_2_code
+     , article_hierarchy_3_code
+     , l1_mh_company
+     , l2_mh_department
+     , l3_mh_sub_department
+     , l4_mh_merchandise_class
+     , l5_mh_merchandise_category
+     , l1_mh_company_code
+     , l2_mh_department_code
+     , l3_mh_sub_department_code
+     , l4_mh_merchandise_class_code
+     , l5_mh_merchandise_category_code
+from "iceberg"."dat_core"."dim_product_item"
+)
+
+, sap_colour as (
+select product_id
+     , sap_style_id_with_cv_fallback as product_color_code
+     , product_variant_id
+     , false as is_sap_color
+     , product_bundle
+     , product_online_category
+     , product_label
+     , case when is_women and is_men then 'unisex'
+            when is_women then 'women'
+            when is_men then 'men'
+            when is_boys or is_girls or is_babies then 'kids'
+            else 'unknown' 
+       end as item_gender
+     , product_name
+     , is_marketplace_fbbs
+     , is_marketplace_fbp
+     , marketplace_partner
+     , is_sustainable
+     , product_designer_id
+     , product_designer
+     , product_designer_cluster
+     , season_type
+     , vendor_code
+     , vendor_name
+     , product_main_category
+     , product_responsibility_area
+     , product_type
+     , article_hierarchy_1
+     , article_hierarchy_2
+     , article_hierarchy_3
+     , article_hierarchy_1_code
+     , article_hierarchy_2_code
+     , article_hierarchy_3_code
+     , l1_mh_company
+     , l2_mh_department
+     , l3_mh_sub_department
+     , l4_mh_merchandise_class
+     , l5_mh_merchandise_category
+     , l1_mh_company_code
+     , l2_mh_department_code
+     , l3_mh_sub_department_code
+     , l4_mh_merchandise_class_code
+     , l5_mh_merchandise_category_code
+from "iceberg"."dat_core"."dim_product_item"
+where length(sap_style_id_with_cv_fallback) > 2
+)
+
+, base as (
+select * from legacy_colour
+union distinct
+select * from sap_colour
+)
+
+
 select distinct
        a.product_id
      , a.product_color_code
-     , a.sap_style_id_with_cv_fallback
+     --
      , min(c.webshop_first_online_date) as first_online_date
+     --
+     , max(is_sap_color) as is_sap_color
+     , max(a.is_marketplace_fbbs) as is_marketplace_fbbs
+     , max(a.is_marketplace_fbp) as is_marketplace_fbp
+     , max(a.is_sustainable) as is_sustainable
+     , max(b.designer_id is not null) as is_luxury
+     , max(lower(a.l2_mh_department)) in ('apparel','shoes') as is_relevant_for_sizeselector
+     --
      , max(a.product_bundle) as product_bundle
      , max(a.product_online_category) as product_online_category
      , max(a.product_label) as product_label
-     , max((case when a.is_women and a.is_men then 'unisex'
-                 when a.is_women then 'women'
-                 when a.is_men then 'men'
-                 when a.is_boys or a.is_girls or a.is_babies then 'kids'
-                 else 'unknown' 
-            end)) as item_gender
+     , max(a.item_gender) as item_gender
      , max(a.product_name) as product_name
-     , max(a.is_marketplace_fbbs) as is_marketplace_fbbs
-     , max(a.is_marketplace_fbp) as is_marketplace_fbp
      , max(a.marketplace_partner) as marketplace_partner
-     , max(a.is_sustainable) as is_sustainable
      , max(a.product_designer_id) as product_designer_id
      , max(a.product_designer) as product_designer
      , max(a.product_designer_cluster) as product_designer_cluster
-     , max(b.designer_id is not null) as is_luxury
      , max(a.season_type) as season_type
      , max(a.vendor_code) as vendor_code
      , max(a.vendor_name) as vendor_name
      , max(a.product_main_category) as product_main_category
      , max(a.product_responsibility_area) as product_responsibility_area
-     , max(a.l5_mh_merchandise_category) as product_merchandise_category
      , max(a.product_type) as product_type
      --
      , max(a.article_hierarchy_1) as article_hierarchy_1
@@ -75,12 +176,11 @@ select distinct
      , max(a.l4_mh_merchandise_class_code) as l4_mh_merchandise_class_code
      , max(a.l5_mh_merchandise_category_code) as l5_mh_merchandise_category_code
      --
-from {{ source('dat_core', 'dim_product_item') }} a
+from base a
 left join
      luxury_designers b
 on cast(a.product_designer_id as int) = b.designer_id
 left join
      first_online_date c
 on a.product_variant_id = c.product_variant_id
-group by 1,2,3
-)
+group by 1,2
