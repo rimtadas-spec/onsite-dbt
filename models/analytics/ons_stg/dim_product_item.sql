@@ -2,7 +2,7 @@
     config(
       materialized='table',
       unique_key=['product_id','product_color_code','sap_style_id_with_cv_fallback'],
-      tags=["starburst","level1"],
+      tags=["starburst","level0"],
     )
 }}
 

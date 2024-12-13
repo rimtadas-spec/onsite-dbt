@@ -3,7 +3,7 @@
       materialized='table',
       unique_key=['message_date', 'user_id'],
       properties={"partitioning": "ARRAY['message_date']"},
-      tags=["starburst","level3"],
+      tags=["starburst","level0"],
     )
 }}
 
