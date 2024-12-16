@@ -53,11 +53,9 @@ select o.order_date
      , cast(case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_pc_2 else pr.amt_pc_2_prediction end as double) as amt_pc_2_anticipated
      --
 from {{ source('dat_core', 'fct_order') }} o
--- "iceberg"."dat_core"."fct_order"
 --
 left join 
     {{ source('dat_core', 'fct_order_return_prediction') }} pr
-    --  "iceberg"."dat_core"."fct_order_return_prediction"
 on o.order_code = pr.order_code
 --
 left join

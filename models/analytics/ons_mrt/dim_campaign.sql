@@ -5,9 +5,9 @@
       properties={"partitioning": "ARRAY['tracking_campaign_id']"},
       incremental_strategy='delete+insert',
       tags=["starburst","level0"],
-	  on_schema_change='append_new_columns',
-	  pre_hook=["set role role_onsite"],
-	  full_refresh=false
+	    on_schema_change='append_new_columns',
+	    pre_hook=["set role role_onsite","level0"],
+	    full_refresh=false
     )
 }}
 
@@ -26,9 +26,9 @@ select
     a.is_boutique,
     a.campaign_topic,
     a.campaign_gender,
-  row_number() over (partition by a.tracking_campaign_id order by a.campaign_Start_date asc) as rk
-  from {{ source('DWH_IL', 'DIM_CAMPAIGN_PRODUCT_ITEM') }}  a
-  where 
+    row_number() over (partition by a.tracking_campaign_id order by a.campaign_Start_date asc) as rk
+from {{ source('dat_core', 'dim_campaign_product_item') }} a
+where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
     cast(a.campaign_start_date as date) between {{var("start_dt_43")}} and {{var("end_dt_1")}}
