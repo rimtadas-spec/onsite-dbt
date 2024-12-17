@@ -5,10 +5,10 @@
 
     {{ log('1 - ' + run_dt, info=true) }} {# For demonstration purposes #}
 
-    {% if 'current_date()' in run_dt %}
-        {% set run_dt_varchar = "cast('" + run_dt + "' as varchar)" %}
-    {% else %}
+    {% if 'current_date' in run_dt %}
         {% set run_dt_varchar = run_dt %}
+    {% else %}
+        {% set run_dt_varchar = "cast('" + run_dt + "' as varchar)" %}
     {% endif %}
 
     {{ log('2 - ' + run_dt_varchar, info=true) }} {# For demonstration purposes #}
