@@ -5,11 +5,12 @@
       properties={"partitioning": "ARRAY['tracking_campaign_id']"},
       incremental_strategy='delete+insert',
       tags=["starburst","level0"],
-	    on_schema_change='append_new_columns',
-	    pre_hook=["set role role_onsite","level0"],
-	    full_refresh=false
+	  on_schema_change='append_new_columns',
+	  pre_hook=["set role role_onsite"],
+	  full_refresh=false
     )
 }}
+
 
 select 
   distinct 
