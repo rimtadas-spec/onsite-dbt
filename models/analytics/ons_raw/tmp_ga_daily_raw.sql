@@ -16,7 +16,7 @@ select *
         , regexp_extract( split_part(screen_name_full,'?',1), '.*(?=#)')           -- screens with domain and subdomain nor htm - edge case that have # instead of ? / -> eg. https://www.bestsecret.com#%3a~%3atext%3dbestsecret%...
         , regexp_extract( split_part(screen_name_full,'?',1), '.*(?= - deeplink)') -- screens with ' - deeplink' in their name -> eg. search results product list - deeplink
         , split_part(screen_name_full,'?',1)
-       ) screen_name_clean
+       ) as screen_name_clean
      , regexp_extract( split_part(page_full,'?',1), '\b\/{1}.*') as page_clean -- strip dmain and subdomain, and ? parameter from page
 from {{ source('ga_daily_raw', 'tmp_ga_daily_raw') }}
 where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}

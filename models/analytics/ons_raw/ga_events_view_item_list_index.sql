@@ -22,12 +22,12 @@ select b.data_source_
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      --
      , a.event_date
-	   , a.event_timestamp_local
-	   , a.event_timestamp_utc
-	   , a.event_name
+	, a.event_timestamp_local
+	, a.event_timestamp_utc
+	, a.event_name
      , a.session_id
-	   , b.session_id_adj
-	   , a.user_id
+	, b.session_id_adj
+	, a.user_id
      , a.item_list_id
      , a.item_list_name
      , split_part(a.item_list_name,'/',1) as item_list_name_1
@@ -47,7 +47,8 @@ select b.data_source_
        end as active_filter_flag
      , a.search_source
 from {{ ref('tmp_ga_daily_raw') }} a
-left join dim_ga_sessions b
+left join 
+     dim_ga_sessions b
 on a.event_date = b.event_date 
 and a.session_id = b.session_id 
 where a.event_name = 'view_item_list'
