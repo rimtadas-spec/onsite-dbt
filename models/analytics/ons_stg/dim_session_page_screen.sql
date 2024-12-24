@@ -21,6 +21,7 @@ FROM {{ ref('ga_events_page_screen_views') }}
 {% else %}
     where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
 {% endif %}
+and page_screen is not null 
 GROUP BY session_id_adj, event_date
 )
 ,landing_page as (
