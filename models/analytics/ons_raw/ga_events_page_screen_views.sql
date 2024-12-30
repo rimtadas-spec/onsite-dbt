@@ -18,8 +18,10 @@ select data_source_
 	 , session_id
 	 , session_id_adj
 	 , user_id
-	 , page_full
 	 , screen_name_full
+     , screen_name_clean
+	 , page_full
+     , page_clean
 	 , page_screen
 from {{ ref('ga_events') }}
 where
@@ -27,7 +29,7 @@ where
 {% if is_incremental() %}
     event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    event_date between date('2024-09-16') and {{var("end_dt_1")}}
+    event_date between date('2024-09-01') and {{var("end_dt_1")}}
 {% endif %}
 --
 and event_name in ('screen_view','page_view')
