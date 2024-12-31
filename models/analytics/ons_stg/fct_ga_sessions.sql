@@ -235,7 +235,10 @@ group by 1,2
 )
 
 -- final table
-select f.event_date
+select f.data_source_
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , f.event_date
      , f.session_id
      , f.session_id_adj
      , f.user_id
@@ -373,10 +376,6 @@ select f.event_date
      --
      -- VOUCHER ERROR
      , cast(f.count_redeem_voucher_errors as double) as count_redeem_voucher_errors
-     --
-     , data_source_
-     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-     --
 from base f
 left join pageflow fl        on f.session_id = fl.session_id   and f.event_date = fl.event_date
 left join landing_page land  on f.session_id = land.session_id and f.event_date = land.event_date
