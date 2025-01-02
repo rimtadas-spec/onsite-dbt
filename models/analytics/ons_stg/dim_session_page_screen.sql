@@ -10,11 +10,10 @@ with pageflow as (
 SELECT 
       session_id_adj
     , event_date
-    , array_agg(       -- function to aggregate values into an array
-        CASE WHEN page_screen NOT IN ('filter', 'sort') 
-        THEN page_screen END -- Filter out 'filter' and 'sort'
-        ORDER BY event_timestamp_utc
-    ) AS page_screen_view_array
+    , array_join( array_agg(  (case
+     when page_screen not in ('filter','sort') 
+     then page_screen end) 
+     order by event_timestamp_utc), '|') as page_navigation
 FROM {{ ref('ga_events_page_screen_views') }}
 {% if is_incremental() %}
     where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
@@ -50,7 +49,7 @@ select
     cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
     , a.event_date
     , a.session_id_adj
-    , page_screen_view_array
+    , page_navigation
     , session_landing_page
     , session_exit_page
 

@@ -6,21 +6,19 @@
     )
 }}
 
-
-
-
 with base_data as (
 select * 
 from {{ ref('ga_events') }}
-where
+where 
 --
 -- adapt the date period depending on whether the load is incremental or not
+
 {% if is_incremental() %}
     event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
     event_date between date('2024-09-16') and {{var("end_dt_1")}}
 {% endif %}
---
+
 )
 
 
@@ -31,7 +29,6 @@ select distinct
      , session_id
      , session_id_adj
      , max(user_id) as user_id
-     , user_pseudo_id
      , data_source_
      --
      -- SESSION START 
@@ -90,13 +87,25 @@ select distinct
      --
      -- PRODUCT VIEWS 
      , count(case when event_name = 'view_item' and item_id is not null then event_timestamp_utc end) as count_productviews
+     , count(distinct case when event_name= 'view_item' and item_id is not null then item_id end) as unique_itemid_view
      --
-     -- CAMPAIGN VIEW AND CLICK 
-     , count(case when event_name = 'view_promotion'   and (creative_name in ('appcampaigns', 'webshopcampaigns') or promotion_id like 'campaign_%') then event_timestamp_utc end) as count_campaignviews
-     , count(case when event_name = 'select_promotion' and (creative_name in ('appcampaigns', 'webshopcampaigns') or promotion_id like 'campaign_%') then event_timestamp_utc end) as count_campaignclicks
---     , count(distinct case when event_name = 'view_promotion'   and (creative_name in ('appcampaigns', 'webshopcampaigns') or promotion_id like 'campaign_%') then promotion_id end) as unique_campaignviews
---     , count(distinct case when event_name = 'select_promotion' and (creative_name in ('appcampaigns', 'webshopcampaigns') or promotion_id like 'campaign_%') then promotion_id end) as unique_campaignclicks
-     --
+     -- Campaignview and click - except luxury campaign
+     , sum(case when event_name='view_promotion' and ((creative_name like '%campaign%' or promotion_id like 'campaign_%') and creative_name not like '%luxurycampaign%') then 1 else 0 end) as count_campaignviews
+     , sum(case when event_name='select_promotion' and ((creative_name like '%campaign%' or promotion_id like 'campaign_%') and creative_name not like '%luxurycampaign%') then 1 else 0 end) as count_campaignclicks
+
+     -- Luxury Campaignview and click
+     , sum(case when event_name='view_promotion' and (creative_name not like '%luxurycampaign%') then 1 else 0 end) as count_luxurycampaignviews
+     , sum(case when event_name='select_promotion' and (creative_name not like '%luxurycampaign%') then 1 else 0 end) as count_luxurycampaignclicks
+     -- Category icon view and click
+     , sum(case when event_name='view_promotion'   and creative_name like '%categoryicons%' then 1 else 0  end) as count_categoryicon_views
+     , sum(case when event_name='select_promotion' and creative_name like '%categoryicons%' then 1 else 0  end) as count_categoryicon_clicks
+     -- luxurydesignerbanner view and click
+     , sum(case when event_name='view_promotion'   and creative_name like '%luxurydesignerbanner%' then 1 else 0 end) as count_luxurydesignerbanner_views
+     , sum(case when event_name='select_promotion' and creative_name like '%luxurydesignerbanner%' then 1 else 0  end) as count_luxurydesignerbanner_clicks
+     -- designer slider view and click
+     , sum(case when event_name='view_promotion'  and (creative_name like '%designerslider%' or creative_name like '%designericons%') then 1 else 0 end) as count_designerslider_views
+     , sum(case when event_name='select_promotion' and (creative_name like '%designerslider%' or creative_name like '%designericons%') then 1 else 0 end) as count_designerslider_clicks
+
      -- CHECKOUT
      , count(case when event_name = 'view_cart' then event_timestamp_utc end) as count_view_cart_events
      , count(case when event_name = 'view_shipping' then event_timestamp_utc end) as count_view_shipping_events
@@ -110,7 +119,7 @@ select distinct
      --
      , count(case when event_name = 'view_cart' and cart_qty = 0 then event_timestamp_utc end) as count_empty_cart_views
      --
-        -- for the checkout express flag
+     -- for the checkout express flag
      , count(distinct case when event_name in ('view_shipping', 'view_billing', 'view_payment', 'view_summary', 'click_purchase') and checkout_express = true then session_id end) as with_checkout_express
      , count(distinct case when length(coalesce(checkout_coupon,'')) > 0 then session_id end) as with_checkout_coupon
      , count(distinct case when length(coalesce(checkout_coupon,'')) > 0 and event_name = 'purchase' then session_id end) as with_purchase_w_coupon
@@ -148,13 +157,6 @@ select distinct
      , count(case when event_name = 'add_favourite_designer' then event_timestamp_utc end) as count_add_favourite_designer_events
      , count(case when event_name = 'remove_favourite_designer' then event_timestamp_utc end) as count_remove_favourite_designer_events
      --
-     -- HOME ELEMENTS
-     , count(case when event_name = 'view_promotion' and creative_name like '%categoryicons%' then event_timestamp_utc end) as count_categoryicon_views
-     , count(case when event_name = 'select_promotion' and creative_name like '%categoryicons%' then event_timestamp_utc end) as count_categoryicon_clicks
-     , count(case when event_name = 'view_promotion' and creative_name like '%luxurydesignerbanner%' then event_timestamp_utc end) as count_luxurydesignerbanner_views
-     , count(case when event_name = 'select_promotion' and creative_name like '%luxurydesignerbanner%' then event_timestamp_utc end) as count_luxurydesignerbanner_clicks
-     , count(case when event_name = 'view_promotion' and creative_name like '%designerslider%' then event_timestamp_utc end) as count_designerslider_views
-     , count(case when event_name = 'select_promotion' and creative_name like '%designerslider%' then event_timestamp_utc end) as count_designerslider_clicks
      --
      -- VOUCHER ERROR
      , count(case when event_name = 'redeem_voucher_error' then event_timestamp_utc end) as count_redeem_voucher_errors
@@ -165,45 +167,8 @@ select distinct
      , count(distinct case when event_name = 'select_item' and (active_filter is null or active_filter = 'undefined') and item_id is not null then item_id end) as unique_productclicks_wo_active_filter
      --
 from base_data
-group by 1,2,3,5,6
+group by 1,2,3,5
 )
-
-
--- create a string with the flow of page and screens
-, pageflow as (
-select event_date
-	 , session_id
-     , array_join( array_agg(  (case when page_screen not in ('filter','sort') then page_screen end) order by event_timestamp_utc), '|') as page_navigation
-from {{ ref('ga_events_page_screen_views') }}
-where 
---
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-09-16') and {{var("end_dt_1")}}
-{% endif %}
---
-group by 1,2 
-)
-
-
--- get the landing page and exit page
-, landing_page as (
-select session_id
-     , event_date
-     , min(case when rk_first = 1 then page_screen end) as session_landing_page
-     , min(case when rk_last = 1 then page_screen end) as session_exit_page
-from (
-      select event_date
-           , session_id
-           , page_screen
-           , row_number() over (partition by session_id order by event_timestamp_utc) as rk_first
-           , row_number() over (partition by session_id order by event_timestamp_utc desc) as rk_last
-      from base_data 
-      where page_screen is not null 
-     )
-group by 1,2 
-) 
 
 
 -- get the impression count
@@ -221,16 +186,17 @@ select event_date
      , count(case when coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1)) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys')
                   then event_timestamp_utc 
              end) as count_list_impressions_category
-	 --
+ --
 from {{ ref('ga_events_view_item_list') }}
 where 
 --
+
 {% if is_incremental() %}
     event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
     event_date between date('2024-09-16') and {{var("end_dt_1")}}
 {% endif %}
---
+
 group by 1,2 
 )
 
@@ -242,11 +208,10 @@ select f.data_source_
      , f.session_id
      , f.session_id_adj
      , f.user_id
-     , f.user_pseudo_id
         --
      , fl.page_navigation
-     , land.session_landing_page
-     , land.session_exit_page
+     , fl.session_landing_page
+     , fl.session_exit_page
      --
      -- SESSION START
      , f.first_timestamp_session_start_utc
@@ -268,6 +233,10 @@ select f.data_source_
      , cast(f.count_successful_login_events as double) as count_successful_login_events
      --
      -- HOME
+     , cast(f.count_campaignviews as double) as count_campaignviews
+     , cast(f.count_campaignclicks as double) as count_campaignclicks
+     , cast(f.count_luxurycampaignviews as double) as count_luxurycampaignviews
+     , cast(f.count_luxurycampaignclicks as double) as count_luxurycampaignclicks
      , cast(f.count_categoryicon_views as double) as count_categoryicon_views
      , cast(f.count_categoryicon_clicks as double) as count_categoryicon_clicks
      , cast(f.count_luxurydesignerbanner_views as double) as count_luxurydesignerbanner_views
@@ -276,19 +245,14 @@ select f.data_source_
      , cast(f.count_designerslider_clicks as double) as count_designerslider_clicks
      --
      -- HOME CTRs
-     , regexp_like(fl.page_navigation,'home\|campaign product list|home\.htm\|\/new_category\.htm') as with_home_to_stories_click
-     , regexp_like(fl.page_navigation,'home\|category product list|home\.htm\|\/category\.htm') as with_home_to_category_click
-     , regexp_like(fl.page_navigation,'home\|search results product list|home\.htm\|\/search\.htm') as with_home_to_search_click
-     , regexp_like(fl.page_navigation,'home\|designer product list|home\.htm\|\/designer\.htm') as with_home_to_designer_click
-     , regexp_like(fl.page_navigation,'home\|search') as with_home_to_search_screen_click
-     , regexp_like(fl.page_navigation,'home\|luxury designers')  as with_home_to_luxurydesigner_screen_click
-     , regexp_like(fl.page_navigation,'home\|boutique landing|home\|luxury landingpage') as with_home_to_luxurylanding_click
-     -- 
-     -- CAMPAIGN CLICKS
-     , cast(f.count_campaignviews as double) as count_campaignviews 
-     , cast(f.count_campaignclicks as double) as count_campaignclicks 
---     , cast(f.unique_campaignviews as double) as count_campaignviews --## ?
---     , cast(f.unique_campaignclicks as double) as count_campaignclicks --## ?
+     , coalesce(regexp_like(fl.page_navigation,'home\|campaign product list|home\.htm\|\/new_category\.htm'), false ) as with_home_to_stories_click
+     , coalesce(regexp_like(fl.page_navigation,'home\|category product list|home\.htm\|\/category\.htm'), false) as with_home_to_category_click
+     , coalesce(regexp_like(fl.page_navigation,'home\|search results product list|home\.htm\|\/search\.htm'), false) as with_home_to_search_click
+     , coalesce(regexp_like(fl.page_navigation,'home\|designer product list|home\.htm\|\/designer\.htm'), false) as with_home_to_designer_click
+     , coalesce(regexp_like(fl.page_navigation,'home\|search'), false) as with_home_to_search_screen_click
+     , coalesce(regexp_like(fl.page_navigation,'home\|luxury designers') , false) as with_home_to_luxurydesigner_screen_click
+     , coalesce(regexp_like(fl.page_navigation,'home\|boutique landing|home\|luxury landingpage'), false) as with_home_to_luxurylanding_click
+     , coalesce(count_home_views>0 and fl.page_navigation in ('home', '/home.htm', '/entrance/index.htm|/home.htm'), false) as with_homeonly
      --
      -- FAVOURITE DESIGNER
      , cast(f.count_add_favourite_designer_events as double) as count_add_favourite_designer_events
@@ -327,23 +291,23 @@ select f.data_source_
     --  , f.count_productclicks > 0 as with_productclick
      --
      -- PRODUCT LIST CTRs
-     , (imp.count_list_impressions_stories > 0   and f.count_productclicks_stories > 0)  or 
+     , coalesce((imp.count_list_impressions_stories > 0   and f.count_productclicks_stories > 0)  or 
        (imp.count_list_impressions_category > 0  and f.count_productclicks_category > 0) or 
        (imp.count_list_impressions_search > 0    and f.count_productclicks_search > 0)   or 
-       (imp.count_list_impressions_designers > 0 and f.count_productclicks_designer > 0) as with_list_to_pdp_click
-     , imp.count_list_impressions_stories > 0   and f.count_productclicks_stories > 0   as with_stories_to_pdp_click
-     , imp.count_list_impressions_category > 0  and f.count_productclicks_category > 0  as with_category_to_pdp_click
-     , imp.count_list_impressions_search > 0    and f.count_productclicks_search > 0    as with_search_to_pdp_click
-     , imp.count_list_impressions_designers > 0 and f.count_productclicks_designer > 0  as with_designer_to_pdp_click
+       (imp.count_list_impressions_designers > 0 and f.count_productclicks_designer > 0), false) as with_list_to_pdp_click
+     , coalesce(imp.count_list_impressions_stories > 0   and f.count_productclicks_stories > 0, false) as with_stories_to_pdp_click
+     , coalesce(imp.count_list_impressions_category > 0  and f.count_productclicks_category > 0, false)  as with_category_to_pdp_click
+     , coalesce(imp.count_list_impressions_search > 0    and f.count_productclicks_search > 0, false) as with_search_to_pdp_click
+     , coalesce(imp.count_list_impressions_designers > 0 and f.count_productclicks_designer > 0, false)  as with_designer_to_pdp_click
      --
      -- FILTER
      , cast(f.count_apply_filters as double) as count_apply_filters
      , cast(f.unique_productclicks_w_active_filter as double) as unique_productclicks_w_active_filter
      , cast(f.unique_productclicks_wo_active_filter as double) as unique_productclicks_wo_active_filter
-     --  , f.count_apply_filters > 0 as with_apply_filter
      --
      -- PRODUCT VIEW
      , cast(f.count_productviews as double) as count_productviews
+     , cast(f.unique_itemid_view as double) as unique_itemid_view
      --  , f.count_productviews > 0 as with_productview
      --
      -- PAGE/SCREEN VIEWS
@@ -358,6 +322,17 @@ select f.data_source_
      , cast(f.count_wishlist_views as double) as count_wishlist_views
      , cast(f.count_cart_views as double) as count_cart_views
      , cast(f.count_checkout_views as double) as count_checkout_views
+
+     -- Exit Pages/Screens
+     , coalesce(session_exit_page in ('home', '/home.htm') , false)  as with_exit_home
+     , coalesce(session_exit_page in ('campaign product list', '/new_category.htm'), false) as with_exit_plp_campaign
+     , coalesce(session_exit_page in ('category product list', '/category.htm'), false) as with_exit_plp_category
+     , coalesce(session_exit_page in ('search results product list', '/search.htm'), false) as with_exit_plp_search
+     , coalesce(session_exit_page in ('designer product list', '/designer_shop_category.htm'), false) as with_exit_plp_designer
+     , coalesce(session_exit_page in ('wishlist', '/personal_wish_list.htm'), false) as with_exit_wishlist
+     , coalesce(session_exit_page in ('product detail', '/product.htm'), false) as with_exit_pdp
+     , coalesce(session_exit_page = '/cart.htm', false) as with_exit_cart
+
      --
      -- CHECKOUT
      , cast(f.count_view_cart_events as double) as count_view_cart_events
@@ -376,7 +351,14 @@ select f.data_source_
      --
      -- VOUCHER ERROR
      , cast(f.count_redeem_voucher_errors as double) as count_redeem_voucher_errors
+
+     -- fact order data which can be tracked in ga4
+     , cast(o.amt_pc_2 as double) as amt_pc_2_tracked
+     , cast(o.amt_nmv as double) as amt_nmv_tracked
+     , cast(o.amt_nmv_before_return as double) as amt_nmv_before_return_tracked
+     , cast(o.qty_items_ordered as double) as qty_items_ordered_tracked
+     , cast(o.qty_items_sold as double) as qty_items_sold_tracked
 from base f
-left join pageflow fl        on f.session_id = fl.session_id   and f.event_date = fl.event_date
-left join landing_page land  on f.session_id = land.session_id and f.event_date = land.event_date
-left join impressions imp    on f.event_date = imp.event_date  and f.session_id = imp.session_id
+left join {{ ref('dim_session_page_screen') }} fl on f.session_id_adj = fl.session_id_adj   and f.event_date = fl.event_date
+left join impressions imp on f.event_date = imp.event_date  and f.session_id = imp.session_id
+left join {{ ref('fct_order') }}  o on f.event_date = o.order_date and f.session_id = o.session_id
