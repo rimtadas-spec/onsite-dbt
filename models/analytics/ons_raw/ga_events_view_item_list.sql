@@ -12,7 +12,11 @@ select event_date
      , data_source_
      , session_id_adj
 from {{ ref('dim_ga_sessions') }}
-where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+--
+{% if is_incremental() %}
+    where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% endif %}
+--
 )
 
 
@@ -50,7 +54,10 @@ from {{ ref('tmp_ga_daily_raw') }} a
 left join dim_ga_sessions b
 on a.event_date = b.event_date 
 and a.session_id = b.session_id
+--
 where a.event_name = 'view_item_list'
+and a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+--
 group by b.data_source_
        , a.event_date
        , a.event_timestamp_local

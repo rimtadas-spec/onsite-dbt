@@ -7,6 +7,19 @@
 }}
 
 
+with dim_ga_sessions as (
+select event_date
+     , session_id
+     , data_source_
+     , session_id_adj
+from {{ ref('dim_ga_sessions') }}
+--
+{% if is_incremental() %}
+    where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% endif %}
+--
+)
+
 
 select b.data_source_
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
@@ -71,11 +84,7 @@ select b.data_source_
 	 , a.game_prize_won
 from {{ ref('tmp_ga_daily_raw') }} a
 left join 
-	 {{ ref('dim_ga_sessions') }} b
+	 dim_ga_sessions b
 on a.event_date = b.event_date and a.session_id = b.session_id 
---
-{% if is_incremental() %}
-    and b.event_date >= {{var("start_dt_2")}}
-{% endif %}
---
 where a.event_name != 'view_item_list'
+and a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
