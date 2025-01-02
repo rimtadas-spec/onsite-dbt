@@ -43,7 +43,7 @@ device_category,
   count(distinct case when select_item_first_timestamp_utc > list_first_timestamp_utc then a.session_id end) as  qty_with_productclick,
   sum(case when select_item_first_timestamp_utc > list_first_timestamp_utc then 1 end) as cnt_productclicks
 
-  from {{ ref('fct_productlist_filtergroup_raw') }}  a 
+  from {{ ref('dt_productlist_filtergroup') }}  a 
            -- Conditional for incremental or full refresh
        {% if is_incremental() %}
            where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
