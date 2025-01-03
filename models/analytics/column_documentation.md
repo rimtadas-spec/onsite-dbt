@@ -1,4 +1,4 @@
-# Column Level Description for All Kafka Sources
+# Column Level Description for All Onsite Dimensions and Metrics
 
 # General Column Description
 {% docs session_id %}
