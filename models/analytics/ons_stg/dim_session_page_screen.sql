@@ -15,15 +15,17 @@ SELECT
      then page_screen end) 
      order by event_timestamp_utc), '|') as page_navigation
 FROM {{ ref('ga_events_page_screen_views') }}
+where
 {% if is_incremental() %}
-    where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+    event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
 {% else %}
-    where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+    event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
 {% endif %}
-and page_screen is not null 
+and event_name in ('page_view','screen_view')
 GROUP BY session_id_adj, event_date
 )
-,landing_page as (
+
+, landing_page as (
 select session_id_adj
      , event_date
      , min(case when rk_first = 1 then page_screen end) as session_landing_page
@@ -35,24 +37,23 @@ from (
            , row_number() over (partition by session_id_adj, event_date order by event_timestamp_utc) as rk_first
            , row_number() over (partition by session_id_adj, event_date order by event_timestamp_utc desc) as rk_last
       from {{ ref('ga_events_page_screen_views') }}
-      where page_screen is not null 
-      and event_date = date'2024-12-22'
+      where
       {% if is_incremental() %}
-            and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+            event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
       {% else %}
-            and event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+            event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
       {% endif %}
+      and event_name in ('page_view','screen_view')
      )
 group by 1,2 
 )
-select 
-    cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-    , a.event_date
-    , a.session_id_adj
-    , page_navigation
-    , session_landing_page
-    , session_exit_page
 
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , a.event_date
+     , a.session_id_adj
+     , a.page_navigation
+     , b.session_landing_page
+     , b.session_exit_page
 from pageflow a
 left join landing_page b
 on a.session_id_adj = b.session_id_adj

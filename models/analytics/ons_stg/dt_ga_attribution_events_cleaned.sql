@@ -68,7 +68,7 @@ select *
      , lag(event_traffic_campaign) over (partition by user_id order by event_timestamp_utc, event_name asc) as prev_traffic_campaign
      , lag(event_traffic_medium)   over (partition by user_id order by event_timestamp_utc, event_name asc) as prev_traffic_medium
 	 --
-	 , date_diff('second', event_timestamp_utc, lag(event_timestamp_utc) over (partition by user_id order by event_timestamp_utc, event_name asc)) as seconds_to_prev
+	 , date_diff('second', lag(event_timestamp_utc) over (partition by user_id order by event_timestamp_utc, event_name asc), event_timestamp_utc) as seconds_to_prev
 	 --
 from attributions0
 )
