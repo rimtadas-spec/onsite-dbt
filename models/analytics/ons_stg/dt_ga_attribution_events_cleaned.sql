@@ -73,62 +73,76 @@ select *
 from attributions0
 )
 
--- Create flag to check if the event is the same as previous, and within 5 seconds
--- we could probably adjust this up a bit, still to define -> no real rational to use 5 seconds instead of 10 or 30 
--- we also add a few session metrics from sessions fact that will be used in other reportings 
-, attributions2 as (   
-select b.user_id as user_id_sessiondim
-     , b.application_environment
-     , a.event_date
-     , a.user_id
-     , a.session_id
-     , a.event_timestamp_utc
-     , a.event_name
-     , a.event_traffic_source
-     , a.event_traffic_campaign
-     , a.event_traffic_medium
-     , a.prev_traffic_source
-     , a.prev_traffic_campaign
-     , a.prev_traffic_medium
-     , cast(a.seconds_to_prev as bigint) as seconds_to_prev
-     --  here we create the flag 
-	 , a.event_traffic_source = a.prev_traffic_source and 
-       a.prev_traffic_campaign = a.event_traffic_campaign and
-       a.prev_traffic_medium = a.event_traffic_medium and
-       a.seconds_to_prev between 0 and 5
-       as same_flag
-     , cast(c.count_addtocarts as double) as count_addtocarts
-     , cast(c.count_addtowishlists as double) as count_addtowishlists
-     , cast(c.count_productclicks as double) as count_productclicks
-     , c.session_landing_page
-from attributions a 
-left join 
-     {{ ref('dim_ga_sessions') }} b 
-on a.session_id = b.session_id 
-and a.event_date = b.event_date 
-and
+-- get session dimesions data
+, dim_ga_sessions as (
+select event_date
+     , session_id
+     , user_id
+     , application_environment
+from {{ ref('dim_ga_sessions') }}
+where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-    b.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    b.event_date between date('2024-09-16') and {{var("end_dt_1")}}
+    event_date between date('2024-09-16') and {{var("end_dt_1")}}
 {% endif %}
 --
-left join 
-     {{ ref('fct_ga_sessions') }} c 
-on a.session_id = c.session_id 
-and a.event_date = c.event_date 
-and
+)
+
+-- get session fact data
+, fct_ga_sessions as (
+select event_date
+     , session_id
+     , session_landing_page
+     , count_addtocarts
+     , count_addtowishlists
+     , count_productclicks
+from {{ ref('fct_ga_sessions') }}
+where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-    c.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    c.event_date between date('2024-09-16') and {{var("end_dt_1")}}
+    event_date between date('2024-09-16') and {{var("end_dt_1")}}
 {% endif %}
 --
 )
 
 
+-- Create flag to check if the event is the same as previous, and within 5 seconds
+-- we could probably adjust this up a bit, still to define -> no real rational to use 5 seconds instead of 10 or 30 
+-- we also add a few session metrics from sessions fact that will be used in other reportings
+-- finally we filter on the created flag
 select * 
-from attributions2 
+from ( 
+      select b.user_id as user_id_sessiondim
+           , b.application_environment
+           , a.event_date
+           , a.user_id
+           , a.session_id
+           , a.event_timestamp_utc
+           , a.event_name
+           , a.event_traffic_source
+           , a.event_traffic_campaign
+           , a.event_traffic_medium
+           , a.prev_traffic_source
+           , a.prev_traffic_campaign
+           , a.prev_traffic_medium
+           , cast(a.seconds_to_prev as bigint) as seconds_to_prev
+           --  here we create the flag 
+      	   , a.event_traffic_source  = a.prev_traffic_source    and 
+             a.prev_traffic_campaign = a.event_traffic_campaign and
+             a.prev_traffic_medium   = a.event_traffic_medium   and
+             a.seconds_to_prev between 0 and 5
+             as same_flag
+           --
+           , cast(c.count_addtocarts as double) as count_addtocarts
+           , cast(c.count_addtowishlists as double) as count_addtowishlists
+           , cast(c.count_productclicks as double) as count_productclicks
+           , c.session_landing_page
+      from attributions a 
+      left join dim_ga_sessions b on a.session_id = b.session_id  and a.event_date = b.event_date
+      left join fct_ga_sessions c on a.session_id = c.session_id  and a.event_date = c.event_date
+     )
 where not coalesce(same_flag,false)
