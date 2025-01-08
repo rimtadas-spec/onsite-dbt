@@ -131,9 +131,9 @@ from (
            , a.prev_traffic_medium
            , cast(a.seconds_to_prev as bigint) as seconds_to_prev
            --  here we create the flag 
-      	   , a.event_traffic_source  = a.prev_traffic_source    and 
-             a.prev_traffic_campaign = a.event_traffic_campaign and
-             a.prev_traffic_medium   = a.event_traffic_medium   and
+      	   , a.event_traffic_source   = a.prev_traffic_source   and 
+             a.event_traffic_campaign = a.prev_traffic_campaign and
+             a.event_traffic_medium   = a.prev_traffic_medium   and
              a.seconds_to_prev between 0 and 5
              as same_flag
            --

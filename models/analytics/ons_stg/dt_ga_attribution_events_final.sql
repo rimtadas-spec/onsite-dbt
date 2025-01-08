@@ -7,10 +7,18 @@
 }}
 
 
+-- Get excluded journeys
+-- This table is relevant starting q3 2024
+with excluded_journeys as (
+select array_join( array_agg( lower(campaign_id) order by campaign_id), '|') as excluded_journeys_list
+from {{ source('dmd_mrt_marketing', 'dim_journeys') }}
+)
+
+
 -- Here we set flags if a session is direct (is_direct) or direct including exclusion campaigns (is_direct_or_exclusion_source)
 -- Thereafter, we create a column with the event_timestamps for the non-direct sources. (this will be needed in the next step). 
 -- If the session is direct, this field will give null 
-with attr1 as (
+, attr1 as (
 select *
      , case when not is_direct then event_timestamp_utc end as event_timestamp_utc_nondirect
      , case when not is_direct_or_exclusion_source then event_timestamp_utc end as event_timestamp_utc_nondirect_or_exclusion 
@@ -35,7 +43,9 @@ from (
            , (event_traffic_source ='(direct)' and event_traffic_medium = '(not set)' ) or 
              event_traffic_medium = '(none)'                                            or 
              event_name = 'direct'                                                      or 
-             regexp_like(event_traffic_campaign, 'bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') -- HERE IS THE PART WHERE WE SET WHAT JOURNEYS SHOULD BE EXCLUDED
+             (case when event_date < date('2024-07-01') then regexp_like(event_traffic_campaign, 'bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') -- old exclusion list (until q2 2024)
+                   else regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) -- new exclusion list (from q3 2024)
+              end)
              as is_direct_or_exclusion_source     
       from {{ ref('dt_ga_attribution_events_cleaned') }}
       where
