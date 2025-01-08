@@ -2,6 +2,7 @@
     config(
       unique_key='event_date',
       properties={"partitioning": "ARRAY['event_date']"},
+	    on_schema_change='append_new_columns',
       tags=["starburst","level3"],
     )
 }}
@@ -171,35 +172,6 @@ group by 1,2,3,5
 )
 
 
--- get the impression count
-, impressions as (
-select event_date
-	 , session_id
-	 --	 
-     , count(event_timestamp_utc) as count_list_impressions
-	 --
-	 , count(case when page_screen = 'home' then event_timestamp_utc end) as count_list_impressions_home
-	 --
-     , count(case when split_part(item_list_name,'/',2) = 'campaigns' then event_timestamp_utc end) as count_list_impressions_stories
-     , count(case when split_part(item_list_name,'/',2) = 'designers' then event_timestamp_utc end) as count_list_impressions_designers
-     , count(case when split_part(item_list_name,'/',2) in ('search results','no search results') then event_timestamp_utc end) as count_list_impressions_search
-     , count(case when coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1)) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys')
-                  then event_timestamp_utc 
-             end) as count_list_impressions_category
- --
-from {{ ref('ga_events_view_item_list') }}
-where 
---
-
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-09-16') and {{var("end_dt_1")}}
-{% endif %}
-
-group by 1,2 
-)
-
 -- final table
 select f.data_source_
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
@@ -272,14 +244,13 @@ select f.data_source_
      , cast(f.count_addtowishlists_pdp as double) as count_addtowishlists_pdp
      , cast(f.count_addtowishlists_cart as double) as count_addtowishlists_cart
      --
-     -- PRODUCT LIST IMPRESSIONS
-     , cast(imp.count_list_impressions as double) as count_list_impressions
-     , cast(imp.count_list_impressions_home as double) as count_list_impressions_home
-     , cast(imp.count_list_impressions_stories as double) as count_list_impressions_stories
-     , cast(imp.count_list_impressions_category as double) as count_list_impressions_category
-     , cast(imp.count_list_impressions_search as double) as count_list_impressions_search
-     , cast(imp.count_list_impressions_designers as double) as count_list_impressions_designers
-    --  , imp.count_list_impressions > 0 as with_list_impression
+     -- TOTAL IMPRESSIONS
+     , cast(imp.count_impressions as double) as count_impressions
+     , cast(imp.count_impressions_home as double) as count_impressions_home
+     , cast(imp.count_impressions_stories as double) as count_impressions_stories
+     , cast(imp.count_impressions_category as double) as count_impressions_category
+     , cast(imp.count_impressions_search as double) as count_impressions_search
+     , cast(imp.count_impressions_designers as double) as count_impressions_designers
      --
      -- PRODUCT LIST CLICKS
      , cast(f.count_productclicks as double) as count_productclicks
@@ -291,14 +262,14 @@ select f.data_source_
     --  , f.count_productclicks > 0 as with_productclick
      --
      -- PRODUCT LIST CTRs
-     , coalesce((imp.count_list_impressions_stories > 0   and f.count_productclicks_stories > 0)  or 
-       (imp.count_list_impressions_category > 0  and f.count_productclicks_category > 0) or 
-       (imp.count_list_impressions_search > 0    and f.count_productclicks_search > 0)   or 
-       (imp.count_list_impressions_designers > 0 and f.count_productclicks_designer > 0), false) as with_list_to_pdp_click
-     , coalesce(imp.count_list_impressions_stories > 0   and f.count_productclicks_stories > 0, false) as with_stories_to_pdp_click
-     , coalesce(imp.count_list_impressions_category > 0  and f.count_productclicks_category > 0, false)  as with_category_to_pdp_click
-     , coalesce(imp.count_list_impressions_search > 0    and f.count_productclicks_search > 0, false) as with_search_to_pdp_click
-     , coalesce(imp.count_list_impressions_designers > 0 and f.count_productclicks_designer > 0, false)  as with_designer_to_pdp_click
+     , coalesce((imp.count_impressions_stories > 0   and f.count_productclicks_stories > 0)  or 
+       (imp.count_impressions_category > 0  and f.count_productclicks_category > 0) or 
+       (imp.count_impressions_search > 0    and f.count_productclicks_search > 0)   or 
+       (imp.count_impressions_designers > 0 and f.count_productclicks_designer > 0), false) as with_list_to_pdp_click
+     , coalesce(imp.count_impressions_stories > 0   and f.count_productclicks_stories > 0, false) as with_stories_to_pdp_click
+     , coalesce(imp.count_impressions_category > 0  and f.count_productclicks_category > 0, false)  as with_category_to_pdp_click
+     , coalesce(imp.count_impressions_search > 0    and f.count_productclicks_search > 0, false) as with_search_to_pdp_click
+     , coalesce(imp.count_impressions_designers > 0 and f.count_productclicks_designer > 0, false)  as with_designer_to_pdp_click
      --
      -- FILTER
      , cast(f.count_apply_filters as double) as count_apply_filters
@@ -358,7 +329,29 @@ select f.data_source_
      , cast(o.amt_nmv_before_return as double) as amt_nmv_before_return_tracked
      , cast(o.qty_items_ordered as double) as qty_items_ordered_tracked
      , cast(o.qty_items_sold as double) as qty_items_sold_tracked
+
+     ---UNIQUE PRODUCTLIST IMPRESSIONS
+     , cast(imp.unique_list_impressions as double) as unique_list_impressions
+     , cast(imp.unique_list_impressions_stories as double) as unique_list_impressions_stories
+     , cast(imp.unique_list_impressions_designers as double) as unique_list_impressions_designers
+     , cast(imp.unique_list_impressions_search as double) as unique_list_impressions_search
+     , cast(imp.unique_list_impressions_category as double) as unique_list_impressions_category
+
+     --UNIQUE PRODUCTLIST ITEMID IMPRESSIONS
+     , cast(imp.unique_list_itemid_impressions as double) as unique_list_itemid_impressions
+     , cast(imp.unique_list_itemid_impressions_stories as double) as unique_list_itemid_impressions_stories
+     , cast(imp.unique_list_itemid_impressions_designers as double) as unique_list_itemid_impressions_designers
+     , cast(imp.unique_list_itemid_impressions_search as double) as unique_list_itemid_impressions_search
+     , cast(imp.unique_list_itemid_impressions_category as double) as unique_list_itemid_impressions_category
+
+     --UNIQUE PRODUCTLIST ITEMID & INDEX IMPRESSIONS
+     , cast(imp.unique_list_itemid_index_impressions as double) as unique_list_itemid_index_impressions
+     , cast(imp.unique_list_itemid_index_impressions_stories as double) as unique_list_itemid_index_impressions_stories
+     , cast(imp.unique_list_itemid_index_impressions_designers as double) as unique_list_itemid_index_impressions_designers
+     , cast(imp.unique_list_itemid_index_impressions_search as double) as unique_list_itemid_index_impressions_search
+     , cast(imp.unique_list_itemid_index_impressions_category as double) as unique_list_itemid_index_impressions_category
+
 from base f
 left join {{ ref('dim_session_page_screen') }} fl on f.session_id_adj = fl.session_id_adj   and f.event_date = fl.event_date
-left join impressions imp on f.event_date = imp.event_date  and f.session_id = imp.session_id
+left join {{ ref('dt_session_impressions') }} imp on f.event_date = imp.event_date  and f.session_id = imp.session_id
 left join {{ ref('fct_order') }}  o on f.event_date = o.order_date and f.session_id = o.session_id
