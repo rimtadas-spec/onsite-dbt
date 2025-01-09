@@ -48,13 +48,13 @@ group by 1,2,3,4,5,6
 
 select distinct
        max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
-	 , a.session_id_adj as session_id
+	 , a.session_id_adj
      -- user id
 	 , max(a.user_id) as user_id
      -- date and timestamps
 	 , min(a.event_date) as event_date
-     , min(a.start_timestamp_utc) as start_timestamp
-     , max(a.last_timestamp_utc) as last_timestamp
+     , min(a.start_timestamp_utc) as start_timestamp_utc
+     , max(a.last_timestamp_utc) as last_timestamp_utc
      -- application dimensions
      , max(case when application_country = 'undefined' then customer_country_code
                 else application_country end) as application_country
@@ -93,6 +93,11 @@ select distinct
      , max(customer_activation_timestamp_utc) as customer_activation_timestamp_utc
      , max(is_activated_account) as is_activated_account
      , max(customer_marketing_channel) as customer_marketing_channel
+     , max(operating_system) AS operating_system
+     , max(operating_system_version) AS operating_system_version
+     , max(operating_system_version_major) AS operating_system_version_major
+     , max(operating_system_version_minor) AS operating_system_version_minor
+     , max(operating_system_version_patch) AS operating_system_version_patch
 from {{ ref('dim_ga_sessions') }} a --"bigquery"."ga4"."ga4_sessions_dim" a 
 --
 left join 
