@@ -19,7 +19,7 @@ where
 {% if is_incremental() %}
 	event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
-	event_date between date('2024-09-16') and {{var("end_dt_1")}}
+	event_date between date('2024-01-01') and {{var("end_dt_1")}}
 {% endif %}
 --
 group by 1,2
@@ -27,8 +27,10 @@ group by 1,2
 
 
 select o.order_date
-     , cast ( at_timezone ( with_timezone (o.order_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))  as order_timestamp_utc
+     , cast( at_timezone( with_timezone( o.order_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))  as order_timestamp_utc
      , o.order_code
+     , cust.hyb_customer_id
+     , cust.ga_customer_id
      , o.country_code as country_code_backend
      , case when o.is_app = true then
                 case when o.operating_system = 'ios' then 'app_ios'
@@ -43,14 +45,19 @@ select o.order_date
      , ga.session_id
      , ga.transaction_id is not null as is_tracked
      , cast(o.amt_pc_2 as double) as amt_pc_2
+     , cast(o.amt_pc_1 as double) as amt_pc_1
      , cast(o.amt_nmv as double) as amt_nmv
      , cast(o.amt_nmv_before_return as double) as amt_nmv_before_return
      , cast(o.qty_items_ordered as double) as qty_items_ordered
      , cast(o.qty_items_sold as double) as qty_items_sold
+     , cast(o.amt_discount as double) as amt_discount
+     , cast(o.amt_gmv_at_rrp as double) as amt_gmv_at_rrp
+     , cast(o.amt_purchasing_costs_net_br as double) as amt_purchasing_costs_net_before_return
      --
      -- For the anticipated values, we use prediction up until 42 days after order date - thereafter we take the real value
-     , cast(case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_nmv else pr.amt_nmv_prediction end as double) as amt_anticipated_nmv
+     , cast(case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_nmv else pr.amt_nmv_prediction end as double) as amt_nmv_anticipated
      , cast(case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_pc_2 else pr.amt_pc_2_prediction end as double) as amt_pc_2_anticipated
+     , cast(case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_pc_1 else pr.amt_pc_1_prediction end as double) as amt_pc_1_anticipated
      --
 from {{ source('dat_core', 'fct_order') }} o
 --
@@ -63,12 +70,16 @@ left join
 on o.order_date = ga.event_date
 and o.order_code = ga.transaction_id
 --
+left join 
+     {{ source('dat_core', 'dim_customer') }} cust 
+on o.customer_id = cust.customer_id
+--
 where
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
 	o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
-	o.order_date between date('2024-09-16') and {{var("end_dt_1")}}
+	o.order_date between date('2024-01-01') and {{var("end_dt_1")}}
 {% endif %}
 --
 and o.is_webshop

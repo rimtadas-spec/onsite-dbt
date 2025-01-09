@@ -14,6 +14,7 @@ select order_date
      , product_variant_id
      , amt_nmv_prediction
      , amt_pc_2_prediction
+     , amt_pc_1_prediction
 from {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }}
 --
 where 
@@ -21,7 +22,7 @@ where
 {% if is_incremental() %}
 	order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
-	order_date between date('2024-09-16') and {{var("end_dt_1")}}
+	order_date between date('2024-01-01') and {{var("end_dt_1")}}
 {% endif %}
 )
 
@@ -38,7 +39,7 @@ where
 {% if is_incremental() %}
 	a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
-	a.event_date between date('2024-09-16') and {{var("end_dt_1")}}
+	a.event_date between date('2024-01-01') and {{var("end_dt_1")}}
 {% endif %}
 --
 group by 1,2
@@ -48,8 +49,10 @@ group by 1,2
 , order_data as (
 select distinct
 	  o.order_date
-     , cast ( at_timezone ( with_timezone (o.order_timestamp, 'Europe/Berlin'),  'UTC') as timestamp (6))  as order_timestamp_utc
+     , cast( at_timezone( with_timezone( o.order_timestamp, 'Europe/Berlin'),  'UTC') as timestamp (6))  as order_timestamp_utc
 	, o.order_code
+     , cust.hyb_customer_id
+     , cust.ga_customer_id
 	, o.product_id
      , o.product_color_code
 	, i.sap_style_id_with_cv_fallback
@@ -65,18 +68,25 @@ select distinct
      , o.is_cancelled
      , o.is_return_only
 	, sum(o.amt_pc_2) as amt_pc_2
+     , sum(o.amt_pc_1) as amt_pc_1
 	, sum(o.amt_nmv) as amt_nmv
 	, sum(o.amt_nmv_before_return) as amt_nmv_before_return
 	, sum(o.qty_items_ordered) as qty_items_ordered
 	, sum(o.qty_items_sold) as qty_items_sold
+     , sum(o.amt_discount) as amt_discount
+     , sum(o.amt_gmv_at_rrp) as amt_gmv_at_rrp
+     , sum(o.amt_purchasing_costs_net_br) as amt_purchasing_costs_net_before_return
      --
 	-- For the anticipated values, we use prediction up until 40 days after order date - thereafter we take the real value
 	, sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_nmv
 		      else pr.amt_nmv_prediction
-           end) as amt_anticipated_nmv
+           end) as amt_nmv_anticipated
      , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_2
     	 	      else pr.amt_pc_2_prediction
            end) as amt_pc_2_anticipated
+     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_1
+    	 	      else pr.amt_pc_1_prediction
+           end) as amt_pc_1_anticipated
      --
 from {{ source('dat_core', 'fct_order_item') }} o
 --
@@ -89,22 +99,28 @@ left join
      {{ source('dat_core', 'dim_product_item') }} i
 on o.product_variant_id = i.product_variant_id
 --
+left join 
+     {{ source('dat_core', 'dim_customer') }} cust 
+on o.customer_id = cust.customer_id
+--
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
 	o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
-	o.order_date between date('2024-09-16') and {{var("end_dt_1")}}
+	o.order_date between date('2024-01-01') and {{var("end_dt_1")}}
 {% endif %}
 --
 and o.is_webshop
-group by 1,2,3,4,5,6,7,8,9,10,11
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13
 )
 
 
 select o.order_date
      , o.order_timestamp_utc
      , o.order_code
+     , o.hyb_customer_id
+     , o.ga_customer_id
      , o.product_id
      , o.product_color_code
      , o.sap_style_id_with_cv_fallback
@@ -116,12 +132,17 @@ select o.order_date
      , ga.session_id
      , ga.transaction_id is not null as is_tracked
      , cast(o.amt_pc_2 as double) as amt_pc_2
+     , cast(o.amt_pc_1 as double) as amt_pc_1
      , cast(o.amt_nmv as double) as amt_nmv
      , cast(o.amt_nmv_before_return as double) as amt_nmv_before_return
      , cast(o.qty_items_ordered as double) as qty_items_ordered
      , cast(o.qty_items_sold as double) as qty_items_sold
-     , cast(o.amt_anticipated_nmv as double) as amt_anticipated_nmv
+     , cast(o.amt_discount as double) as amt_discount
+     , cast(o.amt_gmv_at_rrp as double) as amt_gmv_at_rrp
+     , cast(o.amt_purchasing_costs_net_before_return as double) as amt_purchasing_costs_net_before_return
+     , cast(o.amt_nmv_anticipated as double) as amt_nmv_anticipated
      , cast(o.amt_pc_2_anticipated as double) as amt_pc_2_anticipated
+     , cast(o.amt_pc_1_anticipated as double) as amt_pc_1_anticipated
 from order_data o
 left join
      ga_transactions ga
