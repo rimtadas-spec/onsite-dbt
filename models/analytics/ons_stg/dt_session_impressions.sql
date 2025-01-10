@@ -57,7 +57,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
      , count(distinct list_itemid_index) as unique_list_itemid_index_impressions
      , count(distinct case when item_list_name_2 = 'campaigns' then list_itemid_index end) as unique_list_itemid_index_impressions_stories
      , count(distinct case when item_list_name_2 = 'designers' then list_itemid_index end) as unique_list_itemid_index_impressions_designers
-     , count(distinct case when item_list_name_2 in ('search results','no search results') then list_itemid_index end) as unique_list_index_itemid_impressions_search
+     , count(distinct case when item_list_name_2 in ('search results','no search results') then list_itemid_index end) as unique_list_itemid_index_impressions_search
      , count(distinct case when coalesce(item_list_name_2, item_list_name_1) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys')
                   then list_itemid_index
              end) as unique_list_itemid_index_impressions_category   
