@@ -109,7 +109,7 @@ and d.session_id_adj = f.session_id
 left join 
      order_data o 
 on d.user_id = o.ga_customer_id 
-and o.order_timestamp_utc between d.start_timestamp and d.last_timestamp
+and o.order_timestamp_utc between d.start_timestamp_utc and d.last_timestamp_utc
 -- adapt the date period depending on whether the load is incremental or not - no need to read the full table for the join
 {% if is_incremental() %}
      and o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
