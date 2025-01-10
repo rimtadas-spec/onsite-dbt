@@ -50,7 +50,7 @@ select distinct
         --cast(d.event_date as timestamp) as timestamp
        d.event_date
      , d.user_id
---   , d.session_id
+--   , d.session_id_adj‚
      -- , concat(d.user_id, '__', d.session_id) as user_id
      , case when regexp_like(d.application_environment,'app_i') then 'app_ios' else d.application_environment end as application_environment
      -- plp overall
@@ -98,7 +98,7 @@ from {{ ref('dim_user_session') }} d
 left join 
      {{ ref('fct_user_session') }} f 
 on d.event_date = f.event_date 
-and d.session_id = f.session_id
+and d.session_id_adj = f.session_id
 -- adapt the date period depending on whether the load is incremental or not - no need to read the full table for the join
 {% if is_incremental() %}
      and f.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}

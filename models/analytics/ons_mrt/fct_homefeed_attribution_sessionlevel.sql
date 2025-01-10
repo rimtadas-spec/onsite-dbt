@@ -67,7 +67,7 @@ customer_marketing_channel
 
 from sessions_Aggr a 
 left join {{ ref('dim_user_session') }}  b 
-on a.event_date=b.event_date and a.session_id=b.session_id 
+on a.event_date=b.event_date and a.session_id=b.session_id_adj 
 {% if is_incremental() %}
     and b.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
 {% else %}

@@ -161,7 +161,7 @@ a.is_luxury,
 lower(b.device_category) as device_category
 from merged a
 left join  {{ ref('dim_user_session') }} b 
-on a.session_id_adj = b.session_id
+on a.session_id_adj = b.session_id_adj
 and a.event_date = b.event_date
 ) 
 select distinct
