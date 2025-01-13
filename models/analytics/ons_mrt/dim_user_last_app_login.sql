@@ -42,12 +42,12 @@ SELECT DISTINCT
 FROM last_login a
 LEFT JOIN app_details b
 ON a.user_id = b.user_id
-AND a.last_app_login_timestamp = b.event_timestamp
+AND a.last_app_login_timestamp_utc = b.event_timestamp
 GROUP BY a.user_id, a.last_app_login_timestamp_utc
 )
 select 
 a.user_id
-, case when b.last_app_login_timestamp_utc > a.last_app_login_timestamp_utc then b.last_app_login_timestamp_utc else a.last_app_login_timestamp end as last_app_login_timestamp_utc
+, case when b.last_app_login_timestamp_utc > a.last_app_login_timestamp_utc then b.last_app_login_timestamp_utc else a.last_app_login_timestamp_utc end as last_app_login_timestamp_utc
 , case when b.last_app_login_version!=a.last_app_login_version then b.last_app_login_version else a.last_app_login_version end as last_app_login_version
 , case when b.last_app_login_environment!= a.last_app_login_environment then b.last_app_login_environment else a.last_app_login_environment end as last_app_login_environment
 from
