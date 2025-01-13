@@ -124057,3 +124057,907 @@ select * from (
 [0m16:59:17.372713 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 6.000279, "process_user_time": 1.074873, "process_kernel_time": 0.226362, "process_mem_max_rss": "120291328", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
 [0m16:59:17.372966 [debug] [MainThread]: Command `dbt run` failed at 16:59:17.372927 after 6.00 seconds
 [0m16:59:17.373119 [debug] [MainThread]: Flushing usage events
+
+
+============================== 17:36:16.550728 | a6423aa0-84af-4c70-88d2-4c9dbfb2c17c ==============================
+[0m17:36:16.550728 [info ] [MainThread]: Running with dbt=1.8.0
+[0m17:36:16.558499 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'fail_fast': 'False', 'version_check': 'True', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'warn_error': 'None', 'debug': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'static_parser': 'True', 'invocation_command': 'dbt run -s view_nmv_per_app_and_os_version', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m17:36:16.949553 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m17:36:16.978186 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m17:36:17.115483 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m17:36:17.115758 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m17:36:17.322218 [info ] [MainThread]: Found 56 models, 10 data tests, 43 sources, 444 macros
+[0m17:36:17.323860 [info ] [MainThread]: 
+[0m17:36:17.324408 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m17:36:17.325029 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m17:36:17.991798 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m17:36:17.992109 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m17:36:17.992269 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:36:20.006914 [debug] [ThreadPool]: SQL status: SUCCESS in 2.014 seconds
+[0m17:36:20.010213 [debug] [ThreadPool]: On list_iceberg: Close
+[0m17:36:20.015475 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_raw)
+[0m17:36:20.015815 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m17:36:20.016077 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m17:36:20.016339 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m17:36:20.026465 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m17:36:20.030412 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m17:36:20.032496 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m17:36:20.037625 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m17:36:20.039780 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m17:36:20.040019 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m17:36:20.040242 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m17:36:20.040453 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m17:36:20.040649 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m17:36:20.040797 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:36:20.040951 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:36:20.041111 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:36:20.374871 [debug] [ThreadPool]: SQL status: SUCCESS in 0.334 seconds
+[0m17:36:20.379066 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m17:36:20.379738 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m17:36:20.380694 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now list_iceberg_ons_analytics_stg)
+[0m17:36:20.388520 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m17:36:20.388984 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m17:36:20.389367 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m17:36:20.393443 [debug] [ThreadPool]: SQL status: SUCCESS in 0.353 seconds
+[0m17:36:20.394931 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m17:36:20.395237 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m17:36:20.472062 [debug] [ThreadPool]: SQL status: SUCCESS in 0.431 seconds
+[0m17:36:20.476199 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m17:36:20.476815 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m17:36:20.791085 [debug] [ThreadPool]: SQL status: SUCCESS in 0.402 seconds
+[0m17:36:20.795336 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m17:36:20.795916 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m17:36:20.807621 [debug] [ThreadPool]: SQL status: SUCCESS in 0.766 seconds
+[0m17:36:20.810460 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m17:36:20.810813 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m17:36:20.820044 [debug] [MainThread]: On master: COMMIT
+[0m17:36:20.820562 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m17:36:20.820946 [info ] [MainThread]: 
+[0m17:36:20.833616 [debug] [Thread-1 (]: Began running node model.onsite_dbt.view_nmv_per_app_and_os_version
+[0m17:36:20.834198 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_reporting.view_nmv_per_app_and_os_version  [RUN]
+[0m17:36:20.834748 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now model.onsite_dbt.view_nmv_per_app_and_os_version)
+[0m17:36:20.835274 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.view_nmv_per_app_and_os_version
+[0m17:36:20.848495 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:36:20.859173 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.view_nmv_per_app_and_os_version
+[0m17:36:20.886048 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:36:20.886352 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+        set role role_onsite
+[0m17:36:20.886555 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m17:36:21.081416 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.194 seconds
+[0m17:36:21.114271 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:36:21.114835 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+select * from (
+        
+
+
+
+with ga_sessions_data as (
+select event_date
+     , session_id
+     , user_id
+     , case when regexp_like(application_environment, 'app_i') then 'app_ios' else application_environment end as application_environment
+     , device_category
+     , case when application_environment = 'web_browser' then null else application_version end as application_version
+     , cast(
+            (case when application_environment = 'web_browser' then null
+                  else concat(cast(application_version_major as varchar), lpad(cast(application_version_minor as varchar),3,'0'), lpad(cast(application_version_patch as varchar),2,'0'))
+             end) 
+            as bigint) as application_version_num
+     , case when application_environment = 'web_browser' then null
+            else concat(cast(operating_system_version_major as varchar), '.', cast(operating_system_version_minor as varchar), '.', cast(operating_system_version_patch as varchar))
+       end as operating_system_version
+     , cast(
+            (case when application_environment = 'web_browser' then null
+                  else concat(cast(operating_system_version_major as varchar), lpad(cast(operating_system_version_minor as varchar),3,'0'), lpad(cast(operating_system_version_patch as varchar),2,'0'))
+             end)
+            as bigint) as operating_system_version_num
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date_add('day', -43, date( '2025-01-13' ) ) and date_add('day', -1, date( '2025-01-13' ) )
+
+--
+and regexp_like(application_environment,'app_i|app_a|web_browser')
+)
+
+
+, fct_order as (
+select distinct
+       order_date
+     , session_id
+     , count(distinct order_code) as count_orders
+     , sum(amt_nmv_before_return) as amt_nmv_before_return
+     , sum(qty_items_ordered) as qty_items_ordered
+from "iceberg"."ons_analytics_mrt"."fct_order"
+where
+-- adapt the date period depending on whether the load is incremental or not
+
+    order_date between date_add('day', -43, date( '2025-01-13' ) ) and date_add('day', -1, date( '2025-01-13' ) )
+
+--
+group by 1,2
+)
+
+
+select distinct
+       a.event_date
+     , a.user_id
+     , a.application_environment
+     , a.device_category
+     , a.application_version
+     , cast(a.application_version_num as bigint) as application_version_num
+     , a.operating_system_version
+     , cast(a.operating_system_version_num as bigint) as operating_system_version_num
+     --
+     , cast(count(distinct a.session_id) as double) as count_sessions
+     , cast(sum(b.count_orders) as double) as count_orders
+     , cast(sum(b.amt_nmv_before_return) as double) as amt_nmv_before_return
+     , cast(sum(b.qty_items_ordered) as double) as qty_items_ordered
+from ga_sessions_data a
+left join fct_order b on a.event_date = b.order_date and a.session_id = b.session_id
+group by 1,2,3,4,5,6,7,8
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m17:36:21.517594 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.402 seconds
+[0m17:36:21.536263 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:36:21.536776 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+select * from (
+        select
+    
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as varchar)
+ as application_environment, 
+      
+    cast(null as varchar)
+ as device_category, 
+      
+    cast(null as varchar)
+ as application_version, 
+      
+    cast(null as bigint)
+ as application_version_num, 
+      
+    cast(null as varchar)
+ as operating_system_version, 
+      
+    cast(null as bigint)
+ as operating_system_version_num, 
+      
+    cast(null as double)
+ as count_sessions, 
+      
+    cast(null as double)
+ as count_orders, 
+      
+    cast(null as double)
+ as amt_nmv_before_return, 
+      
+    cast(null as double)
+ as qty_items_ordered
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m17:36:21.714769 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.177 seconds
+[0m17:36:21.743387 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:36:21.743795 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+    
+  (
+    event_date date,
+    user_id varchar,
+    application_environment varchar,
+    device_category varchar,
+    application_version varchar,
+    application_version_num bigint,
+    operating_system_version varchar,
+    operating_system_version_num bigint,
+    count_sessions double,
+    count_orders double,
+    amt_nmv_before_return double,
+    qty_items_ordered double
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m17:36:22.430982 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.686 seconds
+[0m17:36:22.432805 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:36:22.433728 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: insert into "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+    (
+      
+    select event_date, user_id, application_environment, device_category, application_version, application_version_num, operating_system_version, operating_system_version_num, count_sessions, count_orders, amt_nmv_before_return, qty_items_ordered
+    from (
+        
+
+
+
+with ga_sessions_data as (
+select event_date
+     , session_id
+     , user_id
+     , case when regexp_like(application_environment, 'app_i') then 'app_ios' else application_environment end as application_environment
+     , device_category
+     , case when application_environment = 'web_browser' then null else application_version end as application_version
+     , cast(
+            (case when application_environment = 'web_browser' then null
+                  else concat(cast(application_version_major as varchar), lpad(cast(application_version_minor as varchar),3,'0'), lpad(cast(application_version_patch as varchar),2,'0'))
+             end) 
+            as bigint) as application_version_num
+     , case when application_environment = 'web_browser' then null
+            else concat(cast(operating_system_version_major as varchar), '.', cast(operating_system_version_minor as varchar), '.', cast(operating_system_version_patch as varchar))
+       end as operating_system_version
+     , cast(
+            (case when application_environment = 'web_browser' then null
+                  else concat(cast(operating_system_version_major as varchar), lpad(cast(operating_system_version_minor as varchar),3,'0'), lpad(cast(operating_system_version_patch as varchar),2,'0'))
+             end)
+            as bigint) as operating_system_version_num
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date_add('day', -43, date( '2025-01-13' ) ) and date_add('day', -1, date( '2025-01-13' ) )
+
+--
+and regexp_like(application_environment,'app_i|app_a|web_browser')
+)
+
+
+, fct_order as (
+select distinct
+       order_date
+     , session_id
+     , count(distinct order_code) as count_orders
+     , sum(amt_nmv_before_return) as amt_nmv_before_return
+     , sum(qty_items_ordered) as qty_items_ordered
+from "iceberg"."ons_analytics_mrt"."fct_order"
+where
+-- adapt the date period depending on whether the load is incremental or not
+
+    order_date between date_add('day', -43, date( '2025-01-13' ) ) and date_add('day', -1, date( '2025-01-13' ) )
+
+--
+group by 1,2
+)
+
+
+select distinct
+       a.event_date
+     , a.user_id
+     , a.application_environment
+     , a.device_category
+     , a.application_version
+     , cast(a.application_version_num as bigint) as application_version_num
+     , a.operating_system_version
+     , cast(a.operating_system_version_num as bigint) as operating_system_version_num
+     --
+     , cast(count(distinct a.session_id) as double) as count_sessions
+     , cast(sum(b.count_orders) as double) as count_orders
+     , cast(sum(b.amt_nmv_before_return) as double) as amt_nmv_before_return
+     , cast(sum(b.qty_items_ordered) as double) as qty_items_ordered
+from ga_sessions_data a
+left join fct_order b on a.event_date = b.order_date and a.session_id = b.session_id
+group by 1,2,3,4,5,6,7,8
+    ) as model_subq
+    )
+  
+[0m17:37:01.970272 [debug] [Thread-1 (]: SQL status: SUCCESS in 39.535 seconds
+[0m17:37:01.985370 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:37:01.985973 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+[0m17:37:02.325041 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.338 seconds
+[0m17:37:02.332703 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:37:02.333163 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version"
+[0m17:37:02.836056 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.502 seconds
+[0m17:37:02.851394 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:37:02.851821 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+[0m17:37:03.251591 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.399 seconds
+[0m17:37:03.256539 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:37:03.256986 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version"
+[0m17:37:03.754471 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.497 seconds
+[0m17:37:03.768655 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m17:37:03.780451 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:37:03.796132 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:37:03.796506 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+        
+            delete from "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version"
+            where (
+                event_date) in (
+                select event_date
+                from "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+            )
+[0m17:37:18.553751 [debug] [Thread-1 (]: SQL status: SUCCESS in 14.756 seconds
+[0m17:37:18.554999 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:37:18.555553 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: insert into "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version" ("event_date", "user_id", "application_environment", "device_category", "application_version", "application_version_num", "operating_system_version", "operating_system_version_num", "count_sessions", "count_orders", "amt_nmv_before_return", "qty_items_ordered")
+    (
+        select "event_date", "user_id", "application_environment", "device_category", "application_version", "application_version_num", "operating_system_version", "operating_system_version_num", "count_sessions", "count_orders", "amt_nmv_before_return", "qty_items_ordered"
+        from "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+    )
+[0m17:37:38.282027 [debug] [Thread-1 (]: SQL status: SUCCESS in 19.725 seconds
+[0m17:37:38.297193 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+[0m17:37:38.299687 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:37:38.300178 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+    drop table if exists "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+[0m17:37:45.997651 [debug] [Thread-1 (]: SQL status: SUCCESS in 7.697 seconds
+[0m17:37:46.019230 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: ROLLBACK
+[0m17:37:46.019694 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: Close
+[0m17:37:46.021233 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_reporting.view_nmv_per_app_and_os_version  [[32mSUCCESS[0m in 85.19s]
+[0m17:37:46.021798 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.view_nmv_per_app_and_os_version
+[0m17:37:46.023064 [debug] [MainThread]: On master: COMMIT
+[0m17:37:46.023600 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m17:37:46.023871 [debug] [MainThread]: Connection 'model.onsite_dbt.view_nmv_per_app_and_os_version' was properly closed.
+[0m17:37:46.024109 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m17:37:46.024323 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m17:37:46.024706 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m17:37:46.024993 [info ] [MainThread]: 
+[0m17:37:46.025255 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 1 minutes and 28.70 seconds (88.70s).
+[0m17:37:46.025798 [debug] [MainThread]: Command end result
+[0m17:37:46.093748 [info ] [MainThread]: 
+[0m17:37:46.094150 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m17:37:46.094346 [info ] [MainThread]: 
+[0m17:37:46.094550 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m17:37:46.150752 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 89.69575, "process_user_time": 2.698902, "process_kernel_time": 0.671464, "process_mem_max_rss": "123961344", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m17:37:46.151318 [debug] [MainThread]: Command `dbt run` succeeded at 17:37:46.151252 after 89.70 seconds
+[0m17:37:46.151589 [debug] [MainThread]: Flushing usage events
+
+
+============================== 17:40:10.190273 | 3da8adc5-7074-4775-ad3b-227aa7f55703 ==============================
+[0m17:40:10.190273 [info ] [MainThread]: Running with dbt=1.8.0
+[0m17:40:10.197828 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'debug': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'fail_fast': 'False', 'version_check': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'invocation_command': 'dbt run -s view_nmv_per_app_and_os_version', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'static_parser': 'True', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m17:40:10.521962 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m17:40:10.564575 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m17:40:11.038438 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m17:40:11.038757 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m17:40:11.197514 [info ] [MainThread]: Found 56 models, 10 data tests, 43 sources, 444 macros
+[0m17:40:11.199049 [info ] [MainThread]: 
+[0m17:40:11.199441 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m17:40:11.199915 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m17:40:12.155885 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m17:40:12.156495 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m17:40:12.156870 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:40:13.929466 [debug] [ThreadPool]: SQL status: SUCCESS in 1.772 seconds
+[0m17:40:13.933108 [debug] [ThreadPool]: On list_iceberg: Close
+[0m17:40:13.939187 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_sandbox)
+[0m17:40:13.939710 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m17:40:13.940133 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m17:40:13.947641 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m17:40:13.950161 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m17:40:13.950444 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m17:40:13.953530 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m17:40:13.953931 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m17:40:13.954313 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m17:40:13.957690 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m17:40:13.958014 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m17:40:13.958296 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m17:40:13.958518 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:40:13.958776 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m17:40:13.959010 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:40:13.960108 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:40:14.284815 [debug] [ThreadPool]: SQL status: SUCCESS in 0.326 seconds
+[0m17:40:14.287158 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m17:40:14.287572 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m17:40:14.288358 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now list_iceberg_ons_analytics_reporting)
+[0m17:40:14.295911 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m17:40:14.296387 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m17:40:14.296721 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m17:40:14.328676 [debug] [ThreadPool]: SQL status: SUCCESS in 0.370 seconds
+[0m17:40:14.330048 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m17:40:14.330272 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m17:40:14.332602 [debug] [ThreadPool]: SQL status: SUCCESS in 0.372 seconds
+[0m17:40:14.333539 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m17:40:14.333719 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m17:40:14.549685 [debug] [ThreadPool]: SQL status: SUCCESS in 0.253 seconds
+[0m17:40:14.553027 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m17:40:14.553731 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m17:40:14.736000 [debug] [ThreadPool]: SQL status: SUCCESS in 0.777 seconds
+[0m17:40:14.741808 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m17:40:14.742453 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m17:40:14.752195 [debug] [MainThread]: On master: COMMIT
+[0m17:40:14.752674 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m17:40:14.753037 [info ] [MainThread]: 
+[0m17:40:14.764011 [debug] [Thread-1 (]: Began running node model.onsite_dbt.view_nmv_per_app_and_os_version
+[0m17:40:14.764919 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_reporting.view_nmv_per_app_and_os_version  [RUN]
+[0m17:40:14.765461 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_sandbox, now model.onsite_dbt.view_nmv_per_app_and_os_version)
+[0m17:40:14.765900 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.view_nmv_per_app_and_os_version
+[0m17:40:14.780080 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:14.788533 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.view_nmv_per_app_and_os_version
+[0m17:40:14.814123 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:14.814440 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+        set role role_onsite
+[0m17:40:14.814643 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m17:40:14.992419 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.178 seconds
+[0m17:40:15.025298 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:15.025781 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+select * from (
+        
+
+
+
+with ga_sessions_data as (
+select event_date
+     , session_id
+     , user_id
+     , case when regexp_like(application_environment, 'app_i') then 'app_ios' else application_environment end as application_environment
+     , device_category
+     --
+     , case when application_environment = 'web_browser' then null else application_version end as application_version
+     , case when application_environment = 'web_browser' then null
+            else concat(cast(application_version_major as varchar), lpad(cast(application_version_minor as varchar),3,'0'), lpad(cast(application_version_patch as varchar),2,'0'))
+       end as application_version_num
+     --
+     , case when application_environment = 'web_browser' then null
+            else concat(cast(operating_system_version_major as varchar), '.', cast(operating_system_version_minor as varchar), '.', cast(operating_system_version_patch as varchar))
+       end as operating_system_version
+     , case when application_environment = 'web_browser' then null
+            else concat(cast(operating_system_version_major as varchar), lpad(cast(operating_system_version_minor as varchar),3,'0'), lpad(cast(operating_system_version_patch as varchar),2,'0'))
+       end as operating_system_version_num
+     --
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date_add('day', -43, date( '2025-01-13' ) ) and date_add('day', -1, date( '2025-01-13' ) )
+
+--
+and regexp_like(application_environment,'app_i|app_a|web_browser')
+)
+
+
+, fct_order as (
+select distinct
+       order_date
+     , session_id
+     , count(distinct order_code) as count_orders
+     , sum(amt_nmv_before_return) as amt_nmv_before_return
+     , sum(qty_items_ordered) as qty_items_ordered
+from "iceberg"."ons_analytics_mrt"."fct_order"
+where
+-- adapt the date period depending on whether the load is incremental or not
+
+    order_date between date_add('day', -43, date( '2025-01-13' ) ) and date_add('day', -1, date( '2025-01-13' ) )
+
+--
+group by 1,2
+)
+
+
+select distinct
+       a.event_date
+     , a.user_id
+     , a.application_environment
+     , a.device_category
+     , a.application_version
+     , cast(a.application_version_num as bigint) as application_version_num
+     , a.operating_system_version
+     , cast(a.operating_system_version_num as bigint) as operating_system_version_num
+     --
+     , cast(count(distinct a.session_id) as double) as count_sessions
+     , cast(sum(b.count_orders) as double) as count_orders
+     , cast(sum(b.amt_nmv_before_return) as double) as amt_nmv_before_return
+     , cast(sum(b.qty_items_ordered) as double) as qty_items_ordered
+from ga_sessions_data a
+left join fct_order b on a.event_date = b.order_date and a.session_id = b.session_id
+group by 1,2,3,4,5,6,7,8
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m17:40:15.538650 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.512 seconds
+[0m17:40:15.555600 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:15.556123 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+select * from (
+        select
+    
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as varchar)
+ as application_environment, 
+      
+    cast(null as varchar)
+ as device_category, 
+      
+    cast(null as varchar)
+ as application_version, 
+      
+    cast(null as bigint)
+ as application_version_num, 
+      
+    cast(null as varchar)
+ as operating_system_version, 
+      
+    cast(null as bigint)
+ as operating_system_version_num, 
+      
+    cast(null as double)
+ as count_sessions, 
+      
+    cast(null as double)
+ as count_orders, 
+      
+    cast(null as double)
+ as amt_nmv_before_return, 
+      
+    cast(null as double)
+ as qty_items_ordered
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m17:40:15.699207 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.142 seconds
+[0m17:40:15.721679 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:15.722015 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+    
+  (
+    event_date date,
+    user_id varchar,
+    application_environment varchar,
+    device_category varchar,
+    application_version varchar,
+    application_version_num bigint,
+    operating_system_version varchar,
+    operating_system_version_num bigint,
+    count_sessions double,
+    count_orders double,
+    amt_nmv_before_return double,
+    qty_items_ordered double
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m17:40:16.701676 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.979 seconds
+[0m17:40:16.702278 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:16.702708 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: insert into "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+    (
+      
+    select event_date, user_id, application_environment, device_category, application_version, application_version_num, operating_system_version, operating_system_version_num, count_sessions, count_orders, amt_nmv_before_return, qty_items_ordered
+    from (
+        
+
+
+
+with ga_sessions_data as (
+select event_date
+     , session_id
+     , user_id
+     , case when regexp_like(application_environment, 'app_i') then 'app_ios' else application_environment end as application_environment
+     , device_category
+     --
+     , case when application_environment = 'web_browser' then null else application_version end as application_version
+     , case when application_environment = 'web_browser' then null
+            else concat(cast(application_version_major as varchar), lpad(cast(application_version_minor as varchar),3,'0'), lpad(cast(application_version_patch as varchar),2,'0'))
+       end as application_version_num
+     --
+     , case when application_environment = 'web_browser' then null
+            else concat(cast(operating_system_version_major as varchar), '.', cast(operating_system_version_minor as varchar), '.', cast(operating_system_version_patch as varchar))
+       end as operating_system_version
+     , case when application_environment = 'web_browser' then null
+            else concat(cast(operating_system_version_major as varchar), lpad(cast(operating_system_version_minor as varchar),3,'0'), lpad(cast(operating_system_version_patch as varchar),2,'0'))
+       end as operating_system_version_num
+     --
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date_add('day', -43, date( '2025-01-13' ) ) and date_add('day', -1, date( '2025-01-13' ) )
+
+--
+and regexp_like(application_environment,'app_i|app_a|web_browser')
+)
+
+
+, fct_order as (
+select distinct
+       order_date
+     , session_id
+     , count(distinct order_code) as count_orders
+     , sum(amt_nmv_before_return) as amt_nmv_before_return
+     , sum(qty_items_ordered) as qty_items_ordered
+from "iceberg"."ons_analytics_mrt"."fct_order"
+where
+-- adapt the date period depending on whether the load is incremental or not
+
+    order_date between date_add('day', -43, date( '2025-01-13' ) ) and date_add('day', -1, date( '2025-01-13' ) )
+
+--
+group by 1,2
+)
+
+
+select distinct
+       a.event_date
+     , a.user_id
+     , a.application_environment
+     , a.device_category
+     , a.application_version
+     , cast(a.application_version_num as bigint) as application_version_num
+     , a.operating_system_version
+     , cast(a.operating_system_version_num as bigint) as operating_system_version_num
+     --
+     , cast(count(distinct a.session_id) as double) as count_sessions
+     , cast(sum(b.count_orders) as double) as count_orders
+     , cast(sum(b.amt_nmv_before_return) as double) as amt_nmv_before_return
+     , cast(sum(b.qty_items_ordered) as double) as qty_items_ordered
+from ga_sessions_data a
+left join fct_order b on a.event_date = b.order_date and a.session_id = b.session_id
+group by 1,2,3,4,5,6,7,8
+    ) as model_subq
+    )
+  
+[0m17:40:41.170216 [debug] [Thread-1 (]: SQL status: SUCCESS in 24.466 seconds
+[0m17:40:41.182201 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:41.182787 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+[0m17:40:41.441612 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.258 seconds
+[0m17:40:41.449446 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:41.450151 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version"
+[0m17:40:41.717199 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.265 seconds
+[0m17:40:41.727174 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:41.727486 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+[0m17:40:41.972732 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.245 seconds
+[0m17:40:41.975978 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:41.976316 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version"
+[0m17:40:42.390706 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.414 seconds
+[0m17:40:42.403866 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m17:40:42.415287 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:42.426941 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:42.427379 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+        
+            delete from "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version"
+            where (
+                event_date) in (
+                select event_date
+                from "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+            )
+[0m17:40:52.645027 [debug] [Thread-1 (]: SQL status: SUCCESS in 10.215 seconds
+[0m17:40:52.646016 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:40:52.646573 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: insert into "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version" ("event_date", "user_id", "application_environment", "device_category", "application_version", "application_version_num", "operating_system_version", "operating_system_version_num", "count_sessions", "count_orders", "amt_nmv_before_return", "qty_items_ordered")
+    (
+        select "event_date", "user_id", "application_environment", "device_category", "application_version", "application_version_num", "operating_system_version", "operating_system_version_num", "count_sessions", "count_orders", "amt_nmv_before_return", "qty_items_ordered"
+        from "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+    )
+[0m17:41:01.051185 [debug] [Thread-1 (]: SQL status: SUCCESS in 8.404 seconds
+[0m17:41:01.060909 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+[0m17:41:01.062888 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_nmv_per_app_and_os_version"
+[0m17:41:01.063252 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_nmv_per_app_and_os_version"} */
+
+    drop table if exists "iceberg"."ons_analytics_reporting"."view_nmv_per_app_and_os_version__dbt_tmp"
+[0m17:41:06.545171 [debug] [Thread-1 (]: SQL status: SUCCESS in 5.481 seconds
+[0m17:41:06.567470 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: ROLLBACK
+[0m17:41:06.567978 [debug] [Thread-1 (]: On model.onsite_dbt.view_nmv_per_app_and_os_version: Close
+[0m17:41:06.569574 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_reporting.view_nmv_per_app_and_os_version  [[32mSUCCESS[0m in 51.80s]
+[0m17:41:06.570134 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.view_nmv_per_app_and_os_version
+[0m17:41:06.571309 [debug] [MainThread]: On master: COMMIT
+[0m17:41:06.571714 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m17:41:06.571974 [debug] [MainThread]: Connection 'model.onsite_dbt.view_nmv_per_app_and_os_version' was properly closed.
+[0m17:41:06.572204 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m17:41:06.572413 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m17:41:06.572615 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m17:41:06.572861 [info ] [MainThread]: 
+[0m17:41:06.573136 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 55.37 seconds (55.37s).
+[0m17:41:06.573672 [debug] [MainThread]: Command end result
+[0m17:41:06.637057 [info ] [MainThread]: 
+[0m17:41:06.637432 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m17:41:06.637606 [info ] [MainThread]: 
+[0m17:41:06.637786 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m17:41:06.651349 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 56.574295, "process_user_time": 2.543144, "process_kernel_time": 0.609898, "process_mem_max_rss": "124485632", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m17:41:06.651882 [debug] [MainThread]: Command `dbt run` succeeded at 17:41:06.651816 after 56.57 seconds
+[0m17:41:06.652123 [debug] [MainThread]: Flushing usage events

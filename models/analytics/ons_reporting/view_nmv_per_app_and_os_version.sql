@@ -14,16 +14,19 @@ select event_date
      , user_id
      , case when regexp_like(application_environment, 'app_i') then 'app_ios' else application_environment end as application_environment
      , device_category
-     , application_version
-     , cast(concat(cast(application_version_major as varchar)
-                 , lpad(cast(application_version_minor as varchar),3,'0')
-                 , lpad(cast(application_version_patch as varchar),2,'0')
-                  ) as bigint) as application_version_num
-     , concat(cast(operating_system_version_major as varchar), '.', cast(operating_system_version_minor as varchar), '.', cast(operating_system_version_patch as varchar)) as operating_system_version
-     , cast(concat(cast(operating_system_version_major as varchar)
-                 , lpad(cast(operating_system_version_minor as varchar),3,'0')
-                 , lpad(cast(operating_system_version_patch as varchar),2,'0')
-                  ) as bigint) as operating_system_version_num
+     --
+     , case when application_environment = 'web_browser' then null else application_version end as application_version
+     , case when application_environment = 'web_browser' then null
+            else concat(cast(application_version_major as varchar), lpad(cast(application_version_minor as varchar),3,'0'), lpad(cast(application_version_patch as varchar),2,'0'))
+       end as application_version_num
+     --
+     , case when application_environment = 'web_browser' then null
+            else concat(cast(operating_system_version_major as varchar), '.', cast(operating_system_version_minor as varchar), '.', cast(operating_system_version_patch as varchar))
+       end as operating_system_version
+     , case when application_environment = 'web_browser' then null
+            else concat(cast(operating_system_version_major as varchar), lpad(cast(operating_system_version_minor as varchar),3,'0'), lpad(cast(operating_system_version_patch as varchar),2,'0'))
+       end as operating_system_version_num
+     --
 from {{ ref('dim_ga_sessions') }}
 where
 -- adapt the date period depending on whether the load is incremental or not
@@ -33,7 +36,7 @@ where
     event_date between date('2024-09-16') and {{var("end_dt_1")}}
 {% endif %}
 --
-and regexp_like(application_environment,'app_i|app_a') --ios and android only
+and regexp_like(application_environment,'app_i|app_a|web_browser')
 )
 
 
