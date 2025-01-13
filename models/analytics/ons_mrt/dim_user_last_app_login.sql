@@ -50,6 +50,7 @@ a.user_id
 , case when b.last_app_login_timestamp_utc > a.last_app_login_timestamp_utc then b.last_app_login_timestamp_utc else a.last_app_login_timestamp_utc end as last_app_login_timestamp_utc
 , case when b.last_app_login_version!=a.last_app_login_version then b.last_app_login_version else a.last_app_login_version end as last_app_login_version
 , case when b.last_app_login_environment!= a.last_app_login_environment then b.last_app_login_environment else a.last_app_login_environment end as last_app_login_environment
+, cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
 from
 iceberg.ons_analytics_mrt.dim_user_last_app_login a
 left join latest_data b
@@ -60,6 +61,7 @@ union
 
 select 
 b.*
+, cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
 from latest_data b
 left join
 iceberg.ons_analytics_mrt.dim_user_last_app_login a
