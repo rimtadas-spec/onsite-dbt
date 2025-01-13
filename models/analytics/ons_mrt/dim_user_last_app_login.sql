@@ -12,7 +12,7 @@ WITH last_update as (
     from iceberg.ons_analytics_mrt.dim_user_last_app_login
 )
 
- app_details AS (
+, app_details AS (
     SELECT DISTINCT 
         user_id,
         start_timestamp_utc AS event_timestamp,
