@@ -1,0 +1,40 @@
+{{
+    config(
+      unique_key='event_date',
+      properties={"partitioning": "ARRAY['event_date']"},
+	    on_schema_change='append_new_columns',
+      tags=["starburst","level2"],
+    )
+}}
+
+with addtocarts as (
+    select distinct
+          event_date
+        , session_id
+        , item_id
+        , count(*) as count_addtocarts
+    from iceberg.ons_analytics_raw.ga_events
+    where event_date between (select start_dt from dates) and (select end_dt from dates)
+    and event_name = 'add_to_cart'
+    group by 1,2,3
+)
+, selling_price as (
+    SELECT 
+         concat_ws('__', items.product_id, items.sap_style_id_with_cv_fallback) as item_id
+       , approx_percentile(amt_item_price, 0.5) as med_sales_price
+    FROM iceberg.dat_core.dim_product_item as items
+    INNER JOIN iceberg.dat_core.fct_item_sales_price_history as price
+		ON items.product_variant_id = price.product_variant_id
+	GROUP BY 1
+
+)
+select 
+      cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+    , a.event_date
+    , a.session_id
+    , sum(med_sales_price) as total_sales_price
+    , sum(count_addtocarts) count_addtocarts_w_sp
+from addtocarts a
+inner join selling_price b
+on a.item_id = b.item_id
+group by 1,2
