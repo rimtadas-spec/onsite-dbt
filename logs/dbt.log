@@ -126456,3 +126456,587 @@ group by 1,2
 [0m12:12:33.364481 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 6.5879817, "process_user_time": 1.08296, "process_kernel_time": 0.241471, "process_mem_max_rss": "120422400", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
 [0m12:12:33.364713 [debug] [MainThread]: Command `dbt run` failed at 12:12:33.364678 after 6.59 seconds
 [0m12:12:33.364856 [debug] [MainThread]: Flushing usage events
+
+
+============================== 12:13:26.247754 | 5758aa61-073a-4728-affa-672b323d1e4b ==============================
+[0m12:13:26.247754 [info ] [MainThread]: Running with dbt=1.8.0
+[0m12:13:26.250421 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'version_check': 'True', 'profiles_dir': '/Users/rimtadas/.dbt', 'log_path': '/Users/rimtadas/Desktop/Git/onsite-dbt/logs', 'debug': 'False', 'fail_fast': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'introspect': 'True', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'invocation_command': 'dbt run -s dt_top20positions_viewitemlist_sellingprice', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m12:13:26.369143 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m12:13:26.377535 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m12:13:26.512400 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 2 files changed.
+[0m12:13:26.512827 [debug] [MainThread]: Partial parsing: updated file: onsite_dbt://models/analytics/ons_stg/dt_addtocarts_sellingprice.sql
+[0m12:13:26.512993 [debug] [MainThread]: Partial parsing: updated file: onsite_dbt://models/analytics/ons_stg/dt_top20positions_viewitemlist_sellingprice.sql
+[0m12:13:26.718689 [info ] [MainThread]: Found 58 models, 10 data tests, 43 sources, 439 macros
+[0m12:13:26.719739 [info ] [MainThread]: 
+[0m12:13:26.719978 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m12:13:26.720309 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m12:13:26.783466 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m12:13:26.783672 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m12:13:26.783786 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:13:29.970178 [debug] [ThreadPool]: SQL status: SUCCESS in 3.184 seconds
+[0m12:13:29.977729 [debug] [ThreadPool]: On list_iceberg: Close
+[0m12:13:29.994133 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_reporting)
+[0m12:13:29.994647 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m12:13:29.994936 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m12:13:30.005374 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m12:13:30.005671 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m12:13:30.008056 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m12:13:30.010035 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m12:13:30.010242 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m12:13:30.012122 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m12:13:30.012308 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m12:13:30.012513 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m12:13:30.012747 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m12:13:30.013008 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m12:13:30.013262 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:13:30.013432 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:13:30.013953 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:13:30.475754 [debug] [ThreadPool]: SQL status: SUCCESS in 0.463 seconds
+[0m12:13:30.479604 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m12:13:30.481937 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m12:13:30.484539 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now list_iceberg_ons_analytics_sandbox)
+[0m12:13:30.496278 [debug] [ThreadPool]: SQL status: SUCCESS in 0.482 seconds
+[0m12:13:30.497278 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m12:13:30.498822 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m12:13:30.499200 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m12:13:30.499522 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m12:13:30.499766 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m12:13:30.542462 [debug] [ThreadPool]: SQL status: SUCCESS in 0.529 seconds
+[0m12:13:30.544228 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m12:13:30.544546 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m12:13:30.752817 [debug] [ThreadPool]: SQL status: SUCCESS in 0.739 seconds
+[0m12:13:30.757614 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m12:13:30.758136 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m12:13:30.975728 [debug] [ThreadPool]: SQL status: SUCCESS in 0.476 seconds
+[0m12:13:30.978101 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m12:13:30.978525 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m12:13:30.983255 [debug] [MainThread]: On master: COMMIT
+[0m12:13:30.983959 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m12:13:30.984400 [info ] [MainThread]: 
+[0m12:13:30.988456 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice
+[0m12:13:30.989058 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_stg.dt_top20positions_viewitemlist_sellingprice  [RUN]
+[0m12:13:30.989780 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_sandbox, now model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice)
+[0m12:13:30.990316 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice
+[0m12:13:30.998080 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:13:31.016944 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice
+[0m12:13:31.036776 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:13:31.037057 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"} */
+
+        set role role_onsite
+[0m12:13:31.037215 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m12:13:31.389734 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.352 seconds
+[0m12:13:31.423590 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:13:31.424156 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"} */
+select * from (
+        
+
+
+
+with top_20_positions as (
+    select distinct
+          event_date
+        , session_id
+        , item_list_name
+        , is_luxury
+        , item_id
+    from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+    where 
+    -- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date_add('day', -2, date( '2025-01-15' ) ) and date_add('day', -1, date( '2025-01-15' ) )
+
+    and item_list_index<=20
+)
+, selling_price as (
+    SELECT 
+         concat_ws('__', items.product_id, items.sap_style_id_with_cv_fallback) as item_id
+       , approx_percentile(amt_item_price, 0.5) as med_sales_price
+    FROM "iceberg"."dat_core"."dim_product_item" as items
+    INNER JOIN "iceberg"."dat_core"."fct_item_sales_price_history"  as price
+		ON items.product_variant_id = price.product_variant_id
+	GROUP BY 1
+
+)
+select 
+      max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
+    , a.event_date
+    , a.session_id
+    , sum(med_sales_price) as total_sales_price
+    , count(distinct concat(item_list_name, cast(is_luxury as varchar), a.item_id )) as unique_list_itemid_impessions_top20
+from top_20_positions a
+inner join selling_price b
+on a.item_id = b.item_id
+group by 2,3
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m12:13:31.891928 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.467 seconds
+[0m12:13:31.910361 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:13:31.910870 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp(6))
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as session_id, 
+      
+    cast(null as double)
+ as total_sales_price, 
+      
+    cast(null as bigint)
+ as unique_list_itemid_impessions_top20
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m12:13:32.202453 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.291 seconds
+[0m12:13:32.224418 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:13:32.224766 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp(6),
+    event_date date,
+    session_id varchar,
+    total_sales_price double,
+    unique_list_itemid_impessions_top20 bigint
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m12:13:38.943405 [debug] [Thread-1 (]: SQL status: SUCCESS in 6.718 seconds
+[0m12:13:38.944889 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:13:38.945924 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: insert into "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, event_date, session_id, total_sales_price, unique_list_itemid_impessions_top20
+    from (
+        
+
+
+
+with top_20_positions as (
+    select distinct
+          event_date
+        , session_id
+        , item_list_name
+        , is_luxury
+        , item_id
+    from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+    where 
+    -- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date_add('day', -2, date( '2025-01-15' ) ) and date_add('day', -1, date( '2025-01-15' ) )
+
+    and item_list_index<=20
+)
+, selling_price as (
+    SELECT 
+         concat_ws('__', items.product_id, items.sap_style_id_with_cv_fallback) as item_id
+       , approx_percentile(amt_item_price, 0.5) as med_sales_price
+    FROM "iceberg"."dat_core"."dim_product_item" as items
+    INNER JOIN "iceberg"."dat_core"."fct_item_sales_price_history"  as price
+		ON items.product_variant_id = price.product_variant_id
+	GROUP BY 1
+
+)
+select 
+      max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
+    , a.event_date
+    , a.session_id
+    , sum(med_sales_price) as total_sales_price
+    , count(distinct concat(item_list_name, cast(is_luxury as varchar), a.item_id )) as unique_list_itemid_impessions_top20
+from top_20_positions a
+inner join selling_price b
+on a.item_id = b.item_id
+group by 2,3
+    ) as model_subq
+    )
+  
+[0m12:14:13.926365 [debug] [Thread-1 (]: SQL status: SUCCESS in 34.979 seconds
+[0m12:14:13.939512 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:14:13.939985 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"} */
+
+    describe "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice__dbt_tmp"
+[0m12:14:14.258087 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.318 seconds
+[0m12:14:14.264433 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:14:14.265071 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"} */
+
+    describe "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice"
+[0m12:14:14.623118 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.357 seconds
+[0m12:14:14.641400 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:14:14.641847 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"} */
+
+    describe "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice__dbt_tmp"
+[0m12:14:15.036009 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.394 seconds
+[0m12:14:15.041118 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:14:15.041708 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"} */
+
+    describe "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice"
+[0m12:14:15.358149 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.316 seconds
+[0m12:14:15.369901 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m12:14:15.381925 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:14:15.385676 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:14:15.386006 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"} */
+
+        
+            delete from "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice"
+            where (
+                event_date) in (
+                select event_date
+                from "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice__dbt_tmp"
+            )
+[0m12:14:17.712872 [debug] [Thread-1 (]: SQL status: SUCCESS in 2.326 seconds
+[0m12:14:17.714093 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:14:17.714670 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: insert into "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice" ("modified_at_timestamp_utc", "event_date", "session_id", "total_sales_price", "unique_list_itemid_impessions_top20")
+    (
+        select "modified_at_timestamp_utc", "event_date", "session_id", "total_sales_price", "unique_list_itemid_impessions_top20"
+        from "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice__dbt_tmp"
+    )
+[0m12:14:21.459708 [debug] [Thread-1 (]: SQL status: SUCCESS in 3.744 seconds
+[0m12:14:21.472098 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice__dbt_tmp"
+[0m12:14:21.474686 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"
+[0m12:14:21.475191 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice"} */
+
+    drop table if exists "iceberg"."ons_analytics_stg"."dt_top20positions_viewitemlist_sellingprice__dbt_tmp"
+[0m12:14:22.629096 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.153 seconds
+[0m12:14:22.645797 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: ROLLBACK
+[0m12:14:22.646112 [debug] [Thread-1 (]: On model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice: Close
+[0m12:14:22.649247 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_stg.dt_top20positions_viewitemlist_sellingprice  [[32mSUCCESS[0m in 51.66s]
+[0m12:14:22.649642 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice
+[0m12:14:22.651348 [debug] [MainThread]: On master: COMMIT
+[0m12:14:22.651602 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m12:14:22.651759 [debug] [MainThread]: Connection 'model.onsite_dbt.dt_top20positions_viewitemlist_sellingprice' was properly closed.
+[0m12:14:22.651902 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m12:14:22.652028 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m12:14:22.652151 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m12:14:22.652309 [info ] [MainThread]: 
+[0m12:14:22.652486 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 55.93 seconds (55.93s).
+[0m12:14:22.652834 [debug] [MainThread]: Command end result
+[0m12:14:22.746706 [info ] [MainThread]: 
+[0m12:14:22.746982 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m12:14:22.747116 [info ] [MainThread]: 
+[0m12:14:22.747603 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m12:14:22.752600 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 56.53337, "process_user_time": 1.478984, "process_kernel_time": 0.266673, "process_mem_max_rss": "119406592", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m12:14:22.752867 [debug] [MainThread]: Command `dbt run` succeeded at 12:14:22.752794 after 56.53 seconds
+[0m12:14:22.753047 [debug] [MainThread]: Flushing usage events
+
+
+============================== 12:41:35.922594 | bc0cb1eb-f53b-4674-99fe-0c2a89d606d1 ==============================
+[0m12:41:35.922594 [info ] [MainThread]: Running with dbt=1.8.0
+[0m12:41:35.931655 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'fail_fast': 'False', 'profiles_dir': '/Users/rimtadas/.dbt', 'log_path': '/Users/rimtadas/Desktop/Git/onsite-dbt/logs', 'debug': 'False', 'version_check': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'invocation_command': 'dbt run -s dt_addtocarts_sellingprice', 'log_format': 'default', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m12:41:36.374922 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m12:41:36.425177 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m12:41:36.793375 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m12:41:36.793836 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m12:41:36.935428 [info ] [MainThread]: Found 58 models, 10 data tests, 43 sources, 439 macros
+[0m12:41:36.936575 [info ] [MainThread]: 
+[0m12:41:36.936842 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m12:41:36.937230 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m12:41:37.403913 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m12:41:37.404647 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m12:41:37.404966 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:41:41.862673 [debug] [ThreadPool]: SQL status: SUCCESS in 4.456 seconds
+[0m12:41:41.869632 [debug] [ThreadPool]: On list_iceberg: Close
+[0m12:41:41.884863 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_raw)
+[0m12:41:41.885350 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m12:41:41.885786 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m12:41:41.898805 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m12:41:41.899179 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m12:41:41.901515 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m12:41:41.904951 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m12:41:41.905190 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m12:41:41.907217 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m12:41:41.907421 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m12:41:41.907629 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m12:41:41.907835 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m12:41:41.908014 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m12:41:41.908182 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:41:41.908353 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:41:41.908982 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:41:42.678142 [debug] [ThreadPool]: SQL status: SUCCESS in 0.770 seconds
+[0m12:41:42.682363 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m12:41:42.682975 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m12:41:42.684491 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_sandbox, now list_iceberg_ons_analytics_reporting)
+[0m12:41:42.694187 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m12:41:42.695022 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m12:41:42.695413 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m12:41:42.801123 [debug] [ThreadPool]: SQL status: SUCCESS in 0.893 seconds
+[0m12:41:42.802275 [debug] [ThreadPool]: SQL status: SUCCESS in 0.893 seconds
+[0m12:41:42.806007 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m12:41:42.808345 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m12:41:42.809373 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m12:41:42.811324 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m12:41:42.845364 [debug] [ThreadPool]: SQL status: SUCCESS in 0.937 seconds
+[0m12:41:42.849701 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m12:41:42.851560 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m12:41:44.908262 [debug] [ThreadPool]: SQL status: SUCCESS in 2.213 seconds
+[0m12:41:44.911205 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m12:41:44.911773 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m12:41:44.914629 [debug] [MainThread]: On master: COMMIT
+[0m12:41:44.915620 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m12:41:44.916375 [info ] [MainThread]: 
+[0m12:41:44.927208 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dt_addtocarts_sellingprice
+[0m12:41:44.928267 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_stg.dt_addtocarts_sellingprice  [RUN]
+[0m12:41:44.929066 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now model.onsite_dbt.dt_addtocarts_sellingprice)
+[0m12:41:44.929610 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dt_addtocarts_sellingprice
+[0m12:41:44.944887 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dt_addtocarts_sellingprice"
+[0m12:41:44.946948 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dt_addtocarts_sellingprice
+[0m12:41:44.970910 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_addtocarts_sellingprice"
+[0m12:41:44.971220 [debug] [Thread-1 (]: On model.onsite_dbt.dt_addtocarts_sellingprice: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_addtocarts_sellingprice"} */
+
+        set role role_onsite
+[0m12:41:44.971398 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m12:41:45.176261 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.205 seconds
+[0m12:41:45.208349 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_addtocarts_sellingprice"
+[0m12:41:45.208926 [debug] [Thread-1 (]: On model.onsite_dbt.dt_addtocarts_sellingprice: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_addtocarts_sellingprice"} */
+select * from (
+        
+
+with addtocarts as (
+    select distinct
+          event_date
+        , session_id
+        , item_id
+        , count(*) as count_addtocarts
+    from "iceberg"."ons_analytics_raw"."ga_events"
+    where
+    
+        event_date between date_add('day', -2, date( '2025-01-15' ) ) and date_add('day', -1, date( '2025-01-15' ) )
+    
+    and event_name = 'add_to_cart'
+    group by 1,2,3
+)
+, selling_price as (
+    SELECT 
+         concat_ws('__', items.product_id, items.sap_style_id_with_cv_fallback) as item_id
+       , approx_percentile(amt_item_price, 0.5) as med_sales_price
+    FROM "iceberg"."dat_core"."dim_product_item" as items
+    INNER JOIN "iceberg"."dat_core"."fct_item_sales_price_history"  as price
+		ON items.product_variant_id = price.product_variant_id
+	GROUP BY 1
+
+)
+select 
+      maxx(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
+    , a.event_date
+    , a.session_id
+    , sum(med_sales_price) as total_sales_price
+    , sum(count_addtocarts) count_addtocarts_w_sp
+from addtocarts a
+inner join selling_price b
+on a.item_id = b.item_id
+group by 2,3
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m12:41:45.556955 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250115_114137_23815_3stna
+[0m12:41:45.558132 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 30:7: Function 'maxx' not registered", query_id=20250115_114137_23815_3stna)
+[0m12:41:45.559256 [debug] [Thread-1 (]: On model.onsite_dbt.dt_addtocarts_sellingprice: ROLLBACK
+[0m12:41:45.559886 [debug] [Thread-1 (]: On model.onsite_dbt.dt_addtocarts_sellingprice: Close
+[0m12:41:45.681128 [debug] [Thread-1 (]: Database Error in model dt_addtocarts_sellingprice (models/analytics/ons_stg/dt_addtocarts_sellingprice.sql)
+  TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 30:7: Function 'maxx' not registered", query_id=20250115_114137_23815_3stna)
+[0m12:41:45.684045 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_stg.dt_addtocarts_sellingprice  [[31mERROR[0m in 0.75s]
+[0m12:41:45.684991 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dt_addtocarts_sellingprice
+[0m12:41:45.688663 [debug] [MainThread]: On master: COMMIT
+[0m12:41:45.689253 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m12:41:45.689561 [debug] [MainThread]: Connection 'model.onsite_dbt.dt_addtocarts_sellingprice' was properly closed.
+[0m12:41:45.689826 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m12:41:45.690071 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m12:41:45.690304 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m12:41:45.690636 [info ] [MainThread]: 
+[0m12:41:45.690988 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 8.75 seconds (8.75s).
+[0m12:41:45.691909 [debug] [MainThread]: Command end result
+[0m12:41:45.758978 [info ] [MainThread]: 
+[0m12:41:45.759300 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m12:41:45.759459 [info ] [MainThread]: 
+[0m12:41:45.759652 [error] [MainThread]:   Database Error in model dt_addtocarts_sellingprice (models/analytics/ons_stg/dt_addtocarts_sellingprice.sql)
+  TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 30:7: Function 'maxx' not registered", query_id=20250115_114137_23815_3stna)
+[0m12:41:45.759798 [info ] [MainThread]: 
+[0m12:41:45.759953 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m12:41:45.837714 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 10.010007, "process_user_time": 2.160483, "process_kernel_time": 0.75597, "process_mem_max_rss": "113541120", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m12:41:45.838274 [debug] [MainThread]: Command `dbt run` failed at 12:41:45.838212 after 10.01 seconds
+[0m12:41:45.838523 [debug] [MainThread]: Flushing usage events
