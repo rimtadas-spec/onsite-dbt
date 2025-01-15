@@ -54,6 +54,10 @@ select distinct
      , count(case when event_name = 'add_to_cart' and page_screen in ('/personal_wish_list.htm','wishlist') then event_timestamp_utc end) as count_addtocarts_wishlist
      --
      , count(case when event_name = 'remove_from_cart' then event_timestamp_utc end) as count_removefromcarts
+
+     , count(case when event_name = 'add_to_cart' 
+                and page_screen in ('product detail', '/product.htm', '/cart_success.htm')
+             then event_timestamp_utc end) as count_addtocarts_pdp
 	 --
      -- ADD/REMOVE WISHLIST
         -- overall a2w
@@ -350,6 +354,8 @@ select f.data_source_
      , cast(imp.unique_list_itemid_index_impressions_designers as double) as unique_list_itemid_index_impressions_designers
      , cast(imp.unique_list_itemid_index_impressions_search as double) as unique_list_itemid_index_impressions_search
      , cast(imp.unique_list_itemid_index_impressions_category as double) as unique_list_itemid_index_impressions_category
+
+     , cast(f.count_addtocarts_pdp as double) as count_addtocarts_pdp
 
 from base f
 left join {{ ref('dim_session_page_screen') }} fl on f.session_id_adj = fl.session_id_adj   and f.event_date = fl.event_date
