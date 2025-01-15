@@ -37,7 +37,7 @@ with top_20_positions as (
 
 )
 select 
-      cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+      max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
     , a.event_date
     , a.session_id
     , sum(med_sales_price) as total_sales_price
