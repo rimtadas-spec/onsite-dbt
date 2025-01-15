@@ -42,4 +42,4 @@ select
 from addtocarts a
 inner join selling_price b
 on a.item_id = b.item_id
-group by 1,2
+group by 2,3
