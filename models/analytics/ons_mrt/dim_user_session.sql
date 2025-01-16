@@ -27,6 +27,7 @@ group by 1
 , new_account as (
 select ga_customer_id
      , customer_country_code
+     , cast ( at_timezone ( with_timezone (customer_registration_initiation_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6)) as customer_registration_initiation_timestamp_utc
      , cast ( at_timezone ( with_timezone (customer_activation_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6)) as customer_activation_timestamp_utc
      , case when customer_vip_level = 'basic' then 'status_group_basic'
             when customer_vip_level = 'silver' then 'status_group_10'
@@ -98,6 +99,7 @@ select distinct
      , max(operating_system_version_major) AS operating_system_version_major
      , max(operating_system_version_minor) AS operating_system_version_minor
      , max(operating_system_version_patch) AS operating_system_version_patch
+     , max(customer_registration_initiation_timestamp_utc) as customer_registration_initiation_timestamp_utc
 from {{ ref('dim_ga_sessions') }} a --"bigquery"."ga4"."ga4_sessions_dim" a 
 --
 left join 

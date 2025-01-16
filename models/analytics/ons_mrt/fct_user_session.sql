@@ -299,6 +299,7 @@ group by 1,2
         , sum(amt_discount) as amt_discount
         , sum(amt_gmv_at_rrp) as amt_gmv_at_rrp
         , sum(amt_purchasing_costs_net_before_return) as amt_purchasing_costs_net_before_return
+        , count(distinct order_code) as count_orders
 from base a
 left join {{ ref('fct_order') }} o
 on a.user_id = o.ga_customer_id 
@@ -371,6 +372,8 @@ select distinct
 
 , cast(a2c.total_sales_price as double) as  total_sales_price_addtocarts
 , cast(a2c.count_addtocarts_w_sp as double) as count_addtocarts_w_sp
+
+, cast(o.count_orders as double) as count_orders
 
 from base a 
 left join list_data_agg b 
