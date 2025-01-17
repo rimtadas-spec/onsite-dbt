@@ -129096,3 +129096,3209 @@ left join "iceberg"."ons_analytics_stg"."dt_addtocarts_sellingprice" a2c
 [0m19:24:45.339460 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 47.045544, "process_user_time": 2.743222, "process_kernel_time": 0.977827, "process_mem_max_rss": "120406016", "process_in_blocks": "0", "process_out_blocks": "0"}
 [0m19:24:45.339956 [debug] [MainThread]: Command `dbt run` succeeded at 19:24:45.339903 after 47.05 seconds
 [0m19:24:45.340203 [debug] [MainThread]: Flushing usage events
+
+
+============================== 11:35:25.484179 | 95fd9a5a-0485-434a-95e1-0a1d23b5a27d ==============================
+[0m11:35:25.484179 [info ] [MainThread]: Running with dbt=1.8.0
+[0m11:35:25.492109 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'fail_fast': 'False', 'warn_error': 'None', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'debug': 'False', 'version_check': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'static_parser': 'True', 'introspect': 'True', 'invocation_command': 'dbt run -s dim_registration_experiment_assignment', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'send_anonymous_usage_stats': 'False'}
+[0m11:35:25.808625 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m11:35:25.886821 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m11:35:26.706268 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m11:35:26.706718 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m11:35:26.928919 [info ] [MainThread]: Found 58 models, 8 data tests, 43 sources, 444 macros
+[0m11:35:26.930511 [info ] [MainThread]: 
+[0m11:35:26.930862 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m11:35:26.931439 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m11:35:28.792039 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m11:35:28.792714 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m11:35:28.793173 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:35:31.568898 [debug] [ThreadPool]: SQL status: SUCCESS in 2.776 seconds
+[0m11:35:31.570638 [debug] [ThreadPool]: On list_iceberg: Close
+[0m11:35:31.576248 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_mrt)
+[0m11:35:31.576587 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m11:35:31.576893 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m11:35:31.585142 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m11:35:31.585473 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m11:35:31.587841 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m11:35:31.589918 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m11:35:31.590148 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m11:35:31.592034 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m11:35:31.592220 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m11:35:31.592410 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m11:35:31.592585 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m11:35:31.592747 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m11:35:31.592904 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:35:31.593032 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:35:31.593594 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:35:32.190210 [debug] [ThreadPool]: SQL status: SUCCESS in 0.597 seconds
+[0m11:35:32.193460 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m11:35:32.193812 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m11:35:32.194540 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now list_iceberg_ons_analytics_reporting)
+[0m11:35:32.199956 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m11:35:32.201313 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m11:35:32.201516 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m11:35:32.265557 [debug] [ThreadPool]: SQL status: SUCCESS in 0.672 seconds
+[0m11:35:32.269195 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m11:35:32.269770 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m11:35:32.332227 [debug] [ThreadPool]: SQL status: SUCCESS in 0.739 seconds
+[0m11:35:32.335261 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m11:35:32.335692 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m11:35:32.491638 [debug] [ThreadPool]: SQL status: SUCCESS in 0.899 seconds
+[0m11:35:32.495368 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m11:35:32.495719 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m11:35:32.769253 [debug] [ThreadPool]: SQL status: SUCCESS in 0.568 seconds
+[0m11:35:32.772746 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m11:35:32.773424 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m11:35:32.776300 [debug] [MainThread]: On master: COMMIT
+[0m11:35:32.777165 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m11:35:32.777724 [info ] [MainThread]: 
+[0m11:35:32.792288 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_registration_experiment_assignment
+[0m11:35:32.793095 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.dim_registration_experiment_assignment  [RUN]
+[0m11:35:32.793695 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_mrt, now model.onsite_dbt.dim_registration_experiment_assignment)
+[0m11:35:32.794086 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_registration_experiment_assignment
+[0m11:35:32.814212 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_registration_experiment_assignment"
+[0m11:35:32.815864 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_registration_experiment_assignment
+[0m11:35:32.844316 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_registration_experiment_assignment"
+[0m11:35:32.844737 [debug] [Thread-1 (]: On model.onsite_dbt.dim_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_registration_experiment_assignment"} */
+
+        set role role_onsite
+[0m11:35:32.844972 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m11:38:01.114650 [debug] [Thread-1 (]: SQL status: SUCCESS in 148.266 seconds
+[0m11:38:01.137454 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_registration_experiment_assignment"
+[0m11:38:01.137978 [debug] [Thread-1 (]: On model.onsite_dbt.dim_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_registration_experiment_assignment"} */
+select * from (
+        
+
+
+
+-- get all experiment assignment data for the registration tests
+with registration_experiment_assignment as (
+select event_date
+     , session_id
+     , event_timestamp_utc as assign_experiment_timestamp_utc
+     -- calculate the next assignment experiment timestamp -> if it doesn't exist returns null
+     , lead(event_timestamp_utc,1) over (partition by event_date, session_id order by event_timestamp_utc) as next_assign_experiment_timestamp_utc
+     -- calculate the last assignment experiument timestamp for each session
+     , max(event_timestamp_utc) over (partition by event_date, session_id, experiment_id) as last_assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , cast(variation_id as varchar) as variation_id
+from "iceberg"."ons_analytics_raw"."ga_events_assign_experiment"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and acq_anonymous_id is not null -- registration tests
+and experiment_id not in (
+                          'testcountryattribute', -- dummy test
+                          'ue1'                   -- dummy test
+                         )
+)
+
+-- get all sessions that have a started registrations
+, start_reg as (
+select distinct
+       event_date
+     , session_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name in ('landing_form_registration', 'landing_registration')
+)
+
+-- get all sessions that have a successful registration
+, successful_reg as (
+select distinct
+       event_date
+     , session_id
+     , event_timestamp_utc as reg_successful_timestamp_utc
+     , registration_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name = 'successful_user_registration'
+)
+
+-- get session dimension data
+, dim_ga_sessions as (
+select event_date
+     , session_id
+     , start_timestamp_utc
+     , user_id
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+
+, registration_id_mapped as (
+select distinct
+       a.registration_id
+     , max(b.user_id) as user_id
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	a.event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and a.event_name = 'landing_activate_account_registration'
+group by 1
+)
+
+
+
+select 'ga4' as data_source_
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id
+     , start_timestamp_utc
+     , assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , variation_id
+     , reg_successful_timestamp_utc
+     , registration_id
+     , user_id
+from (
+      select ab.*
+           , reg2.reg_successful_timestamp_utc
+           , reg2.registration_id
+           , reg3.user_id
+           , dim.start_timestamp_utc
+           --
+           -- flag which rows of data for each session need to be kept
+           -- eg1 sessions that have a registration_id - keep the acq_anonymous_id that led to the suggessful registration (the only way to have a registration_id)
+           -- eg2 sessions that don't have a registration_id - keep the last timestamp of the assign_experiment event - this should automatically adjust for sessions that may have 1 or many acq_anonymous_id values
+           , case when reg2.registration_id is not null then reg2.reg_successful_timestamp_utc between ab.assign_experiment_timestamp_utc and coalesce(ab.next_assign_experiment_timestamp_utc,date('2099-01-01')) 
+                  else ab.assign_experiment_timestamp_utc = ab.last_assign_experiment_timestamp_utc
+             end as to_keep
+           --
+      from registration_experiment_assignment ab
+      inner join start_reg reg1             on ab.event_date = reg1.event_date and ab.session_id = reg1.session_id -- only sessions with started registration
+      left join successful_reg reg2         on ab.event_date = reg2.event_date and ab.session_id = reg2.session_id
+      left join registration_id_mapped reg3 on reg2.registration_id = reg3.registration_id
+      left join dim_ga_sessions dim         on ab.event_date = dim.event_date and ab.session_id = dim.session_id
+     )
+where to_keep = true
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m11:38:29.636528 [debug] [Thread-1 (]: SQL status: SUCCESS in 28.498 seconds
+[0m11:38:29.649541 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_registration_experiment_assignment"
+[0m11:38:29.650038 [debug] [Thread-1 (]: On model.onsite_dbt.dim_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_registration_experiment_assignment"} */
+select * from (
+        select
+    
+      
+    cast(null as varchar)
+ as data_source_, 
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as session_id, 
+      
+    cast(null as timestamp)
+ as start_timestamp_utc, 
+      
+    cast(null as timestamp)
+ as assign_experiment_timestamp_utc, 
+      
+    cast(null as varchar)
+ as acq_anonymous_id, 
+      
+    cast(null as varchar)
+ as experiment_id, 
+      
+    cast(null as varchar)
+ as variation_id, 
+      
+    cast(null as timestamp)
+ as reg_successful_timestamp_utc, 
+      
+    cast(null as varchar)
+ as registration_id, 
+      
+    cast(null as varchar)
+ as user_id
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m11:38:30.032834 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.382 seconds
+[0m11:38:30.045579 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dim_registration_experiment_assignment"
+[0m11:38:30.058089 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_registration_experiment_assignment"
+[0m11:38:30.058499 [debug] [Thread-1 (]: On model.onsite_dbt.dim_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_registration_experiment_assignment"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."dim_registration_experiment_assignment"
+    
+  (
+    data_source_ varchar,
+    modified_at_timestamp_utc timestamp,
+    event_date date,
+    session_id varchar,
+    start_timestamp_utc timestamp,
+    assign_experiment_timestamp_utc timestamp,
+    acq_anonymous_id varchar,
+    experiment_id varchar,
+    variation_id varchar,
+    reg_successful_timestamp_utc timestamp,
+    registration_id varchar,
+    user_id varchar
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m11:40:27.303339 [debug] [Thread-1 (]: SQL status: SUCCESS in 117.245 seconds
+[0m11:40:27.305800 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_registration_experiment_assignment"
+[0m11:40:27.306554 [debug] [Thread-1 (]: On model.onsite_dbt.dim_registration_experiment_assignment: insert into "iceberg"."ons_analytics_mrt"."dim_registration_experiment_assignment"
+    (
+      
+    select data_source_, modified_at_timestamp_utc, event_date, session_id, start_timestamp_utc, assign_experiment_timestamp_utc, acq_anonymous_id, experiment_id, variation_id, reg_successful_timestamp_utc, registration_id, user_id
+    from (
+        
+
+
+
+-- get all experiment assignment data for the registration tests
+with registration_experiment_assignment as (
+select event_date
+     , session_id
+     , event_timestamp_utc as assign_experiment_timestamp_utc
+     -- calculate the next assignment experiment timestamp -> if it doesn't exist returns null
+     , lead(event_timestamp_utc,1) over (partition by event_date, session_id order by event_timestamp_utc) as next_assign_experiment_timestamp_utc
+     -- calculate the last assignment experiument timestamp for each session
+     , max(event_timestamp_utc) over (partition by event_date, session_id, experiment_id) as last_assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , cast(variation_id as varchar) as variation_id
+from "iceberg"."ons_analytics_raw"."ga_events_assign_experiment"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and acq_anonymous_id is not null -- registration tests
+and experiment_id not in (
+                          'testcountryattribute', -- dummy test
+                          'ue1'                   -- dummy test
+                         )
+)
+
+-- get all sessions that have a started registrations
+, start_reg as (
+select distinct
+       event_date
+     , session_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name in ('landing_form_registration', 'landing_registration')
+)
+
+-- get all sessions that have a successful registration
+, successful_reg as (
+select distinct
+       event_date
+     , session_id
+     , event_timestamp_utc as reg_successful_timestamp_utc
+     , registration_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name = 'successful_user_registration'
+)
+
+-- get session dimension data
+, dim_ga_sessions as (
+select event_date
+     , session_id
+     , start_timestamp_utc
+     , user_id
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+
+, registration_id_mapped as (
+select distinct
+       a.registration_id
+     , max(b.user_id) as user_id
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	a.event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and a.event_name = 'landing_activate_account_registration'
+group by 1
+)
+
+
+
+select 'ga4' as data_source_
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id
+     , start_timestamp_utc
+     , assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , variation_id
+     , reg_successful_timestamp_utc
+     , registration_id
+     , user_id
+from (
+      select ab.*
+           , reg2.reg_successful_timestamp_utc
+           , reg2.registration_id
+           , reg3.user_id
+           , dim.start_timestamp_utc
+           --
+           -- flag which rows of data for each session need to be kept
+           -- eg1 sessions that have a registration_id - keep the acq_anonymous_id that led to the suggessful registration (the only way to have a registration_id)
+           -- eg2 sessions that don't have a registration_id - keep the last timestamp of the assign_experiment event - this should automatically adjust for sessions that may have 1 or many acq_anonymous_id values
+           , case when reg2.registration_id is not null then reg2.reg_successful_timestamp_utc between ab.assign_experiment_timestamp_utc and coalesce(ab.next_assign_experiment_timestamp_utc,date('2099-01-01')) 
+                  else ab.assign_experiment_timestamp_utc = ab.last_assign_experiment_timestamp_utc
+             end as to_keep
+           --
+      from registration_experiment_assignment ab
+      inner join start_reg reg1             on ab.event_date = reg1.event_date and ab.session_id = reg1.session_id -- only sessions with started registration
+      left join successful_reg reg2         on ab.event_date = reg2.event_date and ab.session_id = reg2.session_id
+      left join registration_id_mapped reg3 on reg2.registration_id = reg3.registration_id
+      left join dim_ga_sessions dim         on ab.event_date = dim.event_date and ab.session_id = dim.session_id
+     )
+where to_keep = true
+    ) as model_subq
+    )
+  
+[0m11:58:35.602591 [debug] [Thread-1 (]: SQL status: SUCCESS in 1088.297 seconds
+[0m11:58:35.609153 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."dim_registration_experiment_assignment__dbt_tmp"
+[0m11:58:35.610322 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_registration_experiment_assignment"
+[0m11:58:35.610541 [debug] [Thread-1 (]: On model.onsite_dbt.dim_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_registration_experiment_assignment"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."dim_registration_experiment_assignment__dbt_tmp"
+[0m11:58:53.150400 [debug] [Thread-1 (]: SQL status: SUCCESS in 17.539 seconds
+[0m11:58:53.162590 [debug] [Thread-1 (]: On model.onsite_dbt.dim_registration_experiment_assignment: ROLLBACK
+[0m11:58:53.162841 [debug] [Thread-1 (]: On model.onsite_dbt.dim_registration_experiment_assignment: Close
+[0m11:58:53.163815 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_mrt.dim_registration_experiment_assignment  [[32mSUCCESS[0m in 1400.37s]
+[0m11:58:53.164139 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_registration_experiment_assignment
+[0m11:58:53.164969 [debug] [MainThread]: On master: COMMIT
+[0m11:58:53.165206 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m11:58:53.165356 [debug] [MainThread]: Connection 'model.onsite_dbt.dim_registration_experiment_assignment' was properly closed.
+[0m11:58:53.165486 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m11:58:53.165608 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m11:58:53.165722 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m11:58:53.165872 [info ] [MainThread]: 
+[0m11:58:53.166030 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 23 minutes and 26.24 seconds (1406.24s).
+[0m11:58:53.166374 [debug] [MainThread]: Command end result
+[0m11:58:53.271330 [info ] [MainThread]: 
+[0m11:58:53.271767 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m11:58:53.271988 [info ] [MainThread]: 
+[0m11:58:53.272192 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m11:58:53.337035 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 1408.0146, "process_user_time": 5.370648, "process_kernel_time": 1.293576, "process_mem_max_rss": "124239872", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m11:58:53.337809 [debug] [MainThread]: Command `dbt run` succeeded at 11:58:53.337733 after 1408.02 seconds
+[0m11:58:53.338219 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:14:09.785928 | ecdba96f-d827-42fa-9ef0-d1121641a23f ==============================
+[0m14:14:09.785928 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:14:09.794750 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'debug': 'False', 'warn_error': 'None', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'fail_fast': 'False', 'version_check': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'static_parser': 'True', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'invocation_command': 'dbt run -s dim_growthbook_registration_experiment_assignment', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m14:14:10.248300 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:14:10.274058 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:14:10.422757 [debug] [MainThread]: Partial parsing enabled: 1 files deleted, 1 files added, 1 files changed.
+[0m14:14:10.423272 [debug] [MainThread]: Partial parsing: added file: onsite_dbt://models/analytics/ons_mrt/dim_growthbook_registration_experiment_assignment.sql
+[0m14:14:10.424194 [debug] [MainThread]: Partial parsing: updated file: onsite_dbt://models/analytics/ons_mrt/schema.yml
+[0m14:14:10.424416 [debug] [MainThread]: Partial parsing: deleted file: onsite_dbt://models/analytics/ons_mrt/dim_registration_experiment_assignment.sql
+[0m14:14:10.578588 [error] [MainThread]: Encountered an error:
+Compilation Error
+  Model 'model.onsite_dbt.fct_growthbook_metrics_poc' (models/analytics/ons_mrt/fct_growthbook_metrics_poc.sql) depends on a node named 'dim_registration_experiment_assignment' which was not found
+[0m14:14:10.603361 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 0.92870694, "process_user_time": 1.66256, "process_kernel_time": 0.436287, "process_mem_max_rss": "112345088", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:14:10.603756 [debug] [MainThread]: Command `dbt run` failed at 14:14:10.603701 after 0.93 seconds
+[0m14:14:10.603968 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:16:52.753312 | 03aa9567-0e8a-4da6-bdee-36e58fca4c97 ==============================
+[0m14:16:52.753312 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:16:52.756190 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'fail_fast': 'False', 'version_check': 'True', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'debug': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'static_parser': 'True', 'invocation_command': 'dbt run -s dim_growthbook_registration_experiment_assignment', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m14:16:52.920309 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:16:52.930657 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:16:53.085246 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:16:53.085531 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:16:53.301388 [info ] [MainThread]: Found 58 models, 8 data tests, 43 sources, 444 macros
+[0m14:16:53.303076 [info ] [MainThread]: 
+[0m14:16:53.303433 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:16:53.303927 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:16:54.160288 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:16:54.160753 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:16:54.161130 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:16:56.668673 [debug] [ThreadPool]: SQL status: SUCCESS in 2.507 seconds
+[0m14:16:56.670142 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:16:56.674711 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_reporting)
+[0m14:16:56.675051 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m14:16:56.682552 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:16:56.682838 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m14:16:56.683112 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m14:16:56.684954 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:16:56.685198 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:16:56.687095 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:16:56.688882 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:16:56.689066 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:16:56.689250 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:16:56.689419 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:16:56.689598 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:16:56.689745 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:16:56.690248 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:16:56.690433 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:16:57.134802 [debug] [ThreadPool]: SQL status: SUCCESS in 0.444 seconds
+[0m14:16:57.136606 [debug] [ThreadPool]: SQL status: SUCCESS in 0.447 seconds
+[0m14:16:57.139260 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:16:57.141436 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:16:57.142416 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:16:57.143465 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:16:57.144430 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now list_iceberg_ons_analytics_mrt)
+[0m14:16:57.152071 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:16:57.152480 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:16:57.152808 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:16:57.170219 [debug] [ThreadPool]: SQL status: SUCCESS in 0.480 seconds
+[0m14:16:57.171824 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:16:57.172133 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:16:57.196370 [debug] [ThreadPool]: SQL status: SUCCESS in 0.506 seconds
+[0m14:16:57.198091 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:16:57.198421 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:16:57.852945 [debug] [ThreadPool]: SQL status: SUCCESS in 0.700 seconds
+[0m14:16:57.857633 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:16:57.858483 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:16:57.869163 [debug] [MainThread]: On master: COMMIT
+[0m14:16:57.869620 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m14:16:57.869978 [info ] [MainThread]: 
+[0m14:16:57.884587 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m14:16:57.885242 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.dim_growthbook_registration_experiment_assignment  [RUN]
+[0m14:16:57.885848 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now model.onsite_dbt.dim_growthbook_registration_experiment_assignment)
+[0m14:16:57.886344 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m14:16:57.905151 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m14:16:57.913577 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m14:16:57.940056 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m14:16:57.940426 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+        set role role_onsite
+[0m14:16:57.940627 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m14:16:58.240398 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.299 seconds
+[0m14:16:58.279175 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m14:16:58.279818 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+select * from (
+        
+
+
+
+-- get all experiment assignment data for the registration tests
+with registration_experiment_assignment as (
+select event_date
+     , session_id
+     , event_timestamp_utc as assign_experiment_timestamp_utc
+     -- calculate the next assignment experiment timestamp -> if it doesn't exist returns null
+     , lead(event_timestamp_utc,1) over (partition by event_date, session_id order by event_timestamp_utc) as next_assign_experiment_timestamp_utc
+     -- calculate the last assignment experiument timestamp for each session
+     , max(event_timestamp_utc) over (partition by event_date, session_id, experiment_id) as last_assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , cast(variation_id as varchar) as variation_id
+from "iceberg"."ons_analytics_raw"."ga_events_assign_experiment"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and acq_anonymous_id is not null -- registration tests
+and experiment_id not in (
+                          'testcountryattribute', -- dummy test
+                          'ue1'                   -- dummy test
+                         )
+)
+
+-- get all sessions that have a started registrations
+, start_reg as (
+select distinct
+       event_date
+     , session_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name in ('landing_form_registration', 'landing_registration')
+)
+
+-- get all sessions that have a successful registration
+, successful_reg as (
+select distinct
+       event_date
+     , session_id
+     , event_timestamp_utc as reg_successful_timestamp_utc
+     , registration_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name = 'successful_user_registration'
+)
+
+-- get session dimension data
+, dim_ga_sessions as (
+select event_date
+     , session_id
+     , start_timestamp_utc
+     , user_id
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- map the registration_id to the user_id, regardless of when it happened
+, registration_id_mapped as (
+select distinct
+       a.registration_id
+     , max(b.user_id) as user_id
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	a.event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and a.event_name = 'landing_activate_account_registration'
+group by 1
+)
+
+-- get the activation timestamp per user_id
+, user_activation as (
+select distinct
+       user_id
+     , customer_activation_timestamp_utc
+     , is_activated_account
+from "iceberg"."ons_analytics_mrt"."dim_user_session"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	a.event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- final table after all joins
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id
+     , start_timestamp_utc
+     , assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , variation_id
+     , reg_successful_timestamp_utc
+     , registration_id
+     , user_id
+     , customer_activation_timestamp_utc
+from (
+      select ab.*
+           , reg2.reg_successful_timestamp_utc
+           , reg2.registration_id
+           , reg3.user_id
+           , dim.start_timestamp_utc
+           , act.customer_activation_timestamp_utc
+           --
+           -- flag which rows of data for each session need to be kept
+           -- eg1 sessions that have a registration_id - keep the acq_anonymous_id that led to the suggessful registration (the only way to have a registration_id)
+           -- eg2 sessions that don't have a registration_id - keep the last timestamp of the assign_experiment event - this should automatically adjust for sessions that may have 1 or many acq_anonymous_id values
+           , case when reg2.registration_id is not null then reg2.reg_successful_timestamp_utc between ab.assign_experiment_timestamp_utc and coalesce(ab.next_assign_experiment_timestamp_utc,date('2099-01-01')) 
+                  else ab.assign_experiment_timestamp_utc = ab.last_assign_experiment_timestamp_utc
+             end as to_keep
+           --
+      from registration_experiment_assignment ab
+      inner join start_reg              reg1 on ab.event_date = reg1.event_date and ab.session_id = reg1.session_id -- only sessions with started registration
+      left join  successful_reg         reg2 on ab.event_date = reg2.event_date and ab.session_id = reg2.session_id
+      left join  registration_id_mapped reg3 on reg2.registration_id = reg3.registration_id
+      left join  dim_ga_sessions        dim  on ab.event_date = dim.event_date and ab.session_id = dim.session_id
+      left join  user_activation        act  on reg3.user_id = act.user_id
+     )
+where to_keep = true
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m14:16:58.829359 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250117_131658_23804_bjbdi
+[0m14:16:58.830899 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 108:2: Column 'a.event_date' cannot be resolved", query_id=20250117_131658_23804_bjbdi)
+[0m14:16:58.831805 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: ROLLBACK
+[0m14:16:58.832401 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: Close
+[0m14:16:58.956059 [debug] [Thread-1 (]: Database Error in model dim_growthbook_registration_experiment_assignment (models/analytics/ons_mrt/dim_growthbook_registration_experiment_assignment.sql)
+  TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 108:2: Column 'a.event_date' cannot be resolved", query_id=20250117_131658_23804_bjbdi)
+[0m14:16:58.957593 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_mrt.dim_growthbook_registration_experiment_assignment  [[31mERROR[0m in 1.07s]
+[0m14:16:58.958541 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m14:16:58.961164 [debug] [MainThread]: On master: COMMIT
+[0m14:16:58.961646 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:16:58.961963 [debug] [MainThread]: Connection 'model.onsite_dbt.dim_growthbook_registration_experiment_assignment' was properly closed.
+[0m14:16:58.962259 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:16:58.962536 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m14:16:58.962799 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m14:16:58.963128 [info ] [MainThread]: 
+[0m14:16:58.963487 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 5.66 seconds (5.66s).
+[0m14:16:58.964407 [debug] [MainThread]: Command end result
+[0m14:16:59.044211 [info ] [MainThread]: 
+[0m14:16:59.044601 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m14:16:59.044804 [info ] [MainThread]: 
+[0m14:16:59.045056 [error] [MainThread]:   Database Error in model dim_growthbook_registration_experiment_assignment (models/analytics/ons_mrt/dim_growthbook_registration_experiment_assignment.sql)
+  TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 108:2: Column 'a.event_date' cannot be resolved", query_id=20250117_131658_23804_bjbdi)
+[0m14:16:59.045240 [info ] [MainThread]: 
+[0m14:16:59.045428 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m14:16:59.046829 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 6.32742, "process_user_time": 1.289074, "process_kernel_time": 0.28901, "process_mem_max_rss": "122339328", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:16:59.047248 [debug] [MainThread]: Command `dbt run` failed at 14:16:59.047188 after 6.33 seconds
+[0m14:16:59.047510 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:17:17.857572 | f482b808-238c-4f24-a7b4-b7dcf8044da9 ==============================
+[0m14:17:17.857572 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:17:17.860427 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'version_check': 'True', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'fail_fast': 'False', 'debug': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'introspect': 'True', 'invocation_command': 'dbt run -s dim_growthbook_registration_experiment_assignment', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m14:17:18.070811 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:17:18.080377 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:17:18.219450 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:17:18.219747 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:17:18.353875 [info ] [MainThread]: Found 58 models, 8 data tests, 43 sources, 444 macros
+[0m14:17:18.355267 [info ] [MainThread]: 
+[0m14:17:18.355586 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:17:18.355996 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:17:18.439487 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:17:18.439774 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:17:18.439927 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:17:20.314453 [debug] [ThreadPool]: SQL status: SUCCESS in 1.874 seconds
+[0m14:17:20.318000 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:17:20.324909 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_stg)
+[0m14:17:20.325618 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m14:17:20.326230 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m14:17:20.333110 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m14:17:20.338559 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:17:20.341608 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:17:20.344582 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:17:20.347382 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:17:20.347679 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:17:20.347983 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:17:20.348278 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:17:20.348561 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:17:20.348809 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:17:20.349003 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:17:20.349194 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:17:20.349377 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:17:20.774689 [debug] [ThreadPool]: SQL status: SUCCESS in 0.425 seconds
+[0m14:17:20.779193 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:17:20.780135 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:17:20.780949 [debug] [ThreadPool]: SQL status: SUCCESS in 0.432 seconds
+[0m14:17:20.782062 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now list_iceberg_ons_analytics_mrt)
+[0m14:17:20.783927 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:17:20.791210 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:17:20.792458 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:17:20.792918 [debug] [ThreadPool]: SQL status: SUCCESS in 0.444 seconds
+[0m14:17:20.793744 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:17:20.795595 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:17:20.796531 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:17:20.796809 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:17:20.839802 [debug] [ThreadPool]: SQL status: SUCCESS in 0.491 seconds
+[0m14:17:20.841782 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:17:20.842099 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:17:21.487800 [debug] [ThreadPool]: SQL status: SUCCESS in 0.691 seconds
+[0m14:17:21.493043 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:17:21.493770 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:17:21.504873 [debug] [MainThread]: On master: COMMIT
+[0m14:17:21.505415 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m14:17:21.505799 [info ] [MainThread]: 
+[0m14:17:21.508673 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m14:17:21.509263 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.dim_growthbook_registration_experiment_assignment  [RUN]
+[0m14:17:21.509729 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now model.onsite_dbt.dim_growthbook_registration_experiment_assignment)
+[0m14:17:21.510094 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m14:17:21.530164 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m14:17:21.545860 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m14:17:21.570561 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m14:17:21.570870 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+        set role role_onsite
+[0m14:17:21.571056 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m14:17:21.902226 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.331 seconds
+[0m14:17:21.940354 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m14:17:21.940987 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+select * from (
+        
+
+
+
+-- get all experiment assignment data for the registration tests
+with registration_experiment_assignment as (
+select event_date
+     , session_id
+     , event_timestamp_utc as assign_experiment_timestamp_utc
+     -- calculate the next assignment experiment timestamp -> if it doesn't exist returns null
+     , lead(event_timestamp_utc,1) over (partition by event_date, session_id order by event_timestamp_utc) as next_assign_experiment_timestamp_utc
+     -- calculate the last assignment experiument timestamp for each session
+     , max(event_timestamp_utc) over (partition by event_date, session_id, experiment_id) as last_assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , cast(variation_id as varchar) as variation_id
+from "iceberg"."ons_analytics_raw"."ga_events_assign_experiment"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and acq_anonymous_id is not null -- registration tests
+and experiment_id not in (
+                          'testcountryattribute', -- dummy test
+                          'ue1'                   -- dummy test
+                         )
+)
+
+-- get all sessions that have a started registrations
+, start_reg as (
+select distinct
+       event_date
+     , session_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name in ('landing_form_registration', 'landing_registration')
+)
+
+-- get all sessions that have a successful registration
+, successful_reg as (
+select distinct
+       event_date
+     , session_id
+     , event_timestamp_utc as reg_successful_timestamp_utc
+     , registration_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name = 'successful_user_registration'
+)
+
+-- get session dimension data
+, dim_ga_sessions as (
+select event_date
+     , session_id
+     , start_timestamp_utc
+     , user_id
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- map the registration_id to the user_id, regardless of when it happened
+, registration_id_mapped as (
+select distinct
+       a.registration_id
+     , max(b.user_id) as user_id
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	a.event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and a.event_name = 'landing_activate_account_registration'
+group by 1
+)
+
+-- get the activation timestamp per user_id
+, user_activation as (
+select distinct
+       user_id
+     , customer_activation_timestamp_utc
+     , is_activated_account
+from "iceberg"."ons_analytics_mrt"."dim_user_session"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- final table after all joins
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id
+     , start_timestamp_utc
+     , assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , variation_id
+     , reg_successful_timestamp_utc
+     , registration_id
+     , user_id
+     , customer_activation_timestamp_utc
+from (
+      select ab.*
+           , reg2.reg_successful_timestamp_utc
+           , reg2.registration_id
+           , reg3.user_id
+           , dim.start_timestamp_utc
+           , act.customer_activation_timestamp_utc
+           --
+           -- flag which rows of data for each session need to be kept
+           -- eg1 sessions that have a registration_id - keep the acq_anonymous_id that led to the suggessful registration (the only way to have a registration_id)
+           -- eg2 sessions that don't have a registration_id - keep the last timestamp of the assign_experiment event - this should automatically adjust for sessions that may have 1 or many acq_anonymous_id values
+           , case when reg2.registration_id is not null then reg2.reg_successful_timestamp_utc between ab.assign_experiment_timestamp_utc and coalesce(ab.next_assign_experiment_timestamp_utc,date('2099-01-01')) 
+                  else ab.assign_experiment_timestamp_utc = ab.last_assign_experiment_timestamp_utc
+             end as to_keep
+           --
+      from registration_experiment_assignment ab
+      inner join start_reg              reg1 on ab.event_date = reg1.event_date and ab.session_id = reg1.session_id -- only sessions with started registration
+      left join  successful_reg         reg2 on ab.event_date = reg2.event_date and ab.session_id = reg2.session_id
+      left join  registration_id_mapped reg3 on reg2.registration_id = reg3.registration_id
+      left join  dim_ga_sessions        dim  on ab.event_date = dim.event_date and ab.session_id = dim.session_id
+      left join  user_activation        act  on reg3.user_id = act.user_id
+     )
+where to_keep = true
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m14:17:22.583764 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.642 seconds
+[0m14:17:22.592944 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m14:17:22.593280 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as session_id, 
+      
+    cast(null as timestamp)
+ as start_timestamp_utc, 
+      
+    cast(null as timestamp)
+ as assign_experiment_timestamp_utc, 
+      
+    cast(null as varchar)
+ as acq_anonymous_id, 
+      
+    cast(null as varchar)
+ as experiment_id, 
+      
+    cast(null as varchar)
+ as variation_id, 
+      
+    cast(null as timestamp)
+ as reg_successful_timestamp_utc, 
+      
+    cast(null as varchar)
+ as registration_id, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as timestamp)
+ as customer_activation_timestamp_utc
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m14:17:22.840802 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.247 seconds
+[0m14:17:22.859313 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m14:17:22.870575 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m14:17:22.871044 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    event_date date,
+    session_id varchar,
+    start_timestamp_utc timestamp,
+    assign_experiment_timestamp_utc timestamp,
+    acq_anonymous_id varchar,
+    experiment_id varchar,
+    variation_id varchar,
+    reg_successful_timestamp_utc timestamp,
+    registration_id varchar,
+    user_id varchar,
+    customer_activation_timestamp_utc timestamp
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m14:17:23.396545 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.525 seconds
+[0m14:17:23.398740 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m14:17:23.400329 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: insert into "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment"
+    (
+      
+    select modified_at_timestamp_utc, event_date, session_id, start_timestamp_utc, assign_experiment_timestamp_utc, acq_anonymous_id, experiment_id, variation_id, reg_successful_timestamp_utc, registration_id, user_id, customer_activation_timestamp_utc
+    from (
+        
+
+
+
+-- get all experiment assignment data for the registration tests
+with registration_experiment_assignment as (
+select event_date
+     , session_id
+     , event_timestamp_utc as assign_experiment_timestamp_utc
+     -- calculate the next assignment experiment timestamp -> if it doesn't exist returns null
+     , lead(event_timestamp_utc,1) over (partition by event_date, session_id order by event_timestamp_utc) as next_assign_experiment_timestamp_utc
+     -- calculate the last assignment experiument timestamp for each session
+     , max(event_timestamp_utc) over (partition by event_date, session_id, experiment_id) as last_assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , cast(variation_id as varchar) as variation_id
+from "iceberg"."ons_analytics_raw"."ga_events_assign_experiment"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and acq_anonymous_id is not null -- registration tests
+and experiment_id not in (
+                          'testcountryattribute', -- dummy test
+                          'ue1'                   -- dummy test
+                         )
+)
+
+-- get all sessions that have a started registrations
+, start_reg as (
+select distinct
+       event_date
+     , session_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name in ('landing_form_registration', 'landing_registration')
+)
+
+-- get all sessions that have a successful registration
+, successful_reg as (
+select distinct
+       event_date
+     , session_id
+     , event_timestamp_utc as reg_successful_timestamp_utc
+     , registration_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name = 'successful_user_registration'
+)
+
+-- get session dimension data
+, dim_ga_sessions as (
+select event_date
+     , session_id
+     , start_timestamp_utc
+     , user_id
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- map the registration_id to the user_id, regardless of when it happened
+, registration_id_mapped as (
+select distinct
+       a.registration_id
+     , max(b.user_id) as user_id
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	a.event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and a.event_name = 'landing_activate_account_registration'
+group by 1
+)
+
+-- get the activation timestamp per user_id
+, user_activation as (
+select distinct
+       user_id
+     , customer_activation_timestamp_utc
+     , is_activated_account
+from "iceberg"."ons_analytics_mrt"."dim_user_session"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- final table after all joins
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id
+     , start_timestamp_utc
+     , assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , variation_id
+     , reg_successful_timestamp_utc
+     , registration_id
+     , user_id
+     , customer_activation_timestamp_utc
+from (
+      select ab.*
+           , reg2.reg_successful_timestamp_utc
+           , reg2.registration_id
+           , reg3.user_id
+           , dim.start_timestamp_utc
+           , act.customer_activation_timestamp_utc
+           --
+           -- flag which rows of data for each session need to be kept
+           -- eg1 sessions that have a registration_id - keep the acq_anonymous_id that led to the suggessful registration (the only way to have a registration_id)
+           -- eg2 sessions that don't have a registration_id - keep the last timestamp of the assign_experiment event - this should automatically adjust for sessions that may have 1 or many acq_anonymous_id values
+           , case when reg2.registration_id is not null then reg2.reg_successful_timestamp_utc between ab.assign_experiment_timestamp_utc and coalesce(ab.next_assign_experiment_timestamp_utc,date('2099-01-01')) 
+                  else ab.assign_experiment_timestamp_utc = ab.last_assign_experiment_timestamp_utc
+             end as to_keep
+           --
+      from registration_experiment_assignment ab
+      inner join start_reg              reg1 on ab.event_date = reg1.event_date and ab.session_id = reg1.session_id -- only sessions with started registration
+      left join  successful_reg         reg2 on ab.event_date = reg2.event_date and ab.session_id = reg2.session_id
+      left join  registration_id_mapped reg3 on reg2.registration_id = reg3.registration_id
+      left join  dim_ga_sessions        dim  on ab.event_date = dim.event_date and ab.session_id = dim.session_id
+      left join  user_activation        act  on reg3.user_id = act.user_id
+     )
+where to_keep = true
+    ) as model_subq
+    )
+  
+[0m14:22:07.882995 [debug] [Thread-1 (]: SQL status: SUCCESS in 284.522 seconds
+[0m14:22:07.893530 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment__dbt_tmp"
+[0m14:22:07.895979 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m14:22:07.896463 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment__dbt_tmp"
+[0m14:22:08.102169 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.205 seconds
+[0m14:22:08.123141 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: ROLLBACK
+[0m14:22:08.123572 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: Close
+[0m14:22:08.125151 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_mrt.dim_growthbook_registration_experiment_assignment  [[32mSUCCESS[0m in 286.61s]
+[0m14:22:08.125704 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m14:22:08.126769 [debug] [MainThread]: On master: COMMIT
+[0m14:22:08.127102 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:22:08.127335 [debug] [MainThread]: Connection 'model.onsite_dbt.dim_growthbook_registration_experiment_assignment' was properly closed.
+[0m14:22:08.127550 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:22:08.127751 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m14:22:08.127946 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m14:22:08.128195 [info ] [MainThread]: 
+[0m14:22:08.128459 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 4 minutes and 49.77 seconds (289.77s).
+[0m14:22:08.128982 [debug] [MainThread]: Command end result
+[0m14:22:08.192476 [info ] [MainThread]: 
+[0m14:22:08.192844 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m14:22:08.193025 [info ] [MainThread]: 
+[0m14:22:08.193207 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m14:22:08.194566 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 290.41156, "process_user_time": 2.184204, "process_kernel_time": 0.29717, "process_mem_max_rss": "122519552", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:22:08.194947 [debug] [MainThread]: Command `dbt run` succeeded at 14:22:08.194892 after 290.41 seconds
+[0m14:22:08.195167 [debug] [MainThread]: Flushing usage events
+
+
+============================== 15:05:55.371398 | bf38fd48-64a6-47f3-a02c-49cff730b2a0 ==============================
+[0m15:05:55.371398 [info ] [MainThread]: Running with dbt=1.8.0
+[0m15:05:55.378485 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'fail_fast': 'False', 'version_check': 'True', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'debug': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'static_parser': 'True', 'invocation_command': 'dbt run -s dim_growthbook_registration_experiment_assignment', 'introspect': 'True', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'send_anonymous_usage_stats': 'False'}
+[0m15:05:55.663155 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m15:05:55.693884 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m15:05:55.840317 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m15:05:55.840579 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m15:05:56.050070 [info ] [MainThread]: Found 58 models, 8 data tests, 43 sources, 444 macros
+[0m15:05:56.051863 [info ] [MainThread]: 
+[0m15:05:56.052314 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m15:05:56.052835 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m15:05:57.126565 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m15:05:57.127163 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m15:05:57.127528 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:05:59.640326 [debug] [ThreadPool]: SQL status: SUCCESS in 2.512 seconds
+[0m15:05:59.644409 [debug] [ThreadPool]: On list_iceberg: Close
+[0m15:05:59.650130 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_stg)
+[0m15:05:59.650483 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m15:05:59.650805 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m15:05:59.658881 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m15:05:59.659281 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m15:05:59.661304 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m15:05:59.663219 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m15:05:59.663421 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m15:05:59.665244 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m15:05:59.665434 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m15:05:59.665620 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m15:05:59.665809 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m15:05:59.665996 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m15:05:59.666161 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:05:59.666302 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:05:59.666826 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:06:01.573666 [debug] [ThreadPool]: SQL status: SUCCESS in 1.908 seconds
+[0m15:06:01.578464 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m15:06:01.578915 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m15:06:01.580053 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now list_iceberg_ons_analytics_sandbox)
+[0m15:06:01.588267 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m15:06:01.589092 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m15:06:01.589876 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m15:06:01.673975 [debug] [ThreadPool]: SQL status: SUCCESS in 2.008 seconds
+[0m15:06:01.677760 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m15:06:01.678316 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m15:06:02.425940 [debug] [ThreadPool]: SQL status: SUCCESS in 2.759 seconds
+[0m15:06:02.435250 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m15:06:02.435858 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m15:06:03.626590 [debug] [ThreadPool]: SQL status: SUCCESS in 3.959 seconds
+[0m15:06:03.630391 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m15:06:03.630972 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m15:06:06.282625 [debug] [ThreadPool]: SQL status: SUCCESS in 4.693 seconds
+[0m15:06:06.288014 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m15:06:06.288690 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m15:06:06.293837 [debug] [MainThread]: On master: COMMIT
+[0m15:06:06.294383 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m15:06:06.294799 [info ] [MainThread]: 
+[0m15:06:06.304091 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m15:06:06.304829 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.dim_growthbook_registration_experiment_assignment  [RUN]
+[0m15:06:06.305352 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_sandbox, now model.onsite_dbt.dim_growthbook_registration_experiment_assignment)
+[0m15:06:06.305724 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m15:06:06.327814 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:06:06.346135 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m15:06:06.375342 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:06:06.375682 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+        set role role_onsite
+[0m15:06:06.375903 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m15:06:06.676306 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.300 seconds
+[0m15:06:06.716452 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:06:06.717119 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+select * from (
+        
+
+
+
+-- get all experiment assignment data for the registration tests
+with registration_experiment_assignment as (
+select event_date
+     , session_id
+     , event_timestamp_utc as assign_experiment_timestamp_utc
+     -- calculate the next assignment experiment timestamp -> if it doesn't exist returns null
+     , lead(event_timestamp_utc,1) over (partition by event_date, session_id order by event_timestamp_utc) as next_assign_experiment_timestamp_utc
+     -- calculate the last assignment experiument timestamp for each session
+     , max(event_timestamp_utc) over (partition by event_date, session_id, experiment_id) as last_assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , cast(variation_id as varchar) as variation_id
+from "iceberg"."ons_analytics_raw"."ga_events_assign_experiment"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and acq_anonymous_id is not null -- registration tests
+and experiment_id not in (
+                          'testcountryattribute', -- dummy test
+                          'ue1'                   -- dummy test
+                         )
+)
+
+-- get all sessions that have a started registrations
+, start_reg as (
+select distinct
+       event_date
+     , session_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name in ('landing_form_registration', 'landing_registration')
+)
+
+-- get all sessions that have a successful registration
+, successful_reg as (
+select distinct
+       event_date
+     , session_id
+     , event_timestamp_utc as reg_successful_timestamp_utc
+     , registration_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name = 'successful_user_registration'
+)
+
+-- get session dimension data
+, dim_ga_sessions as (
+select event_date
+     , session_id
+     , start_timestamp_utc
+     , user_id
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- map the registration_id to the user_id, regardless of when it happened
+, registration_id_mapped as (
+select distinct
+       a.registration_id
+     , max(b.user_id) as user_id
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	a.event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and a.event_name = 'landing_activate_account_registration'
+group by 1
+)
+
+-- get the activation timestamp per user_id
+, user_activation as (
+select distinct
+       user_id
+     , customer_activation_timestamp_utc
+     , cohort_timestamp_utc
+from "iceberg"."ons_analytics_mrt"."dim_user_session"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- final table after all joins
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id
+     , start_timestamp_utc
+     , assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , variation_id
+     , reg_successful_timestamp_utc
+     , registration_id
+     , user_id
+     , customer_activation_timestamp_utc
+     , cohort_timestamp_utc
+from (
+      select ab.*
+           , reg2.reg_successful_timestamp_utc
+           , reg2.registration_id
+           , reg3.user_id
+           , dim.start_timestamp_utc
+           , act.customer_activation_timestamp_utc
+           , act.cohort_timestamp_utc
+           --
+           -- flag which rows of data for each session need to be kept
+           -- eg1 sessions that have a registration_id - keep the acq_anonymous_id that led to the suggessful registration (the only way to have a registration_id)
+           -- eg2 sessions that don't have a registration_id - keep the last timestamp of the assign_experiment event - this should automatically adjust for sessions that may have 1 or many acq_anonymous_id values
+           , case when reg2.registration_id is not null then reg2.reg_successful_timestamp_utc between ab.assign_experiment_timestamp_utc and coalesce(ab.next_assign_experiment_timestamp_utc,date('2099-01-01')) 
+                  else ab.assign_experiment_timestamp_utc = ab.last_assign_experiment_timestamp_utc
+             end as to_keep
+           --
+      from registration_experiment_assignment ab
+      inner join start_reg              reg1 on ab.event_date = reg1.event_date and ab.session_id = reg1.session_id -- only sessions with started registration
+      left join  successful_reg         reg2 on ab.event_date = reg2.event_date and ab.session_id = reg2.session_id
+      left join  registration_id_mapped reg3 on reg2.registration_id = reg3.registration_id
+      left join  dim_ga_sessions        dim  on ab.event_date = dim.event_date and ab.session_id = dim.session_id
+      left join  user_activation        act  on reg3.user_id = act.user_id
+     )
+where to_keep = true
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m15:06:07.852411 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.134 seconds
+[0m15:06:07.872216 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:06:07.872655 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as session_id, 
+      
+    cast(null as timestamp)
+ as start_timestamp_utc, 
+      
+    cast(null as timestamp)
+ as assign_experiment_timestamp_utc, 
+      
+    cast(null as varchar)
+ as acq_anonymous_id, 
+      
+    cast(null as varchar)
+ as experiment_id, 
+      
+    cast(null as varchar)
+ as variation_id, 
+      
+    cast(null as timestamp)
+ as reg_successful_timestamp_utc, 
+      
+    cast(null as varchar)
+ as registration_id, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as timestamp)
+ as customer_activation_timestamp_utc, 
+      
+    cast(null as timestamp)
+ as cohort_timestamp_utc
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m15:06:08.577494 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.704 seconds
+[0m15:06:08.597234 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:06:08.623113 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:06:08.623603 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    event_date date,
+    session_id varchar,
+    start_timestamp_utc timestamp,
+    assign_experiment_timestamp_utc timestamp,
+    acq_anonymous_id varchar,
+    experiment_id varchar,
+    variation_id varchar,
+    reg_successful_timestamp_utc timestamp,
+    registration_id varchar,
+    user_id varchar,
+    customer_activation_timestamp_utc timestamp,
+    cohort_timestamp_utc timestamp
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m15:06:09.180157 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.556 seconds
+[0m15:06:09.181130 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:06:09.182066 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: insert into "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment"
+    (
+      
+    select modified_at_timestamp_utc, event_date, session_id, start_timestamp_utc, assign_experiment_timestamp_utc, acq_anonymous_id, experiment_id, variation_id, reg_successful_timestamp_utc, registration_id, user_id, customer_activation_timestamp_utc, cohort_timestamp_utc
+    from (
+        
+
+
+
+-- get all experiment assignment data for the registration tests
+with registration_experiment_assignment as (
+select event_date
+     , session_id
+     , event_timestamp_utc as assign_experiment_timestamp_utc
+     -- calculate the next assignment experiment timestamp -> if it doesn't exist returns null
+     , lead(event_timestamp_utc,1) over (partition by event_date, session_id order by event_timestamp_utc) as next_assign_experiment_timestamp_utc
+     -- calculate the last assignment experiument timestamp for each session
+     , max(event_timestamp_utc) over (partition by event_date, session_id, experiment_id) as last_assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , cast(variation_id as varchar) as variation_id
+from "iceberg"."ons_analytics_raw"."ga_events_assign_experiment"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and acq_anonymous_id is not null -- registration tests
+and experiment_id not in (
+                          'testcountryattribute', -- dummy test
+                          'ue1'                   -- dummy test
+                         )
+)
+
+-- get all sessions that have a started registrations
+, start_reg as (
+select distinct
+       event_date
+     , session_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name in ('landing_form_registration', 'landing_registration')
+)
+
+-- get all sessions that have a successful registration
+, successful_reg as (
+select distinct
+       event_date
+     , session_id
+     , event_timestamp_utc as reg_successful_timestamp_utc
+     , registration_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name = 'successful_user_registration'
+)
+
+-- get session dimension data
+, dim_ga_sessions as (
+select event_date
+     , session_id
+     , start_timestamp_utc
+     , user_id
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- map the registration_id to the user_id, regardless of when it happened
+, registration_id_mapped as (
+select distinct
+       a.registration_id
+     , max(b.user_id) as user_id
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	a.event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and a.event_name = 'landing_activate_account_registration'
+group by 1
+)
+
+-- get the activation timestamp per user_id
+, user_activation as (
+select distinct
+       user_id
+     , customer_activation_timestamp_utc
+     , cohort_timestamp_utc
+from "iceberg"."ons_analytics_mrt"."dim_user_session"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- final table after all joins
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id
+     , start_timestamp_utc
+     , assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , variation_id
+     , reg_successful_timestamp_utc
+     , registration_id
+     , user_id
+     , customer_activation_timestamp_utc
+     , cohort_timestamp_utc
+from (
+      select ab.*
+           , reg2.reg_successful_timestamp_utc
+           , reg2.registration_id
+           , reg3.user_id
+           , dim.start_timestamp_utc
+           , act.customer_activation_timestamp_utc
+           , act.cohort_timestamp_utc
+           --
+           -- flag which rows of data for each session need to be kept
+           -- eg1 sessions that have a registration_id - keep the acq_anonymous_id that led to the suggessful registration (the only way to have a registration_id)
+           -- eg2 sessions that don't have a registration_id - keep the last timestamp of the assign_experiment event - this should automatically adjust for sessions that may have 1 or many acq_anonymous_id values
+           , case when reg2.registration_id is not null then reg2.reg_successful_timestamp_utc between ab.assign_experiment_timestamp_utc and coalesce(ab.next_assign_experiment_timestamp_utc,date('2099-01-01')) 
+                  else ab.assign_experiment_timestamp_utc = ab.last_assign_experiment_timestamp_utc
+             end as to_keep
+           --
+      from registration_experiment_assignment ab
+      inner join start_reg              reg1 on ab.event_date = reg1.event_date and ab.session_id = reg1.session_id -- only sessions with started registration
+      left join  successful_reg         reg2 on ab.event_date = reg2.event_date and ab.session_id = reg2.session_id
+      left join  registration_id_mapped reg3 on reg2.registration_id = reg3.registration_id
+      left join  dim_ga_sessions        dim  on ab.event_date = dim.event_date and ab.session_id = dim.session_id
+      left join  user_activation        act  on reg3.user_id = act.user_id
+     )
+where to_keep = true
+    ) as model_subq
+    )
+  
+[0m15:08:36.613184 [debug] [Thread-1 (]: SQL status: SUCCESS in 147.429 seconds
+[0m15:08:36.627015 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment__dbt_tmp"
+[0m15:08:36.629690 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:08:36.630203 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment__dbt_tmp"
+[0m15:08:36.849398 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.219 seconds
+[0m15:08:36.870878 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: ROLLBACK
+[0m15:08:36.871307 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: Close
+[0m15:08:36.872907 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_mrt.dim_growthbook_registration_experiment_assignment  [[32mSUCCESS[0m in 150.57s]
+[0m15:08:36.873548 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m15:08:36.874722 [debug] [MainThread]: On master: COMMIT
+[0m15:08:36.875066 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m15:08:36.875301 [debug] [MainThread]: Connection 'model.onsite_dbt.dim_growthbook_registration_experiment_assignment' was properly closed.
+[0m15:08:36.875520 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m15:08:36.875726 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m15:08:36.875926 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m15:08:36.876171 [info ] [MainThread]: 
+[0m15:08:36.876432 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 2 minutes and 40.82 seconds (160.82s).
+[0m15:08:36.876966 [debug] [MainThread]: Command end result
+[0m15:08:36.963588 [info ] [MainThread]: 
+[0m15:08:36.963991 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m15:08:36.964214 [info ] [MainThread]: 
+[0m15:08:36.964406 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m15:08:36.981117 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 161.71661, "process_user_time": 2.734815, "process_kernel_time": 0.618931, "process_mem_max_rss": "125173760", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m15:08:36.981697 [debug] [MainThread]: Command `dbt run` succeeded at 15:08:36.981614 after 161.72 seconds
+[0m15:08:36.981951 [debug] [MainThread]: Flushing usage events
+
+
+============================== 15:16:15.427952 | fe6d3d20-d32a-455a-aa37-f8282d22aeaa ==============================
+[0m15:16:15.427952 [info ] [MainThread]: Running with dbt=1.8.0
+[0m15:16:15.431445 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'fail_fast': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'debug': 'False', 'version_check': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'invocation_command': 'dbt run -s dim_growthbook_registration_experiment_assignment', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m15:16:15.582308 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m15:16:15.592829 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m15:16:15.726583 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m15:16:15.726863 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m15:16:15.865353 [info ] [MainThread]: Found 58 models, 8 data tests, 43 sources, 444 macros
+[0m15:16:15.866710 [info ] [MainThread]: 
+[0m15:16:15.867016 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m15:16:15.867430 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m15:16:15.960211 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m15:16:15.960495 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m15:16:15.960647 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:16:18.542945 [debug] [ThreadPool]: SQL status: SUCCESS in 2.582 seconds
+[0m15:16:18.546874 [debug] [ThreadPool]: On list_iceberg: Close
+[0m15:16:18.556699 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_sandbox)
+[0m15:16:18.563577 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m15:16:18.571328 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m15:16:18.571825 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m15:16:18.574969 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m15:16:18.575403 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m15:16:18.575785 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m15:16:18.578619 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m15:16:18.578888 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m15:16:18.581480 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m15:16:18.581706 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m15:16:18.581935 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m15:16:18.582149 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:16:18.582414 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m15:16:18.583113 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:16:18.583699 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:16:19.086433 [debug] [ThreadPool]: SQL status: SUCCESS in 0.504 seconds
+[0m15:16:19.090654 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m15:16:19.091821 [debug] [ThreadPool]: SQL status: SUCCESS in 0.510 seconds
+[0m15:16:19.092610 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m15:16:19.093145 [debug] [ThreadPool]: SQL status: SUCCESS in 0.509 seconds
+[0m15:16:19.095171 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m15:16:19.097029 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m15:16:19.097613 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now list_iceberg_ons_analytics_stg)
+[0m15:16:19.098626 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m15:16:19.098910 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m15:16:19.102922 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m15:16:19.106450 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m15:16:19.107872 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m15:16:19.313538 [debug] [ThreadPool]: SQL status: SUCCESS in 0.730 seconds
+[0m15:16:19.318356 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m15:16:19.318973 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m15:16:19.565591 [debug] [ThreadPool]: SQL status: SUCCESS in 0.457 seconds
+[0m15:16:19.570993 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m15:16:19.571924 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m15:16:19.577357 [debug] [MainThread]: On master: COMMIT
+[0m15:16:19.578058 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m15:16:19.578478 [info ] [MainThread]: 
+[0m15:16:19.581655 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m15:16:19.582350 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.dim_growthbook_registration_experiment_assignment  [RUN]
+[0m15:16:19.582862 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_sandbox, now model.onsite_dbt.dim_growthbook_registration_experiment_assignment)
+[0m15:16:19.583297 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m15:16:19.605291 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:16:19.624986 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m15:16:19.655073 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:16:19.655407 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+        set role role_onsite
+[0m15:16:19.655618 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m15:16:19.948969 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.293 seconds
+[0m15:16:19.985793 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:16:19.986462 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+select * from (
+        
+
+
+
+-- get all experiment assignment data for the registration tests
+with registration_experiment_assignment as (
+select event_date
+     , session_id
+     , event_timestamp_utc as assign_experiment_timestamp_utc
+     -- calculate the next assignment experiment timestamp -> if it doesn't exist returns null
+     , lead(event_timestamp_utc,1) over (partition by event_date, session_id order by event_timestamp_utc) as next_assign_experiment_timestamp_utc
+     -- calculate the last assignment experiument timestamp for each session
+     , max(event_timestamp_utc) over (partition by event_date, session_id, experiment_id) as last_assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , cast(variation_id as varchar) as variation_id
+from "iceberg"."ons_analytics_raw"."ga_events_assign_experiment"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and acq_anonymous_id is not null -- registration tests
+and experiment_id not in (
+                          'testcountryattribute', -- dummy test
+                          'ue1'                   -- dummy test
+                         )
+)
+
+-- get all sessions that have a started registrations
+, start_reg as (
+select distinct
+       event_date
+     , session_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name in ('landing_form_registration', 'landing_registration')
+)
+
+-- get all sessions that have a successful registration
+, successful_reg as (
+select distinct
+       event_date
+     , session_id
+     , event_timestamp_utc as reg_successful_timestamp_utc
+     , registration_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name = 'successful_user_registration'
+)
+
+-- get session dimension data
+, dim_ga_sessions as (
+select event_date
+     , session_id
+     , start_timestamp_utc
+     , user_id
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- map the registration_id to the user_id, regardless of when it happened
+, registration_id_mapped as (
+select distinct
+       a.registration_id
+     , max(b.user_id) as user_id
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	a.event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and a.event_name = 'landing_activate_account_registration'
+group by 1
+)
+
+-- get the activation timestamp per user_id
+, user_activation as (
+select distinct
+       user_id
+     , is_activated_account
+     , customer_activation_timestamp_utc
+     , cohort_timestamp_utc
+from "iceberg"."ons_analytics_mrt"."dim_user_session"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- final table after all joins
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id
+     , start_timestamp_utc
+     , assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , variation_id
+     , reg_successful_timestamp_utc
+     , registration_id
+     , user_id
+     , is_activated_account
+     , customer_activation_timestamp_utc
+     , cohort_timestamp_utc
+from (
+      select ab.*
+           , reg2.reg_successful_timestamp_utc
+           , reg2.registration_id
+           , reg3.user_id
+           , dim.start_timestamp_utc
+           , act.is_activated_account
+           , act.customer_activation_timestamp_utc
+           , act.cohort_timestamp_utc
+           --
+           -- flag which rows of data for each session need to be kept
+           -- eg1 sessions that have a registration_id - keep the acq_anonymous_id that led to the suggessful registration (the only way to have a registration_id)
+           -- eg2 sessions that don't have a registration_id - keep the last timestamp of the assign_experiment event - this should automatically adjust for sessions that may have 1 or many acq_anonymous_id values
+           , case when reg2.registration_id is not null then reg2.reg_successful_timestamp_utc between ab.assign_experiment_timestamp_utc and coalesce(ab.next_assign_experiment_timestamp_utc,date('2099-01-01')) 
+                  else ab.assign_experiment_timestamp_utc = ab.last_assign_experiment_timestamp_utc
+             end as to_keep
+           --
+      from registration_experiment_assignment ab
+      inner join start_reg              reg1 on ab.event_date = reg1.event_date and ab.session_id = reg1.session_id -- only sessions with started registration
+      left join  successful_reg         reg2 on ab.event_date = reg2.event_date and ab.session_id = reg2.session_id
+      left join  registration_id_mapped reg3 on reg2.registration_id = reg3.registration_id
+      left join  dim_ga_sessions        dim  on ab.event_date = dim.event_date and ab.session_id = dim.session_id
+      left join  user_activation        act  on reg3.user_id = act.user_id
+     )
+where to_keep = true
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m15:16:49.730901 [debug] [Thread-1 (]: SQL status: SUCCESS in 29.743 seconds
+[0m15:16:49.748824 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:16:49.749400 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as session_id, 
+      
+    cast(null as timestamp)
+ as start_timestamp_utc, 
+      
+    cast(null as timestamp)
+ as assign_experiment_timestamp_utc, 
+      
+    cast(null as varchar)
+ as acq_anonymous_id, 
+      
+    cast(null as varchar)
+ as experiment_id, 
+      
+    cast(null as varchar)
+ as variation_id, 
+      
+    cast(null as timestamp)
+ as reg_successful_timestamp_utc, 
+      
+    cast(null as varchar)
+ as registration_id, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as boolean)
+ as is_activated_account, 
+      
+    cast(null as timestamp)
+ as customer_activation_timestamp_utc, 
+      
+    cast(null as timestamp)
+ as cohort_timestamp_utc
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m15:16:50.026797 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.276 seconds
+[0m15:16:50.048763 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:16:50.077193 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:16:50.077587 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    event_date date,
+    session_id varchar,
+    start_timestamp_utc timestamp,
+    assign_experiment_timestamp_utc timestamp,
+    acq_anonymous_id varchar,
+    experiment_id varchar,
+    variation_id varchar,
+    reg_successful_timestamp_utc timestamp,
+    registration_id varchar,
+    user_id varchar,
+    is_activated_account boolean,
+    customer_activation_timestamp_utc timestamp,
+    cohort_timestamp_utc timestamp
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m15:17:10.303473 [debug] [Thread-1 (]: SQL status: SUCCESS in 20.225 seconds
+[0m15:17:10.305457 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:17:10.306546 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: insert into "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment"
+    (
+      
+    select modified_at_timestamp_utc, event_date, session_id, start_timestamp_utc, assign_experiment_timestamp_utc, acq_anonymous_id, experiment_id, variation_id, reg_successful_timestamp_utc, registration_id, user_id, is_activated_account, customer_activation_timestamp_utc, cohort_timestamp_utc
+    from (
+        
+
+
+
+-- get all experiment assignment data for the registration tests
+with registration_experiment_assignment as (
+select event_date
+     , session_id
+     , event_timestamp_utc as assign_experiment_timestamp_utc
+     -- calculate the next assignment experiment timestamp -> if it doesn't exist returns null
+     , lead(event_timestamp_utc,1) over (partition by event_date, session_id order by event_timestamp_utc) as next_assign_experiment_timestamp_utc
+     -- calculate the last assignment experiument timestamp for each session
+     , max(event_timestamp_utc) over (partition by event_date, session_id, experiment_id) as last_assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , cast(variation_id as varchar) as variation_id
+from "iceberg"."ons_analytics_raw"."ga_events_assign_experiment"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and acq_anonymous_id is not null -- registration tests
+and experiment_id not in (
+                          'testcountryattribute', -- dummy test
+                          'ue1'                   -- dummy test
+                         )
+)
+
+-- get all sessions that have a started registrations
+, start_reg as (
+select distinct
+       event_date
+     , session_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name in ('landing_form_registration', 'landing_registration')
+)
+
+-- get all sessions that have a successful registration
+, successful_reg as (
+select distinct
+       event_date
+     , session_id
+     , event_timestamp_utc as reg_successful_timestamp_utc
+     , registration_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name = 'successful_user_registration'
+)
+
+-- get session dimension data
+, dim_ga_sessions as (
+select event_date
+     , session_id
+     , start_timestamp_utc
+     , user_id
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- map the registration_id to the user_id, regardless of when it happened
+, registration_id_mapped as (
+select distinct
+       a.registration_id
+     , max(b.user_id) as user_id
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	a.event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and a.event_name = 'landing_activate_account_registration'
+group by 1
+)
+
+-- get the activation timestamp per user_id
+, user_activation as (
+select distinct
+       user_id
+     , is_activated_account
+     , customer_activation_timestamp_utc
+     , cohort_timestamp_utc
+from "iceberg"."ons_analytics_mrt"."dim_user_session"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date('2024-08-01') and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- final table after all joins
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id
+     , start_timestamp_utc
+     , assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , variation_id
+     , reg_successful_timestamp_utc
+     , registration_id
+     , user_id
+     , is_activated_account
+     , customer_activation_timestamp_utc
+     , cohort_timestamp_utc
+from (
+      select ab.*
+           , reg2.reg_successful_timestamp_utc
+           , reg2.registration_id
+           , reg3.user_id
+           , dim.start_timestamp_utc
+           , act.is_activated_account
+           , act.customer_activation_timestamp_utc
+           , act.cohort_timestamp_utc
+           --
+           -- flag which rows of data for each session need to be kept
+           -- eg1 sessions that have a registration_id - keep the acq_anonymous_id that led to the suggessful registration (the only way to have a registration_id)
+           -- eg2 sessions that don't have a registration_id - keep the last timestamp of the assign_experiment event - this should automatically adjust for sessions that may have 1 or many acq_anonymous_id values
+           , case when reg2.registration_id is not null then reg2.reg_successful_timestamp_utc between ab.assign_experiment_timestamp_utc and coalesce(ab.next_assign_experiment_timestamp_utc,date('2099-01-01')) 
+                  else ab.assign_experiment_timestamp_utc = ab.last_assign_experiment_timestamp_utc
+             end as to_keep
+           --
+      from registration_experiment_assignment ab
+      inner join start_reg              reg1 on ab.event_date = reg1.event_date and ab.session_id = reg1.session_id -- only sessions with started registration
+      left join  successful_reg         reg2 on ab.event_date = reg2.event_date and ab.session_id = reg2.session_id
+      left join  registration_id_mapped reg3 on reg2.registration_id = reg3.registration_id
+      left join  dim_ga_sessions        dim  on ab.event_date = dim.event_date and ab.session_id = dim.session_id
+      left join  user_activation        act  on reg3.user_id = act.user_id
+     )
+where to_keep = true
+    ) as model_subq
+    )
+  
+[0m15:23:47.703891 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250117_141710_28979_bjbdi
+[0m15:23:47.705998 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=ADMINISTRATIVELY_KILLED, message="Query killed. Message: Killed via web UI", query_id=20250117_141710_28979_bjbdi)
+[0m15:23:47.706670 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: ROLLBACK
+[0m15:23:47.707423 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: Close
+[0m15:23:47.827451 [debug] [Thread-1 (]: Database Error in model dim_growthbook_registration_experiment_assignment (models/analytics/ons_mrt/dim_growthbook_registration_experiment_assignment.sql)
+  TrinoUserError(type=USER_ERROR, name=ADMINISTRATIVELY_KILLED, message="Query killed. Message: Killed via web UI", query_id=20250117_141710_28979_bjbdi)
+  compiled Code at target/run/onsite_dbt/models/analytics/ons_mrt/dim_growthbook_registration_experiment_assignment.sql
+[0m15:23:47.830889 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_mrt.dim_growthbook_registration_experiment_assignment  [[31mERROR[0m in 448.25s]
+[0m15:23:47.831964 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m15:23:47.834733 [debug] [MainThread]: On master: COMMIT
+[0m15:23:47.835245 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m15:23:47.835567 [debug] [MainThread]: Connection 'model.onsite_dbt.dim_growthbook_registration_experiment_assignment' was properly closed.
+[0m15:23:47.835859 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m15:23:47.836133 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m15:23:47.836395 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m15:23:47.836721 [info ] [MainThread]: 
+[0m15:23:47.837079 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 7 minutes and 31.97 seconds (451.97s).
+[0m15:23:47.838184 [debug] [MainThread]: Command end result
+[0m15:23:47.924939 [info ] [MainThread]: 
+[0m15:23:47.925303 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m15:23:47.925490 [info ] [MainThread]: 
+[0m15:23:47.925738 [error] [MainThread]:   Database Error in model dim_growthbook_registration_experiment_assignment (models/analytics/ons_mrt/dim_growthbook_registration_experiment_assignment.sql)
+  TrinoUserError(type=USER_ERROR, name=ADMINISTRATIVELY_KILLED, message="Query killed. Message: Killed via web UI", query_id=20250117_141710_28979_bjbdi)
+  compiled Code at target/run/onsite_dbt/models/analytics/ons_mrt/dim_growthbook_registration_experiment_assignment.sql
+[0m15:23:47.925922 [info ] [MainThread]: 
+[0m15:23:47.926103 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m15:23:47.934534 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 452.534, "process_user_time": 2.587561, "process_kernel_time": 0.358857, "process_mem_max_rss": "122667008", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m15:23:47.934941 [debug] [MainThread]: Command `dbt run` failed at 15:23:47.934887 after 452.53 seconds
+[0m15:23:47.935163 [debug] [MainThread]: Flushing usage events
+
+
+============================== 15:24:04.520441 | 9be0505b-ecb6-45c8-8310-62f71358831f ==============================
+[0m15:24:04.520441 [info ] [MainThread]: Running with dbt=1.8.0
+[0m15:24:04.527894 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'debug': 'False', 'fail_fast': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'version_check': 'True', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'invocation_command': 'dbt run -s dim_growthbook_registration_experiment_assignment', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m15:24:04.872227 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m15:24:04.911005 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m15:24:05.575514 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m15:24:05.576153 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m15:24:05.784588 [info ] [MainThread]: Found 58 models, 8 data tests, 43 sources, 444 macros
+[0m15:24:05.786244 [info ] [MainThread]: 
+[0m15:24:05.786618 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m15:24:05.787140 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m15:24:07.007465 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m15:24:07.007819 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m15:24:07.008015 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:24:09.587880 [debug] [ThreadPool]: SQL status: SUCCESS in 2.579 seconds
+[0m15:24:09.592270 [debug] [ThreadPool]: On list_iceberg: Close
+[0m15:24:09.603686 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_mrt)
+[0m15:24:09.604325 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m15:24:09.604880 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m15:24:09.611148 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m15:24:09.618580 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m15:24:09.621622 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m15:24:09.624799 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m15:24:09.627737 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m15:24:09.628064 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m15:24:09.628408 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m15:24:09.628739 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m15:24:09.629099 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m15:24:09.629455 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m15:24:09.629730 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:24:09.629956 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:24:09.630184 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:24:10.854870 [debug] [ThreadPool]: SQL status: SUCCESS in 1.224 seconds
+[0m15:24:10.858998 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m15:24:10.860488 [debug] [ThreadPool]: SQL status: SUCCESS in 1.230 seconds
+[0m15:24:10.861430 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m15:24:10.862444 [debug] [ThreadPool]: SQL status: SUCCESS in 1.233 seconds
+[0m15:24:10.863121 [debug] [ThreadPool]: SQL status: SUCCESS in 1.233 seconds
+[0m15:24:10.865122 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m15:24:10.865968 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_sandbox, now list_iceberg_ons_analytics_reporting)
+[0m15:24:10.868723 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m15:24:10.873503 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m15:24:10.873860 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m15:24:10.877935 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m15:24:10.878261 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m15:24:10.878526 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m15:24:10.880205 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m15:24:10.889739 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m15:24:13.077128 [debug] [ThreadPool]: SQL status: SUCCESS in 2.187 seconds
+[0m15:24:13.081800 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m15:24:13.082772 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m15:24:13.084704 [debug] [MainThread]: On master: COMMIT
+[0m15:24:13.085220 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m15:24:13.085611 [info ] [MainThread]: 
+[0m15:24:13.093258 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m15:24:13.094010 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.dim_growthbook_registration_experiment_assignment  [RUN]
+[0m15:24:13.094511 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_mrt, now model.onsite_dbt.dim_growthbook_registration_experiment_assignment)
+[0m15:24:13.094895 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m15:24:13.121295 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:24:13.134958 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m15:24:13.160188 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:24:13.160491 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+        set role role_onsite
+[0m15:24:13.160693 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m15:24:13.467456 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.306 seconds
+[0m15:24:13.510633 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:24:13.511292 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+select * from (
+        
+
+
+
+-- get all experiment assignment data for the registration tests
+with registration_experiment_assignment as (
+select event_date
+     , session_id
+     , event_timestamp_utc as assign_experiment_timestamp_utc
+     -- calculate the next assignment experiment timestamp -> if it doesn't exist returns null
+     , lead(event_timestamp_utc,1) over (partition by event_date, session_id order by event_timestamp_utc) as next_assign_experiment_timestamp_utc
+     -- calculate the last assignment experiument timestamp for each session
+     , max(event_timestamp_utc) over (partition by event_date, session_id, experiment_id) as last_assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , cast(variation_id as varchar) as variation_id
+from "iceberg"."ons_analytics_raw"."ga_events_assign_experiment"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date_add('day', -46, date( '2025-01-17' ) ) and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and acq_anonymous_id is not null -- registration tests
+and experiment_id not in (
+                          'testcountryattribute', -- dummy test
+                          'ue1'                   -- dummy test
+                         )
+)
+
+-- get all sessions that have a started registrations
+, start_reg as (
+select distinct
+       event_date
+     , session_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date_add('day', -46, date( '2025-01-17' ) ) and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name in ('landing_form_registration', 'landing_registration')
+)
+
+-- get all sessions that have a successful registration
+, successful_reg as (
+select distinct
+       event_date
+     , session_id
+     , event_timestamp_utc as reg_successful_timestamp_utc
+     , registration_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date_add('day', -46, date( '2025-01-17' ) ) and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name = 'successful_user_registration'
+)
+
+-- get session dimension data
+, dim_ga_sessions as (
+select event_date
+     , session_id
+     , start_timestamp_utc
+     , user_id
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date_add('day', -46, date( '2025-01-17' ) ) and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- map the registration_id to the user_id, regardless of when it happened
+, registration_id_mapped as (
+select distinct
+       a.registration_id
+     , max(b.user_id) as user_id
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	a.event_date between date_add('day', -46, date( '2025-01-17' ) ) and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and a.event_name = 'landing_activate_account_registration'
+group by 1
+)
+
+-- get the activation timestamp per user_id
+, user_activation as (
+select distinct
+       user_id
+     , is_activated_account
+     , customer_activation_timestamp_utc
+     , cohort_timestamp_utc
+from "iceberg"."ons_analytics_mrt"."dim_user_session"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date_add('day', -46, date( '2025-01-17' ) ) and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- final table after all joins
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id
+     , start_timestamp_utc
+     , assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , variation_id
+     , reg_successful_timestamp_utc
+     , registration_id
+     , user_id
+     , is_activated_account
+     , customer_activation_timestamp_utc
+     , cohort_timestamp_utc
+from (
+      select ab.*
+           , reg2.reg_successful_timestamp_utc
+           , reg2.registration_id
+           , reg3.user_id
+           , dim.start_timestamp_utc
+           , act.is_activated_account
+           , act.customer_activation_timestamp_utc
+           , act.cohort_timestamp_utc
+           --
+           -- flag which rows of data for each session need to be kept
+           -- eg1 sessions that have a registration_id - keep the acq_anonymous_id that led to the suggessful registration (the only way to have a registration_id)
+           -- eg2 sessions that don't have a registration_id - keep the last timestamp of the assign_experiment event - this should automatically adjust for sessions that may have 1 or many acq_anonymous_id values
+           , case when reg2.registration_id is not null then reg2.reg_successful_timestamp_utc between ab.assign_experiment_timestamp_utc and coalesce(ab.next_assign_experiment_timestamp_utc,date('2099-01-01')) 
+                  else ab.assign_experiment_timestamp_utc = ab.last_assign_experiment_timestamp_utc
+             end as to_keep
+           --
+      from registration_experiment_assignment ab
+      inner join start_reg              reg1 on ab.event_date = reg1.event_date and ab.session_id = reg1.session_id -- only sessions with started registration
+      left join  successful_reg         reg2 on ab.event_date = reg2.event_date and ab.session_id = reg2.session_id
+      left join  registration_id_mapped reg3 on reg2.registration_id = reg3.registration_id
+      left join  dim_ga_sessions        dim  on ab.event_date = dim.event_date and ab.session_id = dim.session_id
+      left join  user_activation        act  on reg3.user_id = act.user_id
+     )
+where to_keep = true
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m15:24:33.382492 [debug] [Thread-1 (]: SQL status: SUCCESS in 19.870 seconds
+[0m15:24:33.400320 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:24:33.401025 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as session_id, 
+      
+    cast(null as timestamp)
+ as start_timestamp_utc, 
+      
+    cast(null as timestamp)
+ as assign_experiment_timestamp_utc, 
+      
+    cast(null as varchar)
+ as acq_anonymous_id, 
+      
+    cast(null as varchar)
+ as experiment_id, 
+      
+    cast(null as varchar)
+ as variation_id, 
+      
+    cast(null as timestamp)
+ as reg_successful_timestamp_utc, 
+      
+    cast(null as varchar)
+ as registration_id, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as boolean)
+ as is_activated_account, 
+      
+    cast(null as timestamp)
+ as customer_activation_timestamp_utc, 
+      
+    cast(null as timestamp)
+ as cohort_timestamp_utc
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m15:24:33.683272 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.281 seconds
+[0m15:24:33.714425 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:24:33.714858 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    event_date date,
+    session_id varchar,
+    start_timestamp_utc timestamp,
+    assign_experiment_timestamp_utc timestamp,
+    acq_anonymous_id varchar,
+    experiment_id varchar,
+    variation_id varchar,
+    reg_successful_timestamp_utc timestamp,
+    registration_id varchar,
+    user_id varchar,
+    is_activated_account boolean,
+    customer_activation_timestamp_utc timestamp,
+    cohort_timestamp_utc timestamp
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m15:24:39.269509 [debug] [Thread-1 (]: SQL status: SUCCESS in 5.554 seconds
+[0m15:24:39.272019 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:24:39.273337 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: insert into "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, event_date, session_id, start_timestamp_utc, assign_experiment_timestamp_utc, acq_anonymous_id, experiment_id, variation_id, reg_successful_timestamp_utc, registration_id, user_id, is_activated_account, customer_activation_timestamp_utc, cohort_timestamp_utc
+    from (
+        
+
+
+
+-- get all experiment assignment data for the registration tests
+with registration_experiment_assignment as (
+select event_date
+     , session_id
+     , event_timestamp_utc as assign_experiment_timestamp_utc
+     -- calculate the next assignment experiment timestamp -> if it doesn't exist returns null
+     , lead(event_timestamp_utc,1) over (partition by event_date, session_id order by event_timestamp_utc) as next_assign_experiment_timestamp_utc
+     -- calculate the last assignment experiument timestamp for each session
+     , max(event_timestamp_utc) over (partition by event_date, session_id, experiment_id) as last_assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , cast(variation_id as varchar) as variation_id
+from "iceberg"."ons_analytics_raw"."ga_events_assign_experiment"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date_add('day', -46, date( '2025-01-17' ) ) and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and acq_anonymous_id is not null -- registration tests
+and experiment_id not in (
+                          'testcountryattribute', -- dummy test
+                          'ue1'                   -- dummy test
+                         )
+)
+
+-- get all sessions that have a started registrations
+, start_reg as (
+select distinct
+       event_date
+     , session_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date_add('day', -46, date( '2025-01-17' ) ) and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name in ('landing_form_registration', 'landing_registration')
+)
+
+-- get all sessions that have a successful registration
+, successful_reg as (
+select distinct
+       event_date
+     , session_id
+     , event_timestamp_utc as reg_successful_timestamp_utc
+     , registration_id
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date_add('day', -46, date( '2025-01-17' ) ) and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and event_name = 'successful_user_registration'
+)
+
+-- get session dimension data
+, dim_ga_sessions as (
+select event_date
+     , session_id
+     , start_timestamp_utc
+     , user_id
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date_add('day', -46, date( '2025-01-17' ) ) and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- map the registration_id to the user_id, regardless of when it happened
+, registration_id_mapped as (
+select distinct
+       a.registration_id
+     , max(b.user_id) as user_id
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	a.event_date between date_add('day', -46, date( '2025-01-17' ) ) and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+and a.event_name = 'landing_activate_account_registration'
+group by 1
+)
+
+-- get the activation timestamp per user_id
+, user_activation as (
+select distinct
+       user_id
+     , is_activated_account
+     , customer_activation_timestamp_utc
+     , cohort_timestamp_utc
+from "iceberg"."ons_analytics_mrt"."dim_user_session"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+	event_date between date_add('day', -46, date( '2025-01-17' ) ) and date_add('day', -1, date( '2025-01-17' ) )
+
+--
+)
+
+-- final table after all joins
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id
+     , start_timestamp_utc
+     , assign_experiment_timestamp_utc
+     , acq_anonymous_id
+     , experiment_id
+     , variation_id
+     , reg_successful_timestamp_utc
+     , registration_id
+     , user_id
+     , is_activated_account
+     , customer_activation_timestamp_utc
+     , cohort_timestamp_utc
+from (
+      select ab.*
+           , reg2.reg_successful_timestamp_utc
+           , reg2.registration_id
+           , reg3.user_id
+           , dim.start_timestamp_utc
+           , act.is_activated_account
+           , act.customer_activation_timestamp_utc
+           , act.cohort_timestamp_utc
+           --
+           -- flag which rows of data for each session need to be kept
+           -- eg1 sessions that have a registration_id - keep the acq_anonymous_id that led to the suggessful registration (the only way to have a registration_id)
+           -- eg2 sessions that don't have a registration_id - keep the last timestamp of the assign_experiment event - this should automatically adjust for sessions that may have 1 or many acq_anonymous_id values
+           , case when reg2.registration_id is not null then reg2.reg_successful_timestamp_utc between ab.assign_experiment_timestamp_utc and coalesce(ab.next_assign_experiment_timestamp_utc,date('2099-01-01')) 
+                  else ab.assign_experiment_timestamp_utc = ab.last_assign_experiment_timestamp_utc
+             end as to_keep
+           --
+      from registration_experiment_assignment ab
+      inner join start_reg              reg1 on ab.event_date = reg1.event_date and ab.session_id = reg1.session_id -- only sessions with started registration
+      left join  successful_reg         reg2 on ab.event_date = reg2.event_date and ab.session_id = reg2.session_id
+      left join  registration_id_mapped reg3 on reg2.registration_id = reg3.registration_id
+      left join  dim_ga_sessions        dim  on ab.event_date = dim.event_date and ab.session_id = dim.session_id
+      left join  user_activation        act  on reg3.user_id = act.user_id
+     )
+where to_keep = true
+    ) as model_subq
+    )
+  
+[0m15:34:51.532232 [debug] [Thread-1 (]: SQL status: SUCCESS in 612.252 seconds
+[0m15:34:51.546351 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:34:51.546885 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+    describe "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment__dbt_tmp"
+[0m15:34:52.577118 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.030 seconds
+[0m15:34:52.584026 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:34:52.584748 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+    describe "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment"
+[0m15:34:53.773187 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.188 seconds
+[0m15:34:53.793856 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:34:53.794369 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+    describe "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment__dbt_tmp"
+[0m15:34:54.846964 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.052 seconds
+[0m15:34:54.852767 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:34:54.853597 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+    describe "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment"
+[0m15:34:55.878407 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.024 seconds
+[0m15:34:55.894658 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m15:34:55.905747 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:34:55.927502 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:34:55.927883 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+        
+            delete from "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment"
+            where (
+                event_date) in (
+                select event_date
+                from "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment__dbt_tmp"
+            )
+[0m15:35:01.261741 [debug] [Thread-1 (]: SQL status: SUCCESS in 5.333 seconds
+[0m15:35:01.262725 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:35:01.263270 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: insert into "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment" ("modified_at_timestamp_utc", "event_date", "session_id", "start_timestamp_utc", "assign_experiment_timestamp_utc", "acq_anonymous_id", "experiment_id", "variation_id", "reg_successful_timestamp_utc", "registration_id", "user_id", "is_activated_account", "customer_activation_timestamp_utc", "cohort_timestamp_utc")
+    (
+        select "modified_at_timestamp_utc", "event_date", "session_id", "start_timestamp_utc", "assign_experiment_timestamp_utc", "acq_anonymous_id", "experiment_id", "variation_id", "reg_successful_timestamp_utc", "registration_id", "user_id", "is_activated_account", "customer_activation_timestamp_utc", "cohort_timestamp_utc"
+        from "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment__dbt_tmp"
+    )
+[0m15:35:08.570012 [debug] [Thread-1 (]: SQL status: SUCCESS in 7.306 seconds
+[0m15:35:08.584230 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment__dbt_tmp"
+[0m15:35:08.586821 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"
+[0m15:35:08.587319 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_growthbook_registration_experiment_assignment"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."dim_growthbook_registration_experiment_assignment__dbt_tmp"
+[0m15:35:16.545404 [debug] [Thread-1 (]: SQL status: SUCCESS in 7.957 seconds
+[0m15:35:16.566490 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: ROLLBACK
+[0m15:35:16.567000 [debug] [Thread-1 (]: On model.onsite_dbt.dim_growthbook_registration_experiment_assignment: Close
+[0m15:35:16.568596 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_mrt.dim_growthbook_registration_experiment_assignment  [[32mSUCCESS[0m in 663.47s]
+[0m15:35:16.569148 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_growthbook_registration_experiment_assignment
+[0m15:35:16.570309 [debug] [MainThread]: On master: COMMIT
+[0m15:35:16.570713 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m15:35:16.570974 [debug] [MainThread]: Connection 'model.onsite_dbt.dim_growthbook_registration_experiment_assignment' was properly closed.
+[0m15:35:16.571200 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m15:35:16.571412 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m15:35:16.571615 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m15:35:16.571864 [info ] [MainThread]: 
+[0m15:35:16.572146 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 11 minutes and 10.79 seconds (670.79s).
+[0m15:35:16.572670 [debug] [MainThread]: Command end result
+[0m15:35:16.660382 [info ] [MainThread]: 
+[0m15:35:16.660692 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m15:35:16.660859 [info ] [MainThread]: 
+[0m15:35:16.661016 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m15:35:16.662897 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 672.2441, "process_user_time": 4.18534, "process_kernel_time": 0.788222, "process_mem_max_rss": "121667584", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m15:35:16.663220 [debug] [MainThread]: Command `dbt run` succeeded at 15:35:16.663170 after 672.24 seconds
+[0m15:35:16.663408 [debug] [MainThread]: Flushing usage events

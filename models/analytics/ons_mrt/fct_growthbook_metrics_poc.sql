@@ -48,7 +48,7 @@ from (
            , a.acq_anonymous_id
            , a.registration_id
            , a.user_id
-      from {{ ref('dim_registration_experiment_assignment') }} a
+      from {{ ref('dim_growthbook_registration_experiment_assignment') }} a
       left join {{ ref('dim_ga_sessions') }} b 
       on a.event_date = b.event_date 
       and a.session_id = b.session_id
