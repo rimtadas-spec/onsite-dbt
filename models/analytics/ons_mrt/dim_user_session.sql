@@ -44,7 +44,7 @@ select ga_customer_id
 from {{ source('dat_core', 'dim_customer') }}
 
 where ga_customer_id is not null
-group by 1,2,3,4,5,6
+group by 1,2,3,4,5,6,7
 ) 
 
 select distinct
