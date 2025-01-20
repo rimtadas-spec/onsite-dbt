@@ -394,7 +394,7 @@ left join home_ctr h
     and a.event_date=h.event_date
 left join order_data o
     on a.session_id_adj = o.session_id_adj
-    and a.user_id = o.user_id
+    --and a.user_id = o.user_id
     and a.event_date = o.event_date
 left join {{ ref('dt_top20positions_viewitemlist_sellingprice') }} top_20
     on a.session_id_adj = top_20.session_id
