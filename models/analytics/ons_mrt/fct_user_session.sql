@@ -4,7 +4,7 @@
       unique_key='event_date',
       properties={"partitioning": "ARRAY['event_date']"},
       incremental_strategy='delete+insert',
-      tags=["ga4","starburst","level6"],
+      tags=["ga4","starburst","level8"],
 	    on_schema_change='append_new_columns',
 	    pre_hook=["set role role_onsite"],
 	    full_refresh=false
@@ -35,8 +35,8 @@ select distinct
 , session_id_adj
 , MAX(user_id) AS user_id
 
-, MIN(first_timestamp_session_start_utc) AS start_timestamp_utc
-, MAX(last_timestamp_session_start_utc) AS last_timestamp_utc
+--, MIN(first_timestamp_session_start_utc) AS start_timestamp_utc
+--, MAX(last_timestamp_session_start_utc) AS last_timestamp_utc
 , SUM(count_session_start_events) AS count_session_start_events
 , SUM(count_registration_events) AS count_registration_events
 , SUM(count_registration_started_events) AS count_registration_started_events
@@ -291,6 +291,8 @@ group by 1,2
           session_id_adj
         , event_date
         , user_id
+        , start_timestamp_utc
+        , last_timestamp_utc
         , sum(amt_nmv_before_return) as amt_nmv_before_return
         , sum(amt_pc_2_anticipated) as amt_pc_2_anticipated
         , sum(amt_pc_1_anticipated) as amt_pc_1_anticipated
@@ -300,7 +302,7 @@ group by 1,2
         , sum(amt_gmv_at_rrp) as amt_gmv_at_rrp
         , sum(amt_purchasing_costs_net_before_return) as amt_purchasing_costs_net_before_return
         , count(distinct order_code) as count_orders
-from base a
+from {{ ref('dim_user_session') }} a
 left join {{ ref('fct_order') }} o
 on a.user_id = o.ga_customer_id 
 and o.order_timestamp_utc between a.start_timestamp_utc and a.last_timestamp_utc
@@ -310,7 +312,7 @@ and --o.order_date between (select start_dt from date_selection) and (select end
         {% else %}
             o.order_date between date('2024-08-01') and {{var("end_dt_1")}}
         {% endif %}
-group by 1,2,3
+group by 1,2,3,4,5
 )
 select distinct 
   cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
@@ -374,6 +376,8 @@ select distinct
 , cast(a2c.count_addtocarts_w_sp as double) as count_addtocarts_w_sp
 
 , cast(o.count_orders as double) as count_orders
+, start_timestamp_utc
+, last_timestamp_utc
 
 from base a 
 left join list_data_agg b 
