@@ -71,7 +71,7 @@ select product_id
      , l3_mh_sub_department_code
      , l4_mh_merchandise_class_code
      , l5_mh_merchandise_category_code
-from "iceberg"."dat_core"."dim_product_item"
+from {{ source('dat_core', 'dim_product_item') }}
 )
 
 , sap_colour as (
@@ -118,7 +118,7 @@ select product_id
      , l3_mh_sub_department_code
      , l4_mh_merchandise_class_code
      , l5_mh_merchandise_category_code
-from "iceberg"."dat_core"."dim_product_item"
+from {{ source('dat_core', 'dim_product_item') }}
 where length(sap_style_id_with_cv_fallback) > 2
 )
 

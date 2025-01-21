@@ -46,9 +46,9 @@ select distinct
      --
      , rrp.amt_item_price as amt_rrp
      , ph.amt_item_price as amt_sales_price
-from iceberg.dat_core.fct_cp_product_inventory_variant a
-left join 
-     dim_product_item p 
+from {{ source('dat_core', 'fct_cp_product_inventory_variant') }} a
+left join
+     dim_product_item p
 on a.product_variant_id = p.product_variant_id
 left join 
      {{ source('dat_core', 'fct_item_sales_price_history') }} ph 
