@@ -110,7 +110,7 @@ and a.user_id = tr.user_id
 -- adapt the date period depending on whether the load is incremental or not
 
     {% if is_incremental() %}
-        and tr.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+        and tr.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
     {% else %}
         and tr.event_date between date('2024-08-01') and {{var("end_dt_1")}}
     {% endif %}
@@ -123,7 +123,7 @@ and a.session_id_adj = views.session_id_adj
 -- adapt the date period depending on whether the load is incremental or not
 
     {% if is_incremental() %}
-        and views.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+        and views.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
     {% else %}
         and views.event_date between date('2024-08-01') and {{var("end_dt_1")}}
     {% endif %}
@@ -140,7 +140,7 @@ where
     -- adapt the date period depending on whether the load is incremental or not
 
     {% if is_incremental() %}
-        a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+        a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
     {% else %}
         a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
     {% endif %}

@@ -18,7 +18,7 @@ select *
 from {{ ref('fct_ga_sessions') }} --iceberg.ons_analytics_stg.fct_ga_sessions 
 where 
 {% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+    event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
     event_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
@@ -163,7 +163,7 @@ group by 3
         where is_feed_element
         and 
         {% if is_incremental() %}
-            event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+            event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
         {% else %}
             event_date between date('2024-08-01') and {{var("end_dt_1")}}
         {% endif %}
@@ -207,7 +207,7 @@ select distinct
 from  {{ source('ga4_staging', 'ga4_productlist_metrics_raw') }}--bigquery.ga4_staging.ga4_productlist_metrics_raw
 where
 {% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+    event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 {% else %}
     event_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
@@ -263,7 +263,7 @@ select distinct
 from {{ ref('ga_events_search') }} --iceberg.ons_analytics_raw.ga_events_search
 where
         {% if is_incremental() %}
-            event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+            event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
         {% else %}
             event_date between date('2024-08-01') and {{var("end_dt_1")}}
         {% endif %}
@@ -279,7 +279,7 @@ select distinct
 from {{ source('ga4', 'ga4_product_fact') }} --bigquery.ga4.ga4_product_fact
 where
         {% if is_incremental() %}
-            event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+            event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
         {% else %}
             event_date between date('2024-08-01') and {{var("end_dt_1")}}
         {% endif %}
@@ -308,7 +308,7 @@ on a.user_id = o.ga_customer_id
 and o.order_timestamp_utc between a.start_timestamp_utc and a.last_timestamp_utc
 and --o.order_date between (select start_dt from date_selection) and (select end_dt from date_selection)
         {% if is_incremental() %}
-            o.order_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+            o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
         {% else %}
             o.order_date between date('2024-08-01') and {{var("end_dt_1")}}
         {% endif %}
