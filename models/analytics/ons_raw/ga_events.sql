@@ -82,6 +82,7 @@ select b.data_source_
 	 , a.cart_type
 	 , a.game_type
 	 , a.game_prize_won
+	 , a.quantity
 from {{ ref('tmp_ga_daily_raw') }} a
 left join 
 	 dim_ga_sessions b
