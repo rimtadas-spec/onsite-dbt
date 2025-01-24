@@ -73,8 +73,8 @@ select distinct
      , max(lower(a.user_registration_source_acquisition)) as user_registration_source_acquisition
      , try(cast(max(case when customer_registration_initiation_timestamp_utc is not null
                             then DATE_DIFF('day', customer_registration_initiation_timestamp_utc, start_timestamp_utc)
-                         when customer_registration_initiation_timestamp_utc is null
-                            then user_days_since_registration
+                         when customer_registration_initiation_timestamp_utc is null and user_days_since_registration != 'undefined'
+                            then cast(user_days_since_registration as bigint)
                          else null end) as bigint)) as user_days_since_registration
      -- device dimensions
      , max(a.device_category) as device_category
