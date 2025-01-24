@@ -150,5 +150,4 @@ where
         a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
     {% endif %}
   
-and length(a.user_id) > 0
 group by 2
