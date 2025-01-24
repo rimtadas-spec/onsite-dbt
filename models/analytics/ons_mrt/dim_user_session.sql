@@ -100,6 +100,7 @@ select distinct
      , max(operating_system_version_minor) AS operating_system_version_minor
      , max(operating_system_version_patch) AS operating_system_version_patch
      , max(customer_registration_initiation_timestamp_utc) as customer_registration_initiation_timestamp_utc
+     , max(geo_country) as geo_country
 from {{ ref('dim_ga_sessions') }} a --"bigquery"."ga4"."ga4_sessions_dim" a 
 --
 left join 
