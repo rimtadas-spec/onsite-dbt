@@ -139262,3 +139262,1404 @@ group by 2
 [0m14:18:07.680344 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 214.77249, "process_user_time": 3.22848, "process_kernel_time": 0.899208, "process_mem_max_rss": "124649472", "process_in_blocks": "0", "process_out_blocks": "0"}
 [0m14:18:07.680689 [debug] [MainThread]: Command `dbt run` succeeded at 14:18:07.680648 after 214.77 seconds
 [0m14:18:07.680901 [debug] [MainThread]: Flushing usage events
+
+
+============================== 13:50:51.682742 | ef456891-fe08-485b-840e-09f6cb3d1fc6 ==============================
+[0m13:50:51.682742 [info ] [MainThread]: Running with dbt=1.8.0
+[0m13:50:51.690839 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'version_check': 'True', 'debug': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'fail_fast': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'introspect': 'True', 'static_parser': 'True', 'invocation_command': 'dbt run -s view_session_metrics_legacy', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'send_anonymous_usage_stats': 'False'}
+[0m13:50:52.060650 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m13:50:52.097242 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m13:50:52.649838 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m13:50:52.650445 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m13:50:52.861361 [info ] [MainThread]: Found 59 models, 8 data tests, 46 sources, 444 macros
+[0m13:50:52.863040 [info ] [MainThread]: 
+[0m13:50:52.863454 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m13:50:52.864019 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m13:50:54.107837 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m13:50:54.108197 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m13:50:54.108416 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:50:56.836525 [debug] [ThreadPool]: SQL status: SUCCESS in 2.728 seconds
+[0m13:50:56.840916 [debug] [ThreadPool]: On list_iceberg: Close
+[0m13:50:56.850840 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_mrt)
+[0m13:50:56.851528 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m13:50:56.852111 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m13:50:56.858555 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m13:50:56.865066 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m13:50:56.867761 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m13:50:56.870975 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m13:50:56.874274 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m13:50:56.874561 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m13:50:56.874838 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m13:50:56.875100 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m13:50:56.875355 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m13:50:56.875588 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m13:50:56.875770 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:50:56.875947 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:50:56.876121 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:50:57.337563 [debug] [ThreadPool]: SQL status: SUCCESS in 0.461 seconds
+[0m13:50:57.342210 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m13:50:57.342804 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m13:50:57.344071 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_sandbox, now list_iceberg_ons_analytics_raw)
+[0m13:50:57.353211 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m13:50:57.353670 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m13:50:57.354048 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m13:50:57.357802 [debug] [ThreadPool]: SQL status: SUCCESS in 0.482 seconds
+[0m13:50:57.359422 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m13:50:57.359746 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m13:50:57.364746 [debug] [ThreadPool]: SQL status: SUCCESS in 0.489 seconds
+[0m13:50:57.365960 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m13:50:57.366240 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m13:50:57.599012 [debug] [ThreadPool]: SQL status: SUCCESS in 0.723 seconds
+[0m13:50:57.604960 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m13:50:57.605602 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m13:50:57.799244 [debug] [ThreadPool]: SQL status: SUCCESS in 0.445 seconds
+[0m13:50:57.803266 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m13:50:57.803738 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m13:50:57.807359 [debug] [MainThread]: On master: COMMIT
+[0m13:50:57.808103 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m13:50:57.808589 [info ] [MainThread]: 
+[0m13:50:57.820761 [debug] [Thread-1 (]: Began running node model.onsite_dbt.view_session_metrics_legacy
+[0m13:50:57.821462 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_reporting.view_session_metrics_legacy  [RUN]
+[0m13:50:57.822297 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_mrt, now model.onsite_dbt.view_session_metrics_legacy)
+[0m13:50:57.822862 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.view_session_metrics_legacy
+[0m13:50:57.834302 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:50:57.836086 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.view_session_metrics_legacy
+[0m13:50:57.866491 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:50:57.866865 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+        set role role_onsite
+[0m13:50:57.867075 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m13:50:58.228045 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.361 seconds
+[0m13:50:58.246607 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:50:58.275178 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:50:58.276099 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+  
+    
+
+    create table "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy"
+      
+      WITH (partitioning = ARRAY['event_date'])
+    as (
+      
+
+
+
+
+-- the full load
+
+with ga4 as (
+select 'GA4' as ga_source
+      , event_date
+      , application_environment
+      , app_country
+      , country
+      , user_reg_channel
+      , userRegistrationSource_acquisition
+      , userclub
+      , userDaysSinceRegistration
+      , app_version
+      , platform
+      , device_category
+      , language
+      , browser
+      , browser_version
+      , traffic_source
+      , traffic_medium
+      --, traffic_campaign
+      , regexp_replace(traffic_campaign,'%(25)*3a', ':') as traffic_campaign
+      , traffic_source_attributed
+      --, traffic_campaign_attributed
+      , regexp_replace(traffic_campaign_attributed,'%(25)*3a', ':') as traffic_campaign_attributed
+      , traffic_medium_attributed
+      , checkout_express
+      , checkout_coupon
+      , sessions
+      , sessions_loggedin
+      , users
+      , session_start_events
+      , sessions_w_sessionstart
+      , sessions_w_a2c
+      , sessions_w_productclick
+      , sessions_w_view_cart
+      , sessions_w_view_shipping
+      , sessions_w_view_billing
+      , sessions_w_view_payment
+      , sessions_w_view_summary
+      , sessions_w_click_purchase
+      , sessions_w_purchase
+      , transactionvalue
+      , productclick_events
+      , addtocart_events
+      , addtowishlist_events
+      , campaignclick_events
+      , sessions_home
+      , sessions_PL_Campaign
+      , sessions_PL_Category
+      , sessions_PL_Search
+      , sessions_PL_Design
+      , sessions_PL_Wishlist
+      , sessions_cart
+      , views_PL_Campaign
+      , views_PL_Category
+      , views_PL_Search
+      , views_PL_Design
+      , views_PL_Wishlist
+      , sessions_PL_Campaign_to_PDP
+      , sessions_PL_Search_to_PDP
+      , sessions_PL_Category_to_PDP
+      , sessions_PL_Design_to_PDP
+      , sessions_w_purchase_coupon
+      , sessions_w_invitation_page
+      , sessions_w_invitation_sent
+      , sessions_PL_Overall
+      , sessions_PL_Overall_to_PDP
+      , sessions_w_a2w_pl
+      , addtowishlist_events_pl
+      , sessions_exit_home
+      , sessions_exit_PL_Campaignlegasy
+      , sessions_exit_PL_Category
+      , sessions_exit_PL_Search
+      , sessions_exit_PL_Design
+      , sessions_exit_Wishlist
+      , sessions_exit_PDP
+      , sessions_exit_Cart
+      , sessions_w_a2c_cart
+      , sessions_w_a2w_cart
+      , sessions_w_removefromcart
+      , sessions_w_emptycartview
+      , sessions_w_productview
+      , productview_events
+      , sessions_w_campaignclick
+      , sessions_w_homeonly
+      , sessions_w_hometocampaign
+      , sessions_w_hometocategory
+      , sessions_w_hometosearch
+      , sessions_w_hometodesigner
+      , sessions_w_homefeedclick
+      , sessions_w_entrance
+      , sessions_w_entrance_and_home
+      , sessions_w_a2w
+      , sessions_w_redeem_voucher_error
+      , sessions_w_view_cart_and_redeem_voucher_error
+      , sessions_w_hometopdp
+      , addtowishlist_events_cart
+      , sessions_w_addtowishlist_pdp
+      , addtowishlist_events_pdp
+      , sessions_w_apply_filter
+      , apply_filter_events
+      , products_w_apply_filter_session
+      , products_wo_apply_filter_session
+      , sessions_w_apply_filter_productclick
+      , sessions_w_apply_filter_a2c
+      , sessions_w_apply_filter_a2w
+      , sessions_w_apply_filter_purchase
+      , sessions_wo_apply_filter_productclick
+      , sessions_wo_apply_filter_a2c
+      , sessions_wo_apply_filter_a2w
+      , sessions_wo_apply_filter_purchase
+      , sessions_w_a2c_wishlist
+from "bigquery"."ga4_reporting"."sessions_metrics"
+-- bigquery.ga4_reporting.sessions_metrics
+where event_date >= date('2023-09-01')
+)
+
+, ua as (
+select 'UA' as ga_source
+      , visit_date as event_date
+      , applicationEnvironment as application_environment
+      , app_country
+      , '' as country
+      , user_reg_source as user_reg_channel
+      , '' as userRegistrationSource_acquisition
+      , club as userclub
+      , '' as userDaysSinceRegistration
+      , '' as app_version
+      , '' as platform
+      , device_type as device_category
+      , '' as language
+      , '' as browser
+      , '' as browser_version
+      , '' as traffic_source
+      , '' as traffic_medium
+      , '' as traffic_campaign
+      , '' as traffic_source_attributed
+      , '' as traffic_campaign_attributed
+      , '' as traffic_medium_attributed
+      , null as checkout_express
+      , null as checkout_coupon
+      , null as sessions
+      , sessions_loggedin
+      , null as users
+      , null as session_start_events
+      , null as sessions_w_sessionstart
+      , sessions_w_a2c
+      , null as sessions_w_productclick
+      , sessions_w_checkout_cart as sessions_w_view_cart
+      , sessions_w_checkout_shipping as sessions_w_view_shipping
+      , sessions_w_checkout_billing as sessions_w_view_billing
+      , sessions_w_checkout_payment as sessions_w_view_payment
+      , sessions_w_checkout_summary as sessions_w_view_summary
+      , sessions_w_checkout_purchasebutton as sessions_w_click_purchase
+      , sessions_w_orderconfirmation as sessions_w_purchase
+      , null as transactionvalue
+      , null as productclick_events, null as addtocart_events, null as addtowishlist_events, null as campaignclick_events, null as sessions_home --33
+      , sessions_PL_Campaign, sessions_PL_Category, sessions_PL_Search, sessions_PL_Design, sessions_PL_Wishlist
+      , null as sessions_cart
+      , views_PL_Campaign, views_PL_Category, views_PL_Search, views_PL_Design, null as views_PL_wishlist
+      , sessions_PL_Campaign_to_PDP, sessions_PL_Search_to_PDP, sessions_PL_Category_to_PDP, sessions_PL_Design_to_PDP
+      , null as sessions_w_purchase_coupon
+      , sessions_w_invitation_page, sessions_w_invitation_sent
+      , sessions_PL_Overall, sessions_PL_Overall_to_PDP
+      , sessions_w_a2w_pl, addtowishlist_events_pl
+      , null as sessions_exit_home
+      , sessions_exit_PL_Campaign, sessions_exit_PL_Category, sessions_exit_PL_Search, sessions_exit_PL_Design, sessions_exit_Wishlist
+      , null as sessions_exit_PDP
+      , null as sessions_exit_Cart
+      , null as sessions_w_a2c_cart
+      , null as sessions_w_a2w_cart
+      , null as sessions_w_removefromcart
+      , null as sessions_w_emptycartview
+      , null as sessions_w_productview
+      , null as productview_event
+      , null as sessions_w_campaignclick
+      , null as sessions_w_homeonly
+      , null as sessions_w_hometocampaign
+      , null as sessions_w_hometocategory
+      , null as sessions_w_hometosearch
+      , null as sessions_w_hometodesigner
+      , null as sessions_w_homefeedclick
+      , null as sessions_w_entrance
+      , null as sessions_w_entrance_and_home
+      , sessions_w_a2w
+      , null as sessions_w_redeem_voucher_error
+      , null as sessions_w_view_cart_and_redeem_voucher_error
+      , null as sessions_w_hometopdp
+      , null as addtowishlist_events_cart
+      , null as sessions_w_addtowishlist_pdp
+      , null as addtowishlist_events_pdp
+      , null as sessions_w_apply_filter
+      , null as apply_filter_events
+      , null as products_w_apply_filter_session
+      , null as products_wo_apply_filter_session
+      , null as sessions_w_apply_filter_productclick
+      , null as sessions_w_apply_filter_a2c
+      , null as sessions_w_apply_filter_a2w
+      , null as sessions_w_apply_filter_purchase
+      , null as sessions_wo_apply_filter_productclick
+      , null as sessions_wo_apply_filter_a2c
+      , null as sessions_wo_apply_filter_a2w
+      , null as sessions_wo_apply_filter_purchase
+      , sessions_w_addtocart_wishlist as sessions_w_a2c_wishlist
+from "bigquery"."universal_analytics"."ua_sessions_aggregated"
+-- bigquery.universal_analytics.ua_sessions_aggregated
+where visit_date <= date('2023-08-31')
+)
+
+select ga_source
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , application_environment
+     , app_country
+     , country
+     , user_reg_channel
+     , userRegistrationSource_acquisition
+     , userclub
+     , cast(userDaysSinceRegistration as varchar) as userDaysSinceRegistration
+     , app_version
+     , platform
+     , device_category
+     , language
+     , browser
+     , browser_version
+     , traffic_source
+     , traffic_medium
+     , traffic_campaign
+     , traffic_source_attributed
+     , traffic_campaign_attributed
+     , traffic_medium_attributed
+     , cast(checkout_express as boolean) as checkout_express
+     , cast(checkout_coupon as boolean) as checkout_coupon
+     , cast(sessions as double) as sessions
+     , cast(sessions_loggedin as double) as sessions_loggedin
+     , cast(users as double) as users
+     , cast(session_start_events as double) as session_start_events
+     , cast(sessions_w_sessionstart as double) as sessions_w_sessionstart
+     , cast(sessions_w_a2c as double) as sessions_w_a2c
+     , cast(sessions_w_productclick as double) as sessions_w_productclick
+     , cast(sessions_w_view_cart as double) as sessions_w_view_cart
+     , cast(sessions_w_view_shipping as double) as sessions_w_view_shipping
+     , cast(sessions_w_view_billing as double) as sessions_w_view_billing
+     , cast(sessions_w_view_payment as double) as sessions_w_view_payment
+     , cast(sessions_w_view_summary as double) as sessions_w_view_summary
+     , cast(sessions_w_click_purchase as double) as sessions_w_click_purchase
+     , cast(sessions_w_purchase as double) as sessions_w_purchase
+     , cast(transactionvalue as double) as transactionvalue
+     , cast(productclick_events as double) as productclick_events
+     , cast(addtocart_events as double) as addtocart_events
+     , cast(addtowishlist_events as double) as addtowishlist_events
+     , cast(campaignclick_events as double) as campaignclick_events
+     , cast(sessions_home as double) as sessions_home
+     , cast(sessions_PL_Campaign as double) as sessions_PL_Campaign
+     , cast(sessions_PL_Category as double) as sessions_PL_Category
+     , cast(sessions_PL_Search as double) as sessions_PL_Search
+     , cast(sessions_PL_Design as double) as sessions_PL_Design
+     , cast(sessions_PL_Wishlist as double) as sessions_PL_Wishlist
+     , cast(sessions_cart as double) as sessions_cart
+     , cast(views_PL_Campaign as double) as views_PL_Campaign
+     , cast(views_PL_Category as double) as views_PL_Category
+     , cast(views_PL_Search as double) as views_PL_Search
+     , cast(views_PL_Design as double) as views_PL_Design
+     , cast(views_PL_Wishlist as double) as views_PL_Wishlist
+     , cast(sessions_PL_Campaign_to_PDP as double) as sessions_PL_Campaign_to_PDP
+     , cast(sessions_PL_Search_to_PDP as double) as sessions_PL_Search_to_PDP
+     , cast(sessions_PL_Category_to_PDP as double) as sessions_PL_Category_to_PDP
+     , cast(sessions_PL_Design_to_PDP as double) as sessions_PL_Design_to_PDP
+     , cast(sessions_w_purchase_coupon as double) as sessions_w_purchase_coupon
+     , cast(sessions_w_invitation_page as double) as sessions_w_invitation_page
+     , cast(sessions_w_invitation_sent as double) as sessions_w_invitation_sent
+     , cast(sessions_PL_Overall as double) as sessions_PL_Overall
+     , cast(sessions_PL_Overall_to_PDP as double) as sessions_PL_Overall_to_PDP
+     , cast(sessions_w_a2w_pl as double) as sessions_w_a2w_pl
+     , cast(addtowishlist_events_pl as double) as addtowishlist_events_pl
+     , cast(sessions_exit_home as double) as sessions_exit_home
+     , cast(sessions_exit_PL_Campaign as double) as sessions_exit_PL_Campaign
+     , cast(sessions_exit_PL_Category as double) as sessions_exit_PL_Category
+     , cast(sessions_exit_PL_Search as double) as sessions_exit_PL_Search
+     , cast(sessions_exit_PL_Design as double) as sessions_exit_PL_Design
+     , cast(sessions_exit_Wishlist as double) as sessions_exit_Wishlist
+     , cast(sessions_exit_PDP as double) as sessions_exit_PDP
+     , cast(sessions_exit_Cart as double) as sessions_exit_Cart
+     , cast(sessions_w_a2c_cart as double) as sessions_w_a2c_cart
+     , cast(sessions_w_a2w_cart as double) as sessions_w_a2w_cart
+     , cast(sessions_w_removefromcart as double) as sessions_w_removefromcart
+     , cast(sessions_w_emptycartview as double) as sessions_w_emptycartview
+     , cast(sessions_w_productview as double) as sessions_w_productview
+     , cast(productview_events as double) as productview_events
+     , cast(sessions_w_campaignclick as double) as sessions_w_campaignclick
+     , cast(sessions_w_homeonly as double) as sessions_w_homeonly
+     , cast(sessions_w_hometocampaign as double) as sessions_w_hometocampaign
+     , cast(sessions_w_hometocategory as double) as sessions_w_hometocategory
+     , cast(sessions_w_hometosearch as double) as sessions_w_hometosearch
+     , cast(sessions_w_hometodesigner as double) as sessions_w_hometodesigner
+     , cast(sessions_w_homefeedclick as double) as sessions_w_homefeedclick
+     , cast(sessions_w_entrance as double) as sessions_w_entrance
+     , cast(sessions_w_entrance_and_home as double) as sessions_w_entrance_and_home
+     , cast(sessions_w_a2w as double) as sessions_w_a2w
+     , cast(sessions_w_redeem_voucher_error as double) as sessions_w_redeem_voucher_error
+     , cast(sessions_w_view_cart_and_redeem_voucher_error as double) as sessions_w_view_cart_and_redeem_voucher_error
+     , cast(sessions_w_hometopdp as double) as sessions_w_hometopdp
+     , cast(addtowishlist_events_cart as double) as addtowishlist_events_cart
+     , cast(sessions_w_addtowishlist_pdp as double) as sessions_w_addtowishlist_pdp
+     , cast(addtowishlist_events_pdp as double) as addtowishlist_events_pdp
+     , cast(sessions_w_apply_filter as double) as sessions_w_apply_filter
+     , cast(apply_filter_events as double) as apply_filter_events
+     , cast(products_w_apply_filter_session as double) as products_w_apply_filter_session
+     , cast(products_wo_apply_filter_session as double) as products_wo_apply_filter_session
+     , cast(sessions_w_apply_filter_productclick as double) as sessions_w_apply_filter_productclick
+     , cast(sessions_w_apply_filter_a2c as double) as sessions_w_apply_filter_a2c
+     , cast(sessions_w_apply_filter_a2w as double) as sessions_w_apply_filter_a2w
+     , cast(sessions_w_apply_filter_purchase as double) as sessions_w_apply_filter_purchase
+     , cast(sessions_wo_apply_filter_productclick as double) as sessions_wo_apply_filter_productclick
+     , cast(sessions_wo_apply_filter_a2c as double) as sessions_wo_apply_filter_a2c
+     , cast(sessions_wo_apply_filter_a2w as double) as sessions_wo_apply_filter_a2w
+     , cast(sessions_wo_apply_filter_purchase as double) as sessions_wo_apply_filter_purchase
+     , cast(sessions_w_a2c_wishlist as double) as sessions_w_a2c_wishlist
+from (
+select * from ga4
+union all
+select * from ua
+)
+
+
+    )
+[0m13:50:58.609840 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250128_125058_28828_fazbv
+[0m13:50:58.611360 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 86:9: Column 'sessions_exit_pl_campaignlegasy' cannot be resolved", query_id=20250128_125058_28828_fazbv)
+[0m13:50:58.612763 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: ROLLBACK
+[0m13:50:58.613543 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: Close
+[0m13:50:58.727618 [debug] [Thread-1 (]: Database Error in model view_session_metrics_legacy (models/analytics/ons_reporting/view_session_metrics_legacy.sql)
+  TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 86:9: Column 'sessions_exit_pl_campaignlegasy' cannot be resolved", query_id=20250128_125058_28828_fazbv)
+  compiled Code at target/run/onsite_dbt/models/analytics/ons_reporting/view_session_metrics_legacy.sql
+[0m13:50:58.730976 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_reporting.view_session_metrics_legacy  [[31mERROR[0m in 0.91s]
+[0m13:50:58.731747 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.view_session_metrics_legacy
+[0m13:50:58.733625 [debug] [MainThread]: On master: COMMIT
+[0m13:50:58.734035 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m13:50:58.734308 [debug] [MainThread]: Connection 'model.onsite_dbt.view_session_metrics_legacy' was properly closed.
+[0m13:50:58.734566 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m13:50:58.734802 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m13:50:58.735033 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m13:50:58.735312 [info ] [MainThread]: 
+[0m13:50:58.735633 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 5.87 seconds (5.87s).
+[0m13:50:58.736253 [debug] [MainThread]: Command end result
+[0m13:50:58.806717 [info ] [MainThread]: 
+[0m13:50:58.807057 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m13:50:58.807243 [info ] [MainThread]: 
+[0m13:50:58.807470 [error] [MainThread]:   Database Error in model view_session_metrics_legacy (models/analytics/ons_reporting/view_session_metrics_legacy.sql)
+  TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 86:9: Column 'sessions_exit_pl_campaignlegasy' cannot be resolved", query_id=20250128_125058_28828_fazbv)
+  compiled Code at target/run/onsite_dbt/models/analytics/ons_reporting/view_session_metrics_legacy.sql
+[0m13:50:58.807650 [info ] [MainThread]: 
+[0m13:50:58.807829 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m13:50:58.849594 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 7.283184, "process_user_time": 2.312787, "process_kernel_time": 0.709935, "process_mem_max_rss": "122945536", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m13:50:58.850115 [debug] [MainThread]: Command `dbt run` failed at 13:50:58.850046 after 7.28 seconds
+[0m13:50:58.850392 [debug] [MainThread]: Flushing usage events
+
+
+============================== 13:52:39.670946 | 7b52c507-c1bf-4d37-aecc-646d109d1daf ==============================
+[0m13:52:39.670946 [info ] [MainThread]: Running with dbt=1.8.0
+[0m13:52:39.673822 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'fail_fast': 'False', 'warn_error': 'None', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'debug': 'False', 'version_check': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'introspect': 'True', 'invocation_command': 'dbt run -s view_session_metrics_legacy', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m13:52:39.831235 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m13:52:39.843487 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m13:52:39.989228 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m13:52:39.989516 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m13:52:40.133012 [info ] [MainThread]: Found 59 models, 8 data tests, 46 sources, 444 macros
+[0m13:52:40.134490 [info ] [MainThread]: 
+[0m13:52:40.134826 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m13:52:40.135273 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m13:52:40.212185 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m13:52:40.212468 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m13:52:40.212620 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:52:42.361082 [debug] [ThreadPool]: SQL status: SUCCESS in 2.148 seconds
+[0m13:52:42.365606 [debug] [ThreadPool]: On list_iceberg: Close
+[0m13:52:42.371247 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_reporting)
+[0m13:52:42.371664 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m13:52:42.372032 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m13:52:42.372418 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m13:52:42.380516 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m13:52:42.384486 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m13:52:42.387816 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m13:52:42.391690 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m13:52:42.392011 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m13:52:42.392323 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m13:52:42.392618 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m13:52:42.392903 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m13:52:42.393162 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m13:52:42.393360 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:52:42.393559 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:52:42.393748 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:52:42.942595 [debug] [ThreadPool]: SQL status: SUCCESS in 0.549 seconds
+[0m13:52:42.947329 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m13:52:42.948590 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m13:52:42.950387 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_sandbox, now list_iceberg_ons_analytics_raw)
+[0m13:52:42.959589 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m13:52:42.960423 [debug] [ThreadPool]: SQL status: SUCCESS in 0.567 seconds
+[0m13:52:42.960769 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m13:52:42.962382 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m13:52:42.962710 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m13:52:42.963003 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m13:52:43.008864 [debug] [ThreadPool]: SQL status: SUCCESS in 0.615 seconds
+[0m13:52:43.010741 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m13:52:43.011159 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m13:52:43.342833 [debug] [ThreadPool]: SQL status: SUCCESS in 0.949 seconds
+[0m13:52:43.347537 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m13:52:43.348154 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m13:52:43.523205 [debug] [ThreadPool]: SQL status: SUCCESS in 0.560 seconds
+[0m13:52:43.527872 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m13:52:43.528322 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m13:52:43.530550 [debug] [MainThread]: On master: COMMIT
+[0m13:52:43.531041 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m13:52:43.531395 [info ] [MainThread]: 
+[0m13:52:43.533862 [debug] [Thread-1 (]: Began running node model.onsite_dbt.view_session_metrics_legacy
+[0m13:52:43.534333 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_reporting.view_session_metrics_legacy  [RUN]
+[0m13:52:43.534709 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now model.onsite_dbt.view_session_metrics_legacy)
+[0m13:52:43.535009 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.view_session_metrics_legacy
+[0m13:52:43.544452 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:52:43.551686 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.view_session_metrics_legacy
+[0m13:52:43.580294 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:52:43.580660 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+        set role role_onsite
+[0m13:52:43.580874 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m13:52:43.868838 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.288 seconds
+[0m13:52:43.876385 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:52:43.906967 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:52:43.907680 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+  
+    
+
+    create table "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy"
+      
+      WITH (partitioning = ARRAY['event_date'])
+    as (
+      
+
+
+
+
+-- the full load
+
+with ga4 as (
+select 'GA4' as ga_source
+      , event_date
+      , application_environment
+      , app_country
+      , country
+      , user_reg_channel
+      , userRegistrationSource_acquisition
+      , userclub
+      , userDaysSinceRegistration
+      , app_version
+      , platform
+      , device_category
+      , language
+      , browser
+      , browser_version
+      , traffic_source
+      , traffic_medium
+      --, traffic_campaign
+      , regexp_replace(traffic_campaign,'%(25)*3a', ':') as traffic_campaign
+      , traffic_source_attributed
+      --, traffic_campaign_attributed
+      , regexp_replace(traffic_campaign_attributed,'%(25)*3a', ':') as traffic_campaign_attributed
+      , traffic_medium_attributed
+      , checkout_express
+      , checkout_coupon
+      , sessions
+      , sessions_loggedin
+      , users
+      , session_start_events
+      , sessions_w_sessionstart
+      , sessions_w_a2c
+      , sessions_w_productclick
+      , sessions_w_view_cart
+      , sessions_w_view_shipping
+      , sessions_w_view_billing
+      , sessions_w_view_payment
+      , sessions_w_view_summary
+      , sessions_w_click_purchase
+      , sessions_w_purchase
+      , transactionvalue
+      , productclick_events
+      , addtocart_events
+      , addtowishlist_events
+      , campaignclick_events
+      , sessions_home
+      , sessions_PL_Campaign
+      , sessions_PL_Category
+      , sessions_PL_Search
+      , sessions_PL_Design
+      , sessions_PL_Wishlist
+      , sessions_cart
+      , views_PL_Campaign
+      , views_PL_Category
+      , views_PL_Search
+      , views_PL_Design
+      , views_PL_Wishlist
+      , sessions_PL_Campaign_to_PDP
+      , sessions_PL_Search_to_PDP
+      , sessions_PL_Category_to_PDP
+      , sessions_PL_Design_to_PDP
+      , sessions_w_purchase_coupon
+      , sessions_w_invitation_page
+      , sessions_w_invitation_sent
+      , sessions_PL_Overall
+      , sessions_PL_Overall_to_PDP
+      , sessions_w_a2w_pl
+      , addtowishlist_events_pl
+      , sessions_exit_home
+      , sessions_exit_PL_Campaign
+      , sessions_exit_PL_Category
+      , sessions_exit_PL_Search
+      , sessions_exit_PL_Design
+      , sessions_exit_Wishlist
+      , sessions_exit_PDP
+      , sessions_exit_Cart
+      , sessions_w_a2c_cart
+      , sessions_w_a2w_cart
+      , sessions_w_removefromcart
+      , sessions_w_emptycartview
+      , sessions_w_productview
+      , productview_events
+      , sessions_w_campaignclick
+      , sessions_w_homeonly
+      , sessions_w_hometocampaign
+      , sessions_w_hometocategory
+      , sessions_w_hometosearch
+      , sessions_w_hometodesigner
+      , sessions_w_homefeedclick
+      , sessions_w_entrance
+      , sessions_w_entrance_and_home
+      , sessions_w_a2w
+      , sessions_w_redeem_voucher_error
+      , sessions_w_view_cart_and_redeem_voucher_error
+      , sessions_w_hometopdp
+      , addtowishlist_events_cart
+      , sessions_w_addtowishlist_pdp
+      , addtowishlist_events_pdp
+      , sessions_w_apply_filter
+      , apply_filter_events
+      , products_w_apply_filter_session
+      , products_wo_apply_filter_session
+      , sessions_w_apply_filter_productclick
+      , sessions_w_apply_filter_a2c
+      , sessions_w_apply_filter_a2w
+      , sessions_w_apply_filter_purchase
+      , sessions_wo_apply_filter_productclick
+      , sessions_wo_apply_filter_a2c
+      , sessions_wo_apply_filter_a2w
+      , sessions_wo_apply_filter_purchase
+      , sessions_w_a2c_wishlist
+from "bigquery"."ga4_reporting"."sessions_metrics"
+-- bigquery.ga4_reporting.sessions_metrics
+where event_date >= date('2023-09-01')
+)
+
+, ua as (
+select 'UA' as ga_source
+      , visit_date as event_date
+      , applicationEnvironment as application_environment
+      , app_country
+      , '' as country
+      , user_reg_source as user_reg_channel
+      , '' as userRegistrationSource_acquisition
+      , club as userclub
+      , '' as userDaysSinceRegistration
+      , '' as app_version
+      , '' as platform
+      , device_type as device_category
+      , '' as language
+      , '' as browser
+      , '' as browser_version
+      , '' as traffic_source
+      , '' as traffic_medium
+      , '' as traffic_campaign
+      , '' as traffic_source_attributed
+      , '' as traffic_campaign_attributed
+      , '' as traffic_medium_attributed
+      , null as checkout_express
+      , null as checkout_coupon
+      , null as sessions
+      , sessions_loggedin
+      , null as users
+      , null as session_start_events
+      , null as sessions_w_sessionstart
+      , sessions_w_a2c
+      , null as sessions_w_productclick
+      , sessions_w_checkout_cart as sessions_w_view_cart
+      , sessions_w_checkout_shipping as sessions_w_view_shipping
+      , sessions_w_checkout_billing as sessions_w_view_billing
+      , sessions_w_checkout_payment as sessions_w_view_payment
+      , sessions_w_checkout_summary as sessions_w_view_summary
+      , sessions_w_checkout_purchasebutton as sessions_w_click_purchase
+      , sessions_w_orderconfirmation as sessions_w_purchase
+      , null as transactionvalue
+      , null as productclick_events, null as addtocart_events, null as addtowishlist_events, null as campaignclick_events, null as sessions_home --33
+      , sessions_PL_Campaign, sessions_PL_Category, sessions_PL_Search, sessions_PL_Design, sessions_PL_Wishlist
+      , null as sessions_cart
+      , views_PL_Campaign, views_PL_Category, views_PL_Search, views_PL_Design, null as views_PL_wishlist
+      , sessions_PL_Campaign_to_PDP, sessions_PL_Search_to_PDP, sessions_PL_Category_to_PDP, sessions_PL_Design_to_PDP
+      , null as sessions_w_purchase_coupon
+      , sessions_w_invitation_page, sessions_w_invitation_sent
+      , sessions_PL_Overall, sessions_PL_Overall_to_PDP
+      , sessions_w_a2w_pl, addtowishlist_events_pl
+      , null as sessions_exit_home
+      , sessions_exit_PL_Campaign, sessions_exit_PL_Category, sessions_exit_PL_Search, sessions_exit_PL_Design, sessions_exit_Wishlist
+      , null as sessions_exit_PDP
+      , null as sessions_exit_Cart
+      , null as sessions_w_a2c_cart
+      , null as sessions_w_a2w_cart
+      , null as sessions_w_removefromcart
+      , null as sessions_w_emptycartview
+      , null as sessions_w_productview
+      , null as productview_event
+      , null as sessions_w_campaignclick
+      , null as sessions_w_homeonly
+      , null as sessions_w_hometocampaign
+      , null as sessions_w_hometocategory
+      , null as sessions_w_hometosearch
+      , null as sessions_w_hometodesigner
+      , null as sessions_w_homefeedclick
+      , null as sessions_w_entrance
+      , null as sessions_w_entrance_and_home
+      , sessions_w_a2w
+      , null as sessions_w_redeem_voucher_error
+      , null as sessions_w_view_cart_and_redeem_voucher_error
+      , null as sessions_w_hometopdp
+      , null as addtowishlist_events_cart
+      , null as sessions_w_addtowishlist_pdp
+      , null as addtowishlist_events_pdp
+      , null as sessions_w_apply_filter
+      , null as apply_filter_events
+      , null as products_w_apply_filter_session
+      , null as products_wo_apply_filter_session
+      , null as sessions_w_apply_filter_productclick
+      , null as sessions_w_apply_filter_a2c
+      , null as sessions_w_apply_filter_a2w
+      , null as sessions_w_apply_filter_purchase
+      , null as sessions_wo_apply_filter_productclick
+      , null as sessions_wo_apply_filter_a2c
+      , null as sessions_wo_apply_filter_a2w
+      , null as sessions_wo_apply_filter_purchase
+      , sessions_w_addtocart_wishlist as sessions_w_a2c_wishlist
+from "bigquery"."universal_analytics"."ua_sessions_aggregated"
+-- bigquery.universal_analytics.ua_sessions_aggregated
+where visit_date <= date('2023-08-31')
+)
+
+select ga_source
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , application_environment
+     , app_country
+     , country
+     , user_reg_channel
+     , userRegistrationSource_acquisition
+     , userclub
+     , cast(userDaysSinceRegistration as varchar) as userDaysSinceRegistration
+     , app_version
+     , platform
+     , device_category
+     , language
+     , browser
+     , browser_version
+     , traffic_source
+     , traffic_medium
+     , traffic_campaign
+     , traffic_source_attributed
+     , traffic_campaign_attributed
+     , traffic_medium_attributed
+     , cast(checkout_express as boolean) as checkout_express
+     , cast(checkout_coupon as boolean) as checkout_coupon
+     , cast(sessions as double) as sessions
+     , cast(sessions_loggedin as double) as sessions_loggedin
+     , cast(users as double) as users
+     , cast(session_start_events as double) as session_start_events
+     , cast(sessions_w_sessionstart as double) as sessions_w_sessionstart
+     , cast(sessions_w_a2c as double) as sessions_w_a2c
+     , cast(sessions_w_productclick as double) as sessions_w_productclick
+     , cast(sessions_w_view_cart as double) as sessions_w_view_cart
+     , cast(sessions_w_view_shipping as double) as sessions_w_view_shipping
+     , cast(sessions_w_view_billing as double) as sessions_w_view_billing
+     , cast(sessions_w_view_payment as double) as sessions_w_view_payment
+     , cast(sessions_w_view_summary as double) as sessions_w_view_summary
+     , cast(sessions_w_click_purchase as double) as sessions_w_click_purchase
+     , cast(sessions_w_purchase as double) as sessions_w_purchase
+     , cast(transactionvalue as double) as transactionvalue
+     , cast(productclick_events as double) as productclick_events
+     , cast(addtocart_events as double) as addtocart_events
+     , cast(addtowishlist_events as double) as addtowishlist_events
+     , cast(campaignclick_events as double) as campaignclick_events
+     , cast(sessions_home as double) as sessions_home
+     , cast(sessions_PL_Campaign as double) as sessions_PL_Campaign
+     , cast(sessions_PL_Category as double) as sessions_PL_Category
+     , cast(sessions_PL_Search as double) as sessions_PL_Search
+     , cast(sessions_PL_Design as double) as sessions_PL_Design
+     , cast(sessions_PL_Wishlist as double) as sessions_PL_Wishlist
+     , cast(sessions_cart as double) as sessions_cart
+     , cast(views_PL_Campaign as double) as views_PL_Campaign
+     , cast(views_PL_Category as double) as views_PL_Category
+     , cast(views_PL_Search as double) as views_PL_Search
+     , cast(views_PL_Design as double) as views_PL_Design
+     , cast(views_PL_Wishlist as double) as views_PL_Wishlist
+     , cast(sessions_PL_Campaign_to_PDP as double) as sessions_PL_Campaign_to_PDP
+     , cast(sessions_PL_Search_to_PDP as double) as sessions_PL_Search_to_PDP
+     , cast(sessions_PL_Category_to_PDP as double) as sessions_PL_Category_to_PDP
+     , cast(sessions_PL_Design_to_PDP as double) as sessions_PL_Design_to_PDP
+     , cast(sessions_w_purchase_coupon as double) as sessions_w_purchase_coupon
+     , cast(sessions_w_invitation_page as double) as sessions_w_invitation_page
+     , cast(sessions_w_invitation_sent as double) as sessions_w_invitation_sent
+     , cast(sessions_PL_Overall as double) as sessions_PL_Overall
+     , cast(sessions_PL_Overall_to_PDP as double) as sessions_PL_Overall_to_PDP
+     , cast(sessions_w_a2w_pl as double) as sessions_w_a2w_pl
+     , cast(addtowishlist_events_pl as double) as addtowishlist_events_pl
+     , cast(sessions_exit_home as double) as sessions_exit_home
+     , cast(sessions_exit_PL_Campaign as double) as sessions_exit_PL_Campaign
+     , cast(sessions_exit_PL_Category as double) as sessions_exit_PL_Category
+     , cast(sessions_exit_PL_Search as double) as sessions_exit_PL_Search
+     , cast(sessions_exit_PL_Design as double) as sessions_exit_PL_Design
+     , cast(sessions_exit_Wishlist as double) as sessions_exit_Wishlist
+     , cast(sessions_exit_PDP as double) as sessions_exit_PDP
+     , cast(sessions_exit_Cart as double) as sessions_exit_Cart
+     , cast(sessions_w_a2c_cart as double) as sessions_w_a2c_cart
+     , cast(sessions_w_a2w_cart as double) as sessions_w_a2w_cart
+     , cast(sessions_w_removefromcart as double) as sessions_w_removefromcart
+     , cast(sessions_w_emptycartview as double) as sessions_w_emptycartview
+     , cast(sessions_w_productview as double) as sessions_w_productview
+     , cast(productview_events as double) as productview_events
+     , cast(sessions_w_campaignclick as double) as sessions_w_campaignclick
+     , cast(sessions_w_homeonly as double) as sessions_w_homeonly
+     , cast(sessions_w_hometocampaign as double) as sessions_w_hometocampaign
+     , cast(sessions_w_hometocategory as double) as sessions_w_hometocategory
+     , cast(sessions_w_hometosearch as double) as sessions_w_hometosearch
+     , cast(sessions_w_hometodesigner as double) as sessions_w_hometodesigner
+     , cast(sessions_w_homefeedclick as double) as sessions_w_homefeedclick
+     , cast(sessions_w_entrance as double) as sessions_w_entrance
+     , cast(sessions_w_entrance_and_home as double) as sessions_w_entrance_and_home
+     , cast(sessions_w_a2w as double) as sessions_w_a2w
+     , cast(sessions_w_redeem_voucher_error as double) as sessions_w_redeem_voucher_error
+     , cast(sessions_w_view_cart_and_redeem_voucher_error as double) as sessions_w_view_cart_and_redeem_voucher_error
+     , cast(sessions_w_hometopdp as double) as sessions_w_hometopdp
+     , cast(addtowishlist_events_cart as double) as addtowishlist_events_cart
+     , cast(sessions_w_addtowishlist_pdp as double) as sessions_w_addtowishlist_pdp
+     , cast(addtowishlist_events_pdp as double) as addtowishlist_events_pdp
+     , cast(sessions_w_apply_filter as double) as sessions_w_apply_filter
+     , cast(apply_filter_events as double) as apply_filter_events
+     , cast(products_w_apply_filter_session as double) as products_w_apply_filter_session
+     , cast(products_wo_apply_filter_session as double) as products_wo_apply_filter_session
+     , cast(sessions_w_apply_filter_productclick as double) as sessions_w_apply_filter_productclick
+     , cast(sessions_w_apply_filter_a2c as double) as sessions_w_apply_filter_a2c
+     , cast(sessions_w_apply_filter_a2w as double) as sessions_w_apply_filter_a2w
+     , cast(sessions_w_apply_filter_purchase as double) as sessions_w_apply_filter_purchase
+     , cast(sessions_wo_apply_filter_productclick as double) as sessions_wo_apply_filter_productclick
+     , cast(sessions_wo_apply_filter_a2c as double) as sessions_wo_apply_filter_a2c
+     , cast(sessions_wo_apply_filter_a2w as double) as sessions_wo_apply_filter_a2w
+     , cast(sessions_wo_apply_filter_purchase as double) as sessions_wo_apply_filter_purchase
+     , cast(sessions_w_a2c_wishlist as double) as sessions_w_a2c_wishlist
+from (
+select * from ga4
+union all
+select * from ua
+)
+
+
+    )
+[0m13:54:27.131024 [debug] [Thread-1 (]: SQL status: SUCCESS in 103.222 seconds
+[0m13:54:27.137933 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy__dbt_tmp"
+[0m13:54:27.139825 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:54:27.140180 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+    drop table if exists "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy__dbt_tmp"
+[0m13:54:27.386065 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.245 seconds
+[0m13:54:27.405946 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: ROLLBACK
+[0m13:54:27.406453 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: Close
+[0m13:54:27.408157 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_reporting.view_session_metrics_legacy  [[32mSUCCESS[0m in 103.87s]
+[0m13:54:27.408690 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.view_session_metrics_legacy
+[0m13:54:27.409898 [debug] [MainThread]: On master: COMMIT
+[0m13:54:27.410393 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m13:54:27.410651 [debug] [MainThread]: Connection 'model.onsite_dbt.view_session_metrics_legacy' was properly closed.
+[0m13:54:27.410880 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m13:54:27.411093 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m13:54:27.411311 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m13:54:27.411570 [info ] [MainThread]: 
+[0m13:54:27.411873 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 1 minutes and 47.28 seconds (107.28s).
+[0m13:54:27.412435 [debug] [MainThread]: Command end result
+[0m13:54:27.470814 [info ] [MainThread]: 
+[0m13:54:27.471183 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m13:54:27.471355 [info ] [MainThread]: 
+[0m13:54:27.471528 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m13:54:27.475182 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 107.83604, "process_user_time": 1.549691, "process_kernel_time": 0.24103, "process_mem_max_rss": "123682816", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m13:54:27.475579 [debug] [MainThread]: Command `dbt run` succeeded at 13:54:27.475530 after 107.84 seconds
+[0m13:54:27.475791 [debug] [MainThread]: Flushing usage events
+
+
+============================== 13:56:06.526915 | a195ba76-c57d-4d0b-96b8-e41bbbb8ea0b ==============================
+[0m13:56:06.526915 [info ] [MainThread]: Running with dbt=1.8.0
+[0m13:56:06.533645 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'version_check': 'True', 'debug': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'fail_fast': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'static_parser': 'True', 'introspect': 'True', 'invocation_command': 'dbt run -s view_session_metrics_legacy', 'target_path': 'None', 'log_format': 'default', 'send_anonymous_usage_stats': 'False'}
+[0m13:56:06.790087 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m13:56:06.824650 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m13:56:07.311313 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m13:56:07.311909 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m13:56:07.491952 [info ] [MainThread]: Found 59 models, 8 data tests, 46 sources, 444 macros
+[0m13:56:07.493459 [info ] [MainThread]: 
+[0m13:56:07.493787 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m13:56:07.494258 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m13:56:08.129137 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m13:56:08.129444 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m13:56:08.129620 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:56:10.600237 [debug] [ThreadPool]: SQL status: SUCCESS in 2.470 seconds
+[0m13:56:10.604991 [debug] [ThreadPool]: On list_iceberg: Close
+[0m13:56:10.611605 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_stg)
+[0m13:56:10.612329 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m13:56:10.624680 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m13:56:10.625091 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m13:56:10.625428 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m13:56:10.628656 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m13:56:10.629019 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m13:56:10.632029 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m13:56:10.635293 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m13:56:10.635574 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m13:56:10.635817 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m13:56:10.636039 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m13:56:10.636289 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m13:56:10.636494 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:56:10.637111 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:56:10.637383 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:56:11.100533 [debug] [ThreadPool]: SQL status: SUCCESS in 0.463 seconds
+[0m13:56:11.101956 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m13:56:11.102202 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m13:56:11.102688 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_sandbox, now list_iceberg_ons_analytics_reporting)
+[0m13:56:11.107553 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m13:56:11.107836 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m13:56:11.108064 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m13:56:11.109326 [debug] [ThreadPool]: SQL status: SUCCESS in 0.474 seconds
+[0m13:56:11.110304 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m13:56:11.110550 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m13:56:11.131293 [debug] [ThreadPool]: SQL status: SUCCESS in 0.494 seconds
+[0m13:56:11.132238 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m13:56:11.132450 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m13:56:11.386533 [debug] [ThreadPool]: SQL status: SUCCESS in 0.750 seconds
+[0m13:56:11.392159 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m13:56:11.392834 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m13:56:11.627073 [debug] [ThreadPool]: SQL status: SUCCESS in 0.519 seconds
+[0m13:56:11.631107 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m13:56:11.631552 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m13:56:11.633340 [debug] [MainThread]: On master: COMMIT
+[0m13:56:11.633893 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m13:56:11.634298 [info ] [MainThread]: 
+[0m13:56:11.645162 [debug] [Thread-1 (]: Began running node model.onsite_dbt.view_session_metrics_legacy
+[0m13:56:11.645928 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_reporting.view_session_metrics_legacy  [RUN]
+[0m13:56:11.646493 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now model.onsite_dbt.view_session_metrics_legacy)
+[0m13:56:11.646929 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.view_session_metrics_legacy
+[0m13:56:11.663655 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:56:11.673159 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.view_session_metrics_legacy
+[0m13:56:11.703137 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:56:11.703494 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+        set role role_onsite
+[0m13:56:11.703749 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m13:56:12.052145 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.348 seconds
+[0m13:56:12.084357 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:56:12.085047 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+  
+    
+
+    create table "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy__dbt_tmp"
+      
+      WITH (partitioning = ARRAY['event_date'])
+    as (
+      
+
+
+
+
+-- the incremental load
+
+select 'GA4' as ga_source
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , application_environment
+     , app_country
+     , country
+     , user_reg_channel
+     , userRegistrationSource_acquisition
+     , userclub
+     , cast(userDaysSinceRegistration as varchar) as userDaysSinceRegistration
+     , app_version
+     , platform
+     , device_category
+     , language
+     , browser
+     , browser_version
+     , traffic_source
+     , traffic_medium
+     , regexp_replace(traffic_campaign,'%(25)*3a', ':') as traffic_campaign
+     , traffic_source_attributed
+     , regexp_replace(traffic_campaign_attributed,'%(25)*3a', ':') as traffic_campaign_attributed
+     , traffic_medium_attributed
+     , cast(checkout_express as boolean) as checkout_express
+     , cast(checkout_coupon as boolean) as checkout_coupon
+     , cast(sessions as double) as sessions
+     , cast(sessions_loggedin as double) as sessions_loggedin
+     , cast(users as double) as users
+     , cast(session_start_events as double) as session_start_events
+     , cast(sessions_w_sessionstart as double) as sessions_w_sessionstart
+     , cast(sessions_w_a2c as double) as sessions_w_a2c
+     , cast(sessions_w_productclick as double) as sessions_w_productclick
+     , cast(sessions_w_view_cart as double) as sessions_w_view_cart
+     , cast(sessions_w_view_shipping as double) as sessions_w_view_shipping
+     , cast(sessions_w_view_billing as double) as sessions_w_view_billing
+     , cast(sessions_w_view_payment as double) as sessions_w_view_payment
+     , cast(sessions_w_view_summary as double) as sessions_w_view_summary
+     , cast(sessions_w_click_purchase as double) as sessions_w_click_purchase
+     , cast(sessions_w_purchase as double) as sessions_w_purchase
+     , cast(transactionvalue as double) as transactionvalue
+     , cast(productclick_events as double) as productclick_events
+     , cast(addtocart_events as double) as addtocart_events
+     , cast(addtowishlist_events as double) as addtowishlist_events
+     , cast(campaignclick_events as double) as campaignclick_events
+     , cast(sessions_home as double) as sessions_home
+     , cast(sessions_PL_Campaign as double) as sessions_PL_Campaign
+     , cast(sessions_PL_Category as double) as sessions_PL_Category
+     , cast(sessions_PL_Search as double) as sessions_PL_Search
+     , cast(sessions_PL_Design as double) as sessions_PL_Design
+     , cast(sessions_PL_Wishlist as double) as sessions_PL_Wishlist
+     , cast(sessions_cart as double) as sessions_cart
+     , cast(views_PL_Campaign as double) as views_PL_Campaign
+     , cast(views_PL_Category as double) as views_PL_Category
+     , cast(views_PL_Search as double) as views_PL_Search
+     , cast(views_PL_Design as double) as views_PL_Design
+     , cast(views_PL_Wishlist as double) as views_PL_Wishlist
+     , cast(sessions_PL_Campaign_to_PDP as double) as sessions_PL_Campaign_to_PDP
+     , cast(sessions_PL_Search_to_PDP as double) as sessions_PL_Search_to_PDP
+     , cast(sessions_PL_Category_to_PDP as double) as sessions_PL_Category_to_PDP
+     , cast(sessions_PL_Design_to_PDP as double) as sessions_PL_Design_to_PDP
+     , cast(sessions_w_purchase_coupon as double) as sessions_w_purchase_coupon
+     , cast(sessions_w_invitation_page as double) as sessions_w_invitation_page
+     , cast(sessions_w_invitation_sent as double) as sessions_w_invitation_sent
+     , cast(sessions_PL_Overall as double) as sessions_PL_Overall
+     , cast(sessions_PL_Overall_to_PDP as double) as sessions_PL_Overall_to_PDP
+     , cast(sessions_w_a2w_pl as double) as sessions_w_a2w_pl
+     , cast(addtowishlist_events_pl as double) as addtowishlist_events_pl
+     , cast(sessions_exit_home as double) as sessions_exit_home
+     , cast(sessions_exit_PL_Campaign as double) as sessions_exit_PL_Campaign
+     , cast(sessions_exit_PL_Category as double) as sessions_exit_PL_Category
+     , cast(sessions_exit_PL_Search as double) as sessions_exit_PL_Search
+     , cast(sessions_exit_PL_Design as double) as sessions_exit_PL_Design
+     , cast(sessions_exit_Wishlist as double) as sessions_exit_Wishlist
+     , cast(sessions_exit_PDP as double) as sessions_exit_PDP
+     , cast(sessions_exit_Cart as double) as sessions_exit_Cart
+     , cast(sessions_w_a2c_cart as double) as sessions_w_a2c_cart
+     , cast(sessions_w_a2w_cart as double) as sessions_w_a2w_cart
+     , cast(sessions_w_removefromcart as double) as sessions_w_removefromcart
+     , cast(sessions_w_emptycartview as double) as sessions_w_emptycartview
+     , cast(sessions_w_productview as double) as sessions_w_productview
+     , cast(productview_events as double) as productview_events
+     , cast(sessions_w_campaignclick as double) as sessions_w_campaignclick
+     , cast(sessions_w_homeonly as double) as sessions_w_homeonly
+     , cast(sessions_w_hometocampaign as double) as sessions_w_hometocampaign
+     , cast(sessions_w_hometocategory as double) as sessions_w_hometocategory
+     , cast(sessions_w_hometosearch as double) as sessions_w_hometosearch
+     , cast(sessions_w_hometodesigner as double) as sessions_w_hometodesigner
+     , cast(sessions_w_homefeedclick as double) as sessions_w_homefeedclick
+     , cast(sessions_w_entrance as double) as sessions_w_entrance
+     , cast(sessions_w_entrance_and_home as double) as sessions_w_entrance_and_home
+     , cast(sessions_w_a2w as double) as sessions_w_a2w
+     , cast(sessions_w_redeem_voucher_error as double) as sessions_w_redeem_voucher_error
+     , cast(sessions_w_view_cart_and_redeem_voucher_error as double) as sessions_w_view_cart_and_redeem_voucher_error
+     , cast(sessions_w_hometopdp as double) as sessions_w_hometopdp
+     , cast(addtowishlist_events_cart as double) as addtowishlist_events_cart
+     , cast(sessions_w_addtowishlist_pdp as double) as sessions_w_addtowishlist_pdp
+     , cast(addtowishlist_events_pdp as double) as addtowishlist_events_pdp
+     , cast(sessions_w_apply_filter as double) as sessions_w_apply_filter
+     , cast(apply_filter_events as double) as apply_filter_events
+     , cast(products_w_apply_filter_session as double) as products_w_apply_filter_session
+     , cast(products_wo_apply_filter_session as double) as products_wo_apply_filter_session
+     , cast(sessions_w_apply_filter_productclick as double) as sessions_w_apply_filter_productclick
+     , cast(sessions_w_apply_filter_a2c as double) as sessions_w_apply_filter_a2c
+     , cast(sessions_w_apply_filter_a2w as double) as sessions_w_apply_filter_a2w
+     , cast(sessions_w_apply_filter_purchase as double) as sessions_w_apply_filter_purchase
+     , cast(sessions_wo_apply_filter_productclick as double) as sessions_wo_apply_filter_productclick
+     , cast(sessions_wo_apply_filter_a2c as double) as sessions_wo_apply_filter_a2c
+     , cast(sessions_wo_apply_filter_a2w as double) as sessions_wo_apply_filter_a2w
+     , cast(sessions_wo_apply_filter_purchase as double) as sessions_wo_apply_filter_purchase
+     , cast(sessions_w_a2c_wishlist as double) as sessions_w_a2c_wishlist
+from "bigquery"."ga4_reporting"."sessions_metrics"
+where event_date between date_add('day', -2, date( '2025-01-28' ) ) and date_add('day', -1, date( '2025-01-28' ) )
+
+
+
+
+    )
+[0m13:57:16.689063 [debug] [Thread-1 (]: SQL status: SUCCESS in 64.603 seconds
+[0m13:57:16.703239 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:57:16.703856 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy__dbt_tmp"
+[0m13:57:17.049187 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.345 seconds
+[0m13:57:17.058834 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:57:17.059525 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy"
+[0m13:57:17.381362 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.321 seconds
+[0m13:57:17.393633 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:57:17.394230 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy__dbt_tmp"
+[0m13:57:17.788236 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.393 seconds
+[0m13:57:17.797245 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:57:17.797842 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy"
+[0m13:57:18.139167 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.341 seconds
+[0m13:57:18.181220 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m13:57:18.190157 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:57:18.206915 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:57:18.207206 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+        
+            delete from "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy"
+            where (
+                event_date) in (
+                select event_date
+                from "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy__dbt_tmp"
+            )
+[0m13:57:20.111276 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.904 seconds
+[0m13:57:20.112497 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:57:20.113556 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: insert into "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy" ("ga_source", "modified_at_timestamp_utc", "event_date", "application_environment", "app_country", "country", "user_reg_channel", "userregistrationsource_acquisition", "userclub", "userdayssinceregistration", "app_version", "platform", "device_category", "language", "browser", "browser_version", "traffic_source", "traffic_medium", "traffic_campaign", "traffic_source_attributed", "traffic_campaign_attributed", "traffic_medium_attributed", "checkout_express", "checkout_coupon", "sessions", "sessions_loggedin", "users", "session_start_events", "sessions_w_sessionstart", "sessions_w_a2c", "sessions_w_productclick", "sessions_w_view_cart", "sessions_w_view_shipping", "sessions_w_view_billing", "sessions_w_view_payment", "sessions_w_view_summary", "sessions_w_click_purchase", "sessions_w_purchase", "transactionvalue", "productclick_events", "addtocart_events", "addtowishlist_events", "campaignclick_events", "sessions_home", "sessions_pl_campaign", "sessions_pl_category", "sessions_pl_search", "sessions_pl_design", "sessions_pl_wishlist", "sessions_cart", "views_pl_campaign", "views_pl_category", "views_pl_search", "views_pl_design", "views_pl_wishlist", "sessions_pl_campaign_to_pdp", "sessions_pl_search_to_pdp", "sessions_pl_category_to_pdp", "sessions_pl_design_to_pdp", "sessions_w_purchase_coupon", "sessions_w_invitation_page", "sessions_w_invitation_sent", "sessions_pl_overall", "sessions_pl_overall_to_pdp", "sessions_w_a2w_pl", "addtowishlist_events_pl", "sessions_exit_home", "sessions_exit_pl_campaign", "sessions_exit_pl_category", "sessions_exit_pl_search", "sessions_exit_pl_design", "sessions_exit_wishlist", "sessions_exit_pdp", "sessions_exit_cart", "sessions_w_a2c_cart", "sessions_w_a2w_cart", "sessions_w_removefromcart", "sessions_w_emptycartview", "sessions_w_productview", "productview_events", "sessions_w_campaignclick", "sessions_w_homeonly", "sessions_w_hometocampaign", "sessions_w_hometocategory", "sessions_w_hometosearch", "sessions_w_hometodesigner", "sessions_w_homefeedclick", "sessions_w_entrance", "sessions_w_entrance_and_home", "sessions_w_a2w", "sessions_w_redeem_voucher_error", "sessions_w_view_cart_and_redeem_voucher_error", "sessions_w_hometopdp", "addtowishlist_events_cart", "sessions_w_addtowishlist_pdp", "addtowishlist_events_pdp", "sessions_w_apply_filter", "apply_filter_events", "products_w_apply_filter_session", "products_wo_apply_filter_session", "sessions_w_apply_filter_productclick", "sessions_w_apply_filter_a2c", "sessions_w_apply_filter_a2w", "sessions_w_apply_filter_purchase", "sessions_wo_apply_filter_productclick", "sessions_wo_apply_filter_a2c", "sessions_wo_apply_filter_a2w", "sessions_wo_apply_filter_purchase", "sessions_w_a2c_wishlist")
+    (
+        select "ga_source", "modified_at_timestamp_utc", "event_date", "application_environment", "app_country", "country", "user_reg_channel", "userregistrationsource_acquisition", "userclub", "userdayssinceregistration", "app_version", "platform", "device_category", "language", "browser", "browser_version", "traffic_source", "traffic_medium", "traffic_campaign", "traffic_source_attributed", "traffic_campaign_attributed", "traffic_medium_attributed", "checkout_express", "checkout_coupon", "sessions", "sessions_loggedin", "users", "session_start_events", "sessions_w_sessionstart", "sessions_w_a2c", "sessions_w_productclick", "sessions_w_view_cart", "sessions_w_view_shipping", "sessions_w_view_billing", "sessions_w_view_payment", "sessions_w_view_summary", "sessions_w_click_purchase", "sessions_w_purchase", "transactionvalue", "productclick_events", "addtocart_events", "addtowishlist_events", "campaignclick_events", "sessions_home", "sessions_pl_campaign", "sessions_pl_category", "sessions_pl_search", "sessions_pl_design", "sessions_pl_wishlist", "sessions_cart", "views_pl_campaign", "views_pl_category", "views_pl_search", "views_pl_design", "views_pl_wishlist", "sessions_pl_campaign_to_pdp", "sessions_pl_search_to_pdp", "sessions_pl_category_to_pdp", "sessions_pl_design_to_pdp", "sessions_w_purchase_coupon", "sessions_w_invitation_page", "sessions_w_invitation_sent", "sessions_pl_overall", "sessions_pl_overall_to_pdp", "sessions_w_a2w_pl", "addtowishlist_events_pl", "sessions_exit_home", "sessions_exit_pl_campaign", "sessions_exit_pl_category", "sessions_exit_pl_search", "sessions_exit_pl_design", "sessions_exit_wishlist", "sessions_exit_pdp", "sessions_exit_cart", "sessions_w_a2c_cart", "sessions_w_a2w_cart", "sessions_w_removefromcart", "sessions_w_emptycartview", "sessions_w_productview", "productview_events", "sessions_w_campaignclick", "sessions_w_homeonly", "sessions_w_hometocampaign", "sessions_w_hometocategory", "sessions_w_hometosearch", "sessions_w_hometodesigner", "sessions_w_homefeedclick", "sessions_w_entrance", "sessions_w_entrance_and_home", "sessions_w_a2w", "sessions_w_redeem_voucher_error", "sessions_w_view_cart_and_redeem_voucher_error", "sessions_w_hometopdp", "addtowishlist_events_cart", "sessions_w_addtowishlist_pdp", "addtowishlist_events_pdp", "sessions_w_apply_filter", "apply_filter_events", "products_w_apply_filter_session", "products_wo_apply_filter_session", "sessions_w_apply_filter_productclick", "sessions_w_apply_filter_a2c", "sessions_w_apply_filter_a2w", "sessions_w_apply_filter_purchase", "sessions_wo_apply_filter_productclick", "sessions_wo_apply_filter_a2c", "sessions_wo_apply_filter_a2w", "sessions_wo_apply_filter_purchase", "sessions_w_a2c_wishlist"
+        from "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy__dbt_tmp"
+    )
+[0m13:57:26.626303 [debug] [Thread-1 (]: SQL status: SUCCESS in 6.512 seconds
+[0m13:57:26.636107 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy__dbt_tmp"
+[0m13:57:26.637742 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_session_metrics_legacy"
+[0m13:57:26.638008 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_session_metrics_legacy"} */
+
+    drop table if exists "iceberg"."ons_analytics_reporting"."view_session_metrics_legacy__dbt_tmp"
+[0m13:57:27.877860 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.239 seconds
+[0m13:57:27.903942 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: ROLLBACK
+[0m13:57:27.904445 [debug] [Thread-1 (]: On model.onsite_dbt.view_session_metrics_legacy: Close
+[0m13:57:27.906264 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_reporting.view_session_metrics_legacy  [[32mSUCCESS[0m in 76.26s]
+[0m13:57:27.906817 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.view_session_metrics_legacy
+[0m13:57:27.908011 [debug] [MainThread]: On master: COMMIT
+[0m13:57:27.908347 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m13:57:27.908585 [debug] [MainThread]: Connection 'model.onsite_dbt.view_session_metrics_legacy' was properly closed.
+[0m13:57:27.908797 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m13:57:27.909001 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m13:57:27.909202 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m13:57:27.909450 [info ] [MainThread]: 
+[0m13:57:27.909715 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 1 minutes and 20.42 seconds (80.42s).
+[0m13:57:27.910251 [debug] [MainThread]: Command end result
+[0m13:57:28.008939 [info ] [MainThread]: 
+[0m13:57:28.009274 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m13:57:28.009451 [info ] [MainThread]: 
+[0m13:57:28.009711 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m13:57:28.021665 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 81.56109, "process_user_time": 2.381296, "process_kernel_time": 0.53791, "process_mem_max_rss": "121831424", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m13:57:28.022090 [debug] [MainThread]: Command `dbt run` succeeded at 13:57:28.022031 after 81.56 seconds
+[0m13:57:28.022311 [debug] [MainThread]: Flushing usage events
