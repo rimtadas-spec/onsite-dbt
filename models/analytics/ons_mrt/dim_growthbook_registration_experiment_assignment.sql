@@ -10,16 +10,13 @@
 
 -- get all experiment assignment data for the registration tests
 with registration_experiment_assignment as (
-select event_date
+select distinct
+       event_date
      , session_id
-     , event_timestamp_utc as assign_experiment_timestamp_utc
-     -- calculate the next assignment experiment timestamp -> if it doesn't exist returns null
-     , lead(event_timestamp_utc,1) over (partition by event_date, session_id order by event_timestamp_utc) as next_assign_experiment_timestamp_utc
-     -- calculate the last assignment experiument timestamp for each session
-     , max(event_timestamp_utc) over (partition by event_date, session_id, experiment_id) as last_assign_experiment_timestamp_utc
-     , acq_anonymous_id
      , experiment_id
      , cast(variation_id as varchar) as variation_id
+     -- calcualte the first exposure timestamp per session_id, experiment_id and variation_id
+     , min(event_timestamp_utc) as assign_experiment_timestamp_utc
 from {{ ref('ga_events_assign_experiment') }}
 where 
 -- adapt the date period depending on whether the load is incremental or not
@@ -34,6 +31,7 @@ and experiment_id not in (
                           'testcountryattribute', -- dummy test
                           'ue1'                   -- dummy test
                          )
+group by 1,2,3,4
 )
 
 -- get all sessions that have a started registrations
@@ -105,7 +103,8 @@ where
 	a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
 --
-and a.event_name = 'landing_activate_account_registration'
+and a.registration_id is not null
+and a.user_id is not null
 group by 1
 )
 
@@ -127,13 +126,27 @@ where
 --
 )
 
+-- identify sessions with duplicate assignment
+, dups as (
+select *
+from (
+      select distinct
+             event_date
+           , session_id
+           , experiment_id
+           , count(distinct variation_id) as no_of_variations
+      from registration_experiment_assignment
+      group by 1,2,3
+     )
+where no_of_variations > 1
+)
+
 -- final table after all joins
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      , event_date
      , session_id
      , start_timestamp_utc
      , assign_experiment_timestamp_utc
-     , acq_anonymous_id
      , experiment_id
      , variation_id
      , reg_successful_timestamp_utc
@@ -142,6 +155,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , is_activated_account
      , customer_activation_timestamp_utc
      , cohort_timestamp_utc
+     , with_duplication_assignemnt
 from (
       select ab.*
            , reg2.reg_successful_timestamp_utc
@@ -151,19 +165,12 @@ from (
            , act.is_activated_account
            , act.customer_activation_timestamp_utc
            , act.cohort_timestamp_utc
-           --
-           -- flag which rows of data for each session need to be kept
-           -- eg1 sessions that have a registration_id - keep the acq_anonymous_id that led to the suggessful registration (the only way to have a registration_id)
-           -- eg2 sessions that don't have a registration_id - keep the last timestamp of the assign_experiment event - this should automatically adjust for sessions that may have 1 or many acq_anonymous_id values
-           , case when reg2.registration_id is not null then reg2.reg_successful_timestamp_utc between ab.assign_experiment_timestamp_utc and coalesce(ab.next_assign_experiment_timestamp_utc,date('2099-01-01')) 
-                  else ab.assign_experiment_timestamp_utc = ab.last_assign_experiment_timestamp_utc
-             end as to_keep
-           --
+           , dups.session_id is not null with_duplication_assignemnt
       from registration_experiment_assignment ab
       inner join start_reg              reg1 on ab.event_date = reg1.event_date and ab.session_id = reg1.session_id -- only sessions with started registration
       left join  successful_reg         reg2 on ab.event_date = reg2.event_date and ab.session_id = reg2.session_id
       left join  registration_id_mapped reg3 on reg2.registration_id = reg3.registration_id
       left join  dim_ga_sessions        dim  on ab.event_date = dim.event_date and ab.session_id = dim.session_id
       left join  user_activation        act  on reg3.user_id = act.user_id
+      left join  dups                   dups on ab.event_date = dups.event_date and ab.session_id = dups.session_id and ab.experiment_id = dups.experiment_id
      )
-where to_keep = true
