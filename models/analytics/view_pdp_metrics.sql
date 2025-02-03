@@ -6,8 +6,6 @@
       incremental_strategy='delete+insert',
       tags=["ga4","level1"],
 	 on_schema_change='append_new_columns',
-	 pre_hook=["set role role_onsite",'level1'],
-	 full_refresh=false
     )
 }}
 

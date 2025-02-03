@@ -6,8 +6,6 @@
 	  partition_by={'field': 'event_date','data_type': 'date'},
       tags=["starburst","growthbook", "level4"],
 	  on_schema_change='append_new_columns',
-	  pre_hook=["set role role_onsite"],
-	  full_refresh=false
     )
 }}
 

@@ -5,8 +5,6 @@
       incremental_strategy='delete+insert',
       tags=["growthbook","level2"],
       on_schema_change='append_new_columns',
-      pre_hook=["set role role_onsite"],
-      full_refresh=false
     )
 }}
 

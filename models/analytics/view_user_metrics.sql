@@ -5,8 +5,6 @@
       incremental_strategy='delete+insert',
       tags=["ga4","starburst","view","level0"],
 	  on_schema_change='append_new_columns',
-	  pre_hook=["set role role_onsite"],
-	  full_refresh=false
     )
 }}
 
