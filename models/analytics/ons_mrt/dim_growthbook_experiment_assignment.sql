@@ -13,13 +13,14 @@
 select distinct
        cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      , cast((( cast ( at_timezone ( with_timezone (message_time, 'Europe/Berlin'),  'UTC')as timestamp (6))))as timestamp(6)) as message_time_utc
-	 , a.event_date
+     , a.event_date
      , a.start_timestamp_utc
      , a.last_timestamp_utc
-	 , a.user_id
-	 , b.experiment_id
-	 , cast(b.variation_id as varchar) as variation_id
+     , a.user_id
+     , b.experiment_id
+     , cast(b.variation_id as varchar) as variation_id
      , session_id_adj
+     , 'backend' as test_type
 from {{ ref('dim_user_session') }} a
 inner join 
 	{{ source('dat_kafka_stg', 'stg_webshop_abtesting_experimentassigned') }}  b
@@ -31,6 +32,32 @@ on a.user_id = b.salted_hashed_webshop_account_id
 	and date(cast( cast ( at_timezone ( with_timezone (message_time, 'Europe/Berlin'),  'UTC')as timestamp (6))as timestamp(6))) between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
 and date(cast( cast ( at_timezone ( with_timezone (message_time, 'Europe/Berlin'),  'UTC')as timestamp (6))as timestamp(6))) >= date'2024-09-01'
+where 
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+	a.event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
+{% else %}
+	a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
+{% endif %}
+
+union all
+
+select distinct
+       cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_timestamp_utc as message_time_utc
+     , a.event_date
+     , a.start_timestamp_utc
+     , a.last_timestamp_utc
+     , a.user_id
+     , b.experiment_id
+     , cast(b.variation_id as varchar) as variation_id
+     , a.session_id_adj
+     , 'GA' as test_type
+from {{ ref('dim_user_session') }}  a
+inner join 
+	 {{ ref('ga_events_assign_experiment') }} b
+on a.session_id_adj = b.session_id_adj
+and acq_anonymous_id is null
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
