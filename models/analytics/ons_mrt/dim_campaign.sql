@@ -2,7 +2,7 @@
     config(
       materialized='incremental',
       unique_key='tracking_campaign_id',
-      properties={"partitioning": "ARRAY['tracking_campaign_id']"},
+      properties={"partitioning": "ARRAY['campaign_start_date']"},
       incremental_strategy='delete+insert',
       tags=["starburst","level0"],
 	  on_schema_change='append_new_columns',
