@@ -25,6 +25,8 @@ select
     a.is_boutique,
     a.campaign_topic,
     a.campaign_gender,
+    a.campaign_format,
+    a.home_feed_section,
     row_number() over (partition by a.tracking_campaign_id order by a.campaign_Start_date asc) as rk
 from {{ source('dat_core', 'dim_campaign_product_item') }} a
 where 
