@@ -16,6 +16,7 @@ select data_source_
 	 , event_timestamp_utc
 	 , event_name
 	 , session_id
+     , session_id_adj
      , user_pseudo_id
 	 , user_id
 	 , experiment_id
