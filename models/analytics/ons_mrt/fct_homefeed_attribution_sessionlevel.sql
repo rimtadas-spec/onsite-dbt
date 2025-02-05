@@ -39,6 +39,34 @@ location_id,
   group by 1,2 ,3,4,5,6
 )
 
+, new_customer as (
+select ga_customer_id
+     , cast(min(date( cast ( at_timezone ( with_timezone (cohort_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))))as timestamp(6)) as cohort_timestamp_utc
+from {{ source('dat_core', 'fct_customer_first_cohort') }}
+where cohort_timestamp is not null
+and ga_customer_id is not null
+and is_webshop
+group by 1
+)
+
+
+, new_account as (
+select ga_customer_id
+     , customer_vip_level
+     , cast ( at_timezone ( with_timezone (customer_registration_initiation_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6)) as customer_registration_initiation_timestamp_utc
+     , cast ( at_timezone ( with_timezone (customer_activation_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6)) as customer_activation_timestamp_utc
+     , is_activated_account
+     , case when customer_subchannel_mapped = 'viral' then 'viral'
+            when customer_subchannel_mapped in ('influencer', 'podcast')  then 'influencer'
+            when customer_subchannel_mapped in ('facebook', 'instagram', 'snapchat', 'tiktok', 'pinterest') then 'paid_social'
+            when customer_subchannel_mapped in ('affiliate', 'newsletter', 'print', 'parcelinserts') then 'partnership'
+            else 'other'
+       end as customer_marketing_channel
+from {{ source('dat_core', 'dim_customer') }}
+
+where ga_customer_id is not null
+group by 1,2,3,4,5,6
+) 
 
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
 a.* ,
@@ -49,16 +77,20 @@ or lower(promotion_id) like '%campaign_%'
 or lower(promotion_id) like '%product slider%' 
 or lower(promotion_id) in (select distinct lower(homefeed_elements) from {{ source('rd_playground', 'is_homefeed_element') }})
 as is_feed_element,
-case when user_club like '%basic%' then '0_BASIC'
-when user_club like '%10%' then '1_SILVER'
-when user_club like '%20%' then '2_GOLD'
-when user_club like '%30%' then '3_DIAMOND'
+case when customer_vip_level like '%basic%' then '0_BASIC'
+when customer_vip_level like '%silver%' then '1_SILVER'
+when customer_vip_level like '%gold%' then '2_GOLD'
+when customer_vip_level like '%diamond%' then '3_DIAMOND'
 else 'undefined' end
 user_club,
 b.application_country, 
 b.application_environment, 
 b.device_category, 
-b.user_days_since_registration,
+try(cast((case when customer_registration_initiation_timestamp_utc is not null
+                            then DATE_DIFF('day', customer_registration_initiation_timestamp_utc, start_timestamp_utc)
+                         when customer_registration_initiation_timestamp_utc is null and user_days_since_registration != 'undefined'
+                            then cast(user_days_since_registration as bigint)
+                         else null end) as bigint)) as user_days_since_registration,
 cohort_timestamp_utc,
 is_activated_account,
 customer_activation_timestamp_utc,
@@ -66,10 +98,16 @@ customer_marketing_channel
 
 
 from sessions_Aggr a 
-left join {{ ref('dim_user_session') }}  b 
-on a.event_date=b.event_date and a.session_id=b.session_id_adj 
+left join {{ ref('dim_ga_sessions') }}  b 
+on a.event_date=b.event_date and a.session_id=b.session_id 
 {% if is_incremental() %}
     and b.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
 {% else %}
     and b.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
 {% endif %}
+left join
+new_customer
+on a.user_id = new_customer.ga_customer_id
+left join
+new_account
+on a.user_id = new_account.ga_customer_id
