@@ -73,7 +73,7 @@ a.* ,
 -- here we flag if the type is a feed element (relevant for home feed calculations) 
 lower(creative_name) in (select distinct lower(homefeed_elements) from {{ source('rd_playground', 'is_homefeed_element') }})
 or lower(creative_name) like '%campaign carousel%'
-or lower(promotion_id) like '%campaign_%' 
+or lower(promotion_id) like 'campaign_%' 
 or lower(promotion_id) like '%product slider%' 
 or lower(promotion_id) in (select distinct lower(homefeed_elements) from {{ source('rd_playground', 'is_homefeed_element') }})
 as is_feed_element,

@@ -35,6 +35,7 @@ select event_date,
         when lower(creative_name) like '%categorycampaign%' then 'CategoryCampaigns'
         when lower(creative_name) like '%designericon%' then 'DesignerQuickLinks'
         when lower(creative_name) like '%categoryicon%' then 'CategoryIcons'
+        when lower(creative_name) in ('webshophomepagebanner','appimagebanner') then 'HomepageBanner'
         when lower(creative_name) like '%campaign%' or lower(promotion_id) like 'campaign_%' then 'Campaigns'
         else creative_name 
         end as homefeed_element,
@@ -91,6 +92,7 @@ select event_date,
         when lower(creative_name) like '%categorycampaign%' then 'CategoryCampaigns'
         when lower(creative_name) like '%designericon%' then 'DesignerQuickLinks'
         when lower(creative_name) like '%categoryicon%' then 'CategoryIcons'
+        when lower(creative_name) in ('webshophomepagebanner','appimagebanner') then 'HomepageBanner'
         when lower(creative_name) like '%campaign%' or lower(promotion_id) like 'campaign_%' then 'Campaigns'
         else creative_name 
         end as homefeed_element,
