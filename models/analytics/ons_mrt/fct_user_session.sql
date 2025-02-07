@@ -300,6 +300,9 @@ group by 1,2
         , sum(amt_gmv_at_rrp) as amt_gmv_at_rrp
         , sum(amt_purchasing_costs_net_before_return) as amt_purchasing_costs_net_before_return
         , count(distinct order_code) as count_orders
+        , sum(amt_gmv_before_return) as amt_gmv_before_return
+        , sum(amt_gmv) as amt_gmv
+        , sum(amt_nmv) as amt_nmv
 from {{ ref('dim_user_session') }} a
 left join {{ ref('fct_order') }} o
 on a.user_id = o.ga_customer_id 
@@ -376,6 +379,9 @@ select distinct
 , cast(o.count_orders as double) as count_orders
 , start_timestamp_utc
 , last_timestamp_utc
+, cast(o.amt_nmv as double) as amt_nmv
+, cast(o.amt_gmv as double) as amt_gmv
+, cast(o.amt_gmv_before_return as double) as amt_gmv_before_return
 
 from base a 
 left join list_data_agg b 
