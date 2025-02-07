@@ -154122,3 +154122,1882 @@ and o.order_code = ga.transaction_id
 [0m13:19:13.423958 [debug] [MainThread]: Command `dbt run` succeeded at 13:19:13.423906 after 69.22 seconds
 [0m13:19:13.424171 [debug] [MainThread]: Flushing usage events
 >>>>>>> 947e0fa3d84f820730effb03c654e6c13ccbc3b6
+
+
+============================== 17:14:58.426447 | 35c578e4-5fd0-4edd-8710-44b32c27213b ==============================
+[0m17:14:58.426447 [info ] [MainThread]: Running with dbt=1.8.0
+[0m17:14:58.433906 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'version_check': 'True', 'fail_fast': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'debug': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'static_parser': 'True', 'introspect': 'True', 'invocation_command': 'dbt run -s fct_traffic_attribution_legacy', 'target_path': 'None', 'log_format': 'default', 'send_anonymous_usage_stats': 'False'}
+[0m17:14:58.668485 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m17:14:58.687664 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m17:14:59.144336 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m17:14:59.144651 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m17:14:59.309451 [info ] [MainThread]: Found 58 models, 8 data tests, 46 sources, 444 macros
+[0m17:14:59.310894 [info ] [MainThread]: 
+[0m17:14:59.311224 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m17:14:59.311648 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m17:15:00.091643 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m17:15:00.092051 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m17:15:00.092291 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:15:05.631299 [debug] [ThreadPool]: SQL status: SUCCESS in 5.538 seconds
+[0m17:15:05.636710 [debug] [ThreadPool]: On list_iceberg: Close
+[0m17:15:05.643417 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_reporting)
+[0m17:15:05.643822 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m17:15:05.651530 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m17:15:05.659823 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m17:15:05.660376 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m17:15:05.663917 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m17:15:05.664444 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m17:15:05.667696 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m17:15:05.668061 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m17:15:05.670869 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m17:15:05.671126 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m17:15:05.673743 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m17:15:05.674002 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m17:15:05.674375 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m17:15:05.674684 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m17:15:05.674939 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:15:05.675186 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m17:15:05.675414 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:15:05.676061 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:15:05.676720 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:15:06.364052 [debug] [ThreadPool]: SQL status: SUCCESS in 0.689 seconds
+[0m17:15:06.367050 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m17:15:06.367651 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m17:15:06.423916 [debug] [ThreadPool]: SQL status: SUCCESS in 0.748 seconds
+[0m17:15:06.427046 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m17:15:06.427569 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m17:15:06.483115 [debug] [ThreadPool]: SQL status: SUCCESS in 0.808 seconds
+[0m17:15:06.485015 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m17:15:06.485379 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m17:15:06.504880 [debug] [ThreadPool]: SQL status: SUCCESS in 0.829 seconds
+[0m17:15:06.507651 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m17:15:06.508192 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m17:15:07.174125 [debug] [ThreadPool]: SQL status: SUCCESS in 1.497 seconds
+[0m17:15:07.181856 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m17:15:07.182354 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m17:15:07.189863 [debug] [MainThread]: On master: COMMIT
+[0m17:15:07.190268 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m17:15:07.190569 [info ] [MainThread]: 
+[0m17:15:07.202242 [debug] [Thread-1 (]: Began running node model.onsite_dbt.fct_traffic_attribution_legacy
+[0m17:15:07.202898 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.fct_traffic_attribution_legacy  [RUN]
+[0m17:15:07.203380 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now model.onsite_dbt.fct_traffic_attribution_legacy)
+[0m17:15:07.203668 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.fct_traffic_attribution_legacy
+[0m17:15:07.226003 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:15:07.227073 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.fct_traffic_attribution_legacy
+[0m17:15:07.299472 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:15:07.300733 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_traffic_attribution_legacy"} */
+select * from (
+        
+
+
+-- Step 1: Create base tables with data from Google analytics
+
+-- Transactions from GA
+with ga_trans as (
+select distinct 
+	   a.transaction_id
+	 , max(b.session_id) as session_id
+	 , max(cast(a.event_timestamp_utc as timestamp)) as transaction_timestamp
+	 , max(lower(b.application_Environment)) as application_environment
+	 , max(lower(b.device_category)) as device_category
+from "iceberg"."ons_analytics_raw"."ga_transactions" a
+left join 
+     "iceberg"."ons_analytics_stg"."dim_ga_sessions" b 
+on a.event_date = b.event_date 
+and a.session_id = b.session_id
+-- adapt the date period depending on whether the load is incremental or not
+    
+        and b.event_date between date_add('day', -43, date( '2025-02-07' ) ) and date_add('day', -1, date( '2025-02-07' ) )
+    
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    a.event_date between date_add('day', -43, date( '2025-02-07' ) ) and date_add('day', -1, date( '2025-02-07' ) )
+
+group by a.transaction_id
+)
+
+
+-- Attribution events from GA
+, attributions as (
+select user_id
+	 , session_id
+	 , event_date
+	 , cast(event_timestamp as timestamp) as event_timestamp
+	 , event_name
+	 , lower(app_env_eventpar) as application_environment
+	 , event_traffic_source
+	 , regexp_replace(event_traffic_campaign,'%(25)*3A', ':') as event_traffic_campaign
+     , event_traffic_medium
+     , is_direct
+     , days_since_previous_nondirect,hours_since_previous_nondirect
+     , event_traffic_source_attributed
+     , regexp_replace(event_traffic_campaign_attributed, '%(25)*3A', ':') as event_traffic_campaign_attributed
+     , event_traffic_medium_attributed
+     , days_since_previous_nondirect_or_excl
+     , hours_since_previous_nondirect_or_excl
+     , event_traffic_source_attributed_w_excl
+     , regexp_replace(event_traffic_campaign_attributed_w_excl, '%(25)*3A', ':') as event_traffic_campaign_attributed_w_excl
+     , event_traffic_medium_attributed_w_excl
+     , cnt_addtocart 
+     , cnt_addtowishlist
+     , cnt_productclick
+from "bigquery"."ga4_staging"."ga4_attribution_events_final"
+where user_id is not null
+-- adapt the date period depending on whether the load is incremental or not
+
+	and event_date between date_add('day', -14, date( cast( date_add('day', -43, date( '2025-02-07' ) ) as varchar) ) ) and date_add('day', -1, date( '2025-02-07' ) )
+
+)
+
+
+
+-- Step 2: Start building the dataset
+
+-- Start with all orders, add the GA data from above. The key for joining is transaction id
+, base as (
+select distinct
+       o.order_code
+     , o.customer_id
+     , cust.ga_customer_id
+     , cust.customer_country_code
+     , o.order_date
+     , cast(o.order_timestamp as timestamp) as order_timestamp 
+     , cast ( at_timezone ( with_timezone (o.order_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))  as order_timestamp_utc
+     , o.amt_pc_2
+     , o.amt_nmv
+     , o.amt_nmv_before_return
+     , o.qty_items_ordered
+     --
+     -- For the anticipated values, we use prediction up until 42 days after order date - thereafter we take the real value
+     , case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_nmv else pr.amt_nmv_prediction end as amt_anticipated_nmv
+     , case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_pc_2 else pr.amt_pc_2_prediction end as amt_pc_2_anticipated
+     --
+     , ga.transaction_timestamp as ga_order_timestamp
+     , ga.session_id as ga_order_session_id
+     , ga.application_environment as transaction_applicationenvironment
+     , ga.device_category as transcation_device_category
+from "iceberg"."dat_core"."fct_order" o
+left join 
+     "iceberg"."dat_core"."fct_order_return_prediction" pr
+on o.order_code = pr.order_code
+left join 
+     ga_trans ga 
+on o.order_code = ga.transaction_id
+left join 
+     "iceberg"."dat_core"."dim_customer" cust 
+on o.customer_id = cust.customer_id
+where
+-- adapt the date period depending on whether the load is incremental or not
+
+	o.order_date between date_add('day', -43, date( '2025-02-07' ) ) and date_add('day', -1, date( '2025-02-07' ) )
+
+and o.is_webshop
+and not o.is_cancelled
+and not o.is_return_only
+)
+
+
+-- Now join on the attributions, with key user id together with condition that the touch must happen before the order timestamp
+-- We join 15 days back in time, but this is just to have a little buffer - later on the 7d and 14d windows will be created
+-- Finally, we add some calculations for session value calculations, and days before transactions
+, base_w_attribution as (
+select *
+     , coalesce(cnt_productclick,0) * 1 + coalesce(cnt_addtowishlist,0) * 10 + coalesce(cnt_addtocart,0) * 20 as session_value_v2
+     , date_diff('day', cast(event_timestamp as date), cast(order_date as date)) as days_before_transaction
+     , date_diff('day', cast(event_timestamp as date), cast(order_date as date))<=6  as attribution_window_7d
+     , date_diff('day', cast(event_timestamp as date), cast(order_date as date))<=13  as attribution_window_14d
+from (
+	  select o.*
+      	   , session_id
+      	   , event_date
+      	   , event_timestamp
+      	   , event_name
+      	   , application_environment
+      	   , event_traffic_source
+      	   , event_traffic_campaign
+      	   , event_traffic_medium
+      	   , is_direct
+      	   , event_traffic_source_attributed
+      	   , event_traffic_campaign_attributed
+      	   , event_traffic_medium_attributed
+      	   , days_since_previous_nondirect
+      	   , event_traffic_source_attributed_w_excl
+      	   , event_traffic_campaign_attributed_w_excl
+      	   , event_traffic_medium_attributed_w_excl
+      	   , days_since_previous_nondirect_or_excl
+      	   , cnt_addtocart as cnt_addtocart
+      	   , cnt_addtowishlist as cnt_addtowishlist
+      	   , cnt_productclick as cnt_productclick
+      	   , coalesce(cnt_addtocart,0) + coalesce(cnt_addtowishlist,0) as cnt_addto_events
+      from base o
+      left join attributions a on o.ga_customer_id = a.user_id and a.event_timestamp between date_add('day', -15, o.order_timestamp_utc) and o.order_timestamp_utc
+	 )
+)
+
+
+-- Final base 1) add some additional dimension calculations; 2) format all columns to schema
+, base_final as (
+select order_code
+	 , customer_id
+	 , ga_customer_id
+	 , customer_country_code
+	 , order_date
+	 , order_timestamp
+	 , order_timestamp_utc
+	 , amt_pc_2
+	 , amt_nmv
+	 , amt_nmv_before_return
+	 , cast(qty_items_ordered as double) as qty_items_ordered
+	 , amt_anticipated_nmv
+	 , amt_pc_2_anticipated
+	 , ga_order_timestamp
+	 , ga_order_session_id
+	 , transaction_applicationenvironment
+	 , transcation_device_category
+	 , session_id
+	 , event_date
+	 , event_timestamp
+	 , event_name
+	 , application_environment
+	 , event_traffic_source
+	 , event_traffic_campaign
+	 , event_traffic_medium
+	 , is_direct
+	 , event_traffic_source_attributed
+	 , event_traffic_campaign_attributed
+	 , event_traffic_medium_attributed
+	 , try(cast(days_since_previous_nondirect as bigint)) as days_since_previous_nondirect
+	 , event_traffic_source_attributed_w_excl
+	 , event_traffic_campaign_attributed_w_excl
+	 , event_traffic_medium_attributed_w_excl
+	 , try(cast(days_since_previous_nondirect_or_excl as bigint)) as days_since_previous_nondirect_or_excl
+	 , cast(cnt_addtocart as double) as cnt_addtocart
+	 , cast(cnt_addtowishlist as double) as cnt_addtowishlist
+	 , cast(cnt_productclick as double) as cnt_productclick
+	 , cast(cnt_addto_events as double) as cnt_addto_events
+	 , cast(session_value_v2 as bigint) as session_value_v2
+	 , cast(days_before_transaction as bigint) as days_before_transaction
+	 , attribution_window_7d
+	 , attribution_window_14d
+	 --
+	 -- Count the total number of touches within the 7d and 14 d periods
+	 , sum(case when attribution_window_7d then 1 end) over (partition by order_code) as touches_7d
+	 , sum(case when attribution_window_14d then 1 end) over (partition by order_code) as touches_14d
+	 --
+	 -- Count the ascening/descending touch rank for 7d (needed to be able to identify last and first touch)
+	 , case when attribution_window_7d then row_number() over (partition by order_code, attribution_window_7d order by event_timestamp asc) end as touch_7d_rk_desc
+	 , case when attribution_window_7d then row_number() over (partition by order_code, attribution_window_7d order by event_timestamp desc) end as touch_7d_rk_asc
+	 --
+	 -- Count the ascening/descending touch rank for 14d (needed to be able to identify last and first touch)
+	 , case when attribution_window_14d then row_number() over (partition by order_code, attribution_window_14d order by event_timestamp asc) end as touch_14d_rk_desc
+	 , case when attribution_window_14d then row_number() over (partition by order_code, attribution_window_14d order by event_timestamp desc) end as touch_14d_rk_asc
+	 --
+	 -- Count the total number of A2* Events within the 7d and 14 d periods
+	 , cast(sum(case when attribution_window_7d then cnt_addto_events end) over (partition by order_code) as double) as addto_events_7d
+	 , cast(sum(case when attribution_window_14d then cnt_addto_events end) over (partition by order_code) as double) as addto_events_14d
+	 --
+	 -- sesssion value sum within 7d and 14d
+	 , cast(sum(case when attribution_window_7d then session_value_v2 end) over (partition by order_code) as bigint) as sessionvalue_v2_7d
+	 , cast(sum(case when attribution_window_14d then session_value_v2 end) over (partition by order_code) as bigint) as sessionvalue_v2_14d
+	 --
+	 -- count total nbr of rows per order code
+	 , count(*) over (partition by order_code) as order_rows
+	 , row_number() over (partition by order_code order by event_timestamp asc) as order_row_rk
+	 --
+	 -- count total nbr of rows with a ga user_id
+	 , sum(case when session_id is not null then 1 end) over (partition by order_code) as order_rows_with_sessionid
+	 -- with a ga visit flag
+	 , coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 as with_ga_visit
+	 --
+	 -- tracked order in ga flag
+	 , ga_order_timestamp is not null as ga_order_tracked
+	 --
+	 -- calculate order tracking status dimension
+	 , case when ga_order_timestamp is not null and coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 then 'Traffic and order tracking'
+	 		when ga_order_timestamp is not null and not coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 then 'Order tracking'
+	 		when ga_order_timestamp is null and coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 then 'Traffic tracking'
+	 		else  'No tracking'
+	   end as order_tracking_status
+	 --
+	 -- Create the channel grouping.
+	 -- We need to do three new variables where the logic is the same:
+	 -- One for normal traffic
+	 -- One for the attribution
+	 -- One for the attribution excl. sources
+	 --
+	 -- normal traffic
+	 , case when (event_traffic_source = '(direct)' and event_traffic_medium = '(not set)') or event_traffic_medium in ('(none)','direct','organic') then 'Direct & Organic'
+            when event_traffic_medium in ('email', 'e-mail', 'e_main', 'e mail') or event_traffic_source in ('email', 'e-mail', 'e_main', 'e mail') then 'Email'
+            when event_traffic_medium in ('push-notification', 'in-app-message') then 'Push & In-APP notification'
+            when regexp_like(event_traffic_source, '^(twitter|facebook|fb|instagram|ig|linkedin|pinterest|tiktok)$') and regexp_like(event_traffic_medium, '^(.*cp.*|ppc|paid.*)$') then 'global_social'
+            when event_traffic_medium = 'global_social' then 'Paid social'
+            when event_traffic_medium = 'global_display' then 'Retargeting'
+            when event_traffic_medium = 'pdp_share' or event_traffic_source = 'invitation' then 'Viral'
+            when regexp_like(event_traffic_medium, '^(affiliate|affiliatesl)$') then 'Affiliates'
+            when event_traffic_medium = 'referral' then 'Referral'
+            when regexp_like(event_traffic_source, '^(google|bing)$') and regexp_like(event_traffic_medium, '^(.*cp.*|ppc|paid.*)$') then 'Paid search'
+            else 'other'
+	   end as channel_grouping
+	 --
+	 -- extract the country for campaigns that have country index
+	 , case when substring(event_traffic_campaign, 3, 1) = ':' then upper(split(event_traffic_campaign,':')[1]) end as event_traffic_country
+	 -- extract the crm journey
+	 , try(split(event_traffic_campaign,':')[5]) as event_traffic_crm_journey
+	 -- group the crm journey - when null fill in with the raw crm journey
+	 , coalesce(try(split( try(split(event_traffic_campaign,':')[5]), '_')[1]), try(split(event_traffic_campaign,':')[5])) as event_traffic_crm_journey_grouped
+	 --
+	 -- channel grouping attribution
+	  , case when (event_traffic_source_attributed = '(direct)' and event_traffic_medium_attributed = '(not set)') or event_traffic_medium_attributed in ('(none)','direct','organic') then 'Direct & Organic'
+             when event_traffic_medium_attributed in ('email', 'e-mail', 'e_main', 'e mail') or event_traffic_source_attributed in ('email', 'e-mail', 'e_main', 'e mail') then 'Email'
+             when event_traffic_medium_attributed in ('push-notification', 'in-app-message') then 'Push & In-APP notification'
+             when regexp_like(event_traffic_source_attributed, '^(twitter|facebook|fb|instagram|ig|linkedin|pinterest|tiktok)$') and regexp_like(event_traffic_medium_attributed, '^(.*cp.*|ppc|paid.*)$') then 'global_social'
+             when event_traffic_medium_attributed = 'global_social' then 'Paid social'
+             when event_traffic_medium_attributed = 'global_display' then 'Retargeting'
+             when event_traffic_medium_attributed = 'pdp_share' or event_traffic_source_attributed = 'invitation' then 'Viral'
+             when regexp_like(event_traffic_medium_attributed, '^(affiliate|affiliatesl)$') then 'Affiliates'
+             when event_traffic_medium_attributed = 'referral' then 'Referral'
+             when regexp_like(event_traffic_source_attributed, '^(google|bing)$') and regexp_like(event_traffic_medium_attributed, '^(.*cp.*|ppc|paid.*)$') then 'Paid search'
+             else 'other'
+	    end as channel_grouping_attributed
+	 --
+	 -- extract the country for campaigns that have country index
+	 , case when substring(event_traffic_campaign_attributed, 3, 1) = ':' then upper(split(event_traffic_campaign_attributed,':')[1]) end as event_traffic_country_attributed
+	 -- extract the crm journey
+	 , try(split(event_traffic_campaign_attributed,':')[5]) as event_traffic_crm_journey_attributed
+	 -- group the crm journey - when null fill in with the raw crm journey
+	 , coalesce(try(split( try(split(event_traffic_campaign_attributed,':')[5]), '_')[1]), try(split(event_traffic_campaign_attributed,':')[5])) as event_traffic_crm_journey_attributed_grouped
+	 --
+	 -- channel grouping attribution excl. sources
+	 , case when (event_traffic_source_attributed_w_excl = '(direct)' and event_traffic_medium_attributed_w_excl = '(not set)') or event_traffic_medium_attributed_w_excl in ('(none)','direct','organic') then 'Direct & Organic'
+            when event_traffic_medium_attributed_w_excl in ('email', 'e-mail', 'e_main', 'e mail') or event_traffic_source_attributed_w_excl in ('email', 'e-mail', 'e_main', 'e mail') then 'Email'
+            when event_traffic_medium_attributed_w_excl in ('push-notification','in-app-message') then 'Push & In-APP notification'
+            when regexp_like(event_traffic_source_attributed_w_excl, '^(twitter|facebook|fb|instagram|ig|linkedin|pinterest|tiktok)$') and regexp_like(event_traffic_medium_attributed_w_excl, '^(.*cp.*|ppc|paid.*)$') then 'global_social'
+            when event_traffic_medium_attributed_w_excl = 'global_social' then 'Paid social'
+            when event_traffic_medium_attributed_w_excl = 'global_display' then 'Retargeting'
+            when event_traffic_medium_attributed_w_excl = 'pdp_share' or event_traffic_source_attributed_w_excl = 'invitation' then 'Viral' 
+            when regexp_like(event_traffic_medium_attributed_w_excl, '^(affiliate|affiliatesl)$') then 'Affiliates'
+            when event_traffic_medium_attributed_w_excl = 'referral' then 'Referral'
+            when regexp_like(event_traffic_source_attributed_w_excl, '^(google|bing)$') and regexp_like(event_traffic_medium_attributed_w_excl, '^(.*cp.*|ppc|paid.*)$') then 'Paid search'
+            else 'other'
+	   end as channel_grouping_attributed_w_excl
+	 --
+	 -- extract the country for campaigns that have country index
+	 , case when substring(event_traffic_campaign_attributed_w_excl, 3, 1) = ':' then upper(split(event_traffic_campaign_attributed_w_excl,':')[1]) end as event_traffic_country_attributed_w_excl
+	 -- extract the crm journey
+	 , try(split(event_traffic_campaign_attributed_w_excl,':')[5]) as event_traffic_crm_journey_attributed_w_excl
+	 -- group by crm journey - when null fill in with the raw crm journey
+	 , coalesce(try(split( try(split(event_traffic_campaign_attributed_w_excl,':')[5]), '_')[1]), try(split(event_traffic_campaign_attributed_w_excl,':')[5])) as event_traffic_crm_journey_attributed_w_excl_grouped
+from base_w_attribution
+)
+
+
+select *
+	   --
+	   --
+	   -- calculate 7D metrics for the different attribution models
+	   -- anticipated NMV
+     , cast(
+			sum(case when order_rows = 1 then amt_anticipated_nmv
+     				 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then amt_anticipated_nmv
+     				 when touch_7d_rk_asc = 1 and attribution_window_7d = true then amt_anticipated_nmv
+      	   		end) over w
+			as double) as amt_nmv_anticipated_attributed_last_sum_7d
+       --
+     , cast(
+			sum(case when order_rows = 1 then amt_anticipated_nmv
+      				 when coalesce(touches_7d, 0) = 0 and order_row_rk = 1 then amt_anticipated_nmv
+      				 when sessionvalue_v2_7d = 0 and attribution_window_7d = true then amt_anticipated_nmv / touches_7d
+      				 when sessionvalue_v2_7d > 0 and attribution_window_7d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_7d as double) * amt_anticipated_nmv
+       	   		end) over w
+			as double) as amt_nmv_anticipated_attributed_sum_sessionvalue_v2_7d
+     	--
+     	-- Anticipated PC2
+     , cast(
+			sum(case when order_rows = 1 then amt_pc_2_anticipated
+			    	 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then amt_pc_2_anticipated
+			    	 when touch_7d_rk_asc = 1 and attribution_window_7d = true then amt_pc_2_anticipated
+      	   		end) over w
+			as double) as amt_pc_2_anticipated_attributed_last_sum_7d
+     	--
+     , cast(
+			sum(case when order_rows = 1 then amt_pc_2_anticipated
+			    	when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then amt_pc_2_anticipated
+			    	when sessionvalue_v2_7d = 0 and attribution_window_7d = true then amt_pc_2_anticipated / touches_7d
+			    	when sessionvalue_v2_7d >0 and attribution_window_7d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_7d as double) * amt_pc_2_anticipated
+      	   		end) over w
+			as double) as amt_pc_2_anticipated_attributed_sessionvalue_v2_7d
+     	--
+     	-- Number of orders
+     , cast(
+			sum(case when order_rows = 1 then 1
+					 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then 1
+					 when touch_7d_rk_asc = 1 and attribution_window_7d = true then 1
+      			 end) over w
+			as double) as order_quantity_attributed_last_sum_7d
+     	--
+     , cast(
+			sum(case when order_rows = 1 then 1
+		        	 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then 1
+		        	 when coalesce(touches_7d,0) = 0 and sessionvalue_v2_7d = 0 then cast(1 as double) / order_rows
+		        	 when sessionvalue_v2_7d = 0 and attribution_window_7d = true then cast(1 as double) / touches_7d
+		        	 when sessionvalue_v2_7d > 0 and attribution_window_7d = true then cast(session_value_v2 as double) / cast(sessionvalue_v2_7d as double) * 1
+       	        end) over w
+			as double) as order_quantity_attributed_sum_sessionvalue_v2_7d
+     	--
+     	-- Number of items
+     , cast(
+			sum(case when order_rows = 1 then qty_items_ordered
+			    	 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then qty_items_ordered
+			    	 when touch_7d_rk_asc = 1 and attribution_window_7d = true then qty_items_ordered
+      	   		end) over w
+			as double) as order_items_attributed_last_7d
+     	--
+     , cast(
+			sum(case when order_rows = 1 then qty_items_ordered
+		        	 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then qty_items_ordered
+		        	 when sessionvalue_v2_7d = 0 and attribution_window_7d = true then qty_items_ordered / touches_7d
+		        	 when sessionvalue_v2_7d > 0 and attribution_window_7d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_7d as double) * qty_items_ordered
+      	        end) over w
+			as double) as order_items_attributed_sessionvalue_v2_7d
+    	--
+     	--
+     	--
+     	-- calculate 14D metrics for the different attribution models
+	   -- anticipated NMV
+     , cast(
+			sum(case when order_rows = 1 then amt_anticipated_nmv
+     				 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then amt_anticipated_nmv
+     				 when touch_14d_rk_asc = 1 and attribution_window_14d = true then amt_anticipated_nmv
+      	   		end) over w
+			as double) as amt_nmv_anticipated_attributed_last_sum_14d
+        --
+     , cast(
+			sum(case when order_rows = 1 then amt_anticipated_nmv
+      				 when coalesce(touches_14d, 0) = 0 and order_row_rk = 1 then amt_anticipated_nmv
+      				 when sessionvalue_v2_14d = 0 and attribution_window_14d = true then amt_anticipated_nmv / touches_14d
+      				 when sessionvalue_v2_14d > 0 and attribution_window_14d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_14d as double) * amt_anticipated_nmv
+       	   		end) over w
+			as double) as amt_nmv_anticipated_attributed_sum_sessionvalue_v2_14d
+     	--
+     	-- Anticipated PC2
+     , cast(
+			sum(case when order_rows = 1 then amt_pc_2_anticipated
+			   		 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then amt_pc_2_anticipated
+			    	 when touch_14d_rk_asc = 1 and attribution_window_14d = true then amt_pc_2_anticipated
+      	   		end) over w
+			as double) as amt_pc_2_anticipated_attributed_last_sum_14d
+     	--
+     , cast(
+			sum(case when order_rows = 1 then amt_pc_2_anticipated
+			    	 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then amt_pc_2_anticipated
+			    	 when sessionvalue_v2_14d = 0 and attribution_window_14d = true then amt_pc_2_anticipated / touches_14d
+			    	 when sessionvalue_v2_14d > 0 and attribution_window_14d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_14d as double) * amt_pc_2_anticipated
+      	   		end)  over w
+			as double) as amt_pc_2_anticipated_attributed_sessionvalue_v2_14d
+     	--
+     	-- Number of orders
+     , cast(
+			sum(case when order_rows = 1 then 1
+					 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then 1
+					 when touch_14d_rk_asc = 1 and attribution_window_14d = true then 1
+      			end)  over w
+			as double) as order_quantity_attributed_last_sum_14d
+     	--
+     , cast(
+			sum(case when order_rows = 1 then 1
+		        	 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then 1
+		        	 when coalesce(touches_14d,0) = 0 and sessionvalue_v2_14d = 0 then cast(1 as double) / order_rows
+		        	 when sessionvalue_v2_14d = 0 and attribution_window_14d = true then cast(1 as double) / touches_14d
+		        	 when sessionvalue_v2_14d > 0 and attribution_window_14d = true then cast(session_value_v2 as double) / cast(sessionvalue_v2_14d as double) * 1
+       	        end) over w
+		    as double) as order_quantity_attributed_sum_sessionvalue_v2_14d
+     	--
+     	-- Number of items
+     , cast(
+			sum(case when order_rows = 1 then qty_items_ordered
+			    	 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then qty_items_ordered
+			    	 when touch_14d_rk_asc = 1 and attribution_window_14d = true then qty_items_ordered
+      	   		end)  over w
+		   as double) as order_items_attributed_last_14d
+     	--
+     , cast(sum(case when order_rows = 1 then qty_items_ordered
+		        	 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then qty_items_ordered
+		        	 when sessionvalue_v2_14d = 0 and attribution_window_14d = true then qty_items_ordered / touches_14d
+		        	 when sessionvalue_v2_14d > 0 and attribution_window_14d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_14d as double) * qty_items_ordered
+      	        end) over w
+			as double) as order_items_attributed_sessionvalue_v2_14d
+	   --
+	   --
+	   -- calculate 7D UTM dimensions
+	 , case when coalesce(touches_7d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(event_traffic_source_attributed, event_traffic_source)
+                   else event_traffic_source
+              end
+            else 'Outside attribution window'
+       end as event_traffic_source_attr_7d
+       --
+     , case when coalesce(touches_7d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_7d = true then
+              case when is_direct and days_since_previous_nondirect < 7 then coalesce(event_traffic_campaign_attributed, event_traffic_campaign)
+                   else event_traffic_campaign
+              end
+            else 'Outside attribution window'
+       end as event_traffic_campaign_attr_7d
+       --
+	 , case when coalesce(touches_7d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(event_traffic_medium_attributed, event_traffic_medium)
+                   else event_traffic_medium
+              end
+            else 'Outside attribution window'
+       end as event_traffic_medium_attr_7d
+       --
+	 , case when coalesce(touches_7d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(channel_grouping_attributed, channel_grouping)
+                   else channel_grouping
+              end
+            else 'Outside attribution window'
+       end as channel_grouping_attr_7d
+       --
+       --
+       -- with exclusions
+     , case when coalesce(touches_7d,0) = 0 then 'No tracking data'
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then
+              		case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
+              		 	 else coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign)
+              		end
+              	   else event_traffic_campaign
+              end
+            else 'Outside attribution window'
+       end as event_traffic_campaign_attr_excl_src_7d
+       --
+       --
+     , case when coalesce(touches_7d,0) = 0 then 'No tracking data'
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then
+              		case when regexp_like(coalesce(event_traffic_source_attributed_w_excl, event_traffic_source),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
+              		 	 else coalesce(event_traffic_source_attributed_w_excl, event_traffic_source)
+              		end
+              	   else event_traffic_source
+              end
+            else 'Outside attribution window'
+       end as event_traffic_source_attr_excl_src_7d
+       --
+       --
+     , case when coalesce(touches_7d,0) = 0 then 'No tracking data'
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then
+              		case when regexp_like(coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
+              		 	 else coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium)
+              		end
+              	   else event_traffic_medium
+              end
+            else 'Outside attribution window'
+       end as event_traffic_medium_attr_excl_src_7d
+       --
+       --
+     , case when coalesce(touches_7d,0) = 0 then 'No tracking data'
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then coalesce(channel_grouping_attributed_w_excl, channel_grouping)
+              	   else channel_grouping
+              end
+            else 'Outside attribution window'
+       end as channel_grouping_attr_excl_src_7d
+       --
+       --
+       --
+       --
+	   -- calculate 14D UTM dimensions
+     , case when coalesce(touches_14d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(event_traffic_source_attributed, event_traffic_source)
+                   else event_traffic_source
+              end
+            else 'Outside attribution window'
+       end as event_traffic_source_attr_14d
+       --
+     , case when coalesce(touches_14d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_14d = true then
+              case when is_direct and days_since_previous_nondirect < 7 then coalesce(event_traffic_campaign_attributed, event_traffic_campaign)
+                   else event_traffic_campaign
+              end
+            else 'Outside attribution window'
+       end as event_traffic_campaign_attr_14d
+       --
+	 , case when coalesce(touches_14d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(event_traffic_medium_attributed, event_traffic_medium)
+                   else event_traffic_medium
+              end
+            else 'Outside attribution window'
+       end as event_traffic_medium_attr_14d
+       --
+	 , case when coalesce(touches_14d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(channel_grouping_attributed, channel_grouping)
+                   else channel_grouping
+              end
+            else 'Outside attribution window'
+       end as channel_grouping_attr_14d
+       --
+       --
+       -- with exclusions
+     , case when coalesce(touches_14d,0) = 0 then 'No tracking data'
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then
+              		case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
+              		 	 else coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign)
+              		end
+              	   else event_traffic_campaign
+              end
+            else 'Outside attribution window'
+       end as event_traffic_campaign_attr_excl_src_14d
+       --
+       --
+     , case when coalesce(touches_14d,0) = 0 then 'No tracking data'
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then
+              		case when regexp_like(coalesce(event_traffic_source_attributed_w_excl, event_traffic_source),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
+              		 	 else coalesce(event_traffic_source_attributed_w_excl, event_traffic_source)
+              		end
+              	   else event_traffic_source
+              end
+            else 'Outside attribution window'
+       end as event_traffic_source_attr_excl_src_14d
+       --
+       --
+     , case when coalesce(touches_14d,0) = 0 then 'No tracking data'
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then
+              		case when regexp_like(coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
+              		 	 else coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium)
+              		end
+              	   else event_traffic_medium
+              end
+            else 'Outside attribution window'
+       end as event_traffic_medium_attr_excl_src_14d
+       --
+       --
+     , case when coalesce(touches_14d,0) = 0 then 'No tracking data'
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then coalesce(channel_grouping_attributed_w_excl, channel_grouping)
+              	   else channel_grouping
+              end
+            else 'Outside attribution window'
+       end as channel_grouping_attr_excl_src_14d
+from base_final
+window w as (partition by order_code, order_row_rk)
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m17:15:07.301879 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m17:15:08.582036 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.280 seconds
+[0m17:15:08.618756 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:15:08.619440 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_traffic_attribution_legacy"} */
+select * from (
+        select
+    
+      
+    cast(null as varchar)
+ as order_code, 
+      
+    cast(null as varchar)
+ as customer_id, 
+      
+    cast(null as varchar)
+ as ga_customer_id, 
+      
+    cast(null as varchar)
+ as customer_country_code, 
+      
+    cast(null as date)
+ as order_date, 
+      
+    cast(null as timestamp)
+ as order_timestamp, 
+      
+    cast(null as timestamp)
+ as order_timestamp_utc, 
+      
+    cast(null as double)
+ as amt_pc_2, 
+      
+    cast(null as double)
+ as amt_nmv, 
+      
+    cast(null as double)
+ as amt_nmv_before_return, 
+      
+    cast(null as double)
+ as qty_items_ordered, 
+      
+    cast(null as double)
+ as amt_anticipated_nmv, 
+      
+    cast(null as double)
+ as amt_pc_2_anticipated, 
+      
+    cast(null as timestamp)
+ as ga_order_timestamp, 
+      
+    cast(null as varchar)
+ as ga_order_session_id, 
+      
+    cast(null as varchar)
+ as transaction_applicationenvironment, 
+      
+    cast(null as varchar)
+ as transcation_device_category, 
+      
+    cast(null as varchar)
+ as session_id, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as timestamp)
+ as event_timestamp, 
+      
+    cast(null as varchar)
+ as event_name, 
+      
+    cast(null as varchar)
+ as application_environment, 
+      
+    cast(null as varchar)
+ as event_traffic_source, 
+      
+    cast(null as varchar)
+ as event_traffic_campaign, 
+      
+    cast(null as varchar)
+ as event_traffic_medium, 
+      
+    cast(null as boolean)
+ as is_direct, 
+      
+    cast(null as varchar)
+ as event_traffic_source_attributed, 
+      
+    cast(null as varchar)
+ as event_traffic_campaign_attributed, 
+      
+    cast(null as varchar)
+ as event_traffic_medium_attributed, 
+      
+    cast(null as bigint)
+ as days_since_previous_nondirect, 
+      
+    cast(null as varchar)
+ as event_traffic_source_attributed_w_excl, 
+      
+    cast(null as varchar)
+ as event_traffic_campaign_attributed_w_excl, 
+      
+    cast(null as varchar)
+ as event_traffic_medium_attributed_w_excl, 
+      
+    cast(null as bigint)
+ as days_since_previous_nondirect_or_excl, 
+      
+    cast(null as double)
+ as cnt_addtocart, 
+      
+    cast(null as double)
+ as cnt_addtowishlist, 
+      
+    cast(null as double)
+ as cnt_productclick, 
+      
+    cast(null as double)
+ as cnt_addto_events, 
+      
+    cast(null as bigint)
+ as session_value_v2, 
+      
+    cast(null as bigint)
+ as days_before_transaction, 
+      
+    cast(null as boolean)
+ as attribution_window_7d, 
+      
+    cast(null as boolean)
+ as attribution_window_14d, 
+      
+    cast(null as bigint)
+ as touches_7d, 
+      
+    cast(null as bigint)
+ as touches_14d, 
+      
+    cast(null as bigint)
+ as touch_7d_rk_desc, 
+      
+    cast(null as bigint)
+ as touch_7d_rk_asc, 
+      
+    cast(null as bigint)
+ as touch_14d_rk_desc, 
+      
+    cast(null as bigint)
+ as touch_14d_rk_asc, 
+      
+    cast(null as double)
+ as addto_events_7d, 
+      
+    cast(null as double)
+ as addto_events_14d, 
+      
+    cast(null as bigint)
+ as sessionvalue_v2_7d, 
+      
+    cast(null as bigint)
+ as sessionvalue_v2_14d, 
+      
+    cast(null as bigint)
+ as order_rows, 
+      
+    cast(null as bigint)
+ as order_row_rk, 
+      
+    cast(null as bigint)
+ as order_rows_with_sessionid, 
+      
+    cast(null as boolean)
+ as with_ga_visit, 
+      
+    cast(null as boolean)
+ as ga_order_tracked, 
+      
+    cast(null as varchar)
+ as order_tracking_status, 
+      
+    cast(null as varchar)
+ as channel_grouping, 
+      
+    cast(null as varchar)
+ as event_traffic_country, 
+      
+    cast(null as varchar)
+ as event_traffic_crm_journey, 
+      
+    cast(null as varchar)
+ as event_traffic_crm_journey_grouped, 
+      
+    cast(null as varchar)
+ as channel_grouping_attributed, 
+      
+    cast(null as varchar)
+ as event_traffic_country_attributed, 
+      
+    cast(null as varchar)
+ as event_traffic_crm_journey_attributed, 
+      
+    cast(null as varchar)
+ as event_traffic_crm_journey_attributed_grouped, 
+      
+    cast(null as varchar)
+ as channel_grouping_attributed_w_excl, 
+      
+    cast(null as varchar)
+ as event_traffic_country_attributed_w_excl, 
+      
+    cast(null as varchar)
+ as event_traffic_crm_journey_attributed_w_excl, 
+      
+    cast(null as varchar)
+ as event_traffic_crm_journey_attributed_w_excl_grouped, 
+      
+    cast(null as double)
+ as amt_nmv_anticipated_attributed_last_sum_7d, 
+      
+    cast(null as double)
+ as amt_nmv_anticipated_attributed_sum_sessionvalue_v2_7d, 
+      
+    cast(null as double)
+ as amt_pc_2_anticipated_attributed_last_sum_7d, 
+      
+    cast(null as double)
+ as amt_pc_2_anticipated_attributed_sessionvalue_v2_7d, 
+      
+    cast(null as double)
+ as order_quantity_attributed_last_sum_7d, 
+      
+    cast(null as double)
+ as order_quantity_attributed_sum_sessionvalue_v2_7d, 
+      
+    cast(null as double)
+ as order_items_attributed_last_7d, 
+      
+    cast(null as double)
+ as order_items_attributed_sessionvalue_v2_7d, 
+      
+    cast(null as double)
+ as amt_nmv_anticipated_attributed_last_sum_14d, 
+      
+    cast(null as double)
+ as amt_nmv_anticipated_attributed_sum_sessionvalue_v2_14d, 
+      
+    cast(null as double)
+ as amt_pc_2_anticipated_attributed_last_sum_14d, 
+      
+    cast(null as double)
+ as amt_pc_2_anticipated_attributed_sessionvalue_v2_14d, 
+      
+    cast(null as double)
+ as order_quantity_attributed_last_sum_14d, 
+      
+    cast(null as double)
+ as order_quantity_attributed_sum_sessionvalue_v2_14d, 
+      
+    cast(null as double)
+ as order_items_attributed_last_14d, 
+      
+    cast(null as double)
+ as order_items_attributed_sessionvalue_v2_14d, 
+      
+    cast(null as varchar)
+ as event_traffic_source_attr_7d, 
+      
+    cast(null as varchar)
+ as event_traffic_campaign_attr_7d, 
+      
+    cast(null as varchar)
+ as event_traffic_medium_attr_7d, 
+      
+    cast(null as varchar)
+ as channel_grouping_attr_7d, 
+      
+    cast(null as varchar)
+ as event_traffic_campaign_attr_excl_src_7d, 
+      
+    cast(null as varchar)
+ as event_traffic_source_attr_excl_src_7d, 
+      
+    cast(null as varchar)
+ as event_traffic_medium_attr_excl_src_7d, 
+      
+    cast(null as varchar)
+ as channel_grouping_attr_excl_src_7d, 
+      
+    cast(null as varchar)
+ as event_traffic_source_attr_14d, 
+      
+    cast(null as varchar)
+ as event_traffic_campaign_attr_14d, 
+      
+    cast(null as varchar)
+ as event_traffic_medium_attr_14d, 
+      
+    cast(null as varchar)
+ as channel_grouping_attr_14d, 
+      
+    cast(null as varchar)
+ as event_traffic_campaign_attr_excl_src_14d, 
+      
+    cast(null as varchar)
+ as event_traffic_source_attr_excl_src_14d, 
+      
+    cast(null as varchar)
+ as event_traffic_medium_attr_excl_src_14d, 
+      
+    cast(null as varchar)
+ as channel_grouping_attr_excl_src_14d
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m17:15:09.008876 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.388 seconds
+[0m17:15:09.089003 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:15:09.089403 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_traffic_attribution_legacy"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy__dbt_tmp"
+    
+  (
+    order_code varchar,
+    customer_id varchar,
+    ga_customer_id varchar,
+    customer_country_code varchar,
+    order_date date,
+    order_timestamp timestamp,
+    order_timestamp_utc timestamp,
+    amt_pc_2 double,
+    amt_nmv double,
+    amt_nmv_before_return double,
+    qty_items_ordered double,
+    amt_anticipated_nmv double,
+    amt_pc_2_anticipated double,
+    ga_order_timestamp timestamp,
+    ga_order_session_id varchar,
+    transaction_applicationenvironment varchar,
+    transcation_device_category varchar,
+    session_id varchar,
+    event_date date,
+    event_timestamp timestamp,
+    event_name varchar,
+    application_environment varchar,
+    event_traffic_source varchar,
+    event_traffic_campaign varchar,
+    event_traffic_medium varchar,
+    is_direct boolean,
+    event_traffic_source_attributed varchar,
+    event_traffic_campaign_attributed varchar,
+    event_traffic_medium_attributed varchar,
+    days_since_previous_nondirect bigint,
+    event_traffic_source_attributed_w_excl varchar,
+    event_traffic_campaign_attributed_w_excl varchar,
+    event_traffic_medium_attributed_w_excl varchar,
+    days_since_previous_nondirect_or_excl bigint,
+    cnt_addtocart double,
+    cnt_addtowishlist double,
+    cnt_productclick double,
+    cnt_addto_events double,
+    session_value_v2 bigint,
+    days_before_transaction bigint,
+    attribution_window_7d boolean,
+    attribution_window_14d boolean,
+    touches_7d bigint,
+    touches_14d bigint,
+    touch_7d_rk_desc bigint,
+    touch_7d_rk_asc bigint,
+    touch_14d_rk_desc bigint,
+    touch_14d_rk_asc bigint,
+    addto_events_7d double,
+    addto_events_14d double,
+    sessionvalue_v2_7d bigint,
+    sessionvalue_v2_14d bigint,
+    order_rows bigint,
+    order_row_rk bigint,
+    order_rows_with_sessionid bigint,
+    with_ga_visit boolean,
+    ga_order_tracked boolean,
+    order_tracking_status varchar,
+    channel_grouping varchar,
+    event_traffic_country varchar,
+    event_traffic_crm_journey varchar,
+    event_traffic_crm_journey_grouped varchar,
+    channel_grouping_attributed varchar,
+    event_traffic_country_attributed varchar,
+    event_traffic_crm_journey_attributed varchar,
+    event_traffic_crm_journey_attributed_grouped varchar,
+    channel_grouping_attributed_w_excl varchar,
+    event_traffic_country_attributed_w_excl varchar,
+    event_traffic_crm_journey_attributed_w_excl varchar,
+    event_traffic_crm_journey_attributed_w_excl_grouped varchar,
+    amt_nmv_anticipated_attributed_last_sum_7d double,
+    amt_nmv_anticipated_attributed_sum_sessionvalue_v2_7d double,
+    amt_pc_2_anticipated_attributed_last_sum_7d double,
+    amt_pc_2_anticipated_attributed_sessionvalue_v2_7d double,
+    order_quantity_attributed_last_sum_7d double,
+    order_quantity_attributed_sum_sessionvalue_v2_7d double,
+    order_items_attributed_last_7d double,
+    order_items_attributed_sessionvalue_v2_7d double,
+    amt_nmv_anticipated_attributed_last_sum_14d double,
+    amt_nmv_anticipated_attributed_sum_sessionvalue_v2_14d double,
+    amt_pc_2_anticipated_attributed_last_sum_14d double,
+    amt_pc_2_anticipated_attributed_sessionvalue_v2_14d double,
+    order_quantity_attributed_last_sum_14d double,
+    order_quantity_attributed_sum_sessionvalue_v2_14d double,
+    order_items_attributed_last_14d double,
+    order_items_attributed_sessionvalue_v2_14d double,
+    event_traffic_source_attr_7d varchar,
+    event_traffic_campaign_attr_7d varchar,
+    event_traffic_medium_attr_7d varchar,
+    channel_grouping_attr_7d varchar,
+    event_traffic_campaign_attr_excl_src_7d varchar,
+    event_traffic_source_attr_excl_src_7d varchar,
+    event_traffic_medium_attr_excl_src_7d varchar,
+    channel_grouping_attr_excl_src_7d varchar,
+    event_traffic_source_attr_14d varchar,
+    event_traffic_campaign_attr_14d varchar,
+    event_traffic_medium_attr_14d varchar,
+    channel_grouping_attr_14d varchar,
+    event_traffic_campaign_attr_excl_src_14d varchar,
+    event_traffic_source_attr_excl_src_14d varchar,
+    event_traffic_medium_attr_excl_src_14d varchar,
+    channel_grouping_attr_excl_src_14d varchar
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['order_date'])
+  
+[0m17:15:09.962469 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.872 seconds
+[0m17:15:09.965048 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:15:09.966374 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: insert into "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy__dbt_tmp"
+    (
+      
+    select order_code, customer_id, ga_customer_id, customer_country_code, order_date, order_timestamp, order_timestamp_utc, amt_pc_2, amt_nmv, amt_nmv_before_return, qty_items_ordered, amt_anticipated_nmv, amt_pc_2_anticipated, ga_order_timestamp, ga_order_session_id, transaction_applicationenvironment, transcation_device_category, session_id, event_date, event_timestamp, event_name, application_environment, event_traffic_source, event_traffic_campaign, event_traffic_medium, is_direct, event_traffic_source_attributed, event_traffic_campaign_attributed, event_traffic_medium_attributed, days_since_previous_nondirect, event_traffic_source_attributed_w_excl, event_traffic_campaign_attributed_w_excl, event_traffic_medium_attributed_w_excl, days_since_previous_nondirect_or_excl, cnt_addtocart, cnt_addtowishlist, cnt_productclick, cnt_addto_events, session_value_v2, days_before_transaction, attribution_window_7d, attribution_window_14d, touches_7d, touches_14d, touch_7d_rk_desc, touch_7d_rk_asc, touch_14d_rk_desc, touch_14d_rk_asc, addto_events_7d, addto_events_14d, sessionvalue_v2_7d, sessionvalue_v2_14d, order_rows, order_row_rk, order_rows_with_sessionid, with_ga_visit, ga_order_tracked, order_tracking_status, channel_grouping, event_traffic_country, event_traffic_crm_journey, event_traffic_crm_journey_grouped, channel_grouping_attributed, event_traffic_country_attributed, event_traffic_crm_journey_attributed, event_traffic_crm_journey_attributed_grouped, channel_grouping_attributed_w_excl, event_traffic_country_attributed_w_excl, event_traffic_crm_journey_attributed_w_excl, event_traffic_crm_journey_attributed_w_excl_grouped, amt_nmv_anticipated_attributed_last_sum_7d, amt_nmv_anticipated_attributed_sum_sessionvalue_v2_7d, amt_pc_2_anticipated_attributed_last_sum_7d, amt_pc_2_anticipated_attributed_sessionvalue_v2_7d, order_quantity_attributed_last_sum_7d, order_quantity_attributed_sum_sessionvalue_v2_7d, order_items_attributed_last_7d, order_items_attributed_sessionvalue_v2_7d, amt_nmv_anticipated_attributed_last_sum_14d, amt_nmv_anticipated_attributed_sum_sessionvalue_v2_14d, amt_pc_2_anticipated_attributed_last_sum_14d, amt_pc_2_anticipated_attributed_sessionvalue_v2_14d, order_quantity_attributed_last_sum_14d, order_quantity_attributed_sum_sessionvalue_v2_14d, order_items_attributed_last_14d, order_items_attributed_sessionvalue_v2_14d, event_traffic_source_attr_7d, event_traffic_campaign_attr_7d, event_traffic_medium_attr_7d, channel_grouping_attr_7d, event_traffic_campaign_attr_excl_src_7d, event_traffic_source_attr_excl_src_7d, event_traffic_medium_attr_excl_src_7d, channel_grouping_attr_excl_src_7d, event_traffic_source_attr_14d, event_traffic_campaign_attr_14d, event_traffic_medium_attr_14d, channel_grouping_attr_14d, event_traffic_campaign_attr_excl_src_14d, event_traffic_source_attr_excl_src_14d, event_traffic_medium_attr_excl_src_14d, channel_grouping_attr_excl_src_14d
+    from (
+        
+
+
+-- Step 1: Create base tables with data from Google analytics
+
+-- Transactions from GA
+with ga_trans as (
+select distinct 
+	   a.transaction_id
+	 , max(b.session_id) as session_id
+	 , max(cast(a.event_timestamp_utc as timestamp)) as transaction_timestamp
+	 , max(lower(b.application_Environment)) as application_environment
+	 , max(lower(b.device_category)) as device_category
+from "iceberg"."ons_analytics_raw"."ga_transactions" a
+left join 
+     "iceberg"."ons_analytics_stg"."dim_ga_sessions" b 
+on a.event_date = b.event_date 
+and a.session_id = b.session_id
+-- adapt the date period depending on whether the load is incremental or not
+    
+        and b.event_date between date_add('day', -43, date( '2025-02-07' ) ) and date_add('day', -1, date( '2025-02-07' ) )
+    
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    a.event_date between date_add('day', -43, date( '2025-02-07' ) ) and date_add('day', -1, date( '2025-02-07' ) )
+
+group by a.transaction_id
+)
+
+
+-- Attribution events from GA
+, attributions as (
+select user_id
+	 , session_id
+	 , event_date
+	 , cast(event_timestamp as timestamp) as event_timestamp
+	 , event_name
+	 , lower(app_env_eventpar) as application_environment
+	 , event_traffic_source
+	 , regexp_replace(event_traffic_campaign,'%(25)*3A', ':') as event_traffic_campaign
+     , event_traffic_medium
+     , is_direct
+     , days_since_previous_nondirect,hours_since_previous_nondirect
+     , event_traffic_source_attributed
+     , regexp_replace(event_traffic_campaign_attributed, '%(25)*3A', ':') as event_traffic_campaign_attributed
+     , event_traffic_medium_attributed
+     , days_since_previous_nondirect_or_excl
+     , hours_since_previous_nondirect_or_excl
+     , event_traffic_source_attributed_w_excl
+     , regexp_replace(event_traffic_campaign_attributed_w_excl, '%(25)*3A', ':') as event_traffic_campaign_attributed_w_excl
+     , event_traffic_medium_attributed_w_excl
+     , cnt_addtocart 
+     , cnt_addtowishlist
+     , cnt_productclick
+from "bigquery"."ga4_staging"."ga4_attribution_events_final"
+where user_id is not null
+-- adapt the date period depending on whether the load is incremental or not
+
+	and event_date between date_add('day', -14, date( cast( date_add('day', -43, date( '2025-02-07' ) ) as varchar) ) ) and date_add('day', -1, date( '2025-02-07' ) )
+
+)
+
+
+
+-- Step 2: Start building the dataset
+
+-- Start with all orders, add the GA data from above. The key for joining is transaction id
+, base as (
+select distinct
+       o.order_code
+     , o.customer_id
+     , cust.ga_customer_id
+     , cust.customer_country_code
+     , o.order_date
+     , cast(o.order_timestamp as timestamp) as order_timestamp 
+     , cast ( at_timezone ( with_timezone (o.order_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))  as order_timestamp_utc
+     , o.amt_pc_2
+     , o.amt_nmv
+     , o.amt_nmv_before_return
+     , o.qty_items_ordered
+     --
+     -- For the anticipated values, we use prediction up until 42 days after order date - thereafter we take the real value
+     , case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_nmv else pr.amt_nmv_prediction end as amt_anticipated_nmv
+     , case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_pc_2 else pr.amt_pc_2_prediction end as amt_pc_2_anticipated
+     --
+     , ga.transaction_timestamp as ga_order_timestamp
+     , ga.session_id as ga_order_session_id
+     , ga.application_environment as transaction_applicationenvironment
+     , ga.device_category as transcation_device_category
+from "iceberg"."dat_core"."fct_order" o
+left join 
+     "iceberg"."dat_core"."fct_order_return_prediction" pr
+on o.order_code = pr.order_code
+left join 
+     ga_trans ga 
+on o.order_code = ga.transaction_id
+left join 
+     "iceberg"."dat_core"."dim_customer" cust 
+on o.customer_id = cust.customer_id
+where
+-- adapt the date period depending on whether the load is incremental or not
+
+	o.order_date between date_add('day', -43, date( '2025-02-07' ) ) and date_add('day', -1, date( '2025-02-07' ) )
+
+and o.is_webshop
+and not o.is_cancelled
+and not o.is_return_only
+)
+
+
+-- Now join on the attributions, with key user id together with condition that the touch must happen before the order timestamp
+-- We join 15 days back in time, but this is just to have a little buffer - later on the 7d and 14d windows will be created
+-- Finally, we add some calculations for session value calculations, and days before transactions
+, base_w_attribution as (
+select *
+     , coalesce(cnt_productclick,0) * 1 + coalesce(cnt_addtowishlist,0) * 10 + coalesce(cnt_addtocart,0) * 20 as session_value_v2
+     , date_diff('day', cast(event_timestamp as date), cast(order_date as date)) as days_before_transaction
+     , date_diff('day', cast(event_timestamp as date), cast(order_date as date))<=6  as attribution_window_7d
+     , date_diff('day', cast(event_timestamp as date), cast(order_date as date))<=13  as attribution_window_14d
+from (
+	  select o.*
+      	   , session_id
+      	   , event_date
+      	   , event_timestamp
+      	   , event_name
+      	   , application_environment
+      	   , event_traffic_source
+      	   , event_traffic_campaign
+      	   , event_traffic_medium
+      	   , is_direct
+      	   , event_traffic_source_attributed
+      	   , event_traffic_campaign_attributed
+      	   , event_traffic_medium_attributed
+      	   , days_since_previous_nondirect
+      	   , event_traffic_source_attributed_w_excl
+      	   , event_traffic_campaign_attributed_w_excl
+      	   , event_traffic_medium_attributed_w_excl
+      	   , days_since_previous_nondirect_or_excl
+      	   , cnt_addtocart as cnt_addtocart
+      	   , cnt_addtowishlist as cnt_addtowishlist
+      	   , cnt_productclick as cnt_productclick
+      	   , coalesce(cnt_addtocart,0) + coalesce(cnt_addtowishlist,0) as cnt_addto_events
+      from base o
+      left join attributions a on o.ga_customer_id = a.user_id and a.event_timestamp between date_add('day', -15, o.order_timestamp_utc) and o.order_timestamp_utc
+	 )
+)
+
+
+-- Final base 1) add some additional dimension calculations; 2) format all columns to schema
+, base_final as (
+select order_code
+	 , customer_id
+	 , ga_customer_id
+	 , customer_country_code
+	 , order_date
+	 , order_timestamp
+	 , order_timestamp_utc
+	 , amt_pc_2
+	 , amt_nmv
+	 , amt_nmv_before_return
+	 , cast(qty_items_ordered as double) as qty_items_ordered
+	 , amt_anticipated_nmv
+	 , amt_pc_2_anticipated
+	 , ga_order_timestamp
+	 , ga_order_session_id
+	 , transaction_applicationenvironment
+	 , transcation_device_category
+	 , session_id
+	 , event_date
+	 , event_timestamp
+	 , event_name
+	 , application_environment
+	 , event_traffic_source
+	 , event_traffic_campaign
+	 , event_traffic_medium
+	 , is_direct
+	 , event_traffic_source_attributed
+	 , event_traffic_campaign_attributed
+	 , event_traffic_medium_attributed
+	 , try(cast(days_since_previous_nondirect as bigint)) as days_since_previous_nondirect
+	 , event_traffic_source_attributed_w_excl
+	 , event_traffic_campaign_attributed_w_excl
+	 , event_traffic_medium_attributed_w_excl
+	 , try(cast(days_since_previous_nondirect_or_excl as bigint)) as days_since_previous_nondirect_or_excl
+	 , cast(cnt_addtocart as double) as cnt_addtocart
+	 , cast(cnt_addtowishlist as double) as cnt_addtowishlist
+	 , cast(cnt_productclick as double) as cnt_productclick
+	 , cast(cnt_addto_events as double) as cnt_addto_events
+	 , cast(session_value_v2 as bigint) as session_value_v2
+	 , cast(days_before_transaction as bigint) as days_before_transaction
+	 , attribution_window_7d
+	 , attribution_window_14d
+	 --
+	 -- Count the total number of touches within the 7d and 14 d periods
+	 , sum(case when attribution_window_7d then 1 end) over (partition by order_code) as touches_7d
+	 , sum(case when attribution_window_14d then 1 end) over (partition by order_code) as touches_14d
+	 --
+	 -- Count the ascening/descending touch rank for 7d (needed to be able to identify last and first touch)
+	 , case when attribution_window_7d then row_number() over (partition by order_code, attribution_window_7d order by event_timestamp asc) end as touch_7d_rk_desc
+	 , case when attribution_window_7d then row_number() over (partition by order_code, attribution_window_7d order by event_timestamp desc) end as touch_7d_rk_asc
+	 --
+	 -- Count the ascening/descending touch rank for 14d (needed to be able to identify last and first touch)
+	 , case when attribution_window_14d then row_number() over (partition by order_code, attribution_window_14d order by event_timestamp asc) end as touch_14d_rk_desc
+	 , case when attribution_window_14d then row_number() over (partition by order_code, attribution_window_14d order by event_timestamp desc) end as touch_14d_rk_asc
+	 --
+	 -- Count the total number of A2* Events within the 7d and 14 d periods
+	 , cast(sum(case when attribution_window_7d then cnt_addto_events end) over (partition by order_code) as double) as addto_events_7d
+	 , cast(sum(case when attribution_window_14d then cnt_addto_events end) over (partition by order_code) as double) as addto_events_14d
+	 --
+	 -- sesssion value sum within 7d and 14d
+	 , cast(sum(case when attribution_window_7d then session_value_v2 end) over (partition by order_code) as bigint) as sessionvalue_v2_7d
+	 , cast(sum(case when attribution_window_14d then session_value_v2 end) over (partition by order_code) as bigint) as sessionvalue_v2_14d
+	 --
+	 -- count total nbr of rows per order code
+	 , count(*) over (partition by order_code) as order_rows
+	 , row_number() over (partition by order_code order by event_timestamp asc) as order_row_rk
+	 --
+	 -- count total nbr of rows with a ga user_id
+	 , sum(case when session_id is not null then 1 end) over (partition by order_code) as order_rows_with_sessionid
+	 -- with a ga visit flag
+	 , coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 as with_ga_visit
+	 --
+	 -- tracked order in ga flag
+	 , ga_order_timestamp is not null as ga_order_tracked
+	 --
+	 -- calculate order tracking status dimension
+	 , case when ga_order_timestamp is not null and coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 then 'Traffic and order tracking'
+	 		when ga_order_timestamp is not null and not coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 then 'Order tracking'
+	 		when ga_order_timestamp is null and coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 then 'Traffic tracking'
+	 		else  'No tracking'
+	   end as order_tracking_status
+	 --
+	 -- Create the channel grouping.
+	 -- We need to do three new variables where the logic is the same:
+	 -- One for normal traffic
+	 -- One for the attribution
+	 -- One for the attribution excl. sources
+	 --
+	 -- normal traffic
+	 , case when (event_traffic_source = '(direct)' and event_traffic_medium = '(not set)') or event_traffic_medium in ('(none)','direct','organic') then 'Direct & Organic'
+            when event_traffic_medium in ('email', 'e-mail', 'e_main', 'e mail') or event_traffic_source in ('email', 'e-mail', 'e_main', 'e mail') then 'Email'
+            when event_traffic_medium in ('push-notification', 'in-app-message') then 'Push & In-APP notification'
+            when regexp_like(event_traffic_source, '^(twitter|facebook|fb|instagram|ig|linkedin|pinterest|tiktok)$') and regexp_like(event_traffic_medium, '^(.*cp.*|ppc|paid.*)$') then 'global_social'
+            when event_traffic_medium = 'global_social' then 'Paid social'
+            when event_traffic_medium = 'global_display' then 'Retargeting'
+            when event_traffic_medium = 'pdp_share' or event_traffic_source = 'invitation' then 'Viral'
+            when regexp_like(event_traffic_medium, '^(affiliate|affiliatesl)$') then 'Affiliates'
+            when event_traffic_medium = 'referral' then 'Referral'
+            when regexp_like(event_traffic_source, '^(google|bing)$') and regexp_like(event_traffic_medium, '^(.*cp.*|ppc|paid.*)$') then 'Paid search'
+            else 'other'
+	   end as channel_grouping
+	 --
+	 -- extract the country for campaigns that have country index
+	 , case when substring(event_traffic_campaign, 3, 1) = ':' then upper(split(event_traffic_campaign,':')[1]) end as event_traffic_country
+	 -- extract the crm journey
+	 , try(split(event_traffic_campaign,':')[5]) as event_traffic_crm_journey
+	 -- group the crm journey - when null fill in with the raw crm journey
+	 , coalesce(try(split( try(split(event_traffic_campaign,':')[5]), '_')[1]), try(split(event_traffic_campaign,':')[5])) as event_traffic_crm_journey_grouped
+	 --
+	 -- channel grouping attribution
+	  , case when (event_traffic_source_attributed = '(direct)' and event_traffic_medium_attributed = '(not set)') or event_traffic_medium_attributed in ('(none)','direct','organic') then 'Direct & Organic'
+             when event_traffic_medium_attributed in ('email', 'e-mail', 'e_main', 'e mail') or event_traffic_source_attributed in ('email', 'e-mail', 'e_main', 'e mail') then 'Email'
+             when event_traffic_medium_attributed in ('push-notification', 'in-app-message') then 'Push & In-APP notification'
+             when regexp_like(event_traffic_source_attributed, '^(twitter|facebook|fb|instagram|ig|linkedin|pinterest|tiktok)$') and regexp_like(event_traffic_medium_attributed, '^(.*cp.*|ppc|paid.*)$') then 'global_social'
+             when event_traffic_medium_attributed = 'global_social' then 'Paid social'
+             when event_traffic_medium_attributed = 'global_display' then 'Retargeting'
+             when event_traffic_medium_attributed = 'pdp_share' or event_traffic_source_attributed = 'invitation' then 'Viral'
+             when regexp_like(event_traffic_medium_attributed, '^(affiliate|affiliatesl)$') then 'Affiliates'
+             when event_traffic_medium_attributed = 'referral' then 'Referral'
+             when regexp_like(event_traffic_source_attributed, '^(google|bing)$') and regexp_like(event_traffic_medium_attributed, '^(.*cp.*|ppc|paid.*)$') then 'Paid search'
+             else 'other'
+	    end as channel_grouping_attributed
+	 --
+	 -- extract the country for campaigns that have country index
+	 , case when substring(event_traffic_campaign_attributed, 3, 1) = ':' then upper(split(event_traffic_campaign_attributed,':')[1]) end as event_traffic_country_attributed
+	 -- extract the crm journey
+	 , try(split(event_traffic_campaign_attributed,':')[5]) as event_traffic_crm_journey_attributed
+	 -- group the crm journey - when null fill in with the raw crm journey
+	 , coalesce(try(split( try(split(event_traffic_campaign_attributed,':')[5]), '_')[1]), try(split(event_traffic_campaign_attributed,':')[5])) as event_traffic_crm_journey_attributed_grouped
+	 --
+	 -- channel grouping attribution excl. sources
+	 , case when (event_traffic_source_attributed_w_excl = '(direct)' and event_traffic_medium_attributed_w_excl = '(not set)') or event_traffic_medium_attributed_w_excl in ('(none)','direct','organic') then 'Direct & Organic'
+            when event_traffic_medium_attributed_w_excl in ('email', 'e-mail', 'e_main', 'e mail') or event_traffic_source_attributed_w_excl in ('email', 'e-mail', 'e_main', 'e mail') then 'Email'
+            when event_traffic_medium_attributed_w_excl in ('push-notification','in-app-message') then 'Push & In-APP notification'
+            when regexp_like(event_traffic_source_attributed_w_excl, '^(twitter|facebook|fb|instagram|ig|linkedin|pinterest|tiktok)$') and regexp_like(event_traffic_medium_attributed_w_excl, '^(.*cp.*|ppc|paid.*)$') then 'global_social'
+            when event_traffic_medium_attributed_w_excl = 'global_social' then 'Paid social'
+            when event_traffic_medium_attributed_w_excl = 'global_display' then 'Retargeting'
+            when event_traffic_medium_attributed_w_excl = 'pdp_share' or event_traffic_source_attributed_w_excl = 'invitation' then 'Viral' 
+            when regexp_like(event_traffic_medium_attributed_w_excl, '^(affiliate|affiliatesl)$') then 'Affiliates'
+            when event_traffic_medium_attributed_w_excl = 'referral' then 'Referral'
+            when regexp_like(event_traffic_source_attributed_w_excl, '^(google|bing)$') and regexp_like(event_traffic_medium_attributed_w_excl, '^(.*cp.*|ppc|paid.*)$') then 'Paid search'
+            else 'other'
+	   end as channel_grouping_attributed_w_excl
+	 --
+	 -- extract the country for campaigns that have country index
+	 , case when substring(event_traffic_campaign_attributed_w_excl, 3, 1) = ':' then upper(split(event_traffic_campaign_attributed_w_excl,':')[1]) end as event_traffic_country_attributed_w_excl
+	 -- extract the crm journey
+	 , try(split(event_traffic_campaign_attributed_w_excl,':')[5]) as event_traffic_crm_journey_attributed_w_excl
+	 -- group by crm journey - when null fill in with the raw crm journey
+	 , coalesce(try(split( try(split(event_traffic_campaign_attributed_w_excl,':')[5]), '_')[1]), try(split(event_traffic_campaign_attributed_w_excl,':')[5])) as event_traffic_crm_journey_attributed_w_excl_grouped
+from base_w_attribution
+)
+
+
+select *
+	   --
+	   --
+	   -- calculate 7D metrics for the different attribution models
+	   -- anticipated NMV
+     , cast(
+			sum(case when order_rows = 1 then amt_anticipated_nmv
+     				 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then amt_anticipated_nmv
+     				 when touch_7d_rk_asc = 1 and attribution_window_7d = true then amt_anticipated_nmv
+      	   		end) over w
+			as double) as amt_nmv_anticipated_attributed_last_sum_7d
+       --
+     , cast(
+			sum(case when order_rows = 1 then amt_anticipated_nmv
+      				 when coalesce(touches_7d, 0) = 0 and order_row_rk = 1 then amt_anticipated_nmv
+      				 when sessionvalue_v2_7d = 0 and attribution_window_7d = true then amt_anticipated_nmv / touches_7d
+      				 when sessionvalue_v2_7d > 0 and attribution_window_7d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_7d as double) * amt_anticipated_nmv
+       	   		end) over w
+			as double) as amt_nmv_anticipated_attributed_sum_sessionvalue_v2_7d
+     	--
+     	-- Anticipated PC2
+     , cast(
+			sum(case when order_rows = 1 then amt_pc_2_anticipated
+			    	 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then amt_pc_2_anticipated
+			    	 when touch_7d_rk_asc = 1 and attribution_window_7d = true then amt_pc_2_anticipated
+      	   		end) over w
+			as double) as amt_pc_2_anticipated_attributed_last_sum_7d
+     	--
+     , cast(
+			sum(case when order_rows = 1 then amt_pc_2_anticipated
+			    	when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then amt_pc_2_anticipated
+			    	when sessionvalue_v2_7d = 0 and attribution_window_7d = true then amt_pc_2_anticipated / touches_7d
+			    	when sessionvalue_v2_7d >0 and attribution_window_7d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_7d as double) * amt_pc_2_anticipated
+      	   		end) over w
+			as double) as amt_pc_2_anticipated_attributed_sessionvalue_v2_7d
+     	--
+     	-- Number of orders
+     , cast(
+			sum(case when order_rows = 1 then 1
+					 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then 1
+					 when touch_7d_rk_asc = 1 and attribution_window_7d = true then 1
+      			 end) over w
+			as double) as order_quantity_attributed_last_sum_7d
+     	--
+     , cast(
+			sum(case when order_rows = 1 then 1
+		        	 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then 1
+		        	 when coalesce(touches_7d,0) = 0 and sessionvalue_v2_7d = 0 then cast(1 as double) / order_rows
+		        	 when sessionvalue_v2_7d = 0 and attribution_window_7d = true then cast(1 as double) / touches_7d
+		        	 when sessionvalue_v2_7d > 0 and attribution_window_7d = true then cast(session_value_v2 as double) / cast(sessionvalue_v2_7d as double) * 1
+       	        end) over w
+			as double) as order_quantity_attributed_sum_sessionvalue_v2_7d
+     	--
+     	-- Number of items
+     , cast(
+			sum(case when order_rows = 1 then qty_items_ordered
+			    	 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then qty_items_ordered
+			    	 when touch_7d_rk_asc = 1 and attribution_window_7d = true then qty_items_ordered
+      	   		end) over w
+			as double) as order_items_attributed_last_7d
+     	--
+     , cast(
+			sum(case when order_rows = 1 then qty_items_ordered
+		        	 when coalesce(touches_7d,0) = 0 and order_row_rk = 1 then qty_items_ordered
+		        	 when sessionvalue_v2_7d = 0 and attribution_window_7d = true then qty_items_ordered / touches_7d
+		        	 when sessionvalue_v2_7d > 0 and attribution_window_7d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_7d as double) * qty_items_ordered
+      	        end) over w
+			as double) as order_items_attributed_sessionvalue_v2_7d
+    	--
+     	--
+     	--
+     	-- calculate 14D metrics for the different attribution models
+	   -- anticipated NMV
+     , cast(
+			sum(case when order_rows = 1 then amt_anticipated_nmv
+     				 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then amt_anticipated_nmv
+     				 when touch_14d_rk_asc = 1 and attribution_window_14d = true then amt_anticipated_nmv
+      	   		end) over w
+			as double) as amt_nmv_anticipated_attributed_last_sum_14d
+        --
+     , cast(
+			sum(case when order_rows = 1 then amt_anticipated_nmv
+      				 when coalesce(touches_14d, 0) = 0 and order_row_rk = 1 then amt_anticipated_nmv
+      				 when sessionvalue_v2_14d = 0 and attribution_window_14d = true then amt_anticipated_nmv / touches_14d
+      				 when sessionvalue_v2_14d > 0 and attribution_window_14d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_14d as double) * amt_anticipated_nmv
+       	   		end) over w
+			as double) as amt_nmv_anticipated_attributed_sum_sessionvalue_v2_14d
+     	--
+     	-- Anticipated PC2
+     , cast(
+			sum(case when order_rows = 1 then amt_pc_2_anticipated
+			   		 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then amt_pc_2_anticipated
+			    	 when touch_14d_rk_asc = 1 and attribution_window_14d = true then amt_pc_2_anticipated
+      	   		end) over w
+			as double) as amt_pc_2_anticipated_attributed_last_sum_14d
+     	--
+     , cast(
+			sum(case when order_rows = 1 then amt_pc_2_anticipated
+			    	 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then amt_pc_2_anticipated
+			    	 when sessionvalue_v2_14d = 0 and attribution_window_14d = true then amt_pc_2_anticipated / touches_14d
+			    	 when sessionvalue_v2_14d > 0 and attribution_window_14d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_14d as double) * amt_pc_2_anticipated
+      	   		end)  over w
+			as double) as amt_pc_2_anticipated_attributed_sessionvalue_v2_14d
+     	--
+     	-- Number of orders
+     , cast(
+			sum(case when order_rows = 1 then 1
+					 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then 1
+					 when touch_14d_rk_asc = 1 and attribution_window_14d = true then 1
+      			end)  over w
+			as double) as order_quantity_attributed_last_sum_14d
+     	--
+     , cast(
+			sum(case when order_rows = 1 then 1
+		        	 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then 1
+		        	 when coalesce(touches_14d,0) = 0 and sessionvalue_v2_14d = 0 then cast(1 as double) / order_rows
+		        	 when sessionvalue_v2_14d = 0 and attribution_window_14d = true then cast(1 as double) / touches_14d
+		        	 when sessionvalue_v2_14d > 0 and attribution_window_14d = true then cast(session_value_v2 as double) / cast(sessionvalue_v2_14d as double) * 1
+       	        end) over w
+		    as double) as order_quantity_attributed_sum_sessionvalue_v2_14d
+     	--
+     	-- Number of items
+     , cast(
+			sum(case when order_rows = 1 then qty_items_ordered
+			    	 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then qty_items_ordered
+			    	 when touch_14d_rk_asc = 1 and attribution_window_14d = true then qty_items_ordered
+      	   		end)  over w
+		   as double) as order_items_attributed_last_14d
+     	--
+     , cast(sum(case when order_rows = 1 then qty_items_ordered
+		        	 when coalesce(touches_14d,0) = 0 and order_row_rk = 1 then qty_items_ordered
+		        	 when sessionvalue_v2_14d = 0 and attribution_window_14d = true then qty_items_ordered / touches_14d
+		        	 when sessionvalue_v2_14d > 0 and attribution_window_14d = true then cast(session_value_v2 as double)/cast(sessionvalue_v2_14d as double) * qty_items_ordered
+      	        end) over w
+			as double) as order_items_attributed_sessionvalue_v2_14d
+	   --
+	   --
+	   -- calculate 7D UTM dimensions
+	 , case when coalesce(touches_7d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(event_traffic_source_attributed, event_traffic_source)
+                   else event_traffic_source
+              end
+            else 'Outside attribution window'
+       end as event_traffic_source_attr_7d
+       --
+     , case when coalesce(touches_7d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_7d = true then
+              case when is_direct and days_since_previous_nondirect < 7 then coalesce(event_traffic_campaign_attributed, event_traffic_campaign)
+                   else event_traffic_campaign
+              end
+            else 'Outside attribution window'
+       end as event_traffic_campaign_attr_7d
+       --
+	 , case when coalesce(touches_7d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(event_traffic_medium_attributed, event_traffic_medium)
+                   else event_traffic_medium
+              end
+            else 'Outside attribution window'
+       end as event_traffic_medium_attr_7d
+       --
+	 , case when coalesce(touches_7d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(channel_grouping_attributed, channel_grouping)
+                   else channel_grouping
+              end
+            else 'Outside attribution window'
+       end as channel_grouping_attr_7d
+       --
+       --
+       -- with exclusions
+     , case when coalesce(touches_7d,0) = 0 then 'No tracking data'
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then
+              		case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
+              		 	 else coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign)
+              		end
+              	   else event_traffic_campaign
+              end
+            else 'Outside attribution window'
+       end as event_traffic_campaign_attr_excl_src_7d
+       --
+       --
+     , case when coalesce(touches_7d,0) = 0 then 'No tracking data'
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then
+              		case when regexp_like(coalesce(event_traffic_source_attributed_w_excl, event_traffic_source),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
+              		 	 else coalesce(event_traffic_source_attributed_w_excl, event_traffic_source)
+              		end
+              	   else event_traffic_source
+              end
+            else 'Outside attribution window'
+       end as event_traffic_source_attr_excl_src_7d
+       --
+       --
+     , case when coalesce(touches_7d,0) = 0 then 'No tracking data'
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then
+              		case when regexp_like(coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
+              		 	 else coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium)
+              		end
+              	   else event_traffic_medium
+              end
+            else 'Outside attribution window'
+       end as event_traffic_medium_attr_excl_src_7d
+       --
+       --
+     , case when coalesce(touches_7d,0) = 0 then 'No tracking data'
+            when attribution_window_7d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then coalesce(channel_grouping_attributed_w_excl, channel_grouping)
+              	   else channel_grouping
+              end
+            else 'Outside attribution window'
+       end as channel_grouping_attr_excl_src_7d
+       --
+       --
+       --
+       --
+	   -- calculate 14D UTM dimensions
+     , case when coalesce(touches_14d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(event_traffic_source_attributed, event_traffic_source)
+                   else event_traffic_source
+              end
+            else 'Outside attribution window'
+       end as event_traffic_source_attr_14d
+       --
+     , case when coalesce(touches_14d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_14d = true then
+              case when is_direct and days_since_previous_nondirect < 7 then coalesce(event_traffic_campaign_attributed, event_traffic_campaign)
+                   else event_traffic_campaign
+              end
+            else 'Outside attribution window'
+       end as event_traffic_campaign_attr_14d
+       --
+	 , case when coalesce(touches_14d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(event_traffic_medium_attributed, event_traffic_medium)
+                   else event_traffic_medium
+              end
+            else 'Outside attribution window'
+       end as event_traffic_medium_attr_14d
+       --
+	 , case when coalesce(touches_14d,0) = 0 then 'No tracking data' -- if there is no touches -> then set no tracking data
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(channel_grouping_attributed, channel_grouping)
+                   else channel_grouping
+              end
+            else 'Outside attribution window'
+       end as channel_grouping_attr_14d
+       --
+       --
+       -- with exclusions
+     , case when coalesce(touches_14d,0) = 0 then 'No tracking data'
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then
+              		case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
+              		 	 else coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign)
+              		end
+              	   else event_traffic_campaign
+              end
+            else 'Outside attribution window'
+       end as event_traffic_campaign_attr_excl_src_14d
+       --
+       --
+     , case when coalesce(touches_14d,0) = 0 then 'No tracking data'
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then
+              		case when regexp_like(coalesce(event_traffic_source_attributed_w_excl, event_traffic_source),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
+              		 	 else coalesce(event_traffic_source_attributed_w_excl, event_traffic_source)
+              		end
+              	   else event_traffic_source
+              end
+            else 'Outside attribution window'
+       end as event_traffic_source_attr_excl_src_14d
+       --
+       --
+     , case when coalesce(touches_14d,0) = 0 then 'No tracking data'
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then
+              		case when regexp_like(coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium),'(?i)bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') then 'direct'
+              		 	 else coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium)
+              		end
+              	   else event_traffic_medium
+              end
+            else 'Outside attribution window'
+       end as event_traffic_medium_attr_excl_src_14d
+       --
+       --
+     , case when coalesce(touches_14d,0) = 0 then 'No tracking data'
+            when attribution_window_14d = true then
+              case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then coalesce(channel_grouping_attributed_w_excl, channel_grouping)
+              	   else channel_grouping
+              end
+            else 'Outside attribution window'
+       end as channel_grouping_attr_excl_src_14d
+from base_final
+window w as (partition by order_code, order_row_rk)
+    ) as model_subq
+    )
+  
+[0m17:16:05.286592 [debug] [Thread-1 (]: SQL status: SUCCESS in 55.318 seconds
+[0m17:16:05.299034 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:16:05.299487 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_traffic_attribution_legacy"} */
+
+    describe "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy__dbt_tmp"
+[0m17:16:07.858168 [debug] [Thread-1 (]: SQL status: SUCCESS in 2.558 seconds
+[0m17:16:07.867553 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:16:07.868168 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_traffic_attribution_legacy"} */
+
+    describe "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy"
+[0m17:16:08.430990 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.562 seconds
+[0m17:16:08.448417 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:16:08.448937 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_traffic_attribution_legacy"} */
+
+    describe "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy__dbt_tmp"
+[0m17:16:09.170564 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.721 seconds
+[0m17:16:09.176209 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:16:09.176535 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_traffic_attribution_legacy"} */
+
+    describe "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy"
+[0m17:16:09.806558 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.629 seconds
+[0m17:16:09.836866 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m17:16:09.844948 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:16:09.850272 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:16:09.850510 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_traffic_attribution_legacy"} */
+
+        
+            delete from "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy"
+            where (
+                order_date) in (
+                select order_date
+                from "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy__dbt_tmp"
+            )
+[0m17:16:31.823012 [debug] [Thread-1 (]: SQL status: SUCCESS in 21.972 seconds
+[0m17:16:31.825044 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:16:31.828714 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: insert into "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy" ("order_code", "customer_id", "ga_customer_id", "customer_country_code", "order_date", "order_timestamp", "order_timestamp_utc", "amt_pc_2", "amt_nmv", "amt_nmv_before_return", "qty_items_ordered", "amt_anticipated_nmv", "amt_pc_2_anticipated", "ga_order_timestamp", "ga_order_session_id", "transaction_applicationenvironment", "transcation_device_category", "session_id", "event_date", "event_timestamp", "event_name", "application_environment", "event_traffic_source", "event_traffic_campaign", "event_traffic_medium", "is_direct", "event_traffic_source_attributed", "event_traffic_campaign_attributed", "event_traffic_medium_attributed", "days_since_previous_nondirect", "event_traffic_source_attributed_w_excl", "event_traffic_campaign_attributed_w_excl", "event_traffic_medium_attributed_w_excl", "days_since_previous_nondirect_or_excl", "cnt_addtocart", "cnt_addtowishlist", "cnt_productclick", "cnt_addto_events", "session_value_v2", "days_before_transaction", "attribution_window_7d", "attribution_window_14d", "touches_7d", "touches_14d", "touch_7d_rk_desc", "touch_7d_rk_asc", "touch_14d_rk_desc", "touch_14d_rk_asc", "addto_events_7d", "addto_events_14d", "sessionvalue_v2_7d", "sessionvalue_v2_14d", "order_rows", "order_row_rk", "order_rows_with_sessionid", "with_ga_visit", "ga_order_tracked", "order_tracking_status", "channel_grouping", "event_traffic_country", "event_traffic_crm_journey", "event_traffic_crm_journey_grouped", "channel_grouping_attributed", "event_traffic_country_attributed", "event_traffic_crm_journey_attributed", "event_traffic_crm_journey_attributed_grouped", "channel_grouping_attributed_w_excl", "event_traffic_country_attributed_w_excl", "event_traffic_crm_journey_attributed_w_excl", "event_traffic_crm_journey_attributed_w_excl_grouped", "amt_nmv_anticipated_attributed_last_sum_7d", "amt_nmv_anticipated_attributed_sum_sessionvalue_v2_7d", "amt_pc_2_anticipated_attributed_last_sum_7d", "amt_pc_2_anticipated_attributed_sessionvalue_v2_7d", "order_quantity_attributed_last_sum_7d", "order_quantity_attributed_sum_sessionvalue_v2_7d", "order_items_attributed_last_7d", "order_items_attributed_sessionvalue_v2_7d", "amt_nmv_anticipated_attributed_last_sum_14d", "amt_nmv_anticipated_attributed_sum_sessionvalue_v2_14d", "amt_pc_2_anticipated_attributed_last_sum_14d", "amt_pc_2_anticipated_attributed_sessionvalue_v2_14d", "order_quantity_attributed_last_sum_14d", "order_quantity_attributed_sum_sessionvalue_v2_14d", "order_items_attributed_last_14d", "order_items_attributed_sessionvalue_v2_14d", "event_traffic_source_attr_7d", "event_traffic_campaign_attr_7d", "event_traffic_medium_attr_7d", "channel_grouping_attr_7d", "event_traffic_campaign_attr_excl_src_7d", "event_traffic_source_attr_excl_src_7d", "event_traffic_medium_attr_excl_src_7d", "channel_grouping_attr_excl_src_7d", "event_traffic_source_attr_14d", "event_traffic_campaign_attr_14d", "event_traffic_medium_attr_14d", "channel_grouping_attr_14d", "event_traffic_campaign_attr_excl_src_14d", "event_traffic_source_attr_excl_src_14d", "event_traffic_medium_attr_excl_src_14d", "channel_grouping_attr_excl_src_14d")
+    (
+        select "order_code", "customer_id", "ga_customer_id", "customer_country_code", "order_date", "order_timestamp", "order_timestamp_utc", "amt_pc_2", "amt_nmv", "amt_nmv_before_return", "qty_items_ordered", "amt_anticipated_nmv", "amt_pc_2_anticipated", "ga_order_timestamp", "ga_order_session_id", "transaction_applicationenvironment", "transcation_device_category", "session_id", "event_date", "event_timestamp", "event_name", "application_environment", "event_traffic_source", "event_traffic_campaign", "event_traffic_medium", "is_direct", "event_traffic_source_attributed", "event_traffic_campaign_attributed", "event_traffic_medium_attributed", "days_since_previous_nondirect", "event_traffic_source_attributed_w_excl", "event_traffic_campaign_attributed_w_excl", "event_traffic_medium_attributed_w_excl", "days_since_previous_nondirect_or_excl", "cnt_addtocart", "cnt_addtowishlist", "cnt_productclick", "cnt_addto_events", "session_value_v2", "days_before_transaction", "attribution_window_7d", "attribution_window_14d", "touches_7d", "touches_14d", "touch_7d_rk_desc", "touch_7d_rk_asc", "touch_14d_rk_desc", "touch_14d_rk_asc", "addto_events_7d", "addto_events_14d", "sessionvalue_v2_7d", "sessionvalue_v2_14d", "order_rows", "order_row_rk", "order_rows_with_sessionid", "with_ga_visit", "ga_order_tracked", "order_tracking_status", "channel_grouping", "event_traffic_country", "event_traffic_crm_journey", "event_traffic_crm_journey_grouped", "channel_grouping_attributed", "event_traffic_country_attributed", "event_traffic_crm_journey_attributed", "event_traffic_crm_journey_attributed_grouped", "channel_grouping_attributed_w_excl", "event_traffic_country_attributed_w_excl", "event_traffic_crm_journey_attributed_w_excl", "event_traffic_crm_journey_attributed_w_excl_grouped", "amt_nmv_anticipated_attributed_last_sum_7d", "amt_nmv_anticipated_attributed_sum_sessionvalue_v2_7d", "amt_pc_2_anticipated_attributed_last_sum_7d", "amt_pc_2_anticipated_attributed_sessionvalue_v2_7d", "order_quantity_attributed_last_sum_7d", "order_quantity_attributed_sum_sessionvalue_v2_7d", "order_items_attributed_last_7d", "order_items_attributed_sessionvalue_v2_7d", "amt_nmv_anticipated_attributed_last_sum_14d", "amt_nmv_anticipated_attributed_sum_sessionvalue_v2_14d", "amt_pc_2_anticipated_attributed_last_sum_14d", "amt_pc_2_anticipated_attributed_sessionvalue_v2_14d", "order_quantity_attributed_last_sum_14d", "order_quantity_attributed_sum_sessionvalue_v2_14d", "order_items_attributed_last_14d", "order_items_attributed_sessionvalue_v2_14d", "event_traffic_source_attr_7d", "event_traffic_campaign_attr_7d", "event_traffic_medium_attr_7d", "channel_grouping_attr_7d", "event_traffic_campaign_attr_excl_src_7d", "event_traffic_source_attr_excl_src_7d", "event_traffic_medium_attr_excl_src_7d", "channel_grouping_attr_excl_src_7d", "event_traffic_source_attr_14d", "event_traffic_campaign_attr_14d", "event_traffic_medium_attr_14d", "channel_grouping_attr_14d", "event_traffic_campaign_attr_excl_src_14d", "event_traffic_source_attr_excl_src_14d", "event_traffic_medium_attr_excl_src_14d", "channel_grouping_attr_excl_src_14d"
+        from "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy__dbt_tmp"
+    )
+[0m17:17:29.252058 [debug] [Thread-1 (]: SQL status: SUCCESS in 57.421 seconds
+[0m17:17:29.258961 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy__dbt_tmp"
+[0m17:17:29.261486 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_traffic_attribution_legacy"
+[0m17:17:29.261979 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_traffic_attribution_legacy"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."fct_traffic_attribution_legacy__dbt_tmp"
+[0m17:17:46.380641 [debug] [Thread-1 (]: SQL status: SUCCESS in 17.118 seconds
+[0m17:17:46.398876 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: ROLLBACK
+[0m17:17:46.399379 [debug] [Thread-1 (]: On model.onsite_dbt.fct_traffic_attribution_legacy: Close
+[0m17:17:46.401441 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_mrt.fct_traffic_attribution_legacy  [[32mSUCCESS[0m in 159.20s]
+[0m17:17:46.402071 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.fct_traffic_attribution_legacy
+[0m17:17:46.403441 [debug] [MainThread]: On master: COMMIT
+[0m17:17:46.403788 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m17:17:46.404020 [debug] [MainThread]: Connection 'model.onsite_dbt.fct_traffic_attribution_legacy' was properly closed.
+[0m17:17:46.404231 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m17:17:46.404435 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m17:17:46.404646 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m17:17:46.404841 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m17:17:46.405093 [info ] [MainThread]: 
+[0m17:17:46.405356 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 2 minutes and 47.09 seconds (167.09s).
+[0m17:17:46.405894 [debug] [MainThread]: Command end result
+[0m17:17:46.519443 [info ] [MainThread]: 
+[0m17:17:46.519761 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m17:17:46.519922 [info ] [MainThread]: 
+[0m17:17:46.520079 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m17:17:46.595634 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 168.22508, "process_user_time": 2.533507, "process_kernel_time": 0.612183, "process_mem_max_rss": "124878848", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m17:17:46.596149 [debug] [MainThread]: Command `dbt run` succeeded at 17:17:46.596081 after 168.23 seconds
+[0m17:17:46.596389 [debug] [MainThread]: Flushing usage events
