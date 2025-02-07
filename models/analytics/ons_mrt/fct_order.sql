@@ -53,6 +53,8 @@ select o.order_date
      , cast(o.amt_discount as double) as amt_discount
      , cast(o.amt_gmv_at_rrp as double) as amt_gmv_at_rrp
      , cast(o.amt_purchasing_costs_net_br as double) as amt_purchasing_costs_net_before_return
+     , cast(o.amt_gmv as double) as amt_gmv
+     , cast(o.amt_gmv_before_return as double) as amt_gmv_before_return
      --
      -- For the anticipated values, we use prediction up until 42 days after order date - thereafter we take the real value
      , cast(case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_nmv else pr.amt_nmv_prediction end as double) as amt_nmv_anticipated

@@ -76,17 +76,13 @@ select distinct
      , sum(o.amt_discount) as amt_discount
      , sum(o.amt_gmv_at_rrp) as amt_gmv_at_rrp
      , sum(o.amt_purchasing_costs_net_br) as amt_purchasing_costs_net_before_return
+     , sum(o.amt_gmv) as amt_gmv
+     , sum(o.amt_gmv_before_return) as amt_gmv_before_return
      --
 	-- For the anticipated values, we use prediction up until 40 days after order date - thereafter we take the real value
-	, sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_nmv
-		      else pr.amt_nmv_prediction
-           end) as amt_nmv_anticipated
-     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_2
-    	 	      else pr.amt_pc_2_prediction
-           end) as amt_pc_2_anticipated
-     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_1
-    	 	      else pr.amt_pc_1_prediction
-           end) as amt_pc_1_anticipated
+	, sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_nmv else pr.amt_nmv_prediction end) as amt_nmv_anticipated
+     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_2 else pr.amt_pc_2_prediction end) as amt_pc_2_anticipated
+     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_1 else pr.amt_pc_1_prediction end) as amt_pc_1_anticipated
      --
 from {{ source('dat_core', 'fct_order_item') }} o
 --
@@ -140,6 +136,8 @@ select o.order_date
      , cast(o.amt_discount as double) as amt_discount
      , cast(o.amt_gmv_at_rrp as double) as amt_gmv_at_rrp
      , cast(o.amt_purchasing_costs_net_before_return as double) as amt_purchasing_costs_net_before_return
+     , cast(o.amt_gmv as double) as amt_gmv
+     , cast(o.amt_gmv_before_return as double) as amt_gmv_before_return
      , cast(o.amt_nmv_anticipated as double) as amt_nmv_anticipated
      , cast(o.amt_pc_2_anticipated as double) as amt_pc_2_anticipated
      , cast(o.amt_pc_1_anticipated as double) as amt_pc_1_anticipated
