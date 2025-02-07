@@ -18,17 +18,17 @@ location_id,
   count(distinct case when campaign_viewed >0 then a.session_id end) as campaign_viewed,
   count(distinct case when campaign_clicked >0 then a.session_id end) as campaign_clicked,
 
-  count(distinct case when with_addtocart >0 and addtocart_firsthit > first_view_timestamp then a.session_id end) as  campaignproduct_with_addtocart,
-  sum(case when addtocart_firsthit > first_view_timestamp then with_addtocart end) as campaignproduct_total_addtocart,
+  count(distinct case when with_addtocart >0 and cast(addtocart_firsthit as timestamp) > cast(first_view_timestamp  as timestamp) then a.session_id end) as  campaignproduct_with_addtocart,
+  sum(case when cast(addtocart_firsthit as timestamp) > cast(first_view_timestamp  as timestamp) then with_addtocart end) as campaignproduct_total_addtocart,
 
-  count(distinct case when with_addtowishlist >0 and addtowishlist_firsthit > first_view_timestamp then a.session_id end) as  campaignproduct_with_addtowishlist,
-  sum(case when addtowishlist_firsthit > first_view_timestamp then with_addtowishlist end) as campaignproduct_total_addtowishlist,
+  count(distinct case when with_addtowishlist >0 and cast(addtowishlist_firsthit  as timestamp) > cast(first_view_timestamp  as timestamp) then a.session_id end) as  campaignproduct_with_addtowishlist,
+  sum(case when cast(addtowishlist_firsthit as timestamp) > cast(first_view_timestamp as timestamp) then with_addtowishlist end) as campaignproduct_total_addtowishlist,
 
-  count(distinct case when with_transaction >0 and transaction_firsthit > first_view_timestamp then a.session_id end) as campaignproduct_withtransaction,
-  sum(case when transaction_firsthit > first_view_timestamp then with_transaction end) as campaignproduct_total_withtransaction,
+  count(distinct case when with_transaction >0 and cast(transaction_firsthit as timestamp) > cast(first_view_timestamp  as timestamp) then a.session_id end) as campaignproduct_withtransaction,
+  sum(case when cast(transaction_firsthit as timestamp) > cast(first_view_timestamp as timestamp) then with_transaction end) as campaignproduct_total_withtransaction,
 
-  count(distinct case when productclick_firstevent > first_view_timestamp then a.session_id end) as  campaignproduct_with_productclick,
-  sum(case when productclick_firstevent > first_view_timestamp then 1 end) as campaignproduct_total_productclicks
+  count(distinct case when cast(productclick_firstevent as timestamp) > cast(first_view_timestamp as timestamp) then a.session_id end) as  campaignproduct_with_productclick,
+  sum(case when cast(productclick_firstevent as timestamp) > cast(first_view_timestamp as timestamp) then 1 end) as campaignproduct_total_productclicks
 
   from {{ ref('dt_homefeed_events_attribution') }} a 
     {% if is_incremental() %}
