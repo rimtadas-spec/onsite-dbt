@@ -36,10 +36,16 @@ from (
            , count_addtowishlists
            , count_productclicks
            , session_landing_page
+           -- identify direct sessions
            , (event_traffic_source ='(direct)' and event_traffic_medium = '(not set)' ) or 
              event_traffic_medium = '(none)'                                            or 
              event_name = 'direct' 
              as is_direct
+           -- identify sessions originating from excluded journeys
+           , case when event_date < date('2024-07-01') then regexp_like(event_traffic_campaign, 'bj25|bj32|bj33|bj38|bj39|bj43|bt01|bj01|bj02|bt11|bt12') -- old exclusion list (until q2 2024)
+                  else regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) -- new exclusion list (from q3 2024)
+             end as is_exclusion_source
+           -- identify direct sessions or sessions originating from excluded journeys
            , (event_traffic_source ='(direct)' and event_traffic_medium = '(not set)' ) or 
              event_traffic_medium = '(none)'                                            or 
              event_name = 'direct'                                                      or 
@@ -116,6 +122,7 @@ select user_id
      , count_productclicks
      , session_landing_page
      , is_direct
+     , is_exclusion_source
      , is_direct_or_exclusion_source
      , cast(event_timestamp_utc_nondirect as timestamp(6)) as event_timestamp_utc_nondirect
      , cast(event_timestamp_utc_nondirect_or_exclusion as timestamp(6)) as event_timestamp_utc_nondirect_or_exclusion
