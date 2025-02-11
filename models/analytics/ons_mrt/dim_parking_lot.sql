@@ -1,0 +1,46 @@
+{{
+    config(
+      materialized='incremental',
+      unique_key='event_date',
+      properties={"partitioning": "ARRAY['event_date']"},
+      incremental_strategy='delete+insert',
+      tags=["ga4","starburst", "level2"],
+	  on_schema_change='append_new_columns',
+    )
+}}
+
+WITH page_sequence AS (
+  SELECT 
+      event_date,
+      user_id,
+      session_id,
+      event_timestamp_utc,
+      page_screen,
+      event_name,
+      element,
+      LAG(page_screen) OVER (PARTITION BY session_id ORDER BY event_timestamp_utc) AS prev_page
+  FROM {{ ref('ga_events') }} ge 
+  WHERE 
+    {% if is_incremental() %}
+        event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+    {% else %}
+        event_date BETWEEN DATE('2025-01-01') AND {{var("end_dt_1")}}
+    {% endif %}
+)
+, flags as (
+SELECT distinct
+    event_date,
+    user_id,
+    max((page_screen = '/reactivate_account.htm' 
+          OR page_screen = 'reactivate account')) AS visit_parking_lot_page,
+
+    
+    max(event_name = 'click_element' 
+          AND (element = 'reactivation button' OR element = 'reactivation_request_click') ) AS click_button_reactivate
+
+FROM page_sequence
+group by 1,2
+)
+select (cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc,
+* from flags
+where visit_parking_lot_page

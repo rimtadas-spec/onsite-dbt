@@ -58,15 +58,15 @@ select distinct
      , max(case when application_country = 'undefined' then customer_country_code
                 else application_country end) as application_country
      , max(application_language) as application_language
-     , max(a.application_environment) as application_environment
+     , max(lower(a.application_environment)) as application_environment
      , max(a.application_version) as application_version
      , max(application_version_major) as application_version_major
      , max(application_version_minor) as application_version_minor
      , max(application_version_patch) as application_version_patch
      -- user dimensions
-     , max(case when a.user_club is null or a.user_club = 'undefined' then 'undefined'
+     , max(lower(case when a.user_club is null or a.user_club = 'undefined' then 'undefined'
                 when a.user_club is not null then a.user_club
-                else new_account.customer_vip_level end) as user_club
+                else new_account.customer_vip_level end)) as user_club
      , max(lower(a.user_registration_channel)) as user_registration_channel
      , max(lower(a.user_registration_source_acquisition)) as user_registration_source_acquisition
      , try(cast(max(case when customer_registration_initiation_timestamp_utc is not null
@@ -75,19 +75,19 @@ select distinct
                             then cast(user_days_since_registration as bigint)
                          else null end) as bigint)) as user_days_since_registration
      -- device dimensions
-     , max(a.device_category) as device_category
-     , max(a.device_language) as device_language
+     , max(lower(a.device_category)) as device_category
+     , max(lower(a.device_language)) as device_language
      -- browser dimensions
-     , max(a.browser) as browser
+     , max(lower(a.browser)) as browser
      , max(a.browser_version) as browser_version
      -- utm dimensions
-     , max(a.first_traffic_source) as traffic_source
-     , max(a.first_traffic_medium) as traffic_medium
-     , max(a.first_traffic_campaign) as traffic_campaign
+     , max(lower(a.first_traffic_source)) as traffic_source
+     , max(lower(a.first_traffic_medium)) as traffic_medium
+     , max(lower(a.first_traffic_campaign)) as traffic_campaign
      -- utm dimensions attributed
-     , max(coalesce(tr.traffic_source_attributed, a.first_traffic_source)) as traffic_source_attributed
-     , max(coalesce(tr.traffic_campaign_attributed, a.first_traffic_campaign)) as traffic_campaign_attributed
-     , max(coalesce(tr.traffic_medium_attributed, a.first_traffic_medium)) as traffic_medium_attributed
+     , max(lower(coalesce(tr.traffic_source_attributed, a.first_traffic_source))) as traffic_source_attributed
+     , max(lower(coalesce(tr.traffic_campaign_attributed, a.first_traffic_campaign))) as traffic_campaign_attributed
+     , max(lower(coalesce(tr.traffic_medium_attributed, a.first_traffic_medium))) as traffic_medium_attributed
      -- page/screen navigation - ignoring the filter and the sort screens
      , max(page_navigation) as page_navigation
      , max(views.session_landing_page) as session_landing_page
@@ -96,13 +96,13 @@ select distinct
      , max(customer_activation_timestamp_utc) as customer_activation_timestamp_utc
      , max(is_activated_account) as is_activated_account
      , max(customer_marketing_channel) as customer_marketing_channel
-     , max(operating_system) AS operating_system
-     , max(operating_system_version) AS operating_system_version
+     , max(lower(operating_system)) AS operating_system
+     , max(lower(operating_system_version)) AS operating_system_version
      , max(operating_system_version_major) AS operating_system_version_major
      , max(operating_system_version_minor) AS operating_system_version_minor
      , max(operating_system_version_patch) AS operating_system_version_patch
      , max(customer_registration_initiation_timestamp_utc) as customer_registration_initiation_timestamp_utc
-     , max(geo_country) as geo_country
+     , max(lower(geo_country)) as geo_country
 from {{ ref('dim_ga_sessions') }} a --"bigquery"."ga4"."ga4_sessions_dim" a 
 --
 left join 
