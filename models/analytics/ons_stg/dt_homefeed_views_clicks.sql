@@ -16,7 +16,8 @@ promotion_events as (
 select session_id, 
 user_id,  
 event_date, 
-creative_name, 
+case when creative_name = 'webshophomepagebanner' and lower(promotion_id) like '%vip_point%' then 'appinstallbanner'
+  else creative_name end as creative_name, 
 promotion_id, 
 location_id ,
 count(distinct case when event_name ='view_promotion' then session_id end) as campaign_viewed, 
