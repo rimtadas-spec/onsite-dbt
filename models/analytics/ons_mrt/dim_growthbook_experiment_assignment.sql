@@ -84,7 +84,6 @@ from {{ ref('dim_user_session') }}  a
 inner join 
 	 final_assignment b
 on a.session_id_adj = b.session_id_adj
-and acq_anonymous_id is null
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
