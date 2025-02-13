@@ -80,7 +80,7 @@ select distinct
      -- PRODUCT CLICKS 
      , count(case when event_name = 'select_item' then event_timestamp_utc end) as count_productclicks
      --
-     , count(case when event_name = 'select_item' and page_screen = 'home' then event_timestamp_utc end) as count_productclicks_home
+     , count(case when event_name = 'select_item' and page_screen in ('new', 'home','/new.htm','/home.htm') then event_timestamp_utc end) as count_productclicks_home
      --
      , count(case when event_name = 'select_item' and split_part(item_list_name,'/',2) = 'campaigns' then event_timestamp_utc end) as count_productclicks_stories
      , count(case when event_name = 'select_item' and split_part(item_list_name,'/',2) = 'designers' then event_timestamp_utc end) as count_productclicks_designer
@@ -134,7 +134,7 @@ select distinct
      , count(case when event_name = 'page_view' then event_timestamp_utc end) as count_page_views
      --
 --     , count(distinct case when page_screen = 'home' then session_id end) as session_w_home_view
-     , count(case when page_screen = 'home' then event_timestamp_utc end) as count_home_views
+     , count(case when page_screen in ('new', 'home','/new.htm','/home.htm') then event_timestamp_utc end) as count_home_views
      --
      , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('campaign product list','/new_category.htm') then event_timestamp_utc end) as count_stories_views
      , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('category product list','/category.htm') then event_timestamp_utc end) as count_category_views
@@ -168,8 +168,8 @@ select distinct
      --
      -- FILTER
      , count(case when event_name = 'apply_filter' then event_timestamp_utc end) as count_apply_filters
-     , count(distinct case when event_name = 'select_item' and (active_filter is not null and active_filter != 'undefined') and item_id is not null then item_id end) as unique_productclicks_w_active_filter
-     , count(distinct case when event_name = 'select_item' and (active_filter is null or active_filter = 'undefined') and item_id is not null then item_id end) as unique_productclicks_wo_active_filter
+     , count(distinct case when event_name = 'select_item' and (active_filter is not null and active_filter != 'undefined' and active_filter not like '%object%') and item_id is not null then item_id end) as unique_productclicks_w_active_filter
+     , count(distinct case when event_name = 'select_item' and (active_filter is null or active_filter = 'undefined' or active_filter like '%object%') and item_id is not null then item_id end) as unique_productclicks_wo_active_filter
      --
 from base_data
 group by 1,2,3,5
