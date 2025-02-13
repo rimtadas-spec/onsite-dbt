@@ -146,6 +146,7 @@ select distinct
 , SUM(unique_list_itemid_index_impressions_designers) AS unique_list_itemid_index_impressions_designers
 , SUM(unique_list_itemid_index_impressions_search) AS unique_list_itemid_index_impressions_search
 , SUM(unique_list_itemid_index_impressions_category) AS unique_list_itemid_index_impressions_category
+, MAX(with_entrance_and_home) AS with_entrance_and_home
 
 
 from BASE_DATA a

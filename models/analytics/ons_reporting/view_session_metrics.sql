@@ -116,7 +116,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
           , cast(count(distinct case when with_home_to_search_click then dim.session_id_adj end)as double) as sessions_w_home_to_search--sessions_w_hometosearch
           , cast(count(distinct case when with_home_to_designer_click then dim.session_id_adj end)as double) as sessions_w_home_to_designer--sessions_w_hometodesigner
           , cast(count(distinct case when count_entrance_views>0 then dim.session_id_adj end)as double) as sessions_w_entrance
-          , cast(count(distinct case when count_entrance_views>0 and count_home_views>0 then dim.session_id_adj end)as double) as sessions_w_entrance_and_home
+          , cast(count(distinct case when with_entrance_and_home then dim.session_id_adj end)as double) as sessions_w_entrance_and_home
           , cast(count(distinct case when count_addtowishlists>0 then dim.session_id_adj end)as double) as sessions_w_a2w
           , cast(count(distinct case when count_redeem_voucher_errors>0 then dim.session_id_adj end)as double) as sessions_w_redeem_voucher_error
           , cast(count(distinct case when count_redeem_voucher_errors>0 and count_view_cart_events>0 then dim.session_id_adj end)as double) as sessions_w_view_cart_and_redeem_voucher_error

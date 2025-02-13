@@ -356,6 +356,7 @@ select f.data_source_
      , cast(imp.unique_list_itemid_index_impressions_category as double) as unique_list_itemid_index_impressions_category
 
      , cast(f.count_addtocarts_pdp as double) as count_addtocarts_pdp
+     , lower(fl.page_navigation) like '%entrance/index.htm%' and (lower(fl.page_navigation) like '%home%' or lower(fl.page_navigation) like '%new_category%') as with_entrance_and_home
 
 from base f
 left join {{ ref('dim_session_page_screen') }} fl on f.session_id_adj = fl.session_id_adj   and f.event_date = fl.event_date
