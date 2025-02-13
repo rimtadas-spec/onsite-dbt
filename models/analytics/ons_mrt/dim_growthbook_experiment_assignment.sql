@@ -17,9 +17,9 @@ where acq_anonymous_id is null
 and 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
-	a.event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
+	event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
 {% else %}
-	a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
+	event_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
 group by 1,2,3
 )
@@ -82,7 +82,7 @@ select distinct
      , 'GA' as test_type
 from {{ ref('dim_user_session') }}  a
 inner join 
-	 {{ ref('ga_events_assign_experiment') }} b
+	 final_assignment b
 on a.session_id_adj = b.session_id_adj
 and acq_anonymous_id is null
 where 
