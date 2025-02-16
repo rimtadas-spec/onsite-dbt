@@ -138,7 +138,7 @@ select distinct
      --
      , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('campaign product list','/new_category.htm') then event_timestamp_utc end) as count_stories_views
      , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('category product list','/category.htm') then event_timestamp_utc end) as count_category_views
-     , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('search results product list","/search.htm') then event_timestamp_utc end) as count_search_views
+     , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('search results product list','/search.htm') then event_timestamp_utc end) as count_search_views
      , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('designer product list','/designer_shop_category.htm') then event_timestamp_utc end) as count_designer_views
      , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('product detail','/product.htm') then event_timestamp_utc end) as count_pdp_views
      , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('wishlist','/personal_wish_list.htm') then event_timestamp_utc end) as count_wishlist_views
