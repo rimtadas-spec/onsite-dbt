@@ -14,14 +14,14 @@ SELECT
      when page_screen not in ('filter','sort') 
      then page_screen end) 
      order by event_timestamp_utc), '|') as page_navigation
-FROM {{ ref('ga_events_page_screen_views') }}
+FROM {{ ref('ga_events') }}
 where
 {% if is_incremental() %}
     event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
 {% else %}
     event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
 {% endif %}
-and event_name in ('page_view','screen_view')
+and page_screen is not null
 GROUP BY session_id_adj, event_date
 )
 
@@ -36,14 +36,14 @@ from (
            , page_screen
            , row_number() over (partition by session_id_adj, event_date order by event_timestamp_utc) as rk_first
            , row_number() over (partition by session_id_adj, event_date order by event_timestamp_utc desc) as rk_last
-      from {{ ref('ga_events_page_screen_views') }}
+      from {{ ref('ga_events') }}
       where
       {% if is_incremental() %}
             event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
       {% else %}
             event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
       {% endif %}
-      and event_name in ('page_view','screen_view')
+      and page_screen is not null
      )
 group by 1,2 
 )
