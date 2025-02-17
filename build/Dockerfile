@@ -12,6 +12,7 @@ RUN apt-get update && \
 ENV DBT_PROFILES_DIR=/dbt/profile
 
 RUN /usr/local/bin/python -m pip install --upgrade pip
+RUN pip install dbt-core==1.8.7
 
 COPY ./requirements.txt requirements.txt
 
