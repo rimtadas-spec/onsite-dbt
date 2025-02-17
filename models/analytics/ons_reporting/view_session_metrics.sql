@@ -179,4 +179,16 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
 {% else %}
     fct.event_date  between date('2024-01-01') and {{var("end_dt_1")}}
 {% endif %}
+where
+{% if is_incremental() %}
+    dim.event_date  between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+{% else %}
+    dim.event_date  between date('2024-01-01') and {{var("end_dt_1")}}
+{% endif %}
+        and
+{% if is_incremental() %}
+    fct.event_date  between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+{% else %}
+    fct.event_date  between date('2024-01-01') and {{var("end_dt_1")}}
+{% endif %}
 group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26
