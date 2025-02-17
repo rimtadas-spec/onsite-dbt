@@ -6,7 +6,7 @@
     )
 }}
 
-withpage_screens as (
+with page_screens as (
 select session_id_adj
 	 , session_id
 	 , event_date
