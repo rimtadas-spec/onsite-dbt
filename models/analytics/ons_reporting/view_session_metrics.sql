@@ -46,7 +46,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
           , with_checkout_express--checkout_express
           , with_checkout_coupon--checkout_coupon
           , cast(count(distinct dim.session_id_adj)as double) as sessions
-          , cast(count(case when is_loggedin then dim.session_id_adj end)as double) as sessions_loggedin
+          , cast(count(distinct case when is_loggedin then dim.session_id_adj end)as double) as sessions_loggedin
           , cast(count(distinct dim.user_id)as double) as users
           , cast(sum(count_session_start_events)as double) as count_session_start_events --session_start_events
           , cast(count(distinct case when count_session_start_events>0 then dim.session_id_adj end)as double) as sessions_w_session_start-- sessions_w_sessionstart
