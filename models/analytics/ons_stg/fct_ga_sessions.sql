@@ -68,7 +68,7 @@ select distinct
                   then event_timestamp_utc
              end) as count_addtowishlists_plp
      --
-     , count(distinct case when event_name = 'add_to_wishlist' 
+     , count(case when event_name = 'add_to_wishlist' 
                       	   and regexp_like(page_screen,'(?i)\/product\.htm|product detail')
                            and not regexp_like(item_list_name,'(?i)you might|your recently|^cart|similar|matching|favourite designer') 
                       then event_timestamp_utc
@@ -99,8 +99,8 @@ select distinct
      , sum(case when event_name='select_promotion' and ((creative_name like '%campaign%' or promotion_id like 'campaign_%') and creative_name not like '%luxurycampaign%') then 1 else 0 end) as count_campaignclicks
 
      -- Luxury Campaignview and click
-     , sum(case when event_name='view_promotion' and (creative_name not like '%luxurycampaign%') then 1 else 0 end) as count_luxurycampaignviews
-     , sum(case when event_name='select_promotion' and (creative_name not like '%luxurycampaign%') then 1 else 0 end) as count_luxurycampaignclicks
+     , sum(case when event_name='view_promotion' and (creative_name like '%luxurycampaign%') then 1 else 0 end) as count_luxurycampaignviews
+     , sum(case when event_name='select_promotion' and (creative_name like '%luxurycampaign%') then 1 else 0 end) as count_luxurycampaignclicks
      -- Category icon view and click
      , sum(case when event_name='view_promotion'   and creative_name like '%categoryicons%' then 1 else 0  end) as count_categoryicon_views
      , sum(case when event_name='select_promotion' and creative_name like '%categoryicons%' then 1 else 0  end) as count_categoryicon_clicks
