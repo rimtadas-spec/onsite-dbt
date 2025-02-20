@@ -70,7 +70,7 @@ select distinct
      --
      , count(case when event_name = 'add_to_wishlist' 
                       	   and regexp_like(page_screen,'(?i)\/product\.htm|product detail')
-                           and not regexp_like(item_list_name,'(?i)you might|your recently|^cart|similar|matching|favourite designer') 
+                           and not regexp_like(case when item_list_name is null then 'undefined' else item_list_name end,'(?i)you might|your recently|^cart|similar|matching|favourite designer') 
                       then event_timestamp_utc
              end) as count_addtowishlists_pdp
 	 --
@@ -171,6 +171,7 @@ select distinct
      , count(distinct case when event_name = 'select_item' and (active_filter is not null and active_filter != 'undefined' and active_filter not like '%object%') and item_id is not null then item_id end) as unique_productclicks_w_active_filter
      , count(distinct case when event_name = 'select_item' and (active_filter is null or active_filter = 'undefined' or active_filter like '%object%') and item_id is not null then item_id end) as unique_productclicks_wo_active_filter
      --
+     , count(distinct case when event_name='select_promotion' and ( lower(creative_name) like '%campaign%' or promotion_id like 'campaign_%') then promotion_id end) as unique_storiesclick
 from base_data
 group by 1,2,3,5
 )
@@ -357,6 +358,8 @@ select f.data_source_
 
      , cast(f.count_addtocarts_pdp as double) as count_addtocarts_pdp
      , lower(fl.page_navigation) like '%entrance/index.htm%' and (lower(fl.page_navigation) like '%home%' or lower(fl.page_navigation) like '%new_category%') as with_entrance_and_home
+
+     , cast(f.unique_storiesclick as double) as unique_storiesclick
 
 from base f
 left join {{ ref('dim_session_page_screen') }} fl on f.session_id_adj = fl.session_id_adj   and f.event_date = fl.event_date

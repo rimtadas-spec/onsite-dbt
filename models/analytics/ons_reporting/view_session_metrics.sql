@@ -70,7 +70,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
           , cast(count(distinct case when count_search_views>0 then dim.session_id_adj end)as double) as sessions_w_searchlist_pageview--sessions_PL_Search
           , cast(count(distinct case when count_designer_views>0 then dim.session_id_adj end)as double) as sessions_w_designerlist_pageview--sessions_PL_Design
           , cast(count(distinct case when count_wishlist_views>0 then dim.session_id_adj end)as double) as sessions_w_wishlist_pageview--sessions_PL_Wishlist
-          , cast(count(distinct case when count_cart_views>0 then dim.session_id_adj end)as double) as sessions_w_cart_pageview--sessions_cart
+          , cast(count(distinct case when count_cart_views>0 or count_view_cart_events>0 then dim.session_id_adj end)as double) as sessions_w_cart_pageview--sessions_cart
           , cast(sum(count_stories_views)as double) as count_storieslist_pageviews--views_PL_Campaign
           , cast(sum(count_category_views)as double) as count_categorylist_pageviews--views_PL_Category
           , cast(sum(count_search_views)as double) as count_searchlist_pageviews--views_PL_Search
@@ -160,6 +160,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
           , cast(sum(count_select_sizeselector)as double) as count_select_sizeselector
           , cast(sum(unique_itemid_view)as double) as unique_itemid_view
           , cast(sum(amt_pc_2_anticipated)as double) as amt_pc_2_anticipated
+          , cast(sum(unique_storiesclick) as double) as unique_storiesclick
 
 
 
