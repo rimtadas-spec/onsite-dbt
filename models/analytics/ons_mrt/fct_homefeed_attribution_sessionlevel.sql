@@ -94,7 +94,8 @@ try(cast((case when customer_registration_initiation_timestamp_utc is not null
 cohort_timestamp_utc,
 is_activated_account,
 customer_activation_timestamp_utc,
-customer_marketing_channel
+customer_marketing_channel,
+customer_registration_initiation_timestamp_utc
 
 
 from sessions_Aggr a 

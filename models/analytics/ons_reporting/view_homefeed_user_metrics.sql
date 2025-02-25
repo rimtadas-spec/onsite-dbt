@@ -22,6 +22,7 @@ select event_date,
         is_activated_account,
         customer_activation_timestamp_utc,
         customer_marketing_channel,
+        customer_registration_initiation_timestamp_utc,
         'position' as level, 
         case 
         when lower(creative_name) like '%luxurycampaign%' then 'LuxuryCampaigns'
@@ -63,7 +64,7 @@ from {{ ref('fct_homefeed_attribution_sessionlevel') }}
     {% else %}
         where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
     {% endif %}
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
 )
 
 
@@ -79,6 +80,7 @@ select event_date,
         is_activated_account,
         customer_activation_timestamp_utc,
         customer_marketing_channel,
+        customer_registration_initiation_timestamp_utc,
         'element' as level, 
         case 
         when lower(creative_name) like '%luxurycampaign%' then 'LuxuryCampaigns'
@@ -121,7 +123,7 @@ from {{ ref('fct_homefeed_attribution_sessionlevel') }}
     {% else %}
         where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
     {% endif %}
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
 )
 
 ,feed_aggr as (
@@ -136,6 +138,7 @@ select event_date,
         is_activated_account,
         customer_activation_timestamp_utc,
         customer_marketing_channel,
+        customer_registration_initiation_timestamp_utc,
         'feed' as level,
         '' as  homefeed_element,
         is_feed_element,
@@ -162,7 +165,7 @@ from {{ ref('fct_homefeed_attribution_sessionlevel') }}
         where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
     {% endif %}
 and is_feed_element
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
 )
 
 
