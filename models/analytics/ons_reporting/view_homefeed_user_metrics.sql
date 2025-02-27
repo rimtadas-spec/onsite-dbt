@@ -26,6 +26,7 @@ select event_date,
         'position' as level, 
         case 
         when lower(creative_name) like '%luxurycampaign%' then 'LuxuryCampaigns'
+        when lower(creative_name) like '%herocampaign%' then 'HeroCampaigns'
         when lower(creative_name) like '%promotioncampaign%' then 'PromotionCampaigns'
         when lower(creative_name) like '%seasonaldiscountscampaign%' then 'SeasonalDiscountsCampaigns'
         when lower(creative_name) like '%designercampaign%' then 'DesignerCampaigns'
@@ -84,6 +85,7 @@ select event_date,
         'element' as level, 
         case 
         when lower(creative_name) like '%luxurycampaign%' then 'LuxuryCampaigns'
+        when lower(creative_name) like '%herocampaign%' then 'HeroCampaigns'
         when lower(creative_name) like '%promotioncampaign%' then 'PromotionCampaigns'
         when lower(creative_name) like '%seasonaldiscountscampaign%' then 'SeasonalDiscountsCampaigns'
         when lower(creative_name) like '%designercampaign%' then 'DesignerCampaigns'
