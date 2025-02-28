@@ -229,7 +229,7 @@ select f.data_source_
      , coalesce(regexp_like(fl.page_navigation,'home\|search'), false) as with_home_to_search_screen_click
      , coalesce(regexp_like(fl.page_navigation,'home\|luxury designers') , false) as with_home_to_luxurydesigner_screen_click
      , coalesce(regexp_like(fl.page_navigation,'home\|boutique landing|home\|luxury landingpage'), false) as with_home_to_luxurylanding_click
-     , coalesce(count_home_views>0 and fl.page_navigation in ('home', '/home.htm', '/entrance/index.htm|/home.htm'), false) as with_homeonly
+     , coalesce(count_home_views>0 and fl.page_navigation in ('new', 'home','/new.htm','/home.htm'), false) as with_homeonly
      --
      -- FAVOURITE DESIGNER
      , cast(f.count_add_favourite_designer_events as double) as count_add_favourite_designer_events
