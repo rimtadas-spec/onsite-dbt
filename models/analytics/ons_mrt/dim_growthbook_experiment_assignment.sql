@@ -7,33 +7,7 @@
 	  on_schema_change='append_new_columns',
     )
 }}
-with min_start as (
-select user_id
-, experiment_id
-, variation_id
-, min(event_timestamp_utc) as event_timestamp_utc
-from {{ ref('ga_events_assign_experiment') }}
-where acq_anonymous_id is null
-and 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
-{% else %}
-	event_date between date('2024-08-01') and {{var("end_dt_1")}}
-{% endif %}
-group by 1,2,3
-)
-, final_assignment as (
-select distinct a.*
-, session_id_adj
-from min_start a
-inner join {{ ref('ga_events_assign_experiment') }}  b
-on a.user_id = b.user_id
-and a.experiment_id = b.experiment_id 
-and a.variation_id = b.variation_id 
-and a.event_timestamp_utc = b.event_timestamp_utc 
 
-)
 
 
 --####### BACKEND EXPERIMENT ASSIGNMENT #######--
@@ -68,7 +42,6 @@ where
 {% endif %}
 
 union all
-
 select distinct
        cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      , event_timestamp_utc as message_time_utc
@@ -82,12 +55,14 @@ select distinct
      , 'GA' as test_type
 from {{ ref('dim_user_session') }}  a
 inner join 
-	 final_assignment b
+	 {{ ref('ga_events_assign_experiment') }} b
 on a.session_id_adj = b.session_id_adj
 where 
+ 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
 	a.event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
 {% else %}
 	a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
 {% endif %}
+and b.acq_anonymous_id is null
