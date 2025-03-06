@@ -26,19 +26,16 @@ from {{ ref('dim_user_session') }} a
 inner join 
 	{{ source('dat_kafka_stg', 'stg_webshop_abtesting_experimentassigned') }}  b
 on a.user_id = b.salted_hashed_webshop_account_id 
--- adapt the date period depending on whether the load is incremental or not - no need to read the full table for the join
-{% if is_incremental() %}
-	and date(cast( cast ( at_timezone ( with_timezone (message_time, 'Europe/Berlin'),  'UTC')as timestamp (6))as timestamp(6))) between {{var("start_dt_46")}} and {{var("end_dt_1")}}
-{% else %}
-	and date(cast( cast ( at_timezone ( with_timezone (message_time, 'Europe/Berlin'),  'UTC')as timestamp (6))as timestamp(6))) between date('2024-08-01') and {{var("end_dt_1")}}
-{% endif %}
-and date(cast( cast ( at_timezone ( with_timezone (message_time, 'Europe/Berlin'),  'UTC')as timestamp (6))as timestamp(6))) >= date'2024-09-01'
+and
+
+  date(cast( cast ( at_timezone ( with_timezone (message_time, 'Europe/Berlin'),  'UTC')as timestamp (6))as timestamp(6))) between a.start_timestamp_utc and a.last_timestamp_utc
+
 where 
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
 	a.event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
 {% else %}
-	a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
+	a.event_date between date('2024-09-01') and {{var("end_dt_1")}}
 {% endif %}
 
 union all
@@ -57,12 +54,12 @@ from {{ ref('dim_user_session') }}  a
 inner join 
 	 {{ ref('ga_events_assign_experiment') }} b
 on a.session_id_adj = b.session_id_adj
-where 
+and 
  
 -- adapt the date period depending on whether the load is incremental or not
 {% if is_incremental() %}
 	a.event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
 {% else %}
-	a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
+	a.event_date between date('2024-09-01') and {{var("end_dt_1")}}
 {% endif %}
 and b.acq_anonymous_id is null
