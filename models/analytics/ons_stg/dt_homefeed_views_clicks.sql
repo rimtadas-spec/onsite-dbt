@@ -117,13 +117,16 @@ on case when lower(a.promotion_id) like 'female/%'
         {% endif %}
 
     where 
-  (
+ (
     lower(a.item_list_name) in ( 'slider home',
                                  'standard designer',
                                  'favourite designer',
                                  'your recently viewed items',
-                                 'product ad') 
-     or lower(a.item_list_name) like '%home%slider%') -- adjust what sliders are relevant for home here 
+                                 'product ad')
+     or lower(a.item_list_name) like '%/topseller/%' 
+     or lower(a.item_list_name) like '%home%slider%'
+     or lower(a.item_list_id) like '%product%slider%'
+     or lower(a.item_list_name) like '%slider%home%') -- adjust what sliders are relevant for home here */
     and lower(a.page_screen) like '%home%'
     {% if is_incremental() %}
            and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}

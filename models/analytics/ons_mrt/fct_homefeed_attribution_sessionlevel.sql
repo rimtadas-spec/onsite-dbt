@@ -76,6 +76,7 @@ or lower(creative_name) like '%campaign carousel%'
 or lower(promotion_id) like 'campaign_%' 
 or lower(promotion_id) like '%product slider%' 
 or lower(promotion_id) in (select distinct lower(homefeed_elements) from {{ source('rd_playground', 'is_homefeed_element') }})
+or lower(creative_name) like '%/topseller/%'
 as is_feed_element,
 case when customer_vip_level like '%basic%' then '0_BASIC'
 when customer_vip_level like '%silver%' then '1_SILVER'
