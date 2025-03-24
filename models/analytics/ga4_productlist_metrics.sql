@@ -192,4 +192,4 @@ select a.*
 from merged a
 left join 
      {{ source('dat_core', 'dim_designer') }} b
-on try_cast(split_part(a.item_list_name, '/', 3) as bigint) = b.designer_id
+on try_cast(split_part(a.item_list_name, '/', 3) as bigint) = cast(b.designer_id as bigint)
