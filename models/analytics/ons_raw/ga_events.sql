@@ -83,6 +83,9 @@ select b.data_source_
 	 , a.game_type
 	 , a.game_prize_won
 	 , a.quantity
+	 , a.invitation_code
+     , a.timer_hash
+     , a.section_position
 from {{ ref('tmp_ga_daily_raw') }} a
 left join 
 	 dim_ga_sessions b

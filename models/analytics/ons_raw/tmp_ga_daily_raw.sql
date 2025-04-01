@@ -90,4 +90,7 @@ select 'ga4' as data_source_
      , game_type
      , game_prize_won
      , cast(quantity as bigint) as quantity
+     , invitation_code
+     , timer_hash
+     , cast(section_position as bigint) as section_position
 from base
