@@ -13,7 +13,8 @@
 --####### BACKEND EXPERIMENT ASSIGNMENT #######--
 select distinct
        cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-     , cast((( cast ( at_timezone ( with_timezone (message_time, 'Europe/Berlin'),  'UTC')as timestamp (6))))as timestamp(6)) as message_time_utc
+    -- , cast((( cast ( at_timezone ( with_timezone (message_time, 'Europe/Berlin'),  'UTC')as timestamp (6))))as timestamp(6)) as message_time_utc
+     , message_time as message_time_utc
      , a.event_date
      , a.start_timestamp_utc
      , a.last_timestamp_utc
@@ -28,7 +29,8 @@ inner join
 on a.user_id = b.salted_hashed_webshop_account_id 
 and
 
-  date(cast( cast ( at_timezone ( with_timezone (message_time, 'Europe/Berlin'),  'UTC')as timestamp (6))as timestamp(6))) between a.start_timestamp_utc and a.last_timestamp_utc
+ -- date(cast( cast ( at_timezone ( with_timezone (message_time, 'Europe/Berlin'),  'UTC')as timestamp (6))as timestamp(6))) between a.start_timestamp_utc and a.last_timestamp_utc
+ message_time between a.start_timestamp_utc and a.last_timestamp_utc 
 
 where 
 -- adapt the date period depending on whether the load is incremental or not
