@@ -15,6 +15,7 @@ select distinct
      , product_variant_id
      , product_color_code
      , sap_style_id_with_cv_fallback
+     , product_color
 from {{ source('dat_core', 'dim_product_item') }}
 )
 
@@ -25,6 +26,7 @@ select a.report_date
      , a.product_variant_id
      , p.product_color_code
      , p.sap_style_id_with_cv_fallback
+     , p.product_color
      --
      , a.amt_rrp
      , a.amt_sales_price
@@ -43,6 +45,7 @@ select distinct
      , a.product_variant_id
      , p.product_color_code
      , p.sap_style_id_with_cv_fallback
+     , p.product_color
      --
      , rrp.amt_item_price as amt_rrp
      , ph.amt_item_price as amt_sales_price
@@ -75,6 +78,8 @@ select distinct
        report_date
      , product_id
      , product_color_code
+     , product_color_code as product_color_code_legacy
+     , product_color
      , false as is_sap_color
      , amt_rrp
      , amt_sales_price
@@ -86,6 +91,8 @@ select distinct
        report_date
      , product_id
      , sap_style_id_with_cv_fallback as product_color_code
+     , product_color_code as product_color_code_legacy
+     , product_color
      , true as is_sap_color
      , amt_rrp
      , amt_sales_price
@@ -102,6 +109,8 @@ select 'starburst' as data_source_
      , report_date
      , product_id
      , product_color_code
+     , product_color_code_legacy
+     , product_color
      , is_sap_color
      --
      , cast(approx_percentile(amt_rrp, 0.5) as double) as amt_rrp
@@ -109,4 +118,4 @@ select 'starburst' as data_source_
      --
      , cast(approx_percentile(amt_rrp, 0.5) - approx_percentile(amt_sales_price, 0.5) as double) / cast(approx_percentile(amt_rrp, 0.5) as double) as discount_rate
 from base
-group by 3,4,5,6
+group by 3,4,5,6,7,8

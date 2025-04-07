@@ -13,6 +13,7 @@ select distinct
        product_id
      , product_color_code
      , sap_style_id_with_cv_fallback
+     , product_color
 from {{ source('dat_core', 'dim_product_item') }}
 )
 
@@ -22,6 +23,7 @@ select a.report_date
      , a.product_id
      , b.product_color_code
      , a.product_color_code as sap_style_id_with_cv_fallback
+     , b.product_color
      , cast(a.size_availability_rate as double) as size_availability_rate
      , a.is_reporting_relevant
 from {{ source('dat_core', 'fct_availability_rate') }} a
@@ -43,6 +45,8 @@ select distinct
        report_date
      , product_id
      , product_color_code
+     , product_color_code as product_color_code_legacy
+     , product_color
      , size_availability_rate
      , false as is_sap_color
      , is_reporting_relevant
@@ -54,6 +58,8 @@ select distinct
        report_date
      , product_id
      , sap_style_id_with_cv_fallback as product_color_code
+     , product_color_code as product_color_code_legacy
+     , product_color
      , size_availability_rate
      , true as is_sap_color
      , is_reporting_relevant
@@ -70,8 +76,10 @@ select 'starburst' as data_source_
      , report_date
      , product_id
      , product_color_code
+     , product_color_code_legacy
+     , product_color
      , min(size_availability_rate) as size_availability_rate
      , max(is_sap_color) as is_sap_color
      , max(is_reporting_relevant) as is_reporting_relevant
 from base
-group by report_date, product_id, product_color_code
+group by 3,4,5,6,7

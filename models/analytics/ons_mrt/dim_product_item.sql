@@ -8,7 +8,7 @@
 
 
 
-
+-- get luxury designers
 with luxury_designers as (
 select distinct
        designer_id
@@ -16,7 +16,7 @@ from {{ source('dat_core', 'dim_designer') }}
 where is_luxury = true
 )
 
-
+-- get first online date per variation id
 , first_online_date as (
 select distinct
        product_variant_id
@@ -26,10 +26,12 @@ group by 1
 )
 
 
-
+-- get product data for legacy colour codes
 , legacy_colour as (
 select product_id
      , product_color_code
+     , product_color_code as product_color_code_legacy
+     , product_color
      , product_variant_id
      , false as is_sap_color
      , product_bundle
@@ -74,11 +76,14 @@ select product_id
 from {{ source('dat_core', 'dim_product_item') }}
 )
 
+-- get product data from sap colour codes
 , sap_colour as (
 select product_id
      , sap_style_id_with_cv_fallback as product_color_code
+     , product_color_code as product_color_code_legacy
+     , product_color
      , product_variant_id
-     , false as is_sap_color
+     , true as is_sap_color
      , product_bundle
      , product_online_category
      , product_label
@@ -122,16 +127,20 @@ from {{ source('dat_core', 'dim_product_item') }}
 where length(sap_style_id_with_cv_fallback) > 2
 )
 
+-- concatenate legacy and sap colour codes
 , base as (
 select * from legacy_colour
 union distinct
 select * from sap_colour
 )
 
-
+-- normalise product level data on product_id and product_colour_code level
+, dim_product_item as (
 select distinct
        a.product_id
      , a.product_color_code
+     , a.product_color_code_legacy
+     , a.product_color
      --
      , min(c.webshop_first_online_date) as first_online_date
      --
@@ -183,4 +192,42 @@ on cast(a.product_designer_id as int) = cast(b.designer_id as int)
 left join
      first_online_date c
 on a.product_variant_id = c.product_variant_id
-group by 1,2
+group by 1,2,3,4
+)
+
+
+-- get discount rates and calculate first, latest and max disount details
+-- first -> the first discount date/rate (data goes back to 2023.11.23 at the moment)
+-- latest -> the last application discount date/rate - the date refers to the when the discount rate became active
+-- max -> the maximum discount date available in the data
+, discount_data as (
+select distinct
+	   product_id
+	 , product_color_code
+	 , min(report_date) over (partition by product_id, product_color_code) as first_discount_date
+	 , first_value(discount_rate) over (partition by product_id, product_color_code order by report_date) as first_discount_rate
+	 , max(discount_change_date) over (partition by product_id, product_color_code) as latest_discount_date
+	 , first_value(discount_rate) over (partition by product_id, product_color_code order by report_date desc) as latest_discount_rate
+	 , max(report_date) over (partition by product_id, product_color_code) as max_discount_date
+from (
+      select report_date
+      	 , product_id
+      	 , product_color_code
+      	 , discount_rate
+      	 , case when lag(discount_rate, 1) over (partition by product_id, product_color_code order by report_date) != discount_rate then report_date end as discount_change_date
+      from {{ ref('dim_product_item_discount') }}
+     )
+)
+
+
+-- append the discount data to product data
+select 'starburst' as data_source_
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , a.*
+     , date(b.first_discount_date) as first_discount_date
+     , b.first_discount_rate
+     , date(b.latest_disctount_date) as latest_discount_date
+     , b.latest_discount_rate
+     , date(b.max_discount_date) as max_discount_date
+from dim_product_item a
+left join discount_data b on a.product_id = b.product_id and a.product_color_code = b.product_color_code
