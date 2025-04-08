@@ -1,0 +1,42 @@
+{{
+    config(
+      materialized='incremental',
+      unique_key='event_date',
+      properties={"partitioning": "ARRAY['event_date']"},
+      tags=["starburst","level6"],
+    )
+}}
+
+select 
+ max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
+, a.event_date
+, a.application_environment 
+, b.application_country
+, a.event_traffic_source 
+, a.event_traffic_medium
+, a.event_traffic_campaign 
+, count(*) as visit_events
+from  {{ ref('dt_ga_attribution_events_final') }} a--iceberg.ons_analytics_stg.dt_ga_attribution_events_final
+left join
+iceberg.ons_analytics_stg.dim_ga_sessions b
+on a.event_date = b.event_date
+and a.session_id = b.session_id
+and --a.event_date between date '2024-01-08' and date'2024-12-31'
+      {% if is_incremental() %}
+            a.event_date between date_add('day', -7, {{var("start_dt_2")}} ) and {{var("end_dt_1")}}
+      {% else %}
+            a.event_date between DATE('2024-01-08') and {{var("end_dt_1")}}
+      {% endif %}
+and --b.event_date between date '2024-01-08' and date'2024-12-31'
+      {% if is_incremental() %}
+            b.event_date between date_add('day', -7, {{var("start_dt_2")}} ) and {{var("end_dt_1")}}
+      {% else %}
+            b.event_date between DATE('2024-01-08') and {{var("end_dt_1")}}
+      {% endif %}
+where --a.event_date between date '2024-01-08' and date'2024-12-31'
+      {% if is_incremental() %}
+            a.event_date between date_add('day', -7, {{var("start_dt_2")}} ) and {{var("end_dt_1")}}
+      {% else %}
+            a.event_date between DATE('2024-01-08') and {{var("end_dt_1")}}
+      {% endif %}
+group by 2,3,4,5,6,7
