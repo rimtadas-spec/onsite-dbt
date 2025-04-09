@@ -25,8 +25,8 @@ select distinct
      
      -- calculate impressions with and active filter
      -- ignore null, undefined, [object object], and JUST friendly_category active filter values
-     -- to simplify the logic, replace the non-word caracters (including staces) in the active_filter string -> price: 1, designer: 7, materials: 3, patterns: 1 == price,designer,materials,patterns / friendly_category: 8 == friendly_category
-      , cast(count(case when event_name = 'select_item' and active_filter is not null and not regexp_like(trim(regexp_replace(active_filter,'\W+\d+| ','')), '^\[object|undefined|^friendly_category$') then event_timestamp_utc end) as double) as count_item_clicks_w_filter
+     -- to simplify the logic, replace the non-word caracters (including spaces) in the active_filter string -> price: 1, designer: 7, materials: 3, patterns: 1 == price,designer,materials,patterns / friendly_category: 8 == friendly_category
+     , cast(count(case when event_name = 'select_item' and active_filter is not null and not regexp_like(trim(regexp_replace(active_filter,'\W+\d+| ','')), '^\[object|undefined|^friendly_category$') then event_timestamp_utc end) as double) as count_item_clicks_w_filter
     --  , cast(count(case when event_name = 'select_item' and active_filter_flag = true then event_timestamp_utc end) as double) as count_item_impressions_w_filter
      --
      , cast(count(case when event_name = 'select_item' and active_filter like '%size%' then event_timestamp_utc end) as double) as count_item_clicks_w_size_filter
@@ -56,7 +56,6 @@ select distinct
      , cast(count(case when event_name = 'select_size_from_selector' and page_screen in ('product detail','/product.htm') then event_timestamp_utc end) as double) as count_select_sizeselector_pdp
      , cast(count(case when event_name = 'select_size_from_selector' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as double) as count_select_sizeselector_wishlist
      , cast(count(case when event_name = 'select_size_from_selector' and page_screen = '/cart.htm' then event_timestamp_utc end) as double) as count_select_sizeselector_cart
-
 
      -- PDP product image
      , cast(count(case when event_name = 'click_product_image' then event_timestamp_utc end) as double) as count_click_productimage

@@ -226,7 +226,7 @@ select 'starburst' as data_source_
      , a.*
      , date(b.first_discount_date) as first_discount_date
      , b.first_discount_rate
-     , date(b.latest_disctount_date) as latest_discount_date
+     , date(b.latest_discount_date) as latest_discount_date
      , b.latest_discount_rate
      , date(b.max_discount_date) as max_discount_date
 from dim_product_item a
