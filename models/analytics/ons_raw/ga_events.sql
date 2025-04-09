@@ -86,6 +86,7 @@ select b.data_source_
 	 , a.invitation_code
      , a.timer_hash
      , a.section_position
+	 , a.size_type
 from {{ ref('tmp_ga_daily_raw') }} a
 left join 
 	 dim_ga_sessions b

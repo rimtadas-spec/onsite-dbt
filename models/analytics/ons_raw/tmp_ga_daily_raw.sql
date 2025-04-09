@@ -93,4 +93,5 @@ select 'ga4' as data_source_
      , invitation_code
      , timer_hash
      , cast(section_position as bigint) as section_position
+     , size_type
 from base
