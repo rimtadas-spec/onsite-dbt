@@ -68,6 +68,7 @@ left join iceberg.dat_core.dim_designer b
                 and b.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
             {% endif %}
 where element_type != 'sliders'
+and a.promotion_id not like '%supercategory%'
 {% if is_incremental() %}
     and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
 {% else %}
@@ -91,11 +92,51 @@ case when a.campaign_clicked >0 then a.promotion_id else null end as item_id,
 case when a.campaign_clicked >0 then a.first_click_timestamp else null end as productclick_firstevent
 from {{ ref('dt_homefeed_views_clicks') }} a
 where element_type = 'sliders'
+and a.promotion_id not like '%supercategory%'
 {% if is_incremental() %}
     and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
 {% else %}
     and a.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
 {% endif %}    
+
+union all
+select a.element_type,
+    a.event_date,
+    a.session_id,
+    a.user_id,
+    a.creative_name,
+    lower(a.promotion_id) as promotion_id,
+    a.location_id,
+    a.campaign_viewed,
+    a.campaign_clicked,
+    a.first_view_timestamp,
+    a.first_click_timestamp,
+    lower(b.item_list_name) as item_list_name,
+    b.item_id,
+    b.productclick_firstevent
+  from {{ ref('dt_homefeed_views_clicks') }}  a 
+  left join select_item_mapped b 
+            on a.session_id=b.session_id 
+            and a.event_date=b.event_date 
+            and (LOWER(promotion_id) like '%supercategory%' and lower(b.item_list_name) like '%supercategory%')
+            {% if is_incremental() %}
+                and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+            {% else %}
+                and a.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+            {% endif %}
+            {% if is_incremental() %}
+                and b.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+            {% else %}
+                and b.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+            {% endif %}
+where element_type != 'sliders'
+and a.promotion_id like '%supercategory%'
+{% if is_incremental() %}
+    and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+{% else %}
+    and a.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+{% endif %}
+
 )
 
 
