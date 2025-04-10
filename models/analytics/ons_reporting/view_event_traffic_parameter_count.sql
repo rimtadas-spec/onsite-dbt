@@ -17,7 +17,7 @@ select
 , a.event_traffic_campaign 
 , count(*) as visit_events
 , sum(case when b.user_id is not null then 1 else 0 end) as visits_loggedin_events
-from  {{ ref('dt_ga_attribution_events_final') }} a--iceberg.ons_analytics_stg.dt_ga_attribution_events_final
+from  {{ ref('dt_ga_attribution_events_cleaned') }} a--iceberg.ons_analytics_stg.dt_ga_attribution_events_cleaned
 left join
 iceberg.ons_analytics_stg.dim_ga_sessions b
 on a.event_date = b.event_date
