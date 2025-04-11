@@ -5,7 +5,7 @@
       properties={"partitioning": "ARRAY['event_date']"},
       incremental_strategy='delete+insert',
       tags=["ga4","starburst","view","level1"],
-	    on_schema_change='append_new_columns',
+	  on_schema_change='append_new_columns',
     )
 }}
 
@@ -74,7 +74,7 @@ select distinct event_date, user_id, max(application_country) over (partition by
 
 , engagement_data as (
 select a.*
-	   , b.qty_with_productimpression
+     , b.qty_with_productimpression
      , b.qty_with_productclick     
      , b.qty_addtocart
      , b.qty_addtowishlist
@@ -82,7 +82,7 @@ select a.*
      , c.qty_open_sizeselector
      , c.qty_select_sizeselector
 from user_base a
-left join list_data b 		     on a.event_date = b.event_date and a.user_id = b.user_id
+left join list_data b 		   on a.event_date = b.event_date and a.user_id = b.user_id
 left join size_selector_data c on a.event_date = c.event_date and a.user_id = c.user_id
 )
 
