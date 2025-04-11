@@ -7,6 +7,7 @@
 }}
 
 -- testing a merge comment
+-- testing a merge comment again
 
 -- extract and aggregate item click data
 -- aggregate per date, session, prduct and position
