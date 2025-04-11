@@ -7,7 +7,7 @@
 }}
 
 
-
+/*
 -- extract and aggregate impression product data
 -- aggregate per date, session, prduct and position
 -- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations
@@ -347,20 +347,62 @@ union distinct
 select distinct event_date, session_id, session_id_adj, user_id, item_id from select_item
 union distinct
 select distinct event_date, session_id, session_id_adj, user_id, item_id from other_engagement
+)
+*/
 
--- select coalesce(a.event_date, b.event_date, c.event_date) as event_date
---      , coalesce(a.session_id, b.session_id, c.session_id) as session_id
---      , coalesce(a.session_id_adj, b.session_id_adj, c.session_id_adj) as session_id_adj
---     --  , coalesce(a.user_id, b.user_id, c.user_id) as user_id
---      , coalesce(a.item_id, b.item_id, c.item_id) as item_id 
--- from view_item_list a
--- full outer join
---      select_item b
--- on a.event_date = b.event_date and a.session_id = b.session_id and a.session_id_adj = b.session_id_adj /*and a.user_id = b.user_id*/ and a.item_id = b.item_id
--- full outer join
---      other_engagement c
--- on a.event_date = c.event_date and a.session_id = c.session_id and a.session_id_adj = c.session_id_adj /*and a.user_id = c.user_id*/ and a.item_id = c.item_id
+-- pull impressions derived table
+with view_item_list as (
+select *
+from {{ ref('dt_session_item_impressions') }}
+where 
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% else %}
+    event_date between date('2024-04-01') and date('2024-04-01') --{{var("end_dt_1")}}
+{% endif %}
+)
 
+
+-- pull clicks derived table
+, select_item as (
+select *
+from {{ ref('dt_session_item_clicks') }}
+where 
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% else %}
+    event_date between date('2024-04-01') and date('2024-04-01') --{{var("end_dt_1")}}
+{% endif %}
+)
+
+
+-- pull engagement derived table
+, other_engagement as (
+select *
+from {{ ref('dt_session_item_engagement') }}
+where 
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% else %}
+    event_date between date('2024-04-01') and date('2024-04-01') --{{var("end_dt_1")}}
+{% endif %}
+)
+
+
+-- create item_base data
+, item_base as (
+select event_date, session_id, session_id_adj, user_id, item_id
+from (
+      select event_date, session_id, session_id_adj, user_id, item_id from view_item_list group by 1,2,3,4,5
+      union all
+      select event_date, session_id, session_id_adj, user_id, item_id from select_item group by 1,2,3,4,5
+      union all
+      select event_date, session_id, session_id_adj, user_id, item_id from other_engagement group by 1,2,3,4,5
+     )
+group by 1,2,3,4,5
 )
 
 
@@ -382,80 +424,79 @@ select 'ga4' as data_source_
      , i.first_item_impression_list_3
      , i.first_item_impression_story_timestamp_utc
      , i.first_item_impression_story_id
-     , s.unique_stories_w_impression > 1 as is_multiple_stories
+     , coalesce(i.is_multiple_stories, false) as is_multiple_stories
      --
-     , cast(i.count_item_impressions as double) as count_item_impressions
-     , cast(i.sum_list_impression_position as double) as sum_list_impression_position
-     , cast(i.count_item_impressions_w_filter as double) as count_item_impressions_w_filter
-     , cast(i.count_item_impressions_w_size_filter as double) as count_item_impressions_w_size_filter
-     , cast(i.count_item_impressions_w_price_filter as double) as count_item_impressions_w_price_filter
+     , i.count_item_impressions
+     , i.sum_list_impression_position
+     , i.count_item_impressions_w_filter
+     , i.count_item_impressions_w_size_filter
+     , i.count_item_impressions_w_price_filter
      --
-     , cast(c.count_item_clicks as double) as count_item_clicks
-     , cast(c.sum_list_click_position as double) as sum_list_click_position 
-     , cast(c.count_item_clicks_w_filter as double) as count_item_clicks_w_filter
-     , cast(c.count_item_clicks_w_size_filter as double) as count_item_clicks_w_size_filter
-     , cast(c.count_item_clicks_w_price_filter as double) as count_item_clicks_w_price_filter
+     , c.count_item_clicks
+     , c.sum_list_click_position
+     , c.count_item_clicks_w_filter
+     , c.count_item_clicks_w_size_filter
+     , c.count_item_clicks_w_price_filter
      --
-     , cast(e.count_view_item as double) as count_view_item
-     , cast(e.count_addtocart as double) as count_addtocart
-     , cast(e.count_addtocart_pdp as double) as count_addtocart_pdp
-     , cast(e.count_addtocart_wishlist as double) as count_addtocart_wishlist
-     , cast(e.count_addtocart_cart as double) as count_addtocart_cart
-     , cast(e.count_addtocart_pdp_button as double) as count_addtocart_pdp_button
-     , cast(e.count_addtocart_pdp_product_image as double) as count_addtocart_pdp_product_image
-     , cast(e.count_addtowishlist as double) as count_addtowishlist
-     , cast(e.count_addtowishlist_home as double) as count_addtowishlist_home
-     , cast(e.count_addtowishlist_pdp as double) as count_addtowishlist_pdp
-     , cast(e.count_addtowishlist_plp as double) as count_addtowishlist_plp
-     , cast(e.count_addtowishlist_cart as double) as count_addtowishlist_cart
-     , cast(e.count_addtowishlist_slider as double) as count_addtowishlist_slider
-     , cast(e.count_addtowishlist_pdp_button as double) as count_addtowishlist_pdp_button
-     , cast(e.count_addtowishlist_pdp_product_image as double) as count_addtowishlist_pdp_product_image
-     , cast(e.count_open_sizeselector as double) as count_open_sizeselector
-     , cast(e.count_select_sizeselector as double) as count_select_sizeselector
-     , cast(e.count_select_sizeselector_eu_size as double) as count_select_sizeselector_eu_size
-     , cast(e.count_select_sizeselector_brand_size as double) as count_select_sizeselector_brand_size
-     , cast(e.count_view_sizeselector_tab as double) as count_view_sizeselector_tab
-     , cast(e.count_click_sizeselector_tab as double) as count_click_sizeselector_tab
-     , cast(e.count_click_sizeselector_tab_eu_size as double) as count_click_sizeselector_tab_eu_size
-     , cast(e.count_click_sizeselector_tab_brand_size as double) as count_click_sizeselector_tab_brand_size
-     , cast(e.count_open_sizeselector_pdp as double) as count_open_sizeselector_pdp
-     , cast(e.count_open_sizeselector_wishlist as double) as count_open_sizeselector_wishlist
-     , cast(e.count_open_sizeselector_cart as double) as count_open_sizeselector_cart
-     , cast(e.count_select_sizeselector_pdp as double) as count_select_sizeselector_pdp
-     , cast(e.count_select_sizeselector_wishlist as double) as count_select_sizeselector_wishlist
-     , cast(e.count_select_sizeselector_cart as double) as count_select_sizeselector_cart
-     , cast(e.count_click_size_chart as double) as count_click_size_chart
-     , cast(e.count_click_productimage as double) as count_click_productimage
-     , cast(e.count_click_productimage_zoom as double) as count_click_productimage_zoom
-     , cast(e.count_view_colour_selector as double) as count_view_colour_selector
-     , cast(e.count_click_colour_selector as double) as count_click_colour_selector
-     , cast(e.count_start_share_process as double) as count_start_share_process
-     , cast(e.count_complete_share_process as double) as count_complete_share_process
-     , cast(e.count_create_screenshot_pdp as double) as count_create_screenshot_pdp
-     , cast(e.count_click_designer_name as double) as count_click_designer_name
-     , cast(e.count_notify_me as double) as count_notify_me
-     , cast(e.count_notify_me_pdp as double) as count_notify_me_pdp
-     , cast(e.count_notify_me_wishlist as double) as count_notify_me_wishlist
-     , cast(e.count_notify_me_pdp_button as double) as count_notify_me_pdp_button
-     , cast(e.count_notify_me_pdp_product_image as double) as count_notify_me_pdp_product_image
-     , cast(e.count_notify_me_pdp_link as double) as count_notify_me_pdp_link
-     , cast(e.count_notify_me_wishlist_button as double) as count_notify_me_wishlist_button
-     , cast(e.count_notify_me_wishlist_link as double) as count_notify_me_wishlist_link
-     , cast(e.count_view_product_information as double) as count_view_product_information
-     , cast(e.count_view_fit_and_measurement as double) as count_view_fit_and_measurement
-     , cast(e.count_view_materials_and_care as double) as count_view_materials_and_care
-     , cast(e.count_collapse_product_information as double) as count_collapse_product_information
-     , cast(e.count_collapse_fit_and_measurements as double) as count_collapse_fit_and_measurements
-     , cast(e.count_collapse_materials_and_care as double) as count_collapse_materials_and_care
-     , cast(e.count_expand_product_information as double) as count_expand_product_information
-     , cast(e.count_expand_fit_and_measurements as double) as count_expand_fit_and_measurements
-     , cast(e.count_expand_materials_and_care as double) as count_expand_materials_and_care
-     , cast(e.count_copy_voucher_code_from_banner_pdp as double) as count_copy_voucher_code_from_banner_pdp
-     , cast(e.count_purchase as double) as count_purchase
+     , e.count_view_item
+     , e.count_addtocart
+     , e.count_addtocart_pdp
+     , e.count_addtocart_wishlist
+     , e.count_addtocart_cart
+     , e.count_addtocart_pdp_button
+     , e.count_addtocart_pdp_product_image
+     , e.count_addtowishlist
+     , e.count_addtowishlist_home
+     , e.count_addtowishlist_pdp
+     , e.count_addtowishlist_plp
+     , e.count_addtowishlist_cart
+     , e.count_addtowishlist_slider
+     , e.count_addtowishlist_pdp_button
+     , e.count_addtowishlist_pdp_product_image
+     , e.count_open_sizeselector
+     , e.count_select_sizeselector
+     , e.count_select_sizeselector_eu_size
+     , e.count_select_sizeselector_brand_size
+     , e.count_view_sizeselector_tab
+     , e.count_click_sizeselector_tab
+     , e.count_click_sizeselector_tab_eu_size
+     , e.count_click_sizeselector_tab_brand_size
+     , e.count_open_sizeselector_pdp
+     , e.count_open_sizeselector_wishlist
+     , e.count_open_sizeselector_cart
+     , e.count_select_sizeselector_pdp
+     , e.count_select_sizeselector_wishlist
+     , e.count_select_sizeselector_cart
+     , e.count_click_size_chart
+     , e.count_click_productimage
+     , e.count_click_productimage_zoom
+     , e.count_view_colour_selector
+     , e.count_click_colour_selector
+     , e.count_start_share_process
+     , e.count_complete_share_process
+     , e.count_create_screenshot_pdp
+     , e.count_click_designer_name
+     , e.count_notify_me
+     , e.count_notify_me_pdp
+     , e.count_notify_me_wishlist
+     , e.count_notify_me_pdp_button
+     , e.count_notify_me_pdp_product_image
+     , e.count_notify_me_pdp_link
+     , e.count_notify_me_wishlist_button
+     , e.count_notify_me_wishlist_link
+     , e.count_view_product_information
+     , e.count_view_fit_and_measurement
+     , e.count_view_materials_and_care
+     , e.count_collapse_product_information
+     , e.count_collapse_fit_and_measurements
+     , e.count_collapse_materials_and_care
+     , e.count_expand_product_information
+     , e.count_expand_fit_and_measurements
+     , e.count_expand_materials_and_care
+     , e.count_copy_voucher_code_from_banner_pdp
+     , e.count_purchase
 
 from item_base a
 left join view_item_list i   on a.event_date = i.event_date and a.session_id = i.session_id and a.user_id = i.user_id and a.item_id = i.item_id
-left join stories_per_item s on a.event_date = s.event_date and a.session_id = s.session_id and a.item_id = s.item_id
 left join select_item c      on a.event_date = c.event_date and a.session_id = c.session_id and a.user_id = c.user_id and a.item_id = c.item_id
 left join other_engagement e on a.event_date = e.event_date and a.session_id = e.session_id and a.user_id = e.user_id and a.item_id = e.item_id
