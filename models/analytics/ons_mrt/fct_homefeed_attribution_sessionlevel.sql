@@ -45,7 +45,7 @@ select ga_customer_id
 from {{ source('dat_core', 'fct_customer_first_cohort') }}
 where cohort_timestamp is not null
 and ga_customer_id is not null
-and is_webshop
+--and is_webshop
 group by 1
 )
 
