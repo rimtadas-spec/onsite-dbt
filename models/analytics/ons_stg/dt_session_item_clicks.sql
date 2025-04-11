@@ -7,6 +7,7 @@
 }}
 
 -- testing a merge comment
+-- testing a merge comment again
 -- testing conflict on main
 
 -- extract and aggregate item click data
