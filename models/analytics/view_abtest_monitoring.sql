@@ -294,8 +294,8 @@ select b.ga_customer_id
      , amt_nmv
      , amt_gmv
      , amt_nmv_before_return
-     , pr.AMT_PC_2_PREDICTION as amt_pc_2_anticipated
-     , pr.AMT_NMV_PREDICTION as amt_nmv_anticipated
+     , pr.amt_pc_2_operative_prediction as amt_pc_2_anticipated
+     , pr.amt_nmv_prediction as amt_nmv_anticipated
      , qty_items_sold
      , qty_items_ordered
      , qty_items_returned

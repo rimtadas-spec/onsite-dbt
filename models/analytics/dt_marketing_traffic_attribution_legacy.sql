@@ -101,7 +101,7 @@ with
 
       --    cast(order_timestamp AT TIME ZONE 'UTC' as timestamp) as order_timestamp_utc, -- THIS doesnt work in looker
 
-      o.amt_pc_2 , o.amt_nmv , o.amt_nmv_before_return, o.qty_items_ordered,
+      o.amt_pc_2_operative as amt_pc_2 , o.amt_nmv , o.amt_nmv_before_return, o.qty_items_ordered,
       --
       -- For the anticipated values, we use prediction up until 42 days after order date - thereafter we take the real value
       case
@@ -109,8 +109,8 @@ with
       else pr.AMT_NMV_PREDICTION
       end as amt_anticipated_nmv,
       case
-      when o.order_timestamp <  DATE_ADD('day',-42, current_date) then o.amt_pc_2
-      else pr.AMT_PC_2_PREDICTION
+      when o.order_timestamp <  DATE_ADD('day',-42, current_date) then o.amt_pc_2_operative --amt_pc_2
+      else pr.amt_pc_2_operative_prediction --AMT_PC_2_PREDICTION
       end as amt_pc_2_anticipated,
       --
       ga.transaction_timestamp as ga_order_timestamp,

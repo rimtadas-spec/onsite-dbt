@@ -44,8 +44,8 @@ select o.order_date
      , o.is_return_only
      , ga.session_id
      , ga.transaction_id is not null as is_tracked
-     , cast(o.amt_pc_2 as double) as amt_pc_2
-     , cast(o.amt_pc_1 as double) as amt_pc_1
+     , cast(o.amt_pc_2_operative as double) as amt_pc_2
+     , cast(o.amt_pc_1_operative as double) as amt_pc_1
      , cast(o.amt_nmv as double) as amt_nmv
      , cast(o.amt_nmv_before_return as double) as amt_nmv_before_return
      , cast(o.qty_items_ordered as double) as qty_items_ordered
@@ -58,8 +58,8 @@ select o.order_date
      --
      -- For the anticipated values, we use prediction up until 42 days after order date - thereafter we take the real value
      , cast(case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_nmv else pr.amt_nmv_prediction end as double) as amt_nmv_anticipated
-     , cast(case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_pc_2 else pr.amt_pc_2_prediction end as double) as amt_pc_2_anticipated
-     , cast(case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_pc_1 else pr.amt_pc_1_prediction end as double) as amt_pc_1_anticipated
+     , cast(case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_pc_2_operative else pr.amt_pc_2_operative_prediction end as double) as amt_pc_2_anticipated
+     , cast(case when o.order_timestamp < date_add('day', -42, current_date) then o.amt_pc_1_operative else pr.amt_pc_1_operative_prediction end as double) as amt_pc_1_anticipated
      --
 from {{ source('dat_core', 'fct_order') }} o
 --
