@@ -12,7 +12,7 @@
 -- aggregate per date, session, prduct and position
 -- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations
 with view_item_list as (
-select distinct
+select --distinct
        event_date
      , session_id
      , session_id_adj
@@ -28,7 +28,7 @@ select distinct
      , sum(count_item_impressions_w_size_filter) as count_item_impressions_w_size_filter
      , sum(count_item_impressions_w_price_filter) as count_item_impressions_w_price_filter
 from (
-      select distinct
+      select --distinct
              event_date
            , session_id
            , session_id_adj
@@ -45,8 +45,15 @@ from (
            -- calculate the impressions with a size or price active filter
            , cast(count(case when active_filter like '%size%' then event_timestamp_utc end) as double) as count_item_impressions_w_size_filter
            , cast(count(case when active_filter like '%price%' then event_timestamp_utc end) as double) as count_item_impressions_w_price_filter
-      from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
-      where event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-10' ) )
+      from {{ ref('ga_events_view_item_list_index') }}
+      where 
+      -- adapt the date period depending on whether the load is incremental or not
+      {% if is_incremental() %}
+          event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+      {% else %}
+          event_date between date('2024-04-01') and date('2024-04-01') --{{var("end_dt_1")}}
+      {% endif %}
+      --
       and item_id is not null
       group by 1,2,3,4,5,6
      )
@@ -71,8 +78,15 @@ select distinct
      -- identify the first story per item_id per session - event if the item was first seen on another list type
      , first_value(case when item_list_name_2 = 'campaigns' then event_timestamp_utc end) over w1 as first_item_impression_story_timestamp_utc
      , first_value(case when item_list_name_2 = 'campaigns' then item_list_name_3 end) over w1 as first_item_impression_story_id
-from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
-where event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-10' ) )
+from {{ ref('ga_events_view_item_list_index') }}
+where 
+      -- adapt the date period depending on whether the load is incremental or not
+      {% if is_incremental() %}
+          event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+      {% else %}
+          event_date between date('2024-04-01') and date('2024-04-01') --{{var("end_dt_1")}}
+      {% endif %}
+      --
 and item_id is not null
 window w1 as (partition by event_date, session_id, item_id order by event_timestamp_utc)
 ) 
@@ -80,14 +94,21 @@ window w1 as (partition by event_date, session_id, item_id order by event_timest
 
 -- identify the number of unique story_ids per product, per session
 , stories_per_item as (
-select distinct
+select --distinct
        event_date
      , session_id
      , item_id
      -- calculate the unique story_ids per product - ised to calculate is_multiple_stories flag below
      , count(distinct item_list_name_3) as unique_stories_w_impression
-from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
-where event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-10' ) )
+from {{ ref('ga_events_view_item_list_index') }}
+where 
+      -- adapt the date period depending on whether the load is incremental or not
+      {% if is_incremental() %}
+          event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+      {% else %}
+          event_date between date('2024-04-01') and date('2024-04-01') --{{var("end_dt_1")}}
+      {% endif %}
+      --
 and item_list_name_2 = 'campaigns'
 and item_id is not null
 group by 1,2,3
@@ -111,7 +132,10 @@ from view_item_list a
 left join first_list_and_story f on a.event_date = f.event_date and a.session_id = f.session_id and a.item_id = f.item_id
 left join stories_per_item s 	 on a.event_date = s.event_date and a.session_id = s.session_id and a.item_id = s.item_id
 
-/*
+
+
+
+/* V1
 -- extract and aggregate impression product data
 -- aggregate per date, session, prduct and position
 -- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations

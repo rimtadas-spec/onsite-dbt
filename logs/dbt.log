@@ -52015,3 +52015,2882 @@ from base_final
 [0m12:18:15.311387 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 1179.4451, "process_user_time": 4.843192, "process_kernel_time": 1.350661, "process_mem_max_rss": "122585088", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
 [0m12:18:15.312849 [debug] [MainThread]: Command `dbt run` failed at 12:18:15.312786 after 1179.45 seconds
 [0m12:18:15.315142 [debug] [MainThread]: Flushing usage events
+
+
+============================== 13:12:57.257463 | f0089e88-ffd1-44a1-901f-903c547c53cb ==============================
+[0m13:12:57.257463 [info ] [MainThread]: Running with dbt=1.8.0
+[0m13:12:57.263096 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'fail_fast': 'False', 'warn_error': 'None', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'version_check': 'True', 'debug': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'invocation_command': 'dbt run -s dt_session_item_impressions', 'log_format': 'default', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m13:12:57.596182 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m13:12:57.633634 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m13:12:58.381155 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m13:12:58.381505 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m13:12:58.605229 [info ] [MainThread]: Found 68 models, 10 data tests, 47 sources, 444 macros
+[0m13:12:58.607311 [info ] [MainThread]: 
+[0m13:12:58.607782 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m13:12:58.608329 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m13:12:59.809165 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m13:12:59.809525 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m13:12:59.809710 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:13:05.497485 [debug] [ThreadPool]: SQL status: SUCCESS in 5.687 seconds
+[0m13:13:05.501813 [debug] [ThreadPool]: On list_iceberg: Close
+[0m13:13:05.511633 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_stg)
+[0m13:13:05.512191 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m13:13:05.512719 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m13:13:05.519055 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m13:13:05.526559 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m13:13:05.526969 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m13:13:05.529977 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m13:13:05.532883 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m13:13:05.535507 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m13:13:05.535779 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m13:13:05.538920 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m13:13:05.539180 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m13:13:05.539442 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m13:13:05.539691 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m13:13:05.539915 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m13:13:05.540134 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m13:13:05.540342 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:13:05.540517 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:13:05.540690 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:13:05.541285 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:13:06.596158 [debug] [ThreadPool]: SQL status: SUCCESS in 1.055 seconds
+[0m13:13:06.597467 [debug] [ThreadPool]: SQL status: SUCCESS in 1.057 seconds
+[0m13:13:06.600391 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m13:13:06.602612 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m13:13:06.603122 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m13:13:06.603542 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m13:13:06.670691 [debug] [ThreadPool]: SQL status: SUCCESS in 1.131 seconds
+[0m13:13:06.674809 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m13:13:06.675352 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m13:13:06.680467 [debug] [ThreadPool]: SQL status: SUCCESS in 1.140 seconds
+[0m13:13:06.683492 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m13:13:06.683843 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m13:13:06.708836 [debug] [ThreadPool]: SQL status: SUCCESS in 1.168 seconds
+[0m13:13:06.710720 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m13:13:06.711008 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m13:13:06.717267 [debug] [MainThread]: On master: COMMIT
+[0m13:13:06.717697 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m13:13:06.718012 [info ] [MainThread]: 
+[0m13:13:06.729859 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dt_session_item_impressions
+[0m13:13:06.730527 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_stg.dt_session_item_impressions  [RUN]
+[0m13:13:06.730966 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now model.onsite_dbt.dt_session_item_impressions)
+[0m13:13:06.731246 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dt_session_item_impressions
+[0m13:13:06.741665 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dt_session_item_impressions"
+[0m13:13:06.750889 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dt_session_item_impressions
+[0m13:13:06.795824 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m13:13:06.796432 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+select * from (
+        
+
+
+
+-- extract and aggregate impression product data
+-- aggregate per date, session, prduct and position
+-- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations
+with view_item_list as (
+select --distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+
+     , sum(count_item_impressions) as count_item_impressions
+
+     -- calculate the positions weights for the impression events - this will be used to calculate the average click position
+     , sum(item_list_index * count_item_impressions) as sum_list_impression_position
+
+     , sum(count_item_impressions_w_filter) as count_item_impressions_w_filter
+     , sum(count_item_impressions_w_size_filter) as count_item_impressions_w_size_filter
+     , sum(count_item_impressions_w_price_filter) as count_item_impressions_w_price_filter
+from (
+      select --distinct
+             event_date
+           , session_id
+           , session_id_adj
+           , user_id
+           , item_id
+           , item_list_index
+
+           -- calculate total impressions
+           , cast(count(event_timestamp_utc) as double) as count_item_impressions
+          
+           -- calculate impressions with and active filter
+           , cast(count(case when active_filter_flag = true then event_timestamp_utc end) as double) as count_item_impressions_w_filter
+           
+           -- calculate the impressions with a size or price active filter
+           , cast(count(case when active_filter like '%size%' then event_timestamp_utc end) as double) as count_item_impressions_w_size_filter
+           , cast(count(case when active_filter like '%price%' then event_timestamp_utc end) as double) as count_item_impressions_w_price_filter
+      from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+      where event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-10' ) )
+      and item_id is not null
+      group by 1,2,3,4,5,6
+     )
+group by 1,2,3,4,5
+)
+
+
+-- identify the first list and story per item
+, first_list_and_story as (
+select distinct
+       event_date
+     , session_id
+     , item_id
+     	
+     -- identify the first list per item_id per session
+     , first_value(event_timestamp_utc) over w1 as first_item_impression_timestamp_utc
+     , first_value(item_list_name) over w1 as first_item_impression_list
+     , first_value(item_list_name_1) over w1 as first_item_impression_list_1
+     , first_value(item_list_name_2) over w1 as first_item_impression_list_2
+     , first_value(item_list_name_3) over w1 as first_item_impression_list_3
+     	
+     -- identify the first story per item_id per session - event if the item was first seen on another list type
+     , first_value(case when item_list_name_2 = 'campaigns' then event_timestamp_utc end) over w1 as first_item_impression_story_timestamp_utc
+     , first_value(case when item_list_name_2 = 'campaigns' then item_list_name_3 end) over w1 as first_item_impression_story_id
+from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+where event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-10' ) )
+and item_id is not null
+window w1 as (partition by event_date, session_id, item_id order by event_timestamp_utc)
+) 
+     
+
+-- identify the number of unique story_ids per product, per session
+, stories_per_item as (
+select --distinct
+       event_date
+     , session_id
+     , item_id
+     -- calculate the unique story_ids per product - ised to calculate is_multiple_stories flag below
+     , count(distinct item_list_name_3) as unique_stories_w_impression
+from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+where event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-10' ) )
+and item_list_name_2 = 'campaigns'
+and item_id is not null
+group by 1,2,3
+)
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+	 --
+     , a.*
+     --
+     , f.first_item_impression_timestamp_utc
+     , f.first_item_impression_list
+     , f.first_item_impression_list_1
+     , f.first_item_impression_list_2
+     , f.first_item_impression_list_3
+     , f.first_item_impression_story_timestamp_utc
+     , f.first_item_impression_story_id
+     --
+     , coalesce(s.unique_stories_w_impression > 1,false) as is_multiple_stories
+from view_item_list a
+left join first_list_and_story f on a.event_date = f.event_date and a.session_id = f.session_id and a.item_id = f.item_id
+left join stories_per_item s 	 on a.event_date = s.event_date and a.session_id = s.session_id and a.item_id = s.item_id
+
+/*
+-- extract and aggregate impression product data
+-- aggregate per date, session, prduct and position
+-- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations
+with view_item_list as (
+select distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+     
+     , max(first_item_impression_timestamp_utc) as first_item_impression_timestamp_utc
+     , max(first_item_impression_list) as first_item_impression_list
+     , max(first_item_impression_list_1) as first_item_impression_list_1
+     , max(first_item_impression_list_2) as first_item_impression_list_2
+     , max(first_item_impression_list_3) as first_item_impression_list_3
+     
+     , max(first_item_impression_story_timestamp_utc) as first_item_impression_story_timestamp_utc
+     , max(first_item_impression_story_id) as first_item_impression_story_id
+
+     , sum(count_item_impressions) as count_item_impressions
+
+     -- calculate the positions weights for the impression events - this will be used to calculate the average click position
+     , sum(item_list_index * count_item_impressions) as sum_list_impression_position
+
+     , sum(count_item_impressions_w_filter) as count_item_impressions_w_filter
+     , sum(count_item_impressions_w_size_filter) as count_item_impressions_w_size_filter
+     , sum(count_item_impressions_w_price_filter) as count_item_impressions_w_price_filter
+from (
+      select distinct
+             event_date
+           , session_id
+           , session_id_adj
+           , user_id
+           , item_id
+           , item_list_index
+           
+           -- identify the first list per item_id per session
+           , first_value(event_timestamp_utc) over w1 as first_item_impression_timestamp_utc
+           , first_value(item_list_name) over w1 as first_item_impression_list
+           , first_value(item_list_name_1) over w1 as first_item_impression_list_1
+           , first_value(item_list_name_2) over w1 as first_item_impression_list_2
+           , first_value(item_list_name_3) over w1 as first_item_impression_list_3
+           
+           -- identify the first story per item_id per session - event if the item was first seen on another list type
+           , first_value(case when item_list_name_2 = 'campaigns' then event_timestamp_utc end) over w1 as first_item_impression_story_timestamp_utc
+           , first_value(case when item_list_name_2 = 'campaigns' then item_list_name_3 end) over w1 as first_item_impression_story_id
+
+           -- calculate total impressions
+           , cast(count(event_timestamp_utc) over w2 as double) as count_item_impressions
+          
+           -- calculate impressions with and active filter
+           , cast(count(case when active_filter_flag = true then event_timestamp_utc end) over w2 as double) as count_item_impressions_w_filter
+           
+           -- calculate the impressions with a size or price active filter
+           , cast(count(case when active_filter like '%size%' then event_timestamp_utc end) over w2 as double) as count_item_impressions_w_size_filter
+           , cast(count(case when active_filter like '%price%' then event_timestamp_utc end) over w2 as double) as count_item_impressions_w_price_filter
+      from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+      where 
+      -- adapt the date period depending on whether the load is incremental or not
+      
+          event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+      
+      --
+      and item_id is not null
+      window w1 as (partition by event_date, session_id, item_id order by event_timestamp_utc)
+           , w2 as (partition by event_date, session_id, item_id, item_list_index)
+     )
+group by 1,2,3,4,5
+)
+
+
+-- identify the number of unique story_ids per product, per session
+, stories_per_item as (
+select distinct
+       event_date
+     , session_id
+     , item_id
+     -- calculate the unique story_ids per product - ised to calculate is_multiple_stories flag below
+     , count(distinct item_list_name_3) as unique_stories_w_impression
+from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+--
+and item_list_name_2 = 'campaigns'
+and item_id is not null
+group by 1,2,3
+)
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , a.*
+     , coalesce(b.unique_stories_w_impression > 1,false) as is_multiple_stories
+from view_item_list a
+left join stories_per_item b on a.event_date = b.event_date and a.session_id = b.session_id and a.item_id = b.item_id
+*/
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m13:13:06.796930 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m13:13:07.337839 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.541 seconds
+[0m13:13:07.361395 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m13:13:07.362078 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as session_id, 
+      
+    cast(null as varchar)
+ as session_id_adj, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as varchar)
+ as item_id, 
+      
+    cast(null as timestamp)
+ as first_item_impression_timestamp_utc, 
+      
+    cast(null as varchar)
+ as first_item_impression_list, 
+      
+    cast(null as varchar)
+ as first_item_impression_list_1, 
+      
+    cast(null as varchar)
+ as first_item_impression_list_2, 
+      
+    cast(null as varchar)
+ as first_item_impression_list_3, 
+      
+    cast(null as timestamp)
+ as first_item_impression_story_timestamp_utc, 
+      
+    cast(null as varchar)
+ as first_item_impression_story_id, 
+      
+    cast(null as boolean)
+ as is_multiple_stories, 
+      
+    cast(null as double)
+ as count_item_impressions, 
+      
+    cast(null as double)
+ as sum_list_impression_position, 
+      
+    cast(null as double)
+ as count_item_impressions_w_filter, 
+      
+    cast(null as double)
+ as count_item_impressions_w_size_filter, 
+      
+    cast(null as double)
+ as count_item_impressions_w_price_filter
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m13:13:07.696039 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.333 seconds
+[0m13:13:07.718785 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dt_session_item_impressions"
+[0m13:13:07.742820 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m13:13:07.743205 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_stg"."dt_session_item_impressions"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    event_date date,
+    session_id varchar,
+    session_id_adj varchar,
+    user_id varchar,
+    item_id varchar,
+    first_item_impression_timestamp_utc timestamp,
+    first_item_impression_list varchar,
+    first_item_impression_list_1 varchar,
+    first_item_impression_list_2 varchar,
+    first_item_impression_list_3 varchar,
+    first_item_impression_story_timestamp_utc timestamp,
+    first_item_impression_story_id varchar,
+    is_multiple_stories boolean,
+    count_item_impressions double,
+    sum_list_impression_position double,
+    count_item_impressions_w_filter double,
+    count_item_impressions_w_size_filter double,
+    count_item_impressions_w_price_filter double
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m13:13:08.286186 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.543 seconds
+[0m13:13:08.287116 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m13:13:08.288215 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: insert into "iceberg"."ons_analytics_stg"."dt_session_item_impressions"
+    (
+      
+    select modified_at_timestamp_utc, event_date, session_id, session_id_adj, user_id, item_id, first_item_impression_timestamp_utc, first_item_impression_list, first_item_impression_list_1, first_item_impression_list_2, first_item_impression_list_3, first_item_impression_story_timestamp_utc, first_item_impression_story_id, is_multiple_stories, count_item_impressions, sum_list_impression_position, count_item_impressions_w_filter, count_item_impressions_w_size_filter, count_item_impressions_w_price_filter
+    from (
+        
+
+
+
+-- extract and aggregate impression product data
+-- aggregate per date, session, prduct and position
+-- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations
+with view_item_list as (
+select --distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+
+     , sum(count_item_impressions) as count_item_impressions
+
+     -- calculate the positions weights for the impression events - this will be used to calculate the average click position
+     , sum(item_list_index * count_item_impressions) as sum_list_impression_position
+
+     , sum(count_item_impressions_w_filter) as count_item_impressions_w_filter
+     , sum(count_item_impressions_w_size_filter) as count_item_impressions_w_size_filter
+     , sum(count_item_impressions_w_price_filter) as count_item_impressions_w_price_filter
+from (
+      select --distinct
+             event_date
+           , session_id
+           , session_id_adj
+           , user_id
+           , item_id
+           , item_list_index
+
+           -- calculate total impressions
+           , cast(count(event_timestamp_utc) as double) as count_item_impressions
+          
+           -- calculate impressions with and active filter
+           , cast(count(case when active_filter_flag = true then event_timestamp_utc end) as double) as count_item_impressions_w_filter
+           
+           -- calculate the impressions with a size or price active filter
+           , cast(count(case when active_filter like '%size%' then event_timestamp_utc end) as double) as count_item_impressions_w_size_filter
+           , cast(count(case when active_filter like '%price%' then event_timestamp_utc end) as double) as count_item_impressions_w_price_filter
+      from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+      where event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-10' ) )
+      and item_id is not null
+      group by 1,2,3,4,5,6
+     )
+group by 1,2,3,4,5
+)
+
+
+-- identify the first list and story per item
+, first_list_and_story as (
+select distinct
+       event_date
+     , session_id
+     , item_id
+     	
+     -- identify the first list per item_id per session
+     , first_value(event_timestamp_utc) over w1 as first_item_impression_timestamp_utc
+     , first_value(item_list_name) over w1 as first_item_impression_list
+     , first_value(item_list_name_1) over w1 as first_item_impression_list_1
+     , first_value(item_list_name_2) over w1 as first_item_impression_list_2
+     , first_value(item_list_name_3) over w1 as first_item_impression_list_3
+     	
+     -- identify the first story per item_id per session - event if the item was first seen on another list type
+     , first_value(case when item_list_name_2 = 'campaigns' then event_timestamp_utc end) over w1 as first_item_impression_story_timestamp_utc
+     , first_value(case when item_list_name_2 = 'campaigns' then item_list_name_3 end) over w1 as first_item_impression_story_id
+from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+where event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-10' ) )
+and item_id is not null
+window w1 as (partition by event_date, session_id, item_id order by event_timestamp_utc)
+) 
+     
+
+-- identify the number of unique story_ids per product, per session
+, stories_per_item as (
+select --distinct
+       event_date
+     , session_id
+     , item_id
+     -- calculate the unique story_ids per product - ised to calculate is_multiple_stories flag below
+     , count(distinct item_list_name_3) as unique_stories_w_impression
+from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+where event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-10' ) )
+and item_list_name_2 = 'campaigns'
+and item_id is not null
+group by 1,2,3
+)
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+	 --
+     , a.*
+     --
+     , f.first_item_impression_timestamp_utc
+     , f.first_item_impression_list
+     , f.first_item_impression_list_1
+     , f.first_item_impression_list_2
+     , f.first_item_impression_list_3
+     , f.first_item_impression_story_timestamp_utc
+     , f.first_item_impression_story_id
+     --
+     , coalesce(s.unique_stories_w_impression > 1,false) as is_multiple_stories
+from view_item_list a
+left join first_list_and_story f on a.event_date = f.event_date and a.session_id = f.session_id and a.item_id = f.item_id
+left join stories_per_item s 	 on a.event_date = s.event_date and a.session_id = s.session_id and a.item_id = s.item_id
+
+/*
+-- extract and aggregate impression product data
+-- aggregate per date, session, prduct and position
+-- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations
+with view_item_list as (
+select distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+     
+     , max(first_item_impression_timestamp_utc) as first_item_impression_timestamp_utc
+     , max(first_item_impression_list) as first_item_impression_list
+     , max(first_item_impression_list_1) as first_item_impression_list_1
+     , max(first_item_impression_list_2) as first_item_impression_list_2
+     , max(first_item_impression_list_3) as first_item_impression_list_3
+     
+     , max(first_item_impression_story_timestamp_utc) as first_item_impression_story_timestamp_utc
+     , max(first_item_impression_story_id) as first_item_impression_story_id
+
+     , sum(count_item_impressions) as count_item_impressions
+
+     -- calculate the positions weights for the impression events - this will be used to calculate the average click position
+     , sum(item_list_index * count_item_impressions) as sum_list_impression_position
+
+     , sum(count_item_impressions_w_filter) as count_item_impressions_w_filter
+     , sum(count_item_impressions_w_size_filter) as count_item_impressions_w_size_filter
+     , sum(count_item_impressions_w_price_filter) as count_item_impressions_w_price_filter
+from (
+      select distinct
+             event_date
+           , session_id
+           , session_id_adj
+           , user_id
+           , item_id
+           , item_list_index
+           
+           -- identify the first list per item_id per session
+           , first_value(event_timestamp_utc) over w1 as first_item_impression_timestamp_utc
+           , first_value(item_list_name) over w1 as first_item_impression_list
+           , first_value(item_list_name_1) over w1 as first_item_impression_list_1
+           , first_value(item_list_name_2) over w1 as first_item_impression_list_2
+           , first_value(item_list_name_3) over w1 as first_item_impression_list_3
+           
+           -- identify the first story per item_id per session - event if the item was first seen on another list type
+           , first_value(case when item_list_name_2 = 'campaigns' then event_timestamp_utc end) over w1 as first_item_impression_story_timestamp_utc
+           , first_value(case when item_list_name_2 = 'campaigns' then item_list_name_3 end) over w1 as first_item_impression_story_id
+
+           -- calculate total impressions
+           , cast(count(event_timestamp_utc) over w2 as double) as count_item_impressions
+          
+           -- calculate impressions with and active filter
+           , cast(count(case when active_filter_flag = true then event_timestamp_utc end) over w2 as double) as count_item_impressions_w_filter
+           
+           -- calculate the impressions with a size or price active filter
+           , cast(count(case when active_filter like '%size%' then event_timestamp_utc end) over w2 as double) as count_item_impressions_w_size_filter
+           , cast(count(case when active_filter like '%price%' then event_timestamp_utc end) over w2 as double) as count_item_impressions_w_price_filter
+      from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+      where 
+      -- adapt the date period depending on whether the load is incremental or not
+      
+          event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+      
+      --
+      and item_id is not null
+      window w1 as (partition by event_date, session_id, item_id order by event_timestamp_utc)
+           , w2 as (partition by event_date, session_id, item_id, item_list_index)
+     )
+group by 1,2,3,4,5
+)
+
+
+-- identify the number of unique story_ids per product, per session
+, stories_per_item as (
+select distinct
+       event_date
+     , session_id
+     , item_id
+     -- calculate the unique story_ids per product - ised to calculate is_multiple_stories flag below
+     , count(distinct item_list_name_3) as unique_stories_w_impression
+from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+--
+and item_list_name_2 = 'campaigns'
+and item_id is not null
+group by 1,2,3
+)
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , a.*
+     , coalesce(b.unique_stories_w_impression > 1,false) as is_multiple_stories
+from view_item_list a
+left join stories_per_item b on a.event_date = b.event_date and a.session_id = b.session_id and a.item_id = b.item_id
+*/
+    ) as model_subq
+    )
+  
+[0m13:23:41.980963 [debug] [Thread-1 (]: SQL status: SUCCESS in 633.678 seconds
+[0m13:23:41.992777 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_stg"."dt_session_item_impressions__dbt_tmp"
+[0m13:23:41.995372 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m13:23:41.995887 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+
+    drop table if exists "iceberg"."ons_analytics_stg"."dt_session_item_impressions__dbt_tmp"
+[0m13:23:42.322054 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.325 seconds
+[0m13:23:42.341876 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: ROLLBACK
+[0m13:23:42.342363 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: Close
+[0m13:23:42.344064 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_stg.dt_session_item_impressions  [[32mSUCCESS[0m in 635.61s]
+[0m13:23:42.344621 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dt_session_item_impressions
+[0m13:23:42.345996 [debug] [MainThread]: On master: COMMIT
+[0m13:23:42.346383 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m13:23:42.346629 [debug] [MainThread]: Connection 'model.onsite_dbt.dt_session_item_impressions' was properly closed.
+[0m13:23:42.346842 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m13:23:42.347040 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m13:23:42.347231 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m13:23:42.347418 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m13:23:42.347665 [info ] [MainThread]: 
+[0m13:23:42.347928 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 10 minutes and 43.74 seconds (643.74s).
+[0m13:23:42.348432 [debug] [MainThread]: Command end result
+[0m13:23:42.473862 [info ] [MainThread]: 
+[0m13:23:42.474215 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m13:23:42.474395 [info ] [MainThread]: 
+[0m13:23:42.474567 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m13:23:42.486971 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 645.321, "process_user_time": 3.935195, "process_kernel_time": 0.79814, "process_mem_max_rss": "126124032", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m13:23:42.487384 [debug] [MainThread]: Command `dbt run` succeeded at 13:23:42.487333 after 645.32 seconds
+[0m13:23:42.487602 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:23:04.303545 | 83489225-9566-45a8-b989-d7bf04b29975 ==============================
+[0m14:23:04.303545 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:23:04.313248 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'version_check': 'True', 'fail_fast': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'debug': 'False', 'warn_error': 'None', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'log_format': 'default', 'invocation_command': 'dbt run -s fct_session_item', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m14:23:04.676362 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:23:04.721074 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:23:05.236577 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:23:05.237130 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:23:05.418001 [info ] [MainThread]: Found 68 models, 10 data tests, 47 sources, 444 macros
+[0m14:23:05.419528 [info ] [MainThread]: 
+[0m14:23:05.419868 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:23:05.420331 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:23:06.544915 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:23:06.545586 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:23:06.545968 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:23:09.186093 [debug] [ThreadPool]: SQL status: SUCCESS in 2.640 seconds
+[0m14:23:09.191062 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:23:09.202944 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_stg)
+[0m14:23:09.203567 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m14:23:09.204141 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m14:23:09.210504 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m14:23:09.217703 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:23:09.218113 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m14:23:09.221126 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:23:09.223958 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:23:09.226453 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:23:09.226725 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:23:09.229840 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:23:09.230096 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:23:09.230366 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:23:09.230617 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:23:09.230844 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:23:09.231062 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:23:09.231261 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:23:09.231416 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:23:09.231570 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:23:09.232113 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:23:10.026629 [debug] [ThreadPool]: SQL status: SUCCESS in 0.795 seconds
+[0m14:23:10.031507 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:23:10.032500 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:23:10.037920 [debug] [ThreadPool]: SQL status: SUCCESS in 0.806 seconds
+[0m14:23:10.039515 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:23:10.039849 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:23:10.045106 [debug] [ThreadPool]: SQL status: SUCCESS in 0.814 seconds
+[0m14:23:10.046607 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:23:10.046903 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:23:10.266040 [debug] [ThreadPool]: SQL status: SUCCESS in 1.034 seconds
+[0m14:23:10.273955 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:23:10.275200 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:23:10.328278 [debug] [ThreadPool]: SQL status: SUCCESS in 1.097 seconds
+[0m14:23:10.333557 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:23:10.334342 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:23:10.346026 [debug] [MainThread]: On master: COMMIT
+[0m14:23:10.346551 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m14:23:10.346951 [info ] [MainThread]: 
+[0m14:23:10.359306 [debug] [Thread-1 (]: Began running node model.onsite_dbt.fct_session_item
+[0m14:23:10.359928 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.fct_session_item .......... [RUN]
+[0m14:23:10.360819 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now model.onsite_dbt.fct_session_item)
+[0m14:23:10.361212 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.fct_session_item
+[0m14:23:10.384818 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.fct_session_item"
+[0m14:23:10.395460 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.fct_session_item
+[0m14:23:10.445272 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_session_item"
+[0m14:23:10.446406 [debug] [Thread-1 (]: On model.onsite_dbt.fct_session_item: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_session_item"} */
+select * from (
+        
+
+
+/*
+-- extract and aggregate impression product data
+-- aggregate per date, session, prduct and position
+-- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations
+with view_item_list as (
+select distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+     
+     , max(first_item_impression_timestamp_utc) as first_item_impression_timestamp_utc
+     , max(first_item_impression_list) as first_item_impression_list
+     , max(first_item_impression_list_1) as first_item_impression_list_1
+     , max(first_item_impression_list_2) as first_item_impression_list_2
+     , max(first_item_impression_list_3) as first_item_impression_list_3
+     
+     , max(first_item_impression_story_timestamp_utc) as first_item_impression_story_timestamp_utc
+     , max(first_item_impression_story_id) as first_item_impression_story_id
+
+     , sum(count_item_impressions) as count_item_impressions
+
+     -- calculate the positions weights for the impression events - this will be used to calculate the average click position
+     , sum(item_list_index * count_item_impressions) as sum_list_impression_position
+
+     , sum(count_item_impressions_w_filter) as count_item_impressions_w_filter
+     , sum(count_item_impressions_w_size_filter) as count_item_impressions_w_size_filter
+     , sum(count_item_impressions_w_price_filter) as count_item_impressions_w_price_filter
+from (
+      select distinct
+             event_date
+           , session_id
+           , session_id_adj
+           , user_id
+           , item_id
+           , item_list_index
+           
+           -- identify the first list per item_id per session
+               , first_value(event_timestamp_utc) over w1 as first_item_impression_timestamp_utc
+               , first_value(item_list_name) over w1 as first_item_impression_list
+               , first_value(item_list_name_1) over w1 as first_item_impression_list_1
+               , first_value(item_list_name_2) over w1 as first_item_impression_list_2
+               , first_value(item_list_name_3) over w1 as first_item_impression_list_3
+           
+           -- identify the first story per item_id per session - event if the item was first seen on another list type
+               , first_value(case when item_list_name_2 = 'campaigns' then event_timestamp_utc end) over w1 as first_item_impression_story_timestamp_utc
+               , first_value(case when item_list_name_2 = 'campaigns' then item_list_name_3 end) over w1 as first_item_impression_story_id
+
+           -- calculate total impressions
+           , count(event_timestamp_utc) over w2 as count_item_impressions
+          
+           -- calculate impressions with and active filter
+           , count(case when active_filter_flag = true then event_timestamp_utc end) over w2 as count_item_impressions_w_filter
+           
+           -- calculate the impressions with a size or price active filter
+           , count(case when active_filter like '%size%' then event_timestamp_utc end) over w2 as count_item_impressions_w_size_filter
+           , count(case when active_filter like '%price%' then event_timestamp_utc end) over w2 as count_item_impressions_w_price_filter
+      from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+      where 
+      -- adapt the date period depending on whether the load is incremental or not
+      
+          event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+      
+      --
+      and item_id is not null
+      window w1 as (partition by event_date, session_id, item_id order by event_timestamp_utc)
+           , w2 as (partition by event_date, session_id, item_id, item_list_index)
+     )
+group by 1,2,3,4,5
+)
+
+
+-- identify the number of unique story_ids per product, per session
+, stories_per_item as (
+select distinct
+       event_date
+     , session_id
+     , item_id
+     -- calculate the unique story_ids per product - ised to calculate is_multiple_stories flag below
+     , count(distinct item_list_name_3) as unique_stories_w_impression
+from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+--
+and item_list_name_2 = 'campaigns'
+and item_id is not null
+group by 1,2,3
+)
+
+
+-- extract and aggregate item click data
+-- aggregate per date, session, prduct and position
+-- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations
+, select_item as (
+select distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+
+     , sum(count_item_clicks) as count_item_clicks
+
+     -- calculate the positions weights for the click events - this will be used to calculate the average click position
+     , sum(item_list_index * count_item_clicks) as sum_list_click_position
+
+     , sum(count_item_clicks_w_filter) as count_item_clicks_w_filter
+     , sum(count_item_clicks_w_size_filter) as count_item_clicks_w_size_filter
+     , sum(count_item_clicks_w_price_filter) as count_item_clicks_w_price_filter
+from (
+      select distinct
+             event_date
+           , session_id
+           , session_id_adj
+           , user_id
+           , item_id
+           , item_list_index
+           , count(event_timestamp_utc) as count_item_clicks
+
+           -- calculate impressions with and active filter
+           , count(case when active_filter_flag = true then event_timestamp_utc end) as count_item_clicks_w_filter
+
+           -- calculate the clicks with a size or price active filter
+           , count(case when active_filter like '%size%' then event_timestamp_utc end) as count_item_clicks_w_size_filter
+           , count(case when active_filter like '%price%' then event_timestamp_utc end) as count_item_clicks_w_price_filter
+      from "iceberg"."ons_analytics_raw"."ga_events_select_item"
+      where 
+      -- adapt the date period depending on whether the load is incremental or not
+      
+          event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+      
+      --
+      and item_id is not null
+      group by 1,2,3,4,5,6
+     )
+group by 1,2,3,4,5
+)
+
+
+-- extract and aggredate other item engagement data
+, other_engagement as (
+select distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+
+     -- Item Clicks
+    --  , count(case when event_name = 'select_item' then event_timestamp_utc end) as count_item_clicks
+     
+     -- calculate the total sum of the positions for the click events
+     -- this will later be used to calculate the average click position
+    --  , sum(case when event_name = 'select_item' then item_list_index end) as sum_list_click_position
+     
+     -- calculate impressions with and active filter
+     -- ignore null, undefined, [object object], and JUST friendly_category active filter values
+     -- to simplify the logic, replace the non-word caracters (including spaces) in the active_filter string -> price: 1, designer: 7, materials: 3, patterns: 1 == price,designer,materials,patterns / friendly_category: 8 == friendly_category
+    --  , count(case when event_name = 'select_item' and active_filter is not null and not regexp_like(trim(regexp_replace(active_filter,'\W+\d+| ','')), '^\[object|undefined|^friendly_category$') then event_timestamp_utc end) as count_item_clicks_w_filter
+     
+     -- calculate the clicks with size and price filter
+    --  , count(case when event_name = 'select_item' and active_filter like '%size%' then event_timestamp_utc end) as count_item_clicks_w_size_filter
+    --  , count(case when event_name = 'select_item' and active_filter like '%price%' then event_timestamp_utc end) as count_item_clicks_w_price_filter
+     
+     -- Item Views
+     , count(case when event_name = 'view_item' then event_timestamp_utc end) as count_view_item
+
+     -- Item A2C events
+      -- A2C overall
+     , count(case when event_name = 'add_to_cart' then event_timestamp_utc end) as count_addtocart
+
+      -- A2C split per location
+     , count(case when event_name = 'add_to_cart' and page_screen in ('product detail', '/product.htm', '/cart_success.htm') then event_timestamp_utc end) as count_addtocart_pdp
+     , count(case when event_name = 'add_to_cart' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_addtocart_wishlist
+     , count(case when event_name = 'add_to_cart' and page_screen = '/cart.htm' then event_timestamp_utc end) as count_addtocart_cart
+
+      -- PDP A2C split per click_type
+     , count(case when event_name = 'add_to_cart' and page_screen in ('product detail', '/product.htm', '/cart_success.htm') and click_type = 'button' then event_timestamp_utc end) as count_addtocart_pdp_button
+     , count(case when event_name = 'add_to_cart' and page_screen in ('product detail', '/product.htm', '/cart_success.htm') and click_type = 'product image button' then event_timestamp_utc end) as count_addtocart_pdp_product_image
+
+     -- Item A2W events
+      -- A2W overall
+     , count(case when event_name = 'add_to_wishlist' then event_timestamp_utc end) as count_addtowishlist 
+
+      -- A2W split per location
+     , count(case when event_name = 'add_to_wishlist' and page_screen in ('home', '/home.htm') then event_timestamp_utc end) as count_addtowishlist_home
+
+     , count(case when event_name = 'add_to_wishlist' 
+                       and page_screen in ('product detail', '/product.htm')
+                       and not regexp_like(coalesce(item_list_name,'undefined'),'(?i)you might|your recently|^cart|similar|matching|favourite designer|standard designer|topseller') 
+                  then event_timestamp_utc
+             end) as count_addtowishlist_pdp
+             
+     , count(case when event_name = 'add_to_wishlist' 
+                       and (regexp_like(page_screen,'product list') or page_screen in ('/new_category.htm', '/category.htm','/designer_shop_category.htm', '/search.htm')) 
+                  then event_timestamp_utc
+             end) as count_addtowishlist_plp
+
+     , count(case when event_name = 'add_to_wishlist' 
+                       and page_screen = '/cart.htm' then event_timestamp_utc 
+             end) as count_addtowishlist_cart
+
+     , count(case when event_name = 'add_to_wishlist' 
+                       and (regexp_like(item_list_id,'product slider') or regexp_like(item_list_name,'you might also like|your recently viewed items|matching products|similar products|favourite designer|standard designer|topseller')) 
+                  then event_timestamp_utc
+             end) as count_addtowishlist_slider
+
+      -- PDP A2W split per click _type
+     , count(case when event_name = 'add_to_wishlist' and page_screen in ('product detail', '/product.htm') and click_type = 'button' then event_timestamp_utc end) as count_addtowishlist_pdp_button
+     , count(case when event_name = 'add_to_wishlist' and page_screen in ('product detail', '/product.htm') and click_type = 'product image button' then event_timestamp_utc end) as count_addtowishlist_pdp_product_image
+
+     -- PDP size selector + size selector tab
+     , count(case when event_name = 'open_size_selector' then event_timestamp_utc end) as count_open_sizeselector
+     , count(case when event_name = 'select_size_from_selector' then event_timestamp_utc end) as count_select_sizeselector
+     , count(case when event_name = 'select_size_from_selector' and size_type = 'eu size' then event_timestamp_utc end) as count_select_sizeselector_eu_size
+     , count(case when event_name = 'select_size_from_selector' and size_type = 'brand size' then event_timestamp_utc end) as count_select_sizeselector_brand_size
+
+     , count(case when event_name = 'view_element' and element = 'size selector tab' then event_timestamp_utc end) as count_view_sizeselector_tab
+     , count(case when event_name = 'click_element' and element = 'size selector tab' then event_timestamp_utc end) as count_click_sizeselector_tab
+         -- at some point the size tab data was in the size_type rather than the click_type, so below we adjust for that
+     , count(case when event_name = 'click_element' and element = 'size selector tab' and coalesce(click_type, size_type) = 'eu size' then event_timestamp_utc end) as count_click_sizeselector_tab_eu_size
+     , count(case when event_name = 'click_element' and element = 'size selector tab' and coalesce(click_type, size_type) = 'brand size' then event_timestamp_utc end) as count_click_sizeselector_tab_brand_size
+
+     -- PDP size selector split by location
+     , count(case when event_name = 'open_size_selector' and page_screen in ('product detail','/product.htm') then event_timestamp_utc end) as count_open_sizeselector_pdp
+     , count(case when event_name = 'open_size_selector' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_open_sizeselector_wishlist
+     , count(case when event_name = 'open_size_selector' and page_screen = '/cart.htm' then event_timestamp_utc end) as count_open_sizeselector_cart
+
+     , count(case when event_name = 'select_size_from_selector' and page_screen in ('product detail','/product.htm') then event_timestamp_utc end) as count_select_sizeselector_pdp
+     , count(case when event_name = 'select_size_from_selector' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_select_sizeselector_wishlist
+     , count(case when event_name = 'select_size_from_selector' and page_screen = '/cart.htm' then event_timestamp_utc end) as count_select_sizeselector_cart
+
+     -- PDP size chart
+     , count(case when event_name = 'click_size_chart' then event_timestamp_utc end) as count_click_size_chart
+
+     -- PDP product image
+     , count(case when event_name = 'click_product_image' then event_timestamp_utc end) as count_click_productimage
+     , count(case when event_name = 'click_product_image_zoom' then event_timestamp_utc end) as count_click_productimage_zoom
+
+     -- PDP colour selector
+     , count(case when event_name = 'view_colour_selector' then event_timestamp_utc end) as count_view_colour_selector
+     , count(case when event_name = 'click_colour_selector' then event_timestamp_utc end) as count_click_colour_selector
+
+     -- PDP share
+     , count(case when event_name = 'share' then event_timestamp_utc end) as count_start_share_process
+     , count(case when event_name = 'share' and method is not null then event_timestamp_utc end) as count_complete_share_process
+
+     -- PDP screenshot - screenshots can also happen on the product zoom screen
+     , count(case when event_name = 'create_screenshot' and page_screen in ('product detail','product detail zoom', '/product.htm', '/cart_success.htm') then event_timestamp_utc end) as count_create_screenshot_pdp
+
+     -- PDP click designer name
+     , count(case when event_name = 'click_designer_name' then event_timestamp_utc end) as count_click_designer_name
+
+     -- Notify Me
+       -- Notify Me overall
+     , count(case when event_name = 'click_notify_me' then event_timestamp_utc end) as count_notify_me
+
+       -- Notify Me split by location
+     , count(case when event_name = 'click_notify_me' and page_screen in ('product detail', '/product.htm','/wish_list_success.htm') then event_timestamp_utc end) as count_notify_me_pdp
+     , count(case when event_name = 'click_notify_me' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_notify_me_wishlist
+
+       -- PDP Notify Me split by click type
+     , count(case when event_name = 'click_notify_me' and page_screen in ('product detail', '/product.htm','/wish_list_success.htm') and click_type = 'button' then event_timestamp_utc end) as count_notify_me_pdp_button
+     , count(case when event_name = 'click_notify_me' and page_screen in ('product detail', '/product.htm','/wish_list_success.htm') and click_type = 'product image button' then event_timestamp_utc end) as count_notify_me_pdp_product_image
+     , count(case when event_name = 'click_notify_me' and page_screen in ('product detail', '/product.htm','/wish_list_success.htm') and click_type = 'link' then event_timestamp_utc end) as count_notify_me_pdp_link
+
+       -- Wishlist Notify Me split by click type
+     , count(case when event_name = 'click_notify_me' and page_screen in ('wishlist', '/personal_wish_list.htm') and click_type = 'button' then event_timestamp_utc end) as count_notify_me_wishlist_button
+     , count(case when event_name = 'click_notify_me' and page_screen in ('wishlist', '/personal_wish_list.htm') and click_type = 'link' then event_timestamp_utc end) as count_notify_me_wishlist_link
+
+     -- PDP product details
+     , count(case when event_name = 'view_element' and element = 'product information' then event_timestamp_utc end) as count_view_product_information
+     , count(case when event_name = 'view_element' and element = 'fit and measurements' then event_timestamp_utc end) as count_view_fit_and_measurement
+     , count(case when event_name = 'view_element' and element = 'materials and care' then event_timestamp_utc end) as count_view_materials_and_care
+
+     , count(case when event_name = 'click_element' and element = 'product information' and click_type = 'collapse' then event_timestamp_utc end) as count_collapse_product_information
+     , count(case when event_name = 'click_element' and element = 'fit and measurements' and click_type = 'collapse' then event_timestamp_utc end) as count_collapse_fit_and_measurements
+     , count(case when event_name = 'click_element' and element = 'materials and care' and click_type = 'collapse' then event_timestamp_utc end) as count_collapse_materials_and_care
+
+     , count(case when event_name = 'click_element' and element = 'product information' and click_type = 'expand' then event_timestamp_utc end) as count_expand_product_information
+     , count(case when event_name = 'click_element' and element = 'fit and measurements' and click_type = 'expand' then event_timestamp_utc end) as count_expand_fit_and_measurements
+     , count(case when event_name = 'click_element' and element = 'materials and care' and click_type = 'expand' then event_timestamp_utc end) as count_expand_materials_and_care
+
+     -- PDP voucher banner copy code
+     , count(case when event_name = 'click_element' and element = 'voucher_banner' then event_timestamp_utc end) as count_copy_voucher_code_from_banner_pdp
+
+     -- Purchases
+     , count(case when event_name = 'purchase' then event_timestamp_utc end) as count_purchase
+
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+--
+and item_id is not null
+and event_name in (
+                --    'select_item',
+                   'view_item', 
+                   'add_to_cart',
+                   'add_to_wishlist',
+                   'open_size_selector',
+                   'select_size_from_selector',
+                   'view_element',
+                   'click_element',
+                   'click_product_image',
+                   'click_product_image_zoom',
+                   'view_colour_selector',
+                   'click_colour_selector',
+                   'click_size_chart',
+                   'share',
+                   'click_designer_name',
+                   'click_notify_me',
+                   'create_screenshot',
+                   'purchase'
+                  )
+group by 1,2,3,4,5
+)
+
+
+-- create item_base data
+, item_base as (
+select distinct event_date, session_id, session_id_adj, user_id, item_id from view_item_list
+union distinct
+select distinct event_date, session_id, session_id_adj, user_id, item_id from select_item
+union distinct
+select distinct event_date, session_id, session_id_adj, user_id, item_id from other_engagement
+)
+*/
+
+-- pull impressions derived table
+with view_item_list as (
+select *
+from "iceberg"."ons_analytics_stg"."dt_session_item_impressions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+)
+
+
+-- pull clicks derived table
+, select_item as (
+select *
+from "iceberg"."ons_analytics_stg"."dt_session_item_clicks"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+)
+
+
+-- pull engagement derived table
+, other_engagement as (
+select *
+from "iceberg"."ons_analytics_stg"."dt_session_item_engagement"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+)
+
+
+-- create item_base data
+, item_base as (
+select event_date, session_id, session_id_adj, user_id, item_id
+from (
+      select event_date, session_id, session_id_adj, user_id, item_id from view_item_list group by 1,2,3,4,5
+      union all
+      select event_date, session_id, session_id_adj, user_id, item_id from select_item group by 1,2,3,4,5
+      union all
+      select event_date, session_id, session_id_adj, user_id, item_id from other_engagement group by 1,2,3,4,5
+     )
+group by 1,2,3,4,5
+)
+
+
+-- merge all aggregation data together
+select 'ga4' as data_source_
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.session_id
+     , a.session_id_adj
+     , a.user_id
+     , regexp_extract(a.item_id,'^\d+') as product_id
+     , case when regexp_like(a.item_id,'__') then regexp_extract(a.item_id,'\d+$') end as product_color_code
+     --
+     , i.first_item_impression_timestamp_utc
+     , i.first_item_impression_list
+     , i.first_item_impression_list_1
+     , i.first_item_impression_list_2
+     , i.first_item_impression_list_3
+     , i.first_item_impression_story_timestamp_utc
+     , i.first_item_impression_story_id
+     , coalesce(i.unique_stories_w_impression > 1, false) as is_multiple_stories
+     --
+     , cast(i.count_item_impressions as double) as count_item_impressions
+     , cast(i.sum_list_impression_position as double) as sum_list_impression_position
+     , cast(i.count_item_impressions_w_filter as double) as count_item_impressions_w_filter
+     , cast(i.count_item_impressions_w_size_filter as double) as count_item_impressions_w_size_filter
+     , cast(i.count_item_impressions_w_price_filter as double) as count_item_impressions_w_price_filter
+     --
+     , cast(c.count_item_clicks as double) as count_item_clicks
+     , cast(c.sum_list_click_position as double) as sum_list_click_position 
+     , cast(c.count_item_clicks_w_filter as double) as count_item_clicks_w_filter
+     , cast(c.count_item_clicks_w_size_filter as double) as count_item_clicks_w_size_filter
+     , cast(c.count_item_clicks_w_price_filter as double) as count_item_clicks_w_price_filter
+     --
+     , cast(e.count_view_item as double) as count_view_item
+     , cast(e.count_addtocart as double) as count_addtocart
+     , cast(e.count_addtocart_pdp as double) as count_addtocart_pdp
+     , cast(e.count_addtocart_wishlist as double) as count_addtocart_wishlist
+     , cast(e.count_addtocart_cart as double) as count_addtocart_cart
+     , cast(e.count_addtocart_pdp_button as double) as count_addtocart_pdp_button
+     , cast(e.count_addtocart_pdp_product_image as double) as count_addtocart_pdp_product_image
+     , cast(e.count_addtowishlist as double) as count_addtowishlist
+     , cast(e.count_addtowishlist_home as double) as count_addtowishlist_home
+     , cast(e.count_addtowishlist_pdp as double) as count_addtowishlist_pdp
+     , cast(e.count_addtowishlist_plp as double) as count_addtowishlist_plp
+     , cast(e.count_addtowishlist_cart as double) as count_addtowishlist_cart
+     , cast(e.count_addtowishlist_slider as double) as count_addtowishlist_slider
+     , cast(e.count_addtowishlist_pdp_button as double) as count_addtowishlist_pdp_button
+     , cast(e.count_addtowishlist_pdp_product_image as double) as count_addtowishlist_pdp_product_image
+     , cast(e.count_open_sizeselector as double) as count_open_sizeselector
+     , cast(e.count_select_sizeselector as double) as count_select_sizeselector
+     , cast(e.count_select_sizeselector_eu_size as double) as count_select_sizeselector_eu_size
+     , cast(e.count_select_sizeselector_brand_size as double) as count_select_sizeselector_brand_size
+     , cast(e.count_view_sizeselector_tab as double) as count_view_sizeselector_tab
+     , cast(e.count_click_sizeselector_tab as double) as count_click_sizeselector_tab
+     , cast(e.count_click_sizeselector_tab_eu_size as double) as count_click_sizeselector_tab_eu_size
+     , cast(e.count_click_sizeselector_tab_brand_size as double) as count_click_sizeselector_tab_brand_size
+     , cast(e.count_open_sizeselector_pdp as double) as count_open_sizeselector_pdp
+     , cast(e.count_open_sizeselector_wishlist as double) as count_open_sizeselector_wishlist
+     , cast(e.count_open_sizeselector_cart as double) as count_open_sizeselector_cart
+     , cast(e.count_select_sizeselector_pdp as double) as count_select_sizeselector_pdp
+     , cast(e.count_select_sizeselector_wishlist as double) as count_select_sizeselector_wishlist
+     , cast(e.count_select_sizeselector_cart as double) as count_select_sizeselector_cart
+     , cast(e.count_click_size_chart as double) as count_click_size_chart
+     , cast(e.count_click_productimage as double) as count_click_productimage
+     , cast(e.count_click_productimage_zoom as double) as count_click_productimage_zoom
+     , cast(e.count_view_colour_selector as double) as count_view_colour_selector
+     , cast(e.count_click_colour_selector as double) as count_click_colour_selector
+     , cast(e.count_start_share_process as double) as count_start_share_process
+     , cast(e.count_complete_share_process as double) as count_complete_share_process
+     , cast(e.count_create_screenshot_pdp as double) as count_create_screenshot_pdp
+     , cast(e.count_click_designer_name as double) as count_click_designer_name
+     , cast(e.count_notify_me as double) as count_notify_me
+     , cast(e.count_notify_me_pdp as double) as count_notify_me_pdp
+     , cast(e.count_notify_me_wishlist as double) as count_notify_me_wishlist
+     , cast(e.count_notify_me_pdp_button as double) as count_notify_me_pdp_button
+     , cast(e.count_notify_me_pdp_product_image as double) as count_notify_me_pdp_product_image
+     , cast(e.count_notify_me_pdp_link as double) as count_notify_me_pdp_link
+     , cast(e.count_notify_me_wishlist_button as double) as count_notify_me_wishlist_button
+     , cast(e.count_notify_me_wishlist_link as double) as count_notify_me_wishlist_link
+     , cast(e.count_view_product_information as double) as count_view_product_information
+     , cast(e.count_view_fit_and_measurement as double) as count_view_fit_and_measurement
+     , cast(e.count_view_materials_and_care as double) as count_view_materials_and_care
+     , cast(e.count_collapse_product_information as double) as count_collapse_product_information
+     , cast(e.count_collapse_fit_and_measurements as double) as count_collapse_fit_and_measurements
+     , cast(e.count_collapse_materials_and_care as double) as count_collapse_materials_and_care
+     , cast(e.count_expand_product_information as double) as count_expand_product_information
+     , cast(e.count_expand_fit_and_measurements as double) as count_expand_fit_and_measurements
+     , cast(e.count_expand_materials_and_care as double) as count_expand_materials_and_care
+     , cast(e.count_copy_voucher_code_from_banner_pdp as double) as count_copy_voucher_code_from_banner_pdp
+     , cast(e.count_purchase as double) as count_purchase
+
+from item_base a
+left join view_item_list i   on a.event_date = i.event_date and a.session_id = i.session_id and a.user_id = i.user_id and a.item_id = i.item_id
+left join select_item c      on a.event_date = c.event_date and a.session_id = c.session_id and a.user_id = c.user_id and a.item_id = c.item_id
+left join other_engagement e on a.event_date = e.event_date and a.session_id = e.session_id and a.user_id = e.user_id and a.item_id = e.item_id
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m14:23:10.447415 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m14:23:11.342839 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250411_122310_04430_zmhky
+[0m14:23:11.344598 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 409:17: Column 'i.unique_stories_w_impression' cannot be resolved", query_id=20250411_122310_04430_zmhky)
+[0m14:23:11.345492 [debug] [Thread-1 (]: On model.onsite_dbt.fct_session_item: Close
+[0m14:23:11.438184 [debug] [Thread-1 (]: Database Error in model fct_session_item (models/analytics/ons_mrt/fct_session_item.sql)
+  TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 409:17: Column 'i.unique_stories_w_impression' cannot be resolved", query_id=20250411_122310_04430_zmhky)
+[0m14:23:11.439719 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_mrt.fct_session_item . [[31mERROR[0m in 1.08s]
+[0m14:23:11.440204 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.fct_session_item
+[0m14:23:11.441745 [debug] [MainThread]: On master: COMMIT
+[0m14:23:11.442046 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:23:11.442247 [debug] [MainThread]: Connection 'model.onsite_dbt.fct_session_item' was properly closed.
+[0m14:23:11.442434 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m14:23:11.442600 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:23:11.442766 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m14:23:11.442926 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m14:23:11.443182 [info ] [MainThread]: 
+[0m14:23:11.443549 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 6.02 seconds (6.02s).
+[0m14:23:11.444281 [debug] [MainThread]: Command end result
+[0m14:23:11.544596 [info ] [MainThread]: 
+[0m14:23:11.544959 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m14:23:11.545133 [info ] [MainThread]: 
+[0m14:23:11.545332 [error] [MainThread]:   Database Error in model fct_session_item (models/analytics/ons_mrt/fct_session_item.sql)
+  TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 409:17: Column 'i.unique_stories_w_impression' cannot be resolved", query_id=20250411_122310_04430_zmhky)
+[0m14:23:11.545487 [info ] [MainThread]: 
+[0m14:23:11.545642 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m14:23:11.563370 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 7.371776, "process_user_time": 2.255455, "process_kernel_time": 0.607004, "process_mem_max_rss": "125976576", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:23:11.563746 [debug] [MainThread]: Command `dbt run` failed at 14:23:11.563695 after 7.37 seconds
+[0m14:23:11.563951 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:24:49.536778 | de294d13-4d9a-423e-8a60-7566a5aaf565 ==============================
+[0m14:24:49.536778 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:24:49.539636 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'version_check': 'True', 'debug': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'fail_fast': 'False', 'warn_error': 'None', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'invocation_command': 'dbt run -s fct_session_item', 'introspect': 'True', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m14:24:49.752118 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:24:49.769900 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:24:49.929174 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:24:49.929460 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:24:50.105843 [info ] [MainThread]: Found 68 models, 10 data tests, 47 sources, 444 macros
+[0m14:24:50.107458 [info ] [MainThread]: 
+[0m14:24:50.107804 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:24:50.108384 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:24:50.206647 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:24:50.207006 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:24:50.207168 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:24:53.604443 [debug] [ThreadPool]: SQL status: SUCCESS in 3.397 seconds
+[0m14:24:53.611596 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:24:53.620583 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_stg)
+[0m14:24:53.621116 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m14:24:53.627922 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m14:24:53.635388 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:24:53.635973 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m14:24:53.639226 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:24:53.639780 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m14:24:53.643206 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:24:53.643607 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:24:53.646610 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:24:53.646992 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:24:53.650567 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:24:53.650894 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:24:53.651135 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:24:53.651372 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:24:53.651615 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:24:53.651918 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:24:53.652196 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:24:53.652991 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:24:53.653961 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:24:54.434991 [debug] [ThreadPool]: SQL status: SUCCESS in 0.782 seconds
+[0m14:24:54.435720 [debug] [ThreadPool]: SQL status: SUCCESS in 0.784 seconds
+[0m14:24:54.437741 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:24:54.438950 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:24:54.439206 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:24:54.439552 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:24:54.473525 [debug] [ThreadPool]: SQL status: SUCCESS in 0.822 seconds
+[0m14:24:54.476822 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:24:54.477109 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:24:54.494071 [debug] [ThreadPool]: SQL status: SUCCESS in 0.843 seconds
+[0m14:24:54.496654 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:24:54.496904 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:24:54.731043 [debug] [ThreadPool]: SQL status: SUCCESS in 1.077 seconds
+[0m14:24:54.734806 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:24:54.735389 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:24:54.747176 [debug] [MainThread]: On master: COMMIT
+[0m14:24:54.747858 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m14:24:54.748257 [info ] [MainThread]: 
+[0m14:24:54.751419 [debug] [Thread-1 (]: Began running node model.onsite_dbt.fct_session_item
+[0m14:24:54.752058 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.fct_session_item .......... [RUN]
+[0m14:24:54.752545 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now model.onsite_dbt.fct_session_item)
+[0m14:24:54.752916 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.fct_session_item
+[0m14:24:54.777344 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.fct_session_item"
+[0m14:24:54.783134 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.fct_session_item
+[0m14:24:54.836293 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_session_item"
+[0m14:24:54.837466 [debug] [Thread-1 (]: On model.onsite_dbt.fct_session_item: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_session_item"} */
+select * from (
+        
+
+
+/*
+-- extract and aggregate impression product data
+-- aggregate per date, session, prduct and position
+-- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations
+with view_item_list as (
+select distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+     
+     , max(first_item_impression_timestamp_utc) as first_item_impression_timestamp_utc
+     , max(first_item_impression_list) as first_item_impression_list
+     , max(first_item_impression_list_1) as first_item_impression_list_1
+     , max(first_item_impression_list_2) as first_item_impression_list_2
+     , max(first_item_impression_list_3) as first_item_impression_list_3
+     
+     , max(first_item_impression_story_timestamp_utc) as first_item_impression_story_timestamp_utc
+     , max(first_item_impression_story_id) as first_item_impression_story_id
+
+     , sum(count_item_impressions) as count_item_impressions
+
+     -- calculate the positions weights for the impression events - this will be used to calculate the average click position
+     , sum(item_list_index * count_item_impressions) as sum_list_impression_position
+
+     , sum(count_item_impressions_w_filter) as count_item_impressions_w_filter
+     , sum(count_item_impressions_w_size_filter) as count_item_impressions_w_size_filter
+     , sum(count_item_impressions_w_price_filter) as count_item_impressions_w_price_filter
+from (
+      select distinct
+             event_date
+           , session_id
+           , session_id_adj
+           , user_id
+           , item_id
+           , item_list_index
+           
+           -- identify the first list per item_id per session
+               , first_value(event_timestamp_utc) over w1 as first_item_impression_timestamp_utc
+               , first_value(item_list_name) over w1 as first_item_impression_list
+               , first_value(item_list_name_1) over w1 as first_item_impression_list_1
+               , first_value(item_list_name_2) over w1 as first_item_impression_list_2
+               , first_value(item_list_name_3) over w1 as first_item_impression_list_3
+           
+           -- identify the first story per item_id per session - event if the item was first seen on another list type
+               , first_value(case when item_list_name_2 = 'campaigns' then event_timestamp_utc end) over w1 as first_item_impression_story_timestamp_utc
+               , first_value(case when item_list_name_2 = 'campaigns' then item_list_name_3 end) over w1 as first_item_impression_story_id
+
+           -- calculate total impressions
+           , count(event_timestamp_utc) over w2 as count_item_impressions
+          
+           -- calculate impressions with and active filter
+           , count(case when active_filter_flag = true then event_timestamp_utc end) over w2 as count_item_impressions_w_filter
+           
+           -- calculate the impressions with a size or price active filter
+           , count(case when active_filter like '%size%' then event_timestamp_utc end) over w2 as count_item_impressions_w_size_filter
+           , count(case when active_filter like '%price%' then event_timestamp_utc end) over w2 as count_item_impressions_w_price_filter
+      from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+      where 
+      -- adapt the date period depending on whether the load is incremental or not
+      
+          event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+      
+      --
+      and item_id is not null
+      window w1 as (partition by event_date, session_id, item_id order by event_timestamp_utc)
+           , w2 as (partition by event_date, session_id, item_id, item_list_index)
+     )
+group by 1,2,3,4,5
+)
+
+
+-- identify the number of unique story_ids per product, per session
+, stories_per_item as (
+select distinct
+       event_date
+     , session_id
+     , item_id
+     -- calculate the unique story_ids per product - ised to calculate is_multiple_stories flag below
+     , count(distinct item_list_name_3) as unique_stories_w_impression
+from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+--
+and item_list_name_2 = 'campaigns'
+and item_id is not null
+group by 1,2,3
+)
+
+
+-- extract and aggregate item click data
+-- aggregate per date, session, prduct and position
+-- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations
+, select_item as (
+select distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+
+     , sum(count_item_clicks) as count_item_clicks
+
+     -- calculate the positions weights for the click events - this will be used to calculate the average click position
+     , sum(item_list_index * count_item_clicks) as sum_list_click_position
+
+     , sum(count_item_clicks_w_filter) as count_item_clicks_w_filter
+     , sum(count_item_clicks_w_size_filter) as count_item_clicks_w_size_filter
+     , sum(count_item_clicks_w_price_filter) as count_item_clicks_w_price_filter
+from (
+      select distinct
+             event_date
+           , session_id
+           , session_id_adj
+           , user_id
+           , item_id
+           , item_list_index
+           , count(event_timestamp_utc) as count_item_clicks
+
+           -- calculate impressions with and active filter
+           , count(case when active_filter_flag = true then event_timestamp_utc end) as count_item_clicks_w_filter
+
+           -- calculate the clicks with a size or price active filter
+           , count(case when active_filter like '%size%' then event_timestamp_utc end) as count_item_clicks_w_size_filter
+           , count(case when active_filter like '%price%' then event_timestamp_utc end) as count_item_clicks_w_price_filter
+      from "iceberg"."ons_analytics_raw"."ga_events_select_item"
+      where 
+      -- adapt the date period depending on whether the load is incremental or not
+      
+          event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+      
+      --
+      and item_id is not null
+      group by 1,2,3,4,5,6
+     )
+group by 1,2,3,4,5
+)
+
+
+-- extract and aggredate other item engagement data
+, other_engagement as (
+select distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+
+     -- Item Clicks
+    --  , count(case when event_name = 'select_item' then event_timestamp_utc end) as count_item_clicks
+     
+     -- calculate the total sum of the positions for the click events
+     -- this will later be used to calculate the average click position
+    --  , sum(case when event_name = 'select_item' then item_list_index end) as sum_list_click_position
+     
+     -- calculate impressions with and active filter
+     -- ignore null, undefined, [object object], and JUST friendly_category active filter values
+     -- to simplify the logic, replace the non-word caracters (including spaces) in the active_filter string -> price: 1, designer: 7, materials: 3, patterns: 1 == price,designer,materials,patterns / friendly_category: 8 == friendly_category
+    --  , count(case when event_name = 'select_item' and active_filter is not null and not regexp_like(trim(regexp_replace(active_filter,'\W+\d+| ','')), '^\[object|undefined|^friendly_category$') then event_timestamp_utc end) as count_item_clicks_w_filter
+     
+     -- calculate the clicks with size and price filter
+    --  , count(case when event_name = 'select_item' and active_filter like '%size%' then event_timestamp_utc end) as count_item_clicks_w_size_filter
+    --  , count(case when event_name = 'select_item' and active_filter like '%price%' then event_timestamp_utc end) as count_item_clicks_w_price_filter
+     
+     -- Item Views
+     , count(case when event_name = 'view_item' then event_timestamp_utc end) as count_view_item
+
+     -- Item A2C events
+      -- A2C overall
+     , count(case when event_name = 'add_to_cart' then event_timestamp_utc end) as count_addtocart
+
+      -- A2C split per location
+     , count(case when event_name = 'add_to_cart' and page_screen in ('product detail', '/product.htm', '/cart_success.htm') then event_timestamp_utc end) as count_addtocart_pdp
+     , count(case when event_name = 'add_to_cart' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_addtocart_wishlist
+     , count(case when event_name = 'add_to_cart' and page_screen = '/cart.htm' then event_timestamp_utc end) as count_addtocart_cart
+
+      -- PDP A2C split per click_type
+     , count(case when event_name = 'add_to_cart' and page_screen in ('product detail', '/product.htm', '/cart_success.htm') and click_type = 'button' then event_timestamp_utc end) as count_addtocart_pdp_button
+     , count(case when event_name = 'add_to_cart' and page_screen in ('product detail', '/product.htm', '/cart_success.htm') and click_type = 'product image button' then event_timestamp_utc end) as count_addtocart_pdp_product_image
+
+     -- Item A2W events
+      -- A2W overall
+     , count(case when event_name = 'add_to_wishlist' then event_timestamp_utc end) as count_addtowishlist 
+
+      -- A2W split per location
+     , count(case when event_name = 'add_to_wishlist' and page_screen in ('home', '/home.htm') then event_timestamp_utc end) as count_addtowishlist_home
+
+     , count(case when event_name = 'add_to_wishlist' 
+                       and page_screen in ('product detail', '/product.htm')
+                       and not regexp_like(coalesce(item_list_name,'undefined'),'(?i)you might|your recently|^cart|similar|matching|favourite designer|standard designer|topseller') 
+                  then event_timestamp_utc
+             end) as count_addtowishlist_pdp
+             
+     , count(case when event_name = 'add_to_wishlist' 
+                       and (regexp_like(page_screen,'product list') or page_screen in ('/new_category.htm', '/category.htm','/designer_shop_category.htm', '/search.htm')) 
+                  then event_timestamp_utc
+             end) as count_addtowishlist_plp
+
+     , count(case when event_name = 'add_to_wishlist' 
+                       and page_screen = '/cart.htm' then event_timestamp_utc 
+             end) as count_addtowishlist_cart
+
+     , count(case when event_name = 'add_to_wishlist' 
+                       and (regexp_like(item_list_id,'product slider') or regexp_like(item_list_name,'you might also like|your recently viewed items|matching products|similar products|favourite designer|standard designer|topseller')) 
+                  then event_timestamp_utc
+             end) as count_addtowishlist_slider
+
+      -- PDP A2W split per click _type
+     , count(case when event_name = 'add_to_wishlist' and page_screen in ('product detail', '/product.htm') and click_type = 'button' then event_timestamp_utc end) as count_addtowishlist_pdp_button
+     , count(case when event_name = 'add_to_wishlist' and page_screen in ('product detail', '/product.htm') and click_type = 'product image button' then event_timestamp_utc end) as count_addtowishlist_pdp_product_image
+
+     -- PDP size selector + size selector tab
+     , count(case when event_name = 'open_size_selector' then event_timestamp_utc end) as count_open_sizeselector
+     , count(case when event_name = 'select_size_from_selector' then event_timestamp_utc end) as count_select_sizeselector
+     , count(case when event_name = 'select_size_from_selector' and size_type = 'eu size' then event_timestamp_utc end) as count_select_sizeselector_eu_size
+     , count(case when event_name = 'select_size_from_selector' and size_type = 'brand size' then event_timestamp_utc end) as count_select_sizeselector_brand_size
+
+     , count(case when event_name = 'view_element' and element = 'size selector tab' then event_timestamp_utc end) as count_view_sizeselector_tab
+     , count(case when event_name = 'click_element' and element = 'size selector tab' then event_timestamp_utc end) as count_click_sizeselector_tab
+         -- at some point the size tab data was in the size_type rather than the click_type, so below we adjust for that
+     , count(case when event_name = 'click_element' and element = 'size selector tab' and coalesce(click_type, size_type) = 'eu size' then event_timestamp_utc end) as count_click_sizeselector_tab_eu_size
+     , count(case when event_name = 'click_element' and element = 'size selector tab' and coalesce(click_type, size_type) = 'brand size' then event_timestamp_utc end) as count_click_sizeselector_tab_brand_size
+
+     -- PDP size selector split by location
+     , count(case when event_name = 'open_size_selector' and page_screen in ('product detail','/product.htm') then event_timestamp_utc end) as count_open_sizeselector_pdp
+     , count(case when event_name = 'open_size_selector' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_open_sizeselector_wishlist
+     , count(case when event_name = 'open_size_selector' and page_screen = '/cart.htm' then event_timestamp_utc end) as count_open_sizeselector_cart
+
+     , count(case when event_name = 'select_size_from_selector' and page_screen in ('product detail','/product.htm') then event_timestamp_utc end) as count_select_sizeselector_pdp
+     , count(case when event_name = 'select_size_from_selector' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_select_sizeselector_wishlist
+     , count(case when event_name = 'select_size_from_selector' and page_screen = '/cart.htm' then event_timestamp_utc end) as count_select_sizeselector_cart
+
+     -- PDP size chart
+     , count(case when event_name = 'click_size_chart' then event_timestamp_utc end) as count_click_size_chart
+
+     -- PDP product image
+     , count(case when event_name = 'click_product_image' then event_timestamp_utc end) as count_click_productimage
+     , count(case when event_name = 'click_product_image_zoom' then event_timestamp_utc end) as count_click_productimage_zoom
+
+     -- PDP colour selector
+     , count(case when event_name = 'view_colour_selector' then event_timestamp_utc end) as count_view_colour_selector
+     , count(case when event_name = 'click_colour_selector' then event_timestamp_utc end) as count_click_colour_selector
+
+     -- PDP share
+     , count(case when event_name = 'share' then event_timestamp_utc end) as count_start_share_process
+     , count(case when event_name = 'share' and method is not null then event_timestamp_utc end) as count_complete_share_process
+
+     -- PDP screenshot - screenshots can also happen on the product zoom screen
+     , count(case when event_name = 'create_screenshot' and page_screen in ('product detail','product detail zoom', '/product.htm', '/cart_success.htm') then event_timestamp_utc end) as count_create_screenshot_pdp
+
+     -- PDP click designer name
+     , count(case when event_name = 'click_designer_name' then event_timestamp_utc end) as count_click_designer_name
+
+     -- Notify Me
+       -- Notify Me overall
+     , count(case when event_name = 'click_notify_me' then event_timestamp_utc end) as count_notify_me
+
+       -- Notify Me split by location
+     , count(case when event_name = 'click_notify_me' and page_screen in ('product detail', '/product.htm','/wish_list_success.htm') then event_timestamp_utc end) as count_notify_me_pdp
+     , count(case when event_name = 'click_notify_me' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_notify_me_wishlist
+
+       -- PDP Notify Me split by click type
+     , count(case when event_name = 'click_notify_me' and page_screen in ('product detail', '/product.htm','/wish_list_success.htm') and click_type = 'button' then event_timestamp_utc end) as count_notify_me_pdp_button
+     , count(case when event_name = 'click_notify_me' and page_screen in ('product detail', '/product.htm','/wish_list_success.htm') and click_type = 'product image button' then event_timestamp_utc end) as count_notify_me_pdp_product_image
+     , count(case when event_name = 'click_notify_me' and page_screen in ('product detail', '/product.htm','/wish_list_success.htm') and click_type = 'link' then event_timestamp_utc end) as count_notify_me_pdp_link
+
+       -- Wishlist Notify Me split by click type
+     , count(case when event_name = 'click_notify_me' and page_screen in ('wishlist', '/personal_wish_list.htm') and click_type = 'button' then event_timestamp_utc end) as count_notify_me_wishlist_button
+     , count(case when event_name = 'click_notify_me' and page_screen in ('wishlist', '/personal_wish_list.htm') and click_type = 'link' then event_timestamp_utc end) as count_notify_me_wishlist_link
+
+     -- PDP product details
+     , count(case when event_name = 'view_element' and element = 'product information' then event_timestamp_utc end) as count_view_product_information
+     , count(case when event_name = 'view_element' and element = 'fit and measurements' then event_timestamp_utc end) as count_view_fit_and_measurement
+     , count(case when event_name = 'view_element' and element = 'materials and care' then event_timestamp_utc end) as count_view_materials_and_care
+
+     , count(case when event_name = 'click_element' and element = 'product information' and click_type = 'collapse' then event_timestamp_utc end) as count_collapse_product_information
+     , count(case when event_name = 'click_element' and element = 'fit and measurements' and click_type = 'collapse' then event_timestamp_utc end) as count_collapse_fit_and_measurements
+     , count(case when event_name = 'click_element' and element = 'materials and care' and click_type = 'collapse' then event_timestamp_utc end) as count_collapse_materials_and_care
+
+     , count(case when event_name = 'click_element' and element = 'product information' and click_type = 'expand' then event_timestamp_utc end) as count_expand_product_information
+     , count(case when event_name = 'click_element' and element = 'fit and measurements' and click_type = 'expand' then event_timestamp_utc end) as count_expand_fit_and_measurements
+     , count(case when event_name = 'click_element' and element = 'materials and care' and click_type = 'expand' then event_timestamp_utc end) as count_expand_materials_and_care
+
+     -- PDP voucher banner copy code
+     , count(case when event_name = 'click_element' and element = 'voucher_banner' then event_timestamp_utc end) as count_copy_voucher_code_from_banner_pdp
+
+     -- Purchases
+     , count(case when event_name = 'purchase' then event_timestamp_utc end) as count_purchase
+
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+--
+and item_id is not null
+and event_name in (
+                --    'select_item',
+                   'view_item', 
+                   'add_to_cart',
+                   'add_to_wishlist',
+                   'open_size_selector',
+                   'select_size_from_selector',
+                   'view_element',
+                   'click_element',
+                   'click_product_image',
+                   'click_product_image_zoom',
+                   'view_colour_selector',
+                   'click_colour_selector',
+                   'click_size_chart',
+                   'share',
+                   'click_designer_name',
+                   'click_notify_me',
+                   'create_screenshot',
+                   'purchase'
+                  )
+group by 1,2,3,4,5
+)
+
+
+-- create item_base data
+, item_base as (
+select distinct event_date, session_id, session_id_adj, user_id, item_id from view_item_list
+union distinct
+select distinct event_date, session_id, session_id_adj, user_id, item_id from select_item
+union distinct
+select distinct event_date, session_id, session_id_adj, user_id, item_id from other_engagement
+)
+*/
+
+-- pull impressions derived table
+with view_item_list as (
+select *
+from "iceberg"."ons_analytics_stg"."dt_session_item_impressions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+)
+
+
+-- pull clicks derived table
+, select_item as (
+select *
+from "iceberg"."ons_analytics_stg"."dt_session_item_clicks"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+)
+
+
+-- pull engagement derived table
+, other_engagement as (
+select *
+from "iceberg"."ons_analytics_stg"."dt_session_item_engagement"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+)
+
+
+-- create item_base data
+, item_base as (
+select event_date, session_id, session_id_adj, user_id, item_id
+from (
+      select event_date, session_id, session_id_adj, user_id, item_id from view_item_list group by 1,2,3,4,5
+      union all
+      select event_date, session_id, session_id_adj, user_id, item_id from select_item group by 1,2,3,4,5
+      union all
+      select event_date, session_id, session_id_adj, user_id, item_id from other_engagement group by 1,2,3,4,5
+     )
+group by 1,2,3,4,5
+)
+
+
+-- merge all aggregation data together
+select 'ga4' as data_source_
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.session_id
+     , a.session_id_adj
+     , a.user_id
+     , regexp_extract(a.item_id,'^\d+') as product_id
+     , case when regexp_like(a.item_id,'__') then regexp_extract(a.item_id,'\d+$') end as product_color_code
+     --
+     , i.first_item_impression_timestamp_utc
+     , i.first_item_impression_list
+     , i.first_item_impression_list_1
+     , i.first_item_impression_list_2
+     , i.first_item_impression_list_3
+     , i.first_item_impression_story_timestamp_utc
+     , i.first_item_impression_story_id
+     , coalesce(i.is_multiple_stories, false) as is_multiple_stories
+     --
+     , cast(i.count_item_impressions as double) as count_item_impressions
+     , cast(i.sum_list_impression_position as double) as sum_list_impression_position
+     , cast(i.count_item_impressions_w_filter as double) as count_item_impressions_w_filter
+     , cast(i.count_item_impressions_w_size_filter as double) as count_item_impressions_w_size_filter
+     , cast(i.count_item_impressions_w_price_filter as double) as count_item_impressions_w_price_filter
+     --
+     , cast(c.count_item_clicks as double) as count_item_clicks
+     , cast(c.sum_list_click_position as double) as sum_list_click_position 
+     , cast(c.count_item_clicks_w_filter as double) as count_item_clicks_w_filter
+     , cast(c.count_item_clicks_w_size_filter as double) as count_item_clicks_w_size_filter
+     , cast(c.count_item_clicks_w_price_filter as double) as count_item_clicks_w_price_filter
+     --
+     , cast(e.count_view_item as double) as count_view_item
+     , cast(e.count_addtocart as double) as count_addtocart
+     , cast(e.count_addtocart_pdp as double) as count_addtocart_pdp
+     , cast(e.count_addtocart_wishlist as double) as count_addtocart_wishlist
+     , cast(e.count_addtocart_cart as double) as count_addtocart_cart
+     , cast(e.count_addtocart_pdp_button as double) as count_addtocart_pdp_button
+     , cast(e.count_addtocart_pdp_product_image as double) as count_addtocart_pdp_product_image
+     , cast(e.count_addtowishlist as double) as count_addtowishlist
+     , cast(e.count_addtowishlist_home as double) as count_addtowishlist_home
+     , cast(e.count_addtowishlist_pdp as double) as count_addtowishlist_pdp
+     , cast(e.count_addtowishlist_plp as double) as count_addtowishlist_plp
+     , cast(e.count_addtowishlist_cart as double) as count_addtowishlist_cart
+     , cast(e.count_addtowishlist_slider as double) as count_addtowishlist_slider
+     , cast(e.count_addtowishlist_pdp_button as double) as count_addtowishlist_pdp_button
+     , cast(e.count_addtowishlist_pdp_product_image as double) as count_addtowishlist_pdp_product_image
+     , cast(e.count_open_sizeselector as double) as count_open_sizeselector
+     , cast(e.count_select_sizeselector as double) as count_select_sizeselector
+     , cast(e.count_select_sizeselector_eu_size as double) as count_select_sizeselector_eu_size
+     , cast(e.count_select_sizeselector_brand_size as double) as count_select_sizeselector_brand_size
+     , cast(e.count_view_sizeselector_tab as double) as count_view_sizeselector_tab
+     , cast(e.count_click_sizeselector_tab as double) as count_click_sizeselector_tab
+     , cast(e.count_click_sizeselector_tab_eu_size as double) as count_click_sizeselector_tab_eu_size
+     , cast(e.count_click_sizeselector_tab_brand_size as double) as count_click_sizeselector_tab_brand_size
+     , cast(e.count_open_sizeselector_pdp as double) as count_open_sizeselector_pdp
+     , cast(e.count_open_sizeselector_wishlist as double) as count_open_sizeselector_wishlist
+     , cast(e.count_open_sizeselector_cart as double) as count_open_sizeselector_cart
+     , cast(e.count_select_sizeselector_pdp as double) as count_select_sizeselector_pdp
+     , cast(e.count_select_sizeselector_wishlist as double) as count_select_sizeselector_wishlist
+     , cast(e.count_select_sizeselector_cart as double) as count_select_sizeselector_cart
+     , cast(e.count_click_size_chart as double) as count_click_size_chart
+     , cast(e.count_click_productimage as double) as count_click_productimage
+     , cast(e.count_click_productimage_zoom as double) as count_click_productimage_zoom
+     , cast(e.count_view_colour_selector as double) as count_view_colour_selector
+     , cast(e.count_click_colour_selector as double) as count_click_colour_selector
+     , cast(e.count_start_share_process as double) as count_start_share_process
+     , cast(e.count_complete_share_process as double) as count_complete_share_process
+     , cast(e.count_create_screenshot_pdp as double) as count_create_screenshot_pdp
+     , cast(e.count_click_designer_name as double) as count_click_designer_name
+     , cast(e.count_notify_me as double) as count_notify_me
+     , cast(e.count_notify_me_pdp as double) as count_notify_me_pdp
+     , cast(e.count_notify_me_wishlist as double) as count_notify_me_wishlist
+     , cast(e.count_notify_me_pdp_button as double) as count_notify_me_pdp_button
+     , cast(e.count_notify_me_pdp_product_image as double) as count_notify_me_pdp_product_image
+     , cast(e.count_notify_me_pdp_link as double) as count_notify_me_pdp_link
+     , cast(e.count_notify_me_wishlist_button as double) as count_notify_me_wishlist_button
+     , cast(e.count_notify_me_wishlist_link as double) as count_notify_me_wishlist_link
+     , cast(e.count_view_product_information as double) as count_view_product_information
+     , cast(e.count_view_fit_and_measurement as double) as count_view_fit_and_measurement
+     , cast(e.count_view_materials_and_care as double) as count_view_materials_and_care
+     , cast(e.count_collapse_product_information as double) as count_collapse_product_information
+     , cast(e.count_collapse_fit_and_measurements as double) as count_collapse_fit_and_measurements
+     , cast(e.count_collapse_materials_and_care as double) as count_collapse_materials_and_care
+     , cast(e.count_expand_product_information as double) as count_expand_product_information
+     , cast(e.count_expand_fit_and_measurements as double) as count_expand_fit_and_measurements
+     , cast(e.count_expand_materials_and_care as double) as count_expand_materials_and_care
+     , cast(e.count_copy_voucher_code_from_banner_pdp as double) as count_copy_voucher_code_from_banner_pdp
+     , cast(e.count_purchase as double) as count_purchase
+
+from item_base a
+left join view_item_list i   on a.event_date = i.event_date and a.session_id = i.session_id and a.user_id = i.user_id and a.item_id = i.item_id
+left join select_item c      on a.event_date = c.event_date and a.session_id = c.session_id and a.user_id = c.user_id and a.item_id = c.item_id
+left join other_engagement e on a.event_date = e.event_date and a.session_id = e.session_id and a.user_id = e.user_id and a.item_id = e.item_id
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m14:24:54.838543 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m14:24:55.742325 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.904 seconds
+[0m14:24:55.763240 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_session_item"
+[0m14:24:55.763754 [debug] [Thread-1 (]: On model.onsite_dbt.fct_session_item: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_session_item"} */
+select * from (
+        select
+    
+      
+    cast(null as varchar)
+ as data_source_, 
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as session_id, 
+      
+    cast(null as varchar)
+ as session_id_adj, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as varchar)
+ as product_id, 
+      
+    cast(null as varchar)
+ as product_color_code, 
+      
+    cast(null as timestamp)
+ as first_item_impression_timestamp_utc, 
+      
+    cast(null as varchar)
+ as first_item_impression_list, 
+      
+    cast(null as varchar)
+ as first_item_impression_list_1, 
+      
+    cast(null as varchar)
+ as first_item_impression_list_2, 
+      
+    cast(null as varchar)
+ as first_item_impression_list_3, 
+      
+    cast(null as timestamp)
+ as first_item_impression_story_timestamp_utc, 
+      
+    cast(null as varchar)
+ as first_item_impression_story_id, 
+      
+    cast(null as boolean)
+ as is_multiple_stories, 
+      
+    cast(null as double)
+ as count_item_impressions, 
+      
+    cast(null as double)
+ as sum_list_impression_position, 
+      
+    cast(null as double)
+ as count_item_impressions_w_filter, 
+      
+    cast(null as double)
+ as count_item_impressions_w_size_filter, 
+      
+    cast(null as double)
+ as count_item_impressions_w_price_filter, 
+      
+    cast(null as double)
+ as count_item_clicks, 
+      
+    cast(null as double)
+ as sum_list_click_position, 
+      
+    cast(null as double)
+ as count_item_clicks_w_filter, 
+      
+    cast(null as double)
+ as count_item_clicks_w_size_filter, 
+      
+    cast(null as double)
+ as count_item_clicks_w_price_filter, 
+      
+    cast(null as double)
+ as count_view_item, 
+      
+    cast(null as double)
+ as count_addtocart, 
+      
+    cast(null as double)
+ as count_addtocart_pdp, 
+      
+    cast(null as double)
+ as count_addtocart_wishlist, 
+      
+    cast(null as double)
+ as count_addtocart_cart, 
+      
+    cast(null as double)
+ as count_addtocart_pdp_button, 
+      
+    cast(null as double)
+ as count_addtocart_pdp_product_image, 
+      
+    cast(null as double)
+ as count_addtowishlist, 
+      
+    cast(null as double)
+ as count_addtowishlist_home, 
+      
+    cast(null as double)
+ as count_addtowishlist_pdp, 
+      
+    cast(null as double)
+ as count_addtowishlist_plp, 
+      
+    cast(null as double)
+ as count_addtowishlist_cart, 
+      
+    cast(null as double)
+ as count_addtowishlist_slider, 
+      
+    cast(null as double)
+ as count_addtowishlist_pdp_button, 
+      
+    cast(null as double)
+ as count_addtowishlist_pdp_product_image, 
+      
+    cast(null as double)
+ as count_open_sizeselector, 
+      
+    cast(null as double)
+ as count_select_sizeselector, 
+      
+    cast(null as double)
+ as count_select_sizeselector_eu_size, 
+      
+    cast(null as double)
+ as count_select_sizeselector_brand_size, 
+      
+    cast(null as double)
+ as count_view_sizeselector_tab, 
+      
+    cast(null as double)
+ as count_click_sizeselector_tab, 
+      
+    cast(null as double)
+ as count_click_sizeselector_tab_eu_size, 
+      
+    cast(null as double)
+ as count_click_sizeselector_tab_brand_size, 
+      
+    cast(null as double)
+ as count_open_sizeselector_pdp, 
+      
+    cast(null as double)
+ as count_open_sizeselector_wishlist, 
+      
+    cast(null as double)
+ as count_open_sizeselector_cart, 
+      
+    cast(null as double)
+ as count_select_sizeselector_pdp, 
+      
+    cast(null as double)
+ as count_select_sizeselector_wishlist, 
+      
+    cast(null as double)
+ as count_select_sizeselector_cart, 
+      
+    cast(null as double)
+ as count_click_size_chart, 
+      
+    cast(null as double)
+ as count_click_productimage, 
+      
+    cast(null as double)
+ as count_click_productimage_zoom, 
+      
+    cast(null as double)
+ as count_view_colour_selector, 
+      
+    cast(null as double)
+ as count_click_colour_selector, 
+      
+    cast(null as double)
+ as count_start_share_process, 
+      
+    cast(null as double)
+ as count_complete_share_process, 
+      
+    cast(null as double)
+ as count_create_screenshot_pdp, 
+      
+    cast(null as double)
+ as count_click_designer_name, 
+      
+    cast(null as double)
+ as count_notify_me, 
+      
+    cast(null as double)
+ as count_notify_me_pdp, 
+      
+    cast(null as double)
+ as count_notify_me_wishlist, 
+      
+    cast(null as double)
+ as count_notify_me_pdp_button, 
+      
+    cast(null as double)
+ as count_notify_me_pdp_product_image, 
+      
+    cast(null as double)
+ as count_notify_me_pdp_link, 
+      
+    cast(null as double)
+ as count_notify_me_wishlist_button, 
+      
+    cast(null as double)
+ as count_notify_me_wishlist_link, 
+      
+    cast(null as double)
+ as count_view_product_information, 
+      
+    cast(null as double)
+ as count_view_fit_and_measurement, 
+      
+    cast(null as double)
+ as count_view_materials_and_care, 
+      
+    cast(null as double)
+ as count_collapse_product_information, 
+      
+    cast(null as double)
+ as count_collapse_fit_and_measurements, 
+      
+    cast(null as double)
+ as count_collapse_materials_and_care, 
+      
+    cast(null as double)
+ as count_expand_product_information, 
+      
+    cast(null as double)
+ as count_expand_fit_and_measurements, 
+      
+    cast(null as double)
+ as count_expand_materials_and_care, 
+      
+    cast(null as double)
+ as count_copy_voucher_code_from_banner_pdp, 
+      
+    cast(null as double)
+ as count_purchase
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m14:24:56.164537 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.400 seconds
+[0m14:24:56.183581 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.fct_session_item"
+[0m14:24:56.210094 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_session_item"
+[0m14:24:56.210617 [debug] [Thread-1 (]: On model.onsite_dbt.fct_session_item: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_session_item"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."fct_session_item"
+    
+  (
+    data_source_ varchar,
+    modified_at_timestamp_utc timestamp,
+    event_date date,
+    session_id varchar,
+    session_id_adj varchar,
+    user_id varchar,
+    product_id varchar,
+    product_color_code varchar,
+    first_item_impression_timestamp_utc timestamp,
+    first_item_impression_list varchar,
+    first_item_impression_list_1 varchar,
+    first_item_impression_list_2 varchar,
+    first_item_impression_list_3 varchar,
+    first_item_impression_story_timestamp_utc timestamp,
+    first_item_impression_story_id varchar,
+    is_multiple_stories boolean,
+    count_item_impressions double,
+    sum_list_impression_position double,
+    count_item_impressions_w_filter double,
+    count_item_impressions_w_size_filter double,
+    count_item_impressions_w_price_filter double,
+    count_item_clicks double,
+    sum_list_click_position double,
+    count_item_clicks_w_filter double,
+    count_item_clicks_w_size_filter double,
+    count_item_clicks_w_price_filter double,
+    count_view_item double,
+    count_addtocart double,
+    count_addtocart_pdp double,
+    count_addtocart_wishlist double,
+    count_addtocart_cart double,
+    count_addtocart_pdp_button double,
+    count_addtocart_pdp_product_image double,
+    count_addtowishlist double,
+    count_addtowishlist_home double,
+    count_addtowishlist_pdp double,
+    count_addtowishlist_plp double,
+    count_addtowishlist_cart double,
+    count_addtowishlist_slider double,
+    count_addtowishlist_pdp_button double,
+    count_addtowishlist_pdp_product_image double,
+    count_open_sizeselector double,
+    count_select_sizeselector double,
+    count_select_sizeselector_eu_size double,
+    count_select_sizeselector_brand_size double,
+    count_view_sizeselector_tab double,
+    count_click_sizeselector_tab double,
+    count_click_sizeselector_tab_eu_size double,
+    count_click_sizeselector_tab_brand_size double,
+    count_open_sizeselector_pdp double,
+    count_open_sizeselector_wishlist double,
+    count_open_sizeselector_cart double,
+    count_select_sizeselector_pdp double,
+    count_select_sizeselector_wishlist double,
+    count_select_sizeselector_cart double,
+    count_click_size_chart double,
+    count_click_productimage double,
+    count_click_productimage_zoom double,
+    count_view_colour_selector double,
+    count_click_colour_selector double,
+    count_start_share_process double,
+    count_complete_share_process double,
+    count_create_screenshot_pdp double,
+    count_click_designer_name double,
+    count_notify_me double,
+    count_notify_me_pdp double,
+    count_notify_me_wishlist double,
+    count_notify_me_pdp_button double,
+    count_notify_me_pdp_product_image double,
+    count_notify_me_pdp_link double,
+    count_notify_me_wishlist_button double,
+    count_notify_me_wishlist_link double,
+    count_view_product_information double,
+    count_view_fit_and_measurement double,
+    count_view_materials_and_care double,
+    count_collapse_product_information double,
+    count_collapse_fit_and_measurements double,
+    count_collapse_materials_and_care double,
+    count_expand_product_information double,
+    count_expand_fit_and_measurements double,
+    count_expand_materials_and_care double,
+    count_copy_voucher_code_from_banner_pdp double,
+    count_purchase double
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m14:24:57.042938 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.832 seconds
+[0m14:24:57.045883 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_session_item"
+[0m14:24:57.049813 [debug] [Thread-1 (]: On model.onsite_dbt.fct_session_item: insert into "iceberg"."ons_analytics_mrt"."fct_session_item"
+    (
+      
+    select data_source_, modified_at_timestamp_utc, event_date, session_id, session_id_adj, user_id, product_id, product_color_code, first_item_impression_timestamp_utc, first_item_impression_list, first_item_impression_list_1, first_item_impression_list_2, first_item_impression_list_3, first_item_impression_story_timestamp_utc, first_item_impression_story_id, is_multiple_stories, count_item_impressions, sum_list_impression_position, count_item_impressions_w_filter, count_item_impressions_w_size_filter, count_item_impressions_w_price_filter, count_item_clicks, sum_list_click_position, count_item_clicks_w_filter, count_item_clicks_w_size_filter, count_item_clicks_w_price_filter, count_view_item, count_addtocart, count_addtocart_pdp, count_addtocart_wishlist, count_addtocart_cart, count_addtocart_pdp_button, count_addtocart_pdp_product_image, count_addtowishlist, count_addtowishlist_home, count_addtowishlist_pdp, count_addtowishlist_plp, count_addtowishlist_cart, count_addtowishlist_slider, count_addtowishlist_pdp_button, count_addtowishlist_pdp_product_image, count_open_sizeselector, count_select_sizeselector, count_select_sizeselector_eu_size, count_select_sizeselector_brand_size, count_view_sizeselector_tab, count_click_sizeselector_tab, count_click_sizeselector_tab_eu_size, count_click_sizeselector_tab_brand_size, count_open_sizeselector_pdp, count_open_sizeselector_wishlist, count_open_sizeselector_cart, count_select_sizeselector_pdp, count_select_sizeselector_wishlist, count_select_sizeselector_cart, count_click_size_chart, count_click_productimage, count_click_productimage_zoom, count_view_colour_selector, count_click_colour_selector, count_start_share_process, count_complete_share_process, count_create_screenshot_pdp, count_click_designer_name, count_notify_me, count_notify_me_pdp, count_notify_me_wishlist, count_notify_me_pdp_button, count_notify_me_pdp_product_image, count_notify_me_pdp_link, count_notify_me_wishlist_button, count_notify_me_wishlist_link, count_view_product_information, count_view_fit_and_measurement, count_view_materials_and_care, count_collapse_product_information, count_collapse_fit_and_measurements, count_collapse_materials_and_care, count_expand_product_information, count_expand_fit_and_measurements, count_expand_materials_and_care, count_copy_voucher_code_from_banner_pdp, count_purchase
+    from (
+        
+
+
+/*
+-- extract and aggregate impression product data
+-- aggregate per date, session, prduct and position
+-- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations
+with view_item_list as (
+select distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+     
+     , max(first_item_impression_timestamp_utc) as first_item_impression_timestamp_utc
+     , max(first_item_impression_list) as first_item_impression_list
+     , max(first_item_impression_list_1) as first_item_impression_list_1
+     , max(first_item_impression_list_2) as first_item_impression_list_2
+     , max(first_item_impression_list_3) as first_item_impression_list_3
+     
+     , max(first_item_impression_story_timestamp_utc) as first_item_impression_story_timestamp_utc
+     , max(first_item_impression_story_id) as first_item_impression_story_id
+
+     , sum(count_item_impressions) as count_item_impressions
+
+     -- calculate the positions weights for the impression events - this will be used to calculate the average click position
+     , sum(item_list_index * count_item_impressions) as sum_list_impression_position
+
+     , sum(count_item_impressions_w_filter) as count_item_impressions_w_filter
+     , sum(count_item_impressions_w_size_filter) as count_item_impressions_w_size_filter
+     , sum(count_item_impressions_w_price_filter) as count_item_impressions_w_price_filter
+from (
+      select distinct
+             event_date
+           , session_id
+           , session_id_adj
+           , user_id
+           , item_id
+           , item_list_index
+           
+           -- identify the first list per item_id per session
+               , first_value(event_timestamp_utc) over w1 as first_item_impression_timestamp_utc
+               , first_value(item_list_name) over w1 as first_item_impression_list
+               , first_value(item_list_name_1) over w1 as first_item_impression_list_1
+               , first_value(item_list_name_2) over w1 as first_item_impression_list_2
+               , first_value(item_list_name_3) over w1 as first_item_impression_list_3
+           
+           -- identify the first story per item_id per session - event if the item was first seen on another list type
+               , first_value(case when item_list_name_2 = 'campaigns' then event_timestamp_utc end) over w1 as first_item_impression_story_timestamp_utc
+               , first_value(case when item_list_name_2 = 'campaigns' then item_list_name_3 end) over w1 as first_item_impression_story_id
+
+           -- calculate total impressions
+           , count(event_timestamp_utc) over w2 as count_item_impressions
+          
+           -- calculate impressions with and active filter
+           , count(case when active_filter_flag = true then event_timestamp_utc end) over w2 as count_item_impressions_w_filter
+           
+           -- calculate the impressions with a size or price active filter
+           , count(case when active_filter like '%size%' then event_timestamp_utc end) over w2 as count_item_impressions_w_size_filter
+           , count(case when active_filter like '%price%' then event_timestamp_utc end) over w2 as count_item_impressions_w_price_filter
+      from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+      where 
+      -- adapt the date period depending on whether the load is incremental or not
+      
+          event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+      
+      --
+      and item_id is not null
+      window w1 as (partition by event_date, session_id, item_id order by event_timestamp_utc)
+           , w2 as (partition by event_date, session_id, item_id, item_list_index)
+     )
+group by 1,2,3,4,5
+)
+
+
+-- identify the number of unique story_ids per product, per session
+, stories_per_item as (
+select distinct
+       event_date
+     , session_id
+     , item_id
+     -- calculate the unique story_ids per product - ised to calculate is_multiple_stories flag below
+     , count(distinct item_list_name_3) as unique_stories_w_impression
+from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+--
+and item_list_name_2 = 'campaigns'
+and item_id is not null
+group by 1,2,3
+)
+
+
+-- extract and aggregate item click data
+-- aggregate per date, session, prduct and position
+-- then aggregate again but drop the position - this allows us to calculate the weights for the avg position calculations
+, select_item as (
+select distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+
+     , sum(count_item_clicks) as count_item_clicks
+
+     -- calculate the positions weights for the click events - this will be used to calculate the average click position
+     , sum(item_list_index * count_item_clicks) as sum_list_click_position
+
+     , sum(count_item_clicks_w_filter) as count_item_clicks_w_filter
+     , sum(count_item_clicks_w_size_filter) as count_item_clicks_w_size_filter
+     , sum(count_item_clicks_w_price_filter) as count_item_clicks_w_price_filter
+from (
+      select distinct
+             event_date
+           , session_id
+           , session_id_adj
+           , user_id
+           , item_id
+           , item_list_index
+           , count(event_timestamp_utc) as count_item_clicks
+
+           -- calculate impressions with and active filter
+           , count(case when active_filter_flag = true then event_timestamp_utc end) as count_item_clicks_w_filter
+
+           -- calculate the clicks with a size or price active filter
+           , count(case when active_filter like '%size%' then event_timestamp_utc end) as count_item_clicks_w_size_filter
+           , count(case when active_filter like '%price%' then event_timestamp_utc end) as count_item_clicks_w_price_filter
+      from "iceberg"."ons_analytics_raw"."ga_events_select_item"
+      where 
+      -- adapt the date period depending on whether the load is incremental or not
+      
+          event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+      
+      --
+      and item_id is not null
+      group by 1,2,3,4,5,6
+     )
+group by 1,2,3,4,5
+)
+
+
+-- extract and aggredate other item engagement data
+, other_engagement as (
+select distinct
+       event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+
+     -- Item Clicks
+    --  , count(case when event_name = 'select_item' then event_timestamp_utc end) as count_item_clicks
+     
+     -- calculate the total sum of the positions for the click events
+     -- this will later be used to calculate the average click position
+    --  , sum(case when event_name = 'select_item' then item_list_index end) as sum_list_click_position
+     
+     -- calculate impressions with and active filter
+     -- ignore null, undefined, [object object], and JUST friendly_category active filter values
+     -- to simplify the logic, replace the non-word caracters (including spaces) in the active_filter string -> price: 1, designer: 7, materials: 3, patterns: 1 == price,designer,materials,patterns / friendly_category: 8 == friendly_category
+    --  , count(case when event_name = 'select_item' and active_filter is not null and not regexp_like(trim(regexp_replace(active_filter,'\W+\d+| ','')), '^\[object|undefined|^friendly_category$') then event_timestamp_utc end) as count_item_clicks_w_filter
+     
+     -- calculate the clicks with size and price filter
+    --  , count(case when event_name = 'select_item' and active_filter like '%size%' then event_timestamp_utc end) as count_item_clicks_w_size_filter
+    --  , count(case when event_name = 'select_item' and active_filter like '%price%' then event_timestamp_utc end) as count_item_clicks_w_price_filter
+     
+     -- Item Views
+     , count(case when event_name = 'view_item' then event_timestamp_utc end) as count_view_item
+
+     -- Item A2C events
+      -- A2C overall
+     , count(case when event_name = 'add_to_cart' then event_timestamp_utc end) as count_addtocart
+
+      -- A2C split per location
+     , count(case when event_name = 'add_to_cart' and page_screen in ('product detail', '/product.htm', '/cart_success.htm') then event_timestamp_utc end) as count_addtocart_pdp
+     , count(case when event_name = 'add_to_cart' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_addtocart_wishlist
+     , count(case when event_name = 'add_to_cart' and page_screen = '/cart.htm' then event_timestamp_utc end) as count_addtocart_cart
+
+      -- PDP A2C split per click_type
+     , count(case when event_name = 'add_to_cart' and page_screen in ('product detail', '/product.htm', '/cart_success.htm') and click_type = 'button' then event_timestamp_utc end) as count_addtocart_pdp_button
+     , count(case when event_name = 'add_to_cart' and page_screen in ('product detail', '/product.htm', '/cart_success.htm') and click_type = 'product image button' then event_timestamp_utc end) as count_addtocart_pdp_product_image
+
+     -- Item A2W events
+      -- A2W overall
+     , count(case when event_name = 'add_to_wishlist' then event_timestamp_utc end) as count_addtowishlist 
+
+      -- A2W split per location
+     , count(case when event_name = 'add_to_wishlist' and page_screen in ('home', '/home.htm') then event_timestamp_utc end) as count_addtowishlist_home
+
+     , count(case when event_name = 'add_to_wishlist' 
+                       and page_screen in ('product detail', '/product.htm')
+                       and not regexp_like(coalesce(item_list_name,'undefined'),'(?i)you might|your recently|^cart|similar|matching|favourite designer|standard designer|topseller') 
+                  then event_timestamp_utc
+             end) as count_addtowishlist_pdp
+             
+     , count(case when event_name = 'add_to_wishlist' 
+                       and (regexp_like(page_screen,'product list') or page_screen in ('/new_category.htm', '/category.htm','/designer_shop_category.htm', '/search.htm')) 
+                  then event_timestamp_utc
+             end) as count_addtowishlist_plp
+
+     , count(case when event_name = 'add_to_wishlist' 
+                       and page_screen = '/cart.htm' then event_timestamp_utc 
+             end) as count_addtowishlist_cart
+
+     , count(case when event_name = 'add_to_wishlist' 
+                       and (regexp_like(item_list_id,'product slider') or regexp_like(item_list_name,'you might also like|your recently viewed items|matching products|similar products|favourite designer|standard designer|topseller')) 
+                  then event_timestamp_utc
+             end) as count_addtowishlist_slider
+
+      -- PDP A2W split per click _type
+     , count(case when event_name = 'add_to_wishlist' and page_screen in ('product detail', '/product.htm') and click_type = 'button' then event_timestamp_utc end) as count_addtowishlist_pdp_button
+     , count(case when event_name = 'add_to_wishlist' and page_screen in ('product detail', '/product.htm') and click_type = 'product image button' then event_timestamp_utc end) as count_addtowishlist_pdp_product_image
+
+     -- PDP size selector + size selector tab
+     , count(case when event_name = 'open_size_selector' then event_timestamp_utc end) as count_open_sizeselector
+     , count(case when event_name = 'select_size_from_selector' then event_timestamp_utc end) as count_select_sizeselector
+     , count(case when event_name = 'select_size_from_selector' and size_type = 'eu size' then event_timestamp_utc end) as count_select_sizeselector_eu_size
+     , count(case when event_name = 'select_size_from_selector' and size_type = 'brand size' then event_timestamp_utc end) as count_select_sizeselector_brand_size
+
+     , count(case when event_name = 'view_element' and element = 'size selector tab' then event_timestamp_utc end) as count_view_sizeselector_tab
+     , count(case when event_name = 'click_element' and element = 'size selector tab' then event_timestamp_utc end) as count_click_sizeselector_tab
+         -- at some point the size tab data was in the size_type rather than the click_type, so below we adjust for that
+     , count(case when event_name = 'click_element' and element = 'size selector tab' and coalesce(click_type, size_type) = 'eu size' then event_timestamp_utc end) as count_click_sizeselector_tab_eu_size
+     , count(case when event_name = 'click_element' and element = 'size selector tab' and coalesce(click_type, size_type) = 'brand size' then event_timestamp_utc end) as count_click_sizeselector_tab_brand_size
+
+     -- PDP size selector split by location
+     , count(case when event_name = 'open_size_selector' and page_screen in ('product detail','/product.htm') then event_timestamp_utc end) as count_open_sizeselector_pdp
+     , count(case when event_name = 'open_size_selector' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_open_sizeselector_wishlist
+     , count(case when event_name = 'open_size_selector' and page_screen = '/cart.htm' then event_timestamp_utc end) as count_open_sizeselector_cart
+
+     , count(case when event_name = 'select_size_from_selector' and page_screen in ('product detail','/product.htm') then event_timestamp_utc end) as count_select_sizeselector_pdp
+     , count(case when event_name = 'select_size_from_selector' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_select_sizeselector_wishlist
+     , count(case when event_name = 'select_size_from_selector' and page_screen = '/cart.htm' then event_timestamp_utc end) as count_select_sizeselector_cart
+
+     -- PDP size chart
+     , count(case when event_name = 'click_size_chart' then event_timestamp_utc end) as count_click_size_chart
+
+     -- PDP product image
+     , count(case when event_name = 'click_product_image' then event_timestamp_utc end) as count_click_productimage
+     , count(case when event_name = 'click_product_image_zoom' then event_timestamp_utc end) as count_click_productimage_zoom
+
+     -- PDP colour selector
+     , count(case when event_name = 'view_colour_selector' then event_timestamp_utc end) as count_view_colour_selector
+     , count(case when event_name = 'click_colour_selector' then event_timestamp_utc end) as count_click_colour_selector
+
+     -- PDP share
+     , count(case when event_name = 'share' then event_timestamp_utc end) as count_start_share_process
+     , count(case when event_name = 'share' and method is not null then event_timestamp_utc end) as count_complete_share_process
+
+     -- PDP screenshot - screenshots can also happen on the product zoom screen
+     , count(case when event_name = 'create_screenshot' and page_screen in ('product detail','product detail zoom', '/product.htm', '/cart_success.htm') then event_timestamp_utc end) as count_create_screenshot_pdp
+
+     -- PDP click designer name
+     , count(case when event_name = 'click_designer_name' then event_timestamp_utc end) as count_click_designer_name
+
+     -- Notify Me
+       -- Notify Me overall
+     , count(case when event_name = 'click_notify_me' then event_timestamp_utc end) as count_notify_me
+
+       -- Notify Me split by location
+     , count(case when event_name = 'click_notify_me' and page_screen in ('product detail', '/product.htm','/wish_list_success.htm') then event_timestamp_utc end) as count_notify_me_pdp
+     , count(case when event_name = 'click_notify_me' and page_screen in ('wishlist', '/personal_wish_list.htm') then event_timestamp_utc end) as count_notify_me_wishlist
+
+       -- PDP Notify Me split by click type
+     , count(case when event_name = 'click_notify_me' and page_screen in ('product detail', '/product.htm','/wish_list_success.htm') and click_type = 'button' then event_timestamp_utc end) as count_notify_me_pdp_button
+     , count(case when event_name = 'click_notify_me' and page_screen in ('product detail', '/product.htm','/wish_list_success.htm') and click_type = 'product image button' then event_timestamp_utc end) as count_notify_me_pdp_product_image
+     , count(case when event_name = 'click_notify_me' and page_screen in ('product detail', '/product.htm','/wish_list_success.htm') and click_type = 'link' then event_timestamp_utc end) as count_notify_me_pdp_link
+
+       -- Wishlist Notify Me split by click type
+     , count(case when event_name = 'click_notify_me' and page_screen in ('wishlist', '/personal_wish_list.htm') and click_type = 'button' then event_timestamp_utc end) as count_notify_me_wishlist_button
+     , count(case when event_name = 'click_notify_me' and page_screen in ('wishlist', '/personal_wish_list.htm') and click_type = 'link' then event_timestamp_utc end) as count_notify_me_wishlist_link
+
+     -- PDP product details
+     , count(case when event_name = 'view_element' and element = 'product information' then event_timestamp_utc end) as count_view_product_information
+     , count(case when event_name = 'view_element' and element = 'fit and measurements' then event_timestamp_utc end) as count_view_fit_and_measurement
+     , count(case when event_name = 'view_element' and element = 'materials and care' then event_timestamp_utc end) as count_view_materials_and_care
+
+     , count(case when event_name = 'click_element' and element = 'product information' and click_type = 'collapse' then event_timestamp_utc end) as count_collapse_product_information
+     , count(case when event_name = 'click_element' and element = 'fit and measurements' and click_type = 'collapse' then event_timestamp_utc end) as count_collapse_fit_and_measurements
+     , count(case when event_name = 'click_element' and element = 'materials and care' and click_type = 'collapse' then event_timestamp_utc end) as count_collapse_materials_and_care
+
+     , count(case when event_name = 'click_element' and element = 'product information' and click_type = 'expand' then event_timestamp_utc end) as count_expand_product_information
+     , count(case when event_name = 'click_element' and element = 'fit and measurements' and click_type = 'expand' then event_timestamp_utc end) as count_expand_fit_and_measurements
+     , count(case when event_name = 'click_element' and element = 'materials and care' and click_type = 'expand' then event_timestamp_utc end) as count_expand_materials_and_care
+
+     -- PDP voucher banner copy code
+     , count(case when event_name = 'click_element' and element = 'voucher_banner' then event_timestamp_utc end) as count_copy_voucher_code_from_banner_pdp
+
+     -- Purchases
+     , count(case when event_name = 'purchase' then event_timestamp_utc end) as count_purchase
+
+from "iceberg"."ons_analytics_raw"."ga_events"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+--
+and item_id is not null
+and event_name in (
+                --    'select_item',
+                   'view_item', 
+                   'add_to_cart',
+                   'add_to_wishlist',
+                   'open_size_selector',
+                   'select_size_from_selector',
+                   'view_element',
+                   'click_element',
+                   'click_product_image',
+                   'click_product_image_zoom',
+                   'view_colour_selector',
+                   'click_colour_selector',
+                   'click_size_chart',
+                   'share',
+                   'click_designer_name',
+                   'click_notify_me',
+                   'create_screenshot',
+                   'purchase'
+                  )
+group by 1,2,3,4,5
+)
+
+
+-- create item_base data
+, item_base as (
+select distinct event_date, session_id, session_id_adj, user_id, item_id from view_item_list
+union distinct
+select distinct event_date, session_id, session_id_adj, user_id, item_id from select_item
+union distinct
+select distinct event_date, session_id, session_id_adj, user_id, item_id from other_engagement
+)
+*/
+
+-- pull impressions derived table
+with view_item_list as (
+select *
+from "iceberg"."ons_analytics_stg"."dt_session_item_impressions"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+)
+
+
+-- pull clicks derived table
+, select_item as (
+select *
+from "iceberg"."ons_analytics_stg"."dt_session_item_clicks"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+)
+
+
+-- pull engagement derived table
+, other_engagement as (
+select *
+from "iceberg"."ons_analytics_stg"."dt_session_item_engagement"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date('2024-04-01') and date('2024-04-01') --date_add('day', -1, date( '2025-04-11' ) )
+
+)
+
+
+-- create item_base data
+, item_base as (
+select event_date, session_id, session_id_adj, user_id, item_id
+from (
+      select event_date, session_id, session_id_adj, user_id, item_id from view_item_list group by 1,2,3,4,5
+      union all
+      select event_date, session_id, session_id_adj, user_id, item_id from select_item group by 1,2,3,4,5
+      union all
+      select event_date, session_id, session_id_adj, user_id, item_id from other_engagement group by 1,2,3,4,5
+     )
+group by 1,2,3,4,5
+)
+
+
+-- merge all aggregation data together
+select 'ga4' as data_source_
+     , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.session_id
+     , a.session_id_adj
+     , a.user_id
+     , regexp_extract(a.item_id,'^\d+') as product_id
+     , case when regexp_like(a.item_id,'__') then regexp_extract(a.item_id,'\d+$') end as product_color_code
+     --
+     , i.first_item_impression_timestamp_utc
+     , i.first_item_impression_list
+     , i.first_item_impression_list_1
+     , i.first_item_impression_list_2
+     , i.first_item_impression_list_3
+     , i.first_item_impression_story_timestamp_utc
+     , i.first_item_impression_story_id
+     , coalesce(i.is_multiple_stories, false) as is_multiple_stories
+     --
+     , cast(i.count_item_impressions as double) as count_item_impressions
+     , cast(i.sum_list_impression_position as double) as sum_list_impression_position
+     , cast(i.count_item_impressions_w_filter as double) as count_item_impressions_w_filter
+     , cast(i.count_item_impressions_w_size_filter as double) as count_item_impressions_w_size_filter
+     , cast(i.count_item_impressions_w_price_filter as double) as count_item_impressions_w_price_filter
+     --
+     , cast(c.count_item_clicks as double) as count_item_clicks
+     , cast(c.sum_list_click_position as double) as sum_list_click_position 
+     , cast(c.count_item_clicks_w_filter as double) as count_item_clicks_w_filter
+     , cast(c.count_item_clicks_w_size_filter as double) as count_item_clicks_w_size_filter
+     , cast(c.count_item_clicks_w_price_filter as double) as count_item_clicks_w_price_filter
+     --
+     , cast(e.count_view_item as double) as count_view_item
+     , cast(e.count_addtocart as double) as count_addtocart
+     , cast(e.count_addtocart_pdp as double) as count_addtocart_pdp
+     , cast(e.count_addtocart_wishlist as double) as count_addtocart_wishlist
+     , cast(e.count_addtocart_cart as double) as count_addtocart_cart
+     , cast(e.count_addtocart_pdp_button as double) as count_addtocart_pdp_button
+     , cast(e.count_addtocart_pdp_product_image as double) as count_addtocart_pdp_product_image
+     , cast(e.count_addtowishlist as double) as count_addtowishlist
+     , cast(e.count_addtowishlist_home as double) as count_addtowishlist_home
+     , cast(e.count_addtowishlist_pdp as double) as count_addtowishlist_pdp
+     , cast(e.count_addtowishlist_plp as double) as count_addtowishlist_plp
+     , cast(e.count_addtowishlist_cart as double) as count_addtowishlist_cart
+     , cast(e.count_addtowishlist_slider as double) as count_addtowishlist_slider
+     , cast(e.count_addtowishlist_pdp_button as double) as count_addtowishlist_pdp_button
+     , cast(e.count_addtowishlist_pdp_product_image as double) as count_addtowishlist_pdp_product_image
+     , cast(e.count_open_sizeselector as double) as count_open_sizeselector
+     , cast(e.count_select_sizeselector as double) as count_select_sizeselector
+     , cast(e.count_select_sizeselector_eu_size as double) as count_select_sizeselector_eu_size
+     , cast(e.count_select_sizeselector_brand_size as double) as count_select_sizeselector_brand_size
+     , cast(e.count_view_sizeselector_tab as double) as count_view_sizeselector_tab
+     , cast(e.count_click_sizeselector_tab as double) as count_click_sizeselector_tab
+     , cast(e.count_click_sizeselector_tab_eu_size as double) as count_click_sizeselector_tab_eu_size
+     , cast(e.count_click_sizeselector_tab_brand_size as double) as count_click_sizeselector_tab_brand_size
+     , cast(e.count_open_sizeselector_pdp as double) as count_open_sizeselector_pdp
+     , cast(e.count_open_sizeselector_wishlist as double) as count_open_sizeselector_wishlist
+     , cast(e.count_open_sizeselector_cart as double) as count_open_sizeselector_cart
+     , cast(e.count_select_sizeselector_pdp as double) as count_select_sizeselector_pdp
+     , cast(e.count_select_sizeselector_wishlist as double) as count_select_sizeselector_wishlist
+     , cast(e.count_select_sizeselector_cart as double) as count_select_sizeselector_cart
+     , cast(e.count_click_size_chart as double) as count_click_size_chart
+     , cast(e.count_click_productimage as double) as count_click_productimage
+     , cast(e.count_click_productimage_zoom as double) as count_click_productimage_zoom
+     , cast(e.count_view_colour_selector as double) as count_view_colour_selector
+     , cast(e.count_click_colour_selector as double) as count_click_colour_selector
+     , cast(e.count_start_share_process as double) as count_start_share_process
+     , cast(e.count_complete_share_process as double) as count_complete_share_process
+     , cast(e.count_create_screenshot_pdp as double) as count_create_screenshot_pdp
+     , cast(e.count_click_designer_name as double) as count_click_designer_name
+     , cast(e.count_notify_me as double) as count_notify_me
+     , cast(e.count_notify_me_pdp as double) as count_notify_me_pdp
+     , cast(e.count_notify_me_wishlist as double) as count_notify_me_wishlist
+     , cast(e.count_notify_me_pdp_button as double) as count_notify_me_pdp_button
+     , cast(e.count_notify_me_pdp_product_image as double) as count_notify_me_pdp_product_image
+     , cast(e.count_notify_me_pdp_link as double) as count_notify_me_pdp_link
+     , cast(e.count_notify_me_wishlist_button as double) as count_notify_me_wishlist_button
+     , cast(e.count_notify_me_wishlist_link as double) as count_notify_me_wishlist_link
+     , cast(e.count_view_product_information as double) as count_view_product_information
+     , cast(e.count_view_fit_and_measurement as double) as count_view_fit_and_measurement
+     , cast(e.count_view_materials_and_care as double) as count_view_materials_and_care
+     , cast(e.count_collapse_product_information as double) as count_collapse_product_information
+     , cast(e.count_collapse_fit_and_measurements as double) as count_collapse_fit_and_measurements
+     , cast(e.count_collapse_materials_and_care as double) as count_collapse_materials_and_care
+     , cast(e.count_expand_product_information as double) as count_expand_product_information
+     , cast(e.count_expand_fit_and_measurements as double) as count_expand_fit_and_measurements
+     , cast(e.count_expand_materials_and_care as double) as count_expand_materials_and_care
+     , cast(e.count_copy_voucher_code_from_banner_pdp as double) as count_copy_voucher_code_from_banner_pdp
+     , cast(e.count_purchase as double) as count_purchase
+
+from item_base a
+left join view_item_list i   on a.event_date = i.event_date and a.session_id = i.session_id and a.user_id = i.user_id and a.item_id = i.item_id
+left join select_item c      on a.event_date = c.event_date and a.session_id = c.session_id and a.user_id = c.user_id and a.item_id = c.item_id
+left join other_engagement e on a.event_date = e.event_date and a.session_id = e.session_id and a.user_id = e.user_id and a.item_id = e.item_id
+    ) as model_subq
+    )
+  
+[0m14:26:36.337180 [debug] [Thread-1 (]: SQL status: SUCCESS in 99.285 seconds
+[0m14:26:36.348326 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."fct_session_item__dbt_tmp"
+[0m14:26:36.350793 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_session_item"
+[0m14:26:36.351276 [debug] [Thread-1 (]: On model.onsite_dbt.fct_session_item: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_session_item"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."fct_session_item__dbt_tmp"
+[0m14:26:36.738664 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.386 seconds
+[0m14:26:36.757120 [debug] [Thread-1 (]: On model.onsite_dbt.fct_session_item: ROLLBACK
+[0m14:26:36.757543 [debug] [Thread-1 (]: On model.onsite_dbt.fct_session_item: Close
+[0m14:26:36.759186 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_mrt.fct_session_item ..... [[32mSUCCESS[0m in 102.01s]
+[0m14:26:36.759731 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.fct_session_item
+[0m14:26:36.760940 [debug] [MainThread]: On master: COMMIT
+[0m14:26:36.761274 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:26:36.761509 [debug] [MainThread]: Connection 'model.onsite_dbt.fct_session_item' was properly closed.
+[0m14:26:36.761731 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:26:36.761940 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m14:26:36.762139 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m14:26:36.762313 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m14:26:36.762538 [info ] [MainThread]: 
+[0m14:26:36.762781 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 1 minutes and 46.65 seconds (106.65s).
+[0m14:26:36.763280 [debug] [MainThread]: Command end result
+[0m14:26:36.849599 [info ] [MainThread]: 
+[0m14:26:36.849928 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m14:26:36.850096 [info ] [MainThread]: 
+[0m14:26:36.850262 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m14:26:36.852155 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 107.35146, "process_user_time": 1.667818, "process_kernel_time": 0.270091, "process_mem_max_rss": "126648320", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:26:36.852433 [debug] [MainThread]: Command `dbt run` succeeded at 14:26:36.852392 after 107.35 seconds
+[0m14:26:36.852610 [debug] [MainThread]: Flushing usage events
