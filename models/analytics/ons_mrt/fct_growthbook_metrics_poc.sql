@@ -15,8 +15,8 @@ select b.ga_customer_id
 	 , cast(a.order_timestamp at time zone 'UTC' as timestamp) as order_timestamp_utc
 	 , a.order_code
 	 , sum(a.amt_nmv_before_return) as amt_nmv_before_return
-      , sum(case when a.order_timestamp <  date_add('day',-43, current_date) then a.amt_pc_2
-    	 	else pr.amt_pc_2_prediction
+      , sum(case when a.order_timestamp <  date_add('day',-43, current_date) then a.amt_pc_2_operative
+    	 	else pr.amt_pc_2_operative_prediction
        end) as amt_pc_2_anticipated
       , sum(a.qty_items_sold) as count_items_sold
 from {{ source('dat_core','fct_order_item') }} a

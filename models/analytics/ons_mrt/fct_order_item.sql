@@ -13,8 +13,8 @@ select order_date
      , order_code
      , product_variant_id
      , amt_nmv_prediction
-     , amt_pc_2_prediction
-     , amt_pc_1_prediction
+     , amt_pc_2_operative_prediction
+     , amt_pc_1_operative_prediction
 from {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }}
 --
 where 
@@ -67,8 +67,8 @@ select distinct
      , coalesce(o.device,'unknown') as device_backend
      , o.is_cancelled
      , o.is_return_only
-	, sum(o.amt_pc_2) as amt_pc_2
-     , sum(o.amt_pc_1) as amt_pc_1
+	, sum(o.amt_pc_2_operative) as amt_pc_2
+     , sum(o.amt_pc_1_operative) as amt_pc_1
 	, sum(o.amt_nmv) as amt_nmv
 	, sum(o.amt_nmv_before_return) as amt_nmv_before_return
 	, sum(o.qty_items_ordered) as qty_items_ordered
@@ -81,8 +81,8 @@ select distinct
      --
 	-- For the anticipated values, we use prediction up until 40 days after order date - thereafter we take the real value
 	, sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_nmv else pr.amt_nmv_prediction end) as amt_nmv_anticipated
-     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_2 else pr.amt_pc_2_prediction end) as amt_pc_2_anticipated
-     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_1 else pr.amt_pc_1_prediction end) as amt_pc_1_anticipated
+     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_2_operative else pr.amt_pc_2_operative_prediction end) as amt_pc_2_anticipated
+     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_1_operative else pr.amt_pc_1_operative_prediction end) as amt_pc_1_anticipated
      --
 from {{ source('dat_core', 'fct_order_item') }} o
 --
