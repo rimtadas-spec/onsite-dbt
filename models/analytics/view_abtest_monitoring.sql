@@ -290,7 +290,7 @@ select b.ga_customer_id
      , a.order_code
      , cast ( at_timezone ( with_timezone (a.order_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))  as order_timestamp
      , a.order_date
-     , amt_pc_2
+     , amt_pc_2_operative as amt_pc_2
      , amt_nmv
      , amt_gmv
      , amt_nmv_before_return
