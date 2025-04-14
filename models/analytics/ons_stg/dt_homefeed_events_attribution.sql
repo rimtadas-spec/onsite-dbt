@@ -68,7 +68,7 @@ left join iceberg.dat_core.dim_designer b
                 and b.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
             {% endif %}
 where element_type != 'sliders'
-and a.promotion_id not like '%supercategory%'
+and (a.promotion_id not like '%supercategory%' or a.promotion_id is null)
 {% if is_incremental() %}
     and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
 {% else %}
@@ -92,7 +92,7 @@ case when a.campaign_clicked >0 then a.promotion_id else null end as item_id,
 case when a.campaign_clicked >0 then a.first_click_timestamp else null end as productclick_firstevent
 from {{ ref('dt_homefeed_views_clicks') }} a
 where element_type = 'sliders'
-and a.promotion_id not like '%supercategory%'
+and (a.promotion_id not like '%supercategory%' or a.promotion_id is null)
 {% if is_incremental() %}
     and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
 {% else %}
