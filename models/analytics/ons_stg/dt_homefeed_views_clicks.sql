@@ -56,7 +56,7 @@ from promotion_events
 (select a.user_id, a.session_id,a.event_date, a.creative_name,
   case 
     when lower(creative_name) like '%categoryicons%' 
-    then coalesce(b.Category_ProductLists,
+    then coalesce(lower(trim(b.Category_ProductLists)),
      case when lower(a.promotion_id) like 'female/%' 
           then regexp_replace(lower(a.promotion_id), '(?i)female', 'women') 
     when lower(a.promotion_id) like 'male/%' 
@@ -77,7 +77,7 @@ on case when lower(a.promotion_id) like 'female/%'
         then regexp_replace(lower(a.promotion_id), '(?i)female', 'women') 
         when lower(a.promotion_id) like 'male/%' 
         then regexp_replace(lower(a.promotion_id), '(?i)male', 'men')  
-    else lower(a.promotion_id) end=lower(b.Category_QuickLink)
+    else lower(a.promotion_id) end=lower(trim(b.Category_QuickLink))
 )
 
 
