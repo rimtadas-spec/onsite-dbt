@@ -7,9 +7,7 @@
 }}
 
 
-
-select distinct
-       cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      , event_date
      , session_id
      , session_id_adj
@@ -147,7 +145,7 @@ where
 {% if is_incremental() %}
     event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    event_date between date('2024-04-01') and date('2024-04-01') --{{var("end_dt_1")}}
+    event_date between date('2025-03-01') and {{var("end_dt_1")}}
 {% endif %}
 --
 and item_id is not null
@@ -170,4 +168,4 @@ and event_name in (
                    'create_screenshot',
                    'purchase'
                   )
-group by 2,3,4,5,6
+group by 1,2,3,4,5,6

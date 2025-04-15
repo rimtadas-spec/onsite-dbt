@@ -44,9 +44,9 @@ select b.data_source_
      , a.page_screen
      , a.active_filter
      , case when a.active_filter is null then false
-            when (a.active_filter like 'friendly_category%' and strpos(a.active_filter,',') = 0) then false
-            when a.active_filter like '%object%' then false
-            when a.active_filter like '%undefined%' then false
+            when (a.active_filter like 'friendly_category%' and strpos(a.active_filter,',') = 0) then false  -- exclude cases when only 'friendly_category' is applied
+            when a.active_filter like '%object%' then false -- exclude '[object object]'
+            when a.active_filter like '%undefined%' then false -- exclude 'undefined'
             else true
        end as active_filter_flag
      , a.search_source
