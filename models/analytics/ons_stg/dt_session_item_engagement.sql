@@ -149,6 +149,7 @@ where
 {% endif %}
 --
 and item_id is not null
+and session_id is not null
 and event_name in (
                    'view_item', 
                    'add_to_cart',

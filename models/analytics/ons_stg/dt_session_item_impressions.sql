@@ -47,6 +47,8 @@ select event_date
      , count(case when active_filter like '%sleevelength%' then event_timestamp_utc end) as count_item_impressions_w_sleevelength_filter
         -- length
      , count(case when active_filter like '%length%' and not active_filter like '%sleeve%' then event_timestamp_utc end) as count_item_impressions_w_length_filter
+        -- ai (lengths)
+     , count(case when active_filter like '%length%' then event_timestamp_utc end) as count_item_impressions_w_ai_filter
 
 from {{ ref('ga_events_view_item_list_index') }}
 where 
@@ -54,10 +56,11 @@ where
 {% if is_incremental() %}
     event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    event_date between date('2025-04-01') and date('2025-04-02') --{{var("end_dt_1")}}
+    event_date between date('2025-04-01') and date('2025-04-10') --{{var("end_dt_1")}}
 {% endif %}
 --
 and item_id is not null
+and session_id is not null
 group by 1,2,3,4,5,6,7,8
 )
 
@@ -84,6 +87,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , cast(sum(count_item_impressions_w_colour_filter) as double) as count_item_impressions_w_colour_filter
      , cast(sum(count_item_impressions_w_sleevelength_filter) as double) as count_item_impressions_w_sleevelength_filter
      , cast(sum(count_item_impressions_w_length_filter) as double) as count_item_impressions_w_length_filter
+     , cast(sum(count_item_impressions_w_ai_filter) as double) as count_item_impressions_w_ai_filter
      
      -- calculate the first impression list per item_id, per session
      , array_agg(item_list_name order by first_list_impression_timestamp_utc)[1] as first_item_impression_list

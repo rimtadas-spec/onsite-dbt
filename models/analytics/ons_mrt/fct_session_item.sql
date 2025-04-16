@@ -91,6 +91,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , i.count_item_impressions_w_colour_filter
      , i.count_item_impressions_w_sleevelength_filter
      , i.count_item_impressions_w_length_filter
+     , i.count_item_impressions_w_ai_filter
      --
      , c.count_item_clicks
      , c.sum_list_click_position
@@ -102,6 +103,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , c.count_item_clicks_w_colour_filter
      , c.count_item_clicks_w_sleevelength_filter
      , c.count_item_clicks_w_length_filter
+     , c.count_item_clicks_w_ai_filter
      --
      , e.count_view_item
      , e.count_addtocart

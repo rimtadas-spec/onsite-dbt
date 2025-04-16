@@ -47,6 +47,8 @@ select event_date
      , count(case when active_filter like '%sleevelength%' then event_timestamp_utc end) as count_item_clicks_w_sleevelength_filter
         -- length
      , count(case when active_filter like '%length%' and not active_filter like '%sleeve%' then event_timestamp_utc end) as count_item_clicks_w_length_filter
+        -- ai (lengths)
+     , count(case when active_filter like '%length%' then event_timestamp_utc end) as count_item_clicks_w_ai_filter
 
 from {{ ref('ga_events_select_item') }}
 where 
@@ -58,6 +60,7 @@ where
 {% endif %}
 --
 and item_id is not null
+and session_id is not null
 group by 1,2,3,4,5,6,7,8
 )
 
@@ -84,6 +87,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , cast(sum(count_item_clicks_w_colour_filter) as double) as count_item_clicks_w_colour_filter
      , cast(sum(count_item_clicks_w_sleevelength_filter) as double) as count_item_clicks_w_sleevelength_filter
      , cast(sum(count_item_clicks_w_length_filter) as double) as count_item_clicks_w_length_filter
+     , cast(sum(count_item_clicks_w_ai_filter) as double) as count_item_clicks_w_ai_filter
      
      -- calculate the first click list per item_id, per session
      , array_agg(item_list_name order by first_list_click_timestamp_utc)[1] as first_item_click_list
