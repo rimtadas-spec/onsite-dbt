@@ -15,6 +15,8 @@ select order_date
      , amt_nmv_prediction
      , amt_pc_2_operative_prediction
      , amt_pc_1_operative_prediction
+     , amt_pc_2_reported_prediction
+     , amt_pc_1_reported_prediction
 from {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }}
 --
 where 
@@ -67,8 +69,8 @@ select distinct
      , coalesce(o.device,'unknown') as device_backend
      , o.is_cancelled
      , o.is_return_only
-	, sum(o.amt_pc_2_operative) as amt_pc_2
-     , sum(o.amt_pc_1_operative) as amt_pc_1
+	, sum(o.amt_pc_2_operative) as amt_pc_2_operative
+     , sum(o.amt_pc_1_operative) as amt_pc_1_operative
 	, sum(o.amt_nmv) as amt_nmv
 	, sum(o.amt_nmv_before_return) as amt_nmv_before_return
 	, sum(o.qty_items_ordered) as qty_items_ordered
@@ -81,8 +83,15 @@ select distinct
      --
 	-- For the anticipated values, we use prediction up until 40 days after order date - thereafter we take the real value
 	, sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_nmv else pr.amt_nmv_prediction end) as amt_nmv_anticipated
-     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_2_operative else pr.amt_pc_2_operative_prediction end) as amt_pc_2_anticipated
-     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_1_operative else pr.amt_pc_1_operative_prediction end) as amt_pc_1_anticipated
+     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_2_operative else pr.amt_pc_2_operative_prediction end) as amt_pc_2_operative_anticipated
+     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_1_operative else pr.amt_pc_1_operative_prediction end) as amt_pc_1_operative_anticipated
+
+	, sum(o.amt_pc_2_reported) as amt_pc_2_reported
+     , sum(o.amt_pc_1_reported) as amt_pc_1_reported
+     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_2_reported else pr.amt_pc_2_reported_prediction end) as amt_pc_2_reported_anticipated
+     , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_1_reported else pr.amt_pc_1_reported_prediction end) as amt_pc_1_reported_anticipated
+
+
      --
 from {{ source('dat_core', 'fct_order_item') }} o
 --
@@ -127,8 +136,8 @@ select o.order_date
      , o.is_return_only
      , ga.session_id
      , ga.transaction_id is not null as is_tracked
-     , cast(o.amt_pc_2 as double) as amt_pc_2
-     , cast(o.amt_pc_1 as double) as amt_pc_1
+     , cast(o.amt_pc_2_operative as double) as amt_pc_2_operative
+     , cast(o.amt_pc_1_operative as double) as amt_pc_1_operative
      , cast(o.amt_nmv as double) as amt_nmv
      , cast(o.amt_nmv_before_return as double) as amt_nmv_before_return
      , cast(o.qty_items_ordered as double) as qty_items_ordered
@@ -139,8 +148,13 @@ select o.order_date
      , cast(o.amt_gmv as double) as amt_gmv
      , cast(o.amt_gmv_before_return as double) as amt_gmv_before_return
      , cast(o.amt_nmv_anticipated as double) as amt_nmv_anticipated
-     , cast(o.amt_pc_2_anticipated as double) as amt_pc_2_anticipated
-     , cast(o.amt_pc_1_anticipated as double) as amt_pc_1_anticipated
+     , cast(o.amt_pc_2_operative_anticipated as double) as amt_pc_2_operative_anticipated
+     , cast(o.amt_pc_1_operative_anticipated as double) as amt_pc_1_operative_anticipated
+     , cast(o.amt_pc_2_reported as double) as amt_pc_2_reported 
+     , cast(o.amt_pc_1_reported  as double) as amt_pc_1_reported 
+     , cast(o.amt_pc_2_reported_anticipated as double) as amt_pc_2_reported_anticipated
+     , cast(o.amt_pc_1_reported_anticipated as double) as amt_pc_1_reported_anticipated  
+        
 from order_data o
 left join
      ga_transactions ga

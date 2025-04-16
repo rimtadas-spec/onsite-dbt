@@ -142,7 +142,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
           ---new metrics added
           , cast(count(distinct case when count_addtocarts_pdp>0 then dim.session_id_adj end)as double) as sessions_w_a2c_to_pdp
           , cast(sum(amt_nmv_before_return)as double) as amt_nmv_before_return
-          , cast(sum(amt_pc_1_anticipated)as double) as amt_pc_1_anticipated
+          , cast(sum(amt_pc_1_reported_anticipated)as double) as amt_pc_1_anticipated
           , cast(sum(qty_items_sold)as double) as qty_items_sold
           , cast(sum(amt_nmv_anticipated)as double) as amt_nmv_anticipated
           , cast(sum(amt_discount)as double) as amt_discount
@@ -159,7 +159,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
           , cast(sum(count_open_sizeselector)as double) as count_open_sizeselector
           , cast(sum(count_select_sizeselector)as double) as count_select_sizeselector
           , cast(sum(unique_itemid_view)as double) as unique_itemid_view
-          , cast(sum(amt_pc_2_anticipated)as double) as amt_pc_2_anticipated
+          , cast(sum(amt_pc_2_reported_anticipated)as double) as amt_pc_2_anticipated
           , cast(sum(unique_storiesclick) as double) as unique_storiesclick
 
 

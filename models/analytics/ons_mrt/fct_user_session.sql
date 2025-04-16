@@ -126,11 +126,6 @@ select distinct
 , MAX(with_checkout_coupon) AS with_checkout_coupon
 , MAX(with_purchase_w_coupon) AS with_purchase_w_coupon
 , SUM(count_redeem_voucher_errors) AS count_redeem_voucher_errors
-, SUM(amt_pc_2_tracked) AS amt_pc_2_tracked
-, SUM(amt_nmv_tracked) AS amt_nmv_tracked
-, SUM(amt_nmv_before_return_tracked) AS amt_nmv_before_return_tracked
-, SUM(qty_items_ordered_tracked) AS qty_items_ordered_tracked
-, SUM(qty_items_sold_tracked) AS qty_items_sold_tracked
 , SUM(unique_list_impressions) AS unique_list_impressions
 , SUM(unique_list_impressions_stories) AS unique_list_impressions_stories
 , SUM(unique_list_impressions_designers) AS unique_list_impressions_designers
@@ -294,8 +289,8 @@ group by 1,2
         , start_timestamp_utc
         , last_timestamp_utc
         , sum(amt_nmv_before_return) as amt_nmv_before_return
-        , sum(amt_pc_2_anticipated) as amt_pc_2_anticipated
-        , sum(amt_pc_1_anticipated) as amt_pc_1_anticipated
+        , sum(amt_pc_2_reported_anticipated) as amt_pc_2_reported_anticipated
+        , sum(amt_pc_1_reported_anticipated) as amt_pc_1_reported_anticipated
         , sum(qty_items_sold) as qty_items_sold
         , sum(amt_nmv_anticipated) as amt_nmv_anticipated
         , sum(amt_discount) as amt_discount
@@ -305,6 +300,8 @@ group by 1,2
         , sum(amt_gmv_before_return) as amt_gmv_before_return
         , sum(amt_gmv) as amt_gmv
         , sum(amt_nmv) as amt_nmv
+        , sum(amt_pc_2_operative_anticipated) as amt_pc_2_operative_anticipated
+        , sum(amt_pc_1_operative_anticipated) as amt_pc_1_operative_anticipated
 from {{ ref('dim_user_session') }} a
 left join {{ ref('fct_order') }} o
 on a.user_id = o.ga_customer_id 
@@ -352,8 +349,8 @@ select distinct
 , cast(h.count_homefeed_element_views as double) as count_homefeed_element_views
 , cast(h.count_homefeed_element_clicks as double) as count_homefeed_element_clicks
 , cast(o.amt_nmv_before_return as double) as amt_nmv_before_return
-, cast(o.amt_pc_2_anticipated as double) as amt_pc_2_anticipated
-, cast(o.amt_pc_1_anticipated as double) as amt_pc_1_anticipated
+, cast(o.amt_pc_2_reported_anticipated as double) as amt_pc_2_reported_anticipated
+, cast(o.amt_pc_1_reported_anticipated as double) as amt_pc_1_reported_anticipated
 , cast(o.qty_items_sold as double) as qty_items_sold
 , cast(o.amt_nmv_anticipated as double) as amt_nmv_anticipated
 , cast(o.amt_discount as double) as amt_discount
@@ -384,6 +381,8 @@ select distinct
 , cast(o.amt_nmv as double) as amt_nmv
 , cast(o.amt_gmv as double) as amt_gmv
 , cast(o.amt_gmv_before_return as double) as amt_gmv_before_return
+, cast(o.amt_pc_2_operative_anticipated as double) as amt_pc_2_operative_anticipated
+, cast(o.amt_pc_1_operative_anticipated as double) as amt_pc_1_operative_anticipated
 
 from base a 
 left join list_data_agg b 

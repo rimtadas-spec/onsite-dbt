@@ -328,12 +328,6 @@ select f.data_source_
      -- VOUCHER ERROR
      , cast(f.count_redeem_voucher_errors as double) as count_redeem_voucher_errors
 
-     -- fact order data which can be tracked in ga4
-     , cast(o.amt_pc_2 as double) as amt_pc_2_tracked
-     , cast(o.amt_nmv as double) as amt_nmv_tracked
-     , cast(o.amt_nmv_before_return as double) as amt_nmv_before_return_tracked
-     , cast(o.qty_items_ordered as double) as qty_items_ordered_tracked
-     , cast(o.qty_items_sold as double) as qty_items_sold_tracked
 
      ---UNIQUE PRODUCTLIST IMPRESSIONS
      , cast(imp.unique_list_impressions as double) as unique_list_impressions
@@ -364,4 +358,3 @@ select f.data_source_
 from base f
 left join {{ ref('dim_session_page_screen') }} fl on f.session_id_adj = fl.session_id_adj   and f.event_date = fl.event_date
 left join {{ ref('dt_session_impressions') }} imp on f.event_date = imp.event_date  and f.session_id = imp.session_id
-left join {{ ref('fct_order') }}  o on f.event_date = o.order_date and f.session_id = o.session_id
