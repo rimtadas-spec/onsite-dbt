@@ -40,7 +40,6 @@ where
 {% endif %}
 --
 and (a.count_item_impressions >0 or a.count_item_clicks >0 or a.count_addtocart >0)
-and a.session_id is not null
 group by 1,2,3,4
 )
 

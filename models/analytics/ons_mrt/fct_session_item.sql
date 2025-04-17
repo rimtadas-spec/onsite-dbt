@@ -74,10 +74,12 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , case when regexp_like(a.item_id,'__') then regexp_extract(a.item_id,'\d+$') end as product_color_code
      --
      , i.first_item_impression_list
+     , coalesce(i.is_luxury_impression_list, false) as is_luxury_impression_list
      , i.first_item_impression_story_id
      , coalesce(i.unique_stories_w_impression > 0, false) as is_multiple_impression_stories
      --
      , c.first_item_click_list
+     , coalesce(c.is_luxury_click_list, false) as is_luxury_click_list
      , c.first_item_click_story_id
      , coalesce(c.unique_stories_w_click > 0, false) as is_multiple_click_stories
      --

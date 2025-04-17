@@ -15,6 +15,7 @@ select event_date
      , user_id
      , item_id
      , item_list_name
+     , is_luxury
      -- identify the story id from the list
      , case when item_list_name_2 = 'campaigns' then item_list_name_3 end as story_id
      , item_list_index
@@ -61,7 +62,7 @@ where
 --
 and item_id is not null
 and session_id is not null
-group by 1,2,3,4,5,6,7,8
+group by 1,2,3,4,5,6,7,8,9
 )
 
 
@@ -91,6 +92,8 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      
      -- calculate the first click list per item_id, per session
      , array_agg(item_list_name order by first_list_click_timestamp_utc)[1] as first_item_click_list
+     -- calculate the is_luxury flag for the first click list per item_id, per session
+     , array_agg(is_luxury order by first_list_click_timestamp_utc)[1] as is_luxury_click_list
      -- calculate the first story_id per item_id, per session - even if the first click was not on a story list
      , array_agg(story_id order by first_item_click_story_timestamp_utc)[1] as first_item_click_story_id
      -- calculate the unique story_ids with a click per item_id, per session

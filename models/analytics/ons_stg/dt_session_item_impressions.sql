@@ -15,6 +15,7 @@ select event_date
      , user_id
      , item_id
      , item_list_name
+     , is_luxury
      -- identify the story id from the list
      , case when item_list_name_2 = 'campaigns' then item_list_name_3 end as story_id
      , item_list_index
@@ -56,12 +57,12 @@ where
 {% if is_incremental() %}
     event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 {% else %}
-    event_date between date('2025-04-01') and date('2025-04-10') --{{var("end_dt_1")}}
+    event_date between date('2025-04-01') and date('2025-04-02')
 {% endif %}
 --
 and item_id is not null
 and session_id is not null
-group by 1,2,3,4,5,6,7,8
+group by 1,2,3,4,5,6,7,8,9
 )
 
 
@@ -91,6 +92,8 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      
      -- calculate the first impression list per item_id, per session
      , array_agg(item_list_name order by first_list_impression_timestamp_utc)[1] as first_item_impression_list
+     -- calculate the is_luxury flag for the first impression list per item_id, per session
+     , array_agg(is_luxury order by first_list_impression_timestamp_utc)[1] as is_luxury_impression_list
      -- calculate the first story_id per item_id, per session - even if the first impression was not on a story list
      , array_agg(story_id order by first_item_impression_story_timestamp_utc)[1] as first_item_impression_story_id
      -- calculate the unique story_ids with an impression per item_id, per session
