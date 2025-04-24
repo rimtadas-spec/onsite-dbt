@@ -53,37 +53,37 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , fct.event_date
      , fct.product_id
      , fct.product_color_code
-    --  , a.first_item_impression_list
+    --  , fct.first_item_impression_list
      -- normalise the list names - this sames rows and makes it easy to read the values
-     , case -- search
-	   		when fct.first_item_impression_list like '%/search results/%' then 'search result'
-            when fct.first_item_impression_list like '%/no search results/%' then 'no search result'
-            -- you might also like
-            when fct.first_item_impression_list like '%cart success%you might also like%' then 'cart success/you might also like'
-            when fct.first_item_impression_list like '%wishlist success%you might also like%' then 'wishlist success/you might also like'
-            when fct.first_item_impression_list like '%product page%you might also like%' then 'you might also like'
-            -- revently viewed items
-            when fct.first_item_impression_list like '%home%your recently viewed items%' then 'home/your recently viewed items'
-            when fct.first_item_impression_list like '%home%product slider lvp%' then 'home/your recently viewed items'
-            when fct.first_item_impression_list like '%wishlist%your recently viewed items%' then 'wishlist/your recently viewed items'
-            when fct.first_item_impression_list like '%product%your recently viewed items%' then 'your recently viewed items'
-            when fct.first_item_impression_list like '%your recently viewed items%' then 'your recently viewed items'
-            -- favourite and standard designer
-            when fct.first_item_impression_list like '%home%product slider favourite designer%' then 'favourite designer'
-            when fct.first_item_impression_list like '%home%product slider standard designer%' then 'standard designer'
-            -- boutique and luxury
-            when fct.first_item_impression_list like '%boutique landingpage%' then replace(fct.first_item_impression_list, 'boutique','luxury')
-            -- wishlist
-            when fct.first_item_impression_list like '%/wishlist' then 'wishlist'
-            -- magazine
-            when fct.first_item_impression_list like 'magazine%' then 'magazine'
-            --
-            else fct.first_item_impression_list
-       end as first_item_impression_list
-     , fct.is_luxury_impression_list
-     , fct.first_item_impression_story_id
-     , fct.is_multiple_impression_stories
-    --  , a.first_item_click_list
+    --  , case -- search
+	--    		when fct.first_item_impression_list like '%/search results/%' then 'search result'
+    --         when fct.first_item_impression_list like '%/no search results/%' then 'no search result'
+    --         -- you might also like
+    --         when fct.first_item_impression_list like '%cart success%you might also like%' then 'cart success/you might also like'
+    --         when fct.first_item_impression_list like '%wishlist success%you might also like%' then 'wishlist success/you might also like'
+    --         when fct.first_item_impression_list like '%product page%you might also like%' then 'you might also like'
+    --         -- recently viewed items - for the moment code them all the same but leave the logic in case we need/want to change it in the future
+    --         when fct.first_item_impression_list like '%home%your recently viewed items%' then 'your recently viewed items'
+    --         when fct.first_item_impression_list like '%home%product slider lvp%' then 'your recently viewed items'
+    --         when fct.first_item_impression_list like '%wishlist%your recently viewed items%' then 'your recently viewed items'
+    --         when fct.first_item_impression_list like '%product%your recently viewed items%' then 'your recently viewed items'
+    --         when fct.first_item_impression_list like '%your recently viewed items%' then 'your recently viewed items'
+    --         -- favourite and standard designer
+    --         when fct.first_item_impression_list like '%home%product slider favourite designer%' then 'favourite designer'
+    --         when fct.first_item_impression_list like '%home%product slider standard designer%' then 'standard designer'
+    --         -- boutique and luxury
+    --         when fct.first_item_impression_list like '%boutique landingpage%' then replace(fct.first_item_impression_list, 'boutique','luxury')
+    --         -- wishlist
+    --         when fct.first_item_impression_list like '%/wishlist' then 'wishlist'
+    --         -- magazine
+    --         when fct.first_item_impression_list like 'magazine%' then 'magazine'
+    --         --
+    --         else fct.first_item_impression_list
+    --    end as first_item_impression_list
+    --  , fct.is_luxury_impression_list
+    --  , fct.first_item_impression_story_id
+    --  , fct.is_multiple_impression_stories
+    --  , fct.first_item_click_list
      -- normalise the list names - this sames rows and makes it easy to read the values
      , case -- search
 	   		when fct.first_item_click_list like '%/search results/%' then 'search result'
@@ -92,10 +92,10 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
             when fct.first_item_click_list like '%cart success%you might also like%' then 'cart success/you might also like'
             when fct.first_item_click_list like '%wishlist success%you might also like%' then 'wishlist success/you might also like'
             when fct.first_item_click_list like '%product page%you might also like%' then 'you might also like'
-            -- revently viewed items
-            when fct.first_item_click_list like '%home%your recently viewed items%' then 'home/your recently viewed items'
-            when fct.first_item_click_list like '%home%product slider lvp%' then 'home/your recently viewed items'
-            when fct.first_item_click_list like '%wishlist%your recently viewed items%' then 'wishlist/your recently viewed items'
+            -- recently viewed items - for the moment code them all the same but leave the logic in case we need/want to change it in the future
+            when fct.first_item_click_list like '%home%your recently viewed items%' then 'your recently viewed items'
+            when fct.first_item_click_list like '%home%product slider lvp%' then 'your recently viewed items'
+            when fct.first_item_click_list like '%wishlist%your recently viewed items%' then 'your recently viewed items'
             when fct.first_item_click_list like '%product%your recently viewed items%' then 'your recently viewed items'
             when fct.first_item_click_list like '%your recently viewed items%' then 'your recently viewed items'
             -- favourite and standard designer
@@ -117,7 +117,8 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , case when regexp_like(dim.application_environment,'app_i') then 'app_ios' else dim.application_environment end as application_environment
     --  , dim.device_category
      , case when dim.application_country in ('DE', 'AT', 'CH', 'HR', 'SE', 'FR', 'PL', 'NL', 'IT', 'BE') then dim.application_country else 'other' end as application_country
-     , dim.user_club
+    --  , dim.application_country
+    --  , dim.user_club
      --
      --
      , cast(sum(fct.count_item_impressions) as double) as count_impressions
@@ -218,4 +219,4 @@ where
     fct.event_date between date('2025-04-01') and date('2025-04-02')
 {% endif %}
 --
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15--,16
+group by 1,2,3,4,5,6,7,8,9,10--,11--,12,13,14,15--,16
