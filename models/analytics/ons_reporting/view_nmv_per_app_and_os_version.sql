@@ -49,7 +49,7 @@ select distinct
      , count(distinct order_code) as count_orders
      , sum(amt_nmv_before_return) as amt_nmv_before_return
      , sum(qty_items_ordered) as qty_items_ordered
-     , sum(amt_pc_2_anticipated) as amt_pc_2_anticipated
+     , sum(amt_pc_2_operative_anticipated) as amt_pc_2_anticipated
 from {{ ref('fct_order') }}
 where
 -- adapt the date period depending on whether the load is incremental or not
