@@ -97244,3 +97244,538 @@ group by 1,2,3,4,5,6,7,8,9,10--,11--,12,13,14,15--,16
 [0m13:02:07.501912 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 77.06212, "process_user_time": 1.705427, "process_kernel_time": 0.260599, "process_mem_max_rss": "125435904", "process_in_blocks": "0", "process_out_blocks": "0"}
 [0m13:02:07.502185 [debug] [MainThread]: Command `dbt run` succeeded at 13:02:07.502143 after 77.06 seconds
 [0m13:02:07.502350 [debug] [MainThread]: Flushing usage events
+
+
+============================== 12:40:33.881287 | 4f753233-7d58-43cb-ab5f-32c19329e587 ==============================
+[0m12:40:33.881287 [info ] [MainThread]: Running with dbt=1.8.0
+[0m12:40:33.884157 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'fail_fast': 'False', 'debug': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'version_check': 'True', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'introspect': 'True', 'invocation_command': 'dbt run -s dt_session_item_impressions', 'static_parser': 'True', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'send_anonymous_usage_stats': 'False'}
+[0m12:40:34.055927 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m12:40:34.069250 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m12:40:34.225503 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m12:40:34.225812 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m12:40:34.383479 [info ] [MainThread]: Found 67 models, 10 data tests, 47 sources, 444 macros
+[0m12:40:34.385031 [info ] [MainThread]: 
+[0m12:40:34.385348 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m12:40:34.385803 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m12:40:34.471068 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m12:40:34.471367 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m12:40:34.471523 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:40:37.719110 [debug] [ThreadPool]: SQL status: SUCCESS in 3.247 seconds
+[0m12:40:37.723815 [debug] [ThreadPool]: On list_iceberg: Close
+[0m12:40:37.735849 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_stg)
+[0m12:40:37.736475 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m12:40:37.737083 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m12:40:37.737573 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m12:40:37.743946 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m12:40:37.750621 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m12:40:37.753677 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m12:40:37.756450 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m12:40:37.758943 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m12:40:37.761517 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m12:40:37.761785 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m12:40:37.762046 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m12:40:37.762303 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m12:40:37.762548 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m12:40:37.762787 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m12:40:37.763014 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m12:40:37.763173 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:40:37.763325 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:40:37.763471 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:40:37.763620 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:40:38.416347 [debug] [ThreadPool]: SQL status: SUCCESS in 0.653 seconds
+[0m12:40:38.417906 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m12:40:38.418206 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m12:40:38.567620 [debug] [ThreadPool]: SQL status: SUCCESS in 0.804 seconds
+[0m12:40:38.572431 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m12:40:38.573643 [debug] [ThreadPool]: SQL status: SUCCESS in 0.810 seconds
+[0m12:40:38.574140 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m12:40:38.577313 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m12:40:38.581971 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m12:40:38.633201 [debug] [ThreadPool]: SQL status: SUCCESS in 0.870 seconds
+[0m12:40:38.636587 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m12:40:38.637371 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m12:40:38.695926 [debug] [ThreadPool]: SQL status: SUCCESS in 0.933 seconds
+[0m12:40:38.697280 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m12:40:38.697445 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m12:40:38.702820 [debug] [MainThread]: On master: COMMIT
+[0m12:40:38.703191 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m12:40:38.703393 [info ] [MainThread]: 
+[0m12:40:38.705376 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dt_session_item_impressions
+[0m12:40:38.705657 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_stg.dt_session_item_impressions  [RUN]
+[0m12:40:38.705874 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now model.onsite_dbt.dt_session_item_impressions)
+[0m12:40:38.706037 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dt_session_item_impressions
+[0m12:40:38.712577 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dt_session_item_impressions"
+[0m12:40:38.723599 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dt_session_item_impressions
+[0m12:40:38.761191 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m12:40:38.761665 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+select * from (
+        
+
+
+
+with base as (
+select event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+     , item_list_name
+     , is_luxury
+     -- identify the story id from the list
+     , case when item_list_name_2 = 'campaigns' then item_list_name_3 end as story_id
+     , item_list_index
+
+     -- calculate first list and story timestamps
+     , min(event_timestamp_utc) as first_list_impression_timestamp_utc
+     , min(case when item_list_name_2 = 'campaigns' then event_timestamp_utc end) as first_item_impression_story_timestamp_utc
+
+     -- calculate total impressions
+     , count(event_timestamp_utc) as count_item_impressions
+    
+     -- calculate impressions with and active filter
+        -- any - this is set up to exclude cases when active filter is '[object object]', 'undefined' or null
+        -- single friendly_category selections are counted here
+     , count(case when not regexp_like(coalesce(active_filter,'undefined'),'object|undefined') then event_timestamp_utc end) as count_item_impressions_w_any_filter
+
+        -- valid - this is set up to exclude cases when friendly_category is selected on it's own; same for '[object object]' or 'undefined' or null
+     , count(case when active_filter_flag = true then event_timestamp_utc end) as count_item_impressions_w_valid_filter
+     
+     -- calculate the impressions with a perticular applied filter 
+        --size - including mysize
+     , count(case when active_filter like '%size%' then event_timestamp_utc end) as count_item_impressions_w_size_filter
+        -- price
+     , count(case when active_filter like '%price%' then event_timestamp_utc end) as count_item_impressions_w_price_filter
+        -- designer
+     , count(case when active_filter like '%designer%' then event_timestamp_utc end) as count_item_impressions_w_designer_filter
+        -- colour (basecolor)
+     , count(case when active_filter like '%basecolor%' then event_timestamp_utc end) as count_item_impressions_w_colour_filter
+        -- sleeve length (sleevelength)
+     , count(case when active_filter like '%sleevelength%' then event_timestamp_utc end) as count_item_impressions_w_sleevelength_filter
+        -- length
+     , count(case when active_filter like '%length%' and not active_filter like '%sleeve%' then event_timestamp_utc end) as count_item_impressions_w_length_filter
+        -- ai (lengths)
+     , count(case when active_filter like '%length%' then event_timestamp_utc end) as count_item_impressions_w_ai_filter
+
+from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date_add('day', -2, date( '2025-04-25' ) ) and date_add('day', -1, date( '2025-04-25' ) )
+
+--
+and item_id is not null
+and session_id is not null
+group by 1,2,3,4,5,6,7,8,9
+)
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+     
+     , cast(sum(count_item_impressions) as double) as count_item_impressions
+
+     -- calculate the positions weights for the impression events - this will be used to calculate the average impression position
+     , cast(sum(item_list_index * count_item_impressions) as double) as sum_list_impression_position
+
+     , cast(sum(count_item_impressions_w_any_filter) as double) as count_item_impressions_w_any_filter
+     , cast(sum(count_item_impressions_w_valid_filter) as double) as count_item_impressions_w_valid_filter
+
+     , cast(sum(count_item_impressions_w_size_filter) as double) as count_item_impressions_w_size_filter
+     , cast(sum(count_item_impressions_w_price_filter) as double) as count_item_impressions_w_price_filter
+     , cast(sum(count_item_impressions_w_designer_filter) as double) as count_item_impressions_w_designer_filter
+     , cast(sum(count_item_impressions_w_colour_filter) as double) as count_item_impressions_w_colour_filter
+     , cast(sum(count_item_impressions_w_sleevelength_filter) as double) as count_item_impressions_w_sleevelength_filter
+     , cast(sum(count_item_impressions_w_length_filter) as double) as count_item_impressions_w_length_filter
+     , cast(sum(count_item_impressions_w_ai_filter) as double) as count_item_impressions_w_ai_filter
+     
+     -- calculate the first impression list per item_id, per session
+     , array_agg(item_list_name order by first_list_impression_timestamp_utc)[1] as first_item_impression_list
+     -- calculate the is_luxury flag for the first impression list per item_id, per session
+     , array_agg(is_luxury order by first_list_impression_timestamp_utc)[1] as is_luxury_impression_list
+     -- calculate the first story_id per item_id, per session - even if the first impression was not on a story list
+     , array_agg(story_id order by first_item_impression_story_timestamp_utc)[1] as first_item_impression_story_id
+     -- calculate the unique story_ids with an impression per item_id, per session
+     , cast(count(distinct story_id) as double) as unique_stories_w_impression
+     
+from base
+group by 1,2,3,4,5,6
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m12:40:38.762024 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m12:40:39.367962 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.606 seconds
+[0m12:40:39.386699 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m12:40:39.387323 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as session_id, 
+      
+    cast(null as varchar)
+ as session_id_adj, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as varchar)
+ as item_id, 
+      
+    cast(null as double)
+ as count_item_impressions, 
+      
+    cast(null as double)
+ as sum_list_impression_position, 
+      
+    cast(null as double)
+ as count_item_impressions_w_any_filter, 
+      
+    cast(null as double)
+ as count_item_impressions_w_valid_filter, 
+      
+    cast(null as double)
+ as count_item_impressions_w_size_filter, 
+      
+    cast(null as double)
+ as count_item_impressions_w_price_filter, 
+      
+    cast(null as double)
+ as count_item_impressions_w_designer_filter, 
+      
+    cast(null as double)
+ as count_item_impressions_w_colour_filter, 
+      
+    cast(null as double)
+ as count_item_impressions_w_sleevelength_filter, 
+      
+    cast(null as double)
+ as count_item_impressions_w_length_filter, 
+      
+    cast(null as double)
+ as count_item_impressions_w_ai_filter, 
+      
+    cast(null as varchar)
+ as first_item_impression_list, 
+      
+    cast(null as boolean)
+ as is_luxury_impression_list, 
+      
+    cast(null as varchar)
+ as first_item_impression_story_id, 
+      
+    cast(null as double)
+ as unique_stories_w_impression
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m12:40:39.738661 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.351 seconds
+[0m12:40:39.769465 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m12:40:39.769896 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_stg"."dt_session_item_impressions__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    event_date date,
+    session_id varchar,
+    session_id_adj varchar,
+    user_id varchar,
+    item_id varchar,
+    count_item_impressions double,
+    sum_list_impression_position double,
+    count_item_impressions_w_any_filter double,
+    count_item_impressions_w_valid_filter double,
+    count_item_impressions_w_size_filter double,
+    count_item_impressions_w_price_filter double,
+    count_item_impressions_w_designer_filter double,
+    count_item_impressions_w_colour_filter double,
+    count_item_impressions_w_sleevelength_filter double,
+    count_item_impressions_w_length_filter double,
+    count_item_impressions_w_ai_filter double,
+    first_item_impression_list varchar,
+    is_luxury_impression_list boolean,
+    first_item_impression_story_id varchar,
+    unique_stories_w_impression double
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m12:40:40.362577 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.592 seconds
+[0m12:40:40.364438 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m12:40:40.365979 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: insert into "iceberg"."ons_analytics_stg"."dt_session_item_impressions__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, event_date, session_id, session_id_adj, user_id, item_id, count_item_impressions, sum_list_impression_position, count_item_impressions_w_any_filter, count_item_impressions_w_valid_filter, count_item_impressions_w_size_filter, count_item_impressions_w_price_filter, count_item_impressions_w_designer_filter, count_item_impressions_w_colour_filter, count_item_impressions_w_sleevelength_filter, count_item_impressions_w_length_filter, count_item_impressions_w_ai_filter, first_item_impression_list, is_luxury_impression_list, first_item_impression_story_id, unique_stories_w_impression
+    from (
+        
+
+
+
+with base as (
+select event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+     , item_list_name
+     , is_luxury
+     -- identify the story id from the list
+     , case when item_list_name_2 = 'campaigns' then item_list_name_3 end as story_id
+     , item_list_index
+
+     -- calculate first list and story timestamps
+     , min(event_timestamp_utc) as first_list_impression_timestamp_utc
+     , min(case when item_list_name_2 = 'campaigns' then event_timestamp_utc end) as first_item_impression_story_timestamp_utc
+
+     -- calculate total impressions
+     , count(event_timestamp_utc) as count_item_impressions
+    
+     -- calculate impressions with and active filter
+        -- any - this is set up to exclude cases when active filter is '[object object]', 'undefined' or null
+        -- single friendly_category selections are counted here
+     , count(case when not regexp_like(coalesce(active_filter,'undefined'),'object|undefined') then event_timestamp_utc end) as count_item_impressions_w_any_filter
+
+        -- valid - this is set up to exclude cases when friendly_category is selected on it's own; same for '[object object]' or 'undefined' or null
+     , count(case when active_filter_flag = true then event_timestamp_utc end) as count_item_impressions_w_valid_filter
+     
+     -- calculate the impressions with a perticular applied filter 
+        --size - including mysize
+     , count(case when active_filter like '%size%' then event_timestamp_utc end) as count_item_impressions_w_size_filter
+        -- price
+     , count(case when active_filter like '%price%' then event_timestamp_utc end) as count_item_impressions_w_price_filter
+        -- designer
+     , count(case when active_filter like '%designer%' then event_timestamp_utc end) as count_item_impressions_w_designer_filter
+        -- colour (basecolor)
+     , count(case when active_filter like '%basecolor%' then event_timestamp_utc end) as count_item_impressions_w_colour_filter
+        -- sleeve length (sleevelength)
+     , count(case when active_filter like '%sleevelength%' then event_timestamp_utc end) as count_item_impressions_w_sleevelength_filter
+        -- length
+     , count(case when active_filter like '%length%' and not active_filter like '%sleeve%' then event_timestamp_utc end) as count_item_impressions_w_length_filter
+        -- ai (lengths)
+     , count(case when active_filter like '%length%' then event_timestamp_utc end) as count_item_impressions_w_ai_filter
+
+from "iceberg"."ons_analytics_raw"."ga_events_view_item_list_index"
+where 
+-- adapt the date period depending on whether the load is incremental or not
+
+    event_date between date_add('day', -2, date( '2025-04-25' ) ) and date_add('day', -1, date( '2025-04-25' ) )
+
+--
+and item_id is not null
+and session_id is not null
+group by 1,2,3,4,5,6,7,8,9
+)
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , event_date
+     , session_id
+     , session_id_adj
+     , user_id
+     , item_id
+     
+     , cast(sum(count_item_impressions) as double) as count_item_impressions
+
+     -- calculate the positions weights for the impression events - this will be used to calculate the average impression position
+     , cast(sum(item_list_index * count_item_impressions) as double) as sum_list_impression_position
+
+     , cast(sum(count_item_impressions_w_any_filter) as double) as count_item_impressions_w_any_filter
+     , cast(sum(count_item_impressions_w_valid_filter) as double) as count_item_impressions_w_valid_filter
+
+     , cast(sum(count_item_impressions_w_size_filter) as double) as count_item_impressions_w_size_filter
+     , cast(sum(count_item_impressions_w_price_filter) as double) as count_item_impressions_w_price_filter
+     , cast(sum(count_item_impressions_w_designer_filter) as double) as count_item_impressions_w_designer_filter
+     , cast(sum(count_item_impressions_w_colour_filter) as double) as count_item_impressions_w_colour_filter
+     , cast(sum(count_item_impressions_w_sleevelength_filter) as double) as count_item_impressions_w_sleevelength_filter
+     , cast(sum(count_item_impressions_w_length_filter) as double) as count_item_impressions_w_length_filter
+     , cast(sum(count_item_impressions_w_ai_filter) as double) as count_item_impressions_w_ai_filter
+     
+     -- calculate the first impression list per item_id, per session
+     , array_agg(item_list_name order by first_list_impression_timestamp_utc)[1] as first_item_impression_list
+     -- calculate the is_luxury flag for the first impression list per item_id, per session
+     , array_agg(is_luxury order by first_list_impression_timestamp_utc)[1] as is_luxury_impression_list
+     -- calculate the first story_id per item_id, per session - even if the first impression was not on a story list
+     , array_agg(story_id order by first_item_impression_story_timestamp_utc)[1] as first_item_impression_story_id
+     -- calculate the unique story_ids with an impression per item_id, per session
+     , cast(count(distinct story_id) as double) as unique_stories_w_impression
+     
+from base
+group by 1,2,3,4,5,6
+    ) as model_subq
+    )
+  
+[0m12:43:42.168484 [debug] [Thread-1 (]: SQL status: SUCCESS in 181.801 seconds
+[0m12:43:42.175935 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m12:43:42.176297 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+
+    describe "iceberg"."ons_analytics_stg"."dt_session_item_impressions__dbt_tmp"
+[0m12:43:42.693605 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.517 seconds
+[0m12:43:42.697988 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m12:43:42.698426 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+
+    describe "iceberg"."ons_analytics_stg"."dt_session_item_impressions"
+[0m12:43:43.230205 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.531 seconds
+[0m12:43:43.250133 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m12:43:43.250754 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+
+    describe "iceberg"."ons_analytics_stg"."dt_session_item_impressions__dbt_tmp"
+[0m12:43:43.782121 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.531 seconds
+[0m12:43:43.791109 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m12:43:43.791639 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+
+    describe "iceberg"."ons_analytics_stg"."dt_session_item_impressions"
+[0m12:43:44.376285 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.584 seconds
+[0m12:43:44.391939 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_stg"."dt_session_item_impressions":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m12:43:44.404694 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dt_session_item_impressions"
+[0m12:43:44.420077 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m12:43:44.420480 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+
+        
+            delete from "iceberg"."ons_analytics_stg"."dt_session_item_impressions"
+            where (
+                event_date) in (
+                select event_date
+                from "iceberg"."ons_analytics_stg"."dt_session_item_impressions__dbt_tmp"
+            )
+[0m12:43:47.882137 [debug] [Thread-1 (]: SQL status: SUCCESS in 3.461 seconds
+[0m12:43:47.884157 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m12:43:47.884948 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: insert into "iceberg"."ons_analytics_stg"."dt_session_item_impressions" ("modified_at_timestamp_utc", "event_date", "session_id", "session_id_adj", "user_id", "item_id", "count_item_impressions", "sum_list_impression_position", "count_item_impressions_w_any_filter", "count_item_impressions_w_valid_filter", "count_item_impressions_w_size_filter", "count_item_impressions_w_price_filter", "count_item_impressions_w_designer_filter", "count_item_impressions_w_colour_filter", "count_item_impressions_w_sleevelength_filter", "count_item_impressions_w_length_filter", "count_item_impressions_w_ai_filter", "first_item_impression_list", "is_luxury_impression_list", "first_item_impression_story_id", "unique_stories_w_impression")
+    (
+        select "modified_at_timestamp_utc", "event_date", "session_id", "session_id_adj", "user_id", "item_id", "count_item_impressions", "sum_list_impression_position", "count_item_impressions_w_any_filter", "count_item_impressions_w_valid_filter", "count_item_impressions_w_size_filter", "count_item_impressions_w_price_filter", "count_item_impressions_w_designer_filter", "count_item_impressions_w_colour_filter", "count_item_impressions_w_sleevelength_filter", "count_item_impressions_w_length_filter", "count_item_impressions_w_ai_filter", "first_item_impression_list", "is_luxury_impression_list", "first_item_impression_story_id", "unique_stories_w_impression"
+        from "iceberg"."ons_analytics_stg"."dt_session_item_impressions__dbt_tmp"
+    )
+[0m12:44:50.630074 [debug] [Thread-1 (]: SQL status: SUCCESS in 62.744 seconds
+[0m12:44:50.640949 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_stg"."dt_session_item_impressions__dbt_tmp"
+[0m12:44:50.643872 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_session_item_impressions"
+[0m12:44:50.644387 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_session_item_impressions"} */
+
+    drop table if exists "iceberg"."ons_analytics_stg"."dt_session_item_impressions__dbt_tmp"
+[0m12:45:26.423567 [debug] [Thread-1 (]: SQL status: SUCCESS in 35.778 seconds
+[0m12:45:26.442928 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: ROLLBACK
+[0m12:45:26.443367 [debug] [Thread-1 (]: On model.onsite_dbt.dt_session_item_impressions: Close
+[0m12:45:26.445013 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_stg.dt_session_item_impressions  [[32mSUCCESS[0m in 287.74s]
+[0m12:45:26.445566 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dt_session_item_impressions
+[0m12:45:26.446840 [debug] [MainThread]: On master: COMMIT
+[0m12:45:26.447245 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m12:45:26.447504 [debug] [MainThread]: Connection 'model.onsite_dbt.dt_session_item_impressions' was properly closed.
+[0m12:45:26.447733 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m12:45:26.447945 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m12:45:26.448150 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m12:45:26.448353 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m12:45:26.448596 [info ] [MainThread]: 
+[0m12:45:26.448871 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 4 minutes and 52.06 seconds (292.06s).
+[0m12:45:26.449421 [debug] [MainThread]: Command end result
+[0m12:45:26.533956 [info ] [MainThread]: 
+[0m12:45:26.534312 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m12:45:26.534500 [info ] [MainThread]: 
+[0m12:45:26.534883 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m12:45:26.536085 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 292.69974, "process_user_time": 2.204103, "process_kernel_time": 0.310188, "process_mem_max_rss": "125911040", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m12:45:26.536462 [debug] [MainThread]: Command `dbt run` succeeded at 12:45:26.536412 after 292.70 seconds
+[0m12:45:26.536656 [debug] [MainThread]: Flushing usage events
