@@ -97779,3 +97779,1437 @@ group by 1,2,3,4,5,6
 [0m12:45:26.536085 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 292.69974, "process_user_time": 2.204103, "process_kernel_time": 0.310188, "process_mem_max_rss": "125911040", "process_in_blocks": "0", "process_out_blocks": "0"}
 [0m12:45:26.536462 [debug] [MainThread]: Command `dbt run` succeeded at 12:45:26.536412 after 292.70 seconds
 [0m12:45:26.536656 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:27:37.650492 | a9bd5ce1-d8f8-43ea-a85c-d5e810e052a2 ==============================
+[0m14:27:37.650492 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:27:37.666055 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'debug': 'False', 'fail_fast': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'version_check': 'True', 'warn_error': 'None', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'static_parser': 'True', 'invocation_command': 'dbt run -s test_date_variables_w_macros', 'target_path': 'None', 'log_format': 'default', 'send_anonymous_usage_stats': 'False'}
+[0m14:27:38.037391 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:27:38.062697 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:27:38.200483 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:27:38.200758 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:27:38.406096 [info ] [MainThread]: Found 68 models, 10 data tests, 47 sources, 444 macros
+[0m14:27:38.407774 [info ] [MainThread]: 
+[0m14:27:38.408140 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:27:38.408665 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:27:39.719550 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:27:39.719829 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:27:39.719982 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:27:44.796520 [debug] [ThreadPool]: SQL status: SUCCESS in 5.076 seconds
+[0m14:27:44.800866 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:27:44.810651 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_reporting)
+[0m14:27:44.811257 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m14:27:44.811798 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m14:27:44.818156 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m14:27:44.825713 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:27:44.826123 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m14:27:44.829118 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:27:44.832396 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:27:44.835259 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:27:44.835560 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:27:44.838245 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:27:44.838654 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:27:44.838950 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:27:44.839204 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:27:44.839454 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:27:44.839686 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:27:44.839991 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:27:44.840287 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:27:44.840493 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:27:44.841195 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:27:45.711971 [debug] [ThreadPool]: SQL status: SUCCESS in 0.872 seconds
+[0m14:27:45.715072 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:27:45.716202 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:27:45.895216 [debug] [ThreadPool]: SQL status: SUCCESS in 1.054 seconds
+[0m14:27:45.900235 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:27:45.900786 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:27:45.905216 [debug] [ThreadPool]: SQL status: SUCCESS in 1.065 seconds
+[0m14:27:45.907935 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:27:45.908444 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:27:45.927656 [debug] [ThreadPool]: SQL status: SUCCESS in 1.086 seconds
+[0m14:27:45.928239 [debug] [ThreadPool]: SQL status: SUCCESS in 1.088 seconds
+[0m14:27:45.930243 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:27:45.932928 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:27:45.933414 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:27:45.933720 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:27:45.945887 [debug] [MainThread]: On master: COMMIT
+[0m14:27:45.946424 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m14:27:45.946745 [info ] [MainThread]: 
+[0m14:27:45.962209 [debug] [Thread-1 (]: Began running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:27:45.962744 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [RUN]
+[0m14:27:45.963123 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now model.onsite_dbt.test_date_variables_w_macros)
+[0m14:27:45.963402 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.test_date_variables_w_macros
+[0m14:27:45.970940 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:27:45.972810 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.test_date_variables_w_macros
+[0m14:27:46.006252 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:27:46.008619 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:27:46.008890 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+  
+    
+
+    create table "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros"
+      
+      
+    as (
+      
+
+
+
+    
+    
+    
+
+
+
+
+select date( '2025-01-01' ) as run_date
+     , date( '2025-01-01' ) as start_date
+     , date( '2025-01-01' ) as end_date
+    )
+[0m14:27:46.009080 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m14:27:54.680401 [debug] [Thread-1 (]: SQL status: SUCCESS in 8.671 seconds
+[0m14:27:54.690648 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+[0m14:27:54.693533 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:27:54.694069 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+    drop view if exists "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+[0m14:27:55.032761 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.338 seconds
+[0m14:27:55.053476 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: ROLLBACK
+[0m14:27:55.053926 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: Close
+[0m14:27:55.055400 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [[32mSUCCESS[0m in 9.09s]
+[0m14:27:55.055895 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:27:55.057022 [debug] [MainThread]: On master: COMMIT
+[0m14:27:55.057361 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:27:55.057586 [debug] [MainThread]: Connection 'model.onsite_dbt.test_date_variables_w_macros' was properly closed.
+[0m14:27:55.057790 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:27:55.057979 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m14:27:55.058156 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m14:27:55.058330 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m14:27:55.058552 [info ] [MainThread]: 
+[0m14:27:55.058805 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 16.65 seconds (16.65s).
+[0m14:27:55.059267 [debug] [MainThread]: Command end result
+[0m14:27:55.155333 [info ] [MainThread]: 
+[0m14:27:55.155645 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m14:27:55.155806 [info ] [MainThread]: 
+[0m14:27:55.155970 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m14:27:55.206571 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 17.660986, "process_user_time": 2.258002, "process_kernel_time": 0.622155, "process_mem_max_rss": "124764160", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:27:55.207108 [debug] [MainThread]: Command `dbt run` succeeded at 14:27:55.207016 after 17.66 seconds
+[0m14:27:55.207527 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:29:14.564208 | 8d99864f-b2b5-4a34-b2c4-44f0e15d92da ==============================
+[0m14:29:14.564208 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:29:14.566842 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'version_check': 'True', 'fail_fast': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'debug': 'False', 'warn_error': 'None', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'static_parser': 'True', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'target_path': 'None', 'invocation_command': 'dbt run -s test_date_variables_w_macros', 'send_anonymous_usage_stats': 'False'}
+[0m14:29:14.724671 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:29:14.735894 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:29:14.875601 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:29:14.875878 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:29:15.028403 [info ] [MainThread]: Found 68 models, 10 data tests, 47 sources, 444 macros
+[0m14:29:15.029933 [info ] [MainThread]: 
+[0m14:29:15.030260 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:29:15.030732 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:29:15.118380 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:29:15.118657 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:29:15.118811 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:29:17.312421 [debug] [ThreadPool]: SQL status: SUCCESS in 2.193 seconds
+[0m14:29:17.315842 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:29:17.326669 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_raw)
+[0m14:29:17.327249 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m14:29:17.327807 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m14:29:17.340864 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:29:17.341206 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m14:29:17.341574 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m14:29:17.344524 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:29:17.347499 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:29:17.347798 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:29:17.350337 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:29:17.353017 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:29:17.353301 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:29:17.353583 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:29:17.353821 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:29:17.354053 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:29:17.354298 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:29:17.354506 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:29:17.354676 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:29:17.355278 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:29:17.355527 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:29:17.969530 [debug] [ThreadPool]: SQL status: SUCCESS in 0.615 seconds
+[0m14:29:17.973764 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:29:17.974781 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:29:18.029865 [debug] [ThreadPool]: SQL status: SUCCESS in 0.676 seconds
+[0m14:29:18.033510 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:29:18.034579 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:29:18.131585 [debug] [ThreadPool]: SQL status: SUCCESS in 0.777 seconds
+[0m14:29:18.134941 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:29:18.135504 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:29:18.229172 [debug] [ThreadPool]: SQL status: SUCCESS in 0.874 seconds
+[0m14:29:18.233183 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:29:18.233712 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:29:18.356218 [debug] [ThreadPool]: SQL status: SUCCESS in 1.001 seconds
+[0m14:29:18.363928 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:29:18.364839 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:29:18.379848 [debug] [MainThread]: On master: COMMIT
+[0m14:29:18.380351 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m14:29:18.380714 [info ] [MainThread]: 
+[0m14:29:18.383533 [debug] [Thread-1 (]: Began running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:29:18.384106 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [RUN]
+[0m14:29:18.384548 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now model.onsite_dbt.test_date_variables_w_macros)
+[0m14:29:18.384894 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.test_date_variables_w_macros
+[0m14:29:18.395708 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:29:18.400782 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.test_date_variables_w_macros
+[0m14:29:18.432897 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:29:18.433253 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+  create or replace view
+    "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+  security definer
+  as
+    
+
+
+
+    
+    
+    
+
+
+
+
+select date( '2025-04-25' ) as run_date
+     , date( dateadd('day', -2, '2025-04-25') ) as start_date
+     , date( dateadd('day', -1, dateadd('day', -2, '2025-04-25')) ) as end_date
+  
+[0m14:29:18.433473 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m14:29:18.782033 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250425_122918_06809_fjrwa
+[0m14:29:18.782387 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 19:14: Function 'dateadd' not registered", query_id=20250425_122918_06809_fjrwa)
+[0m14:29:18.782662 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: ROLLBACK
+[0m14:29:18.782851 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: Close
+[0m14:29:18.870126 [debug] [Thread-1 (]: Database Error in model test_date_variables_w_macros (models/analytics/z_testing/test_date_variables_w_macros.sql)
+  TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 19:14: Function 'dateadd' not registered", query_id=20250425_122918_06809_fjrwa)
+[0m14:29:18.874923 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [[31mERROR[0m in 0.49s]
+[0m14:29:18.878840 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:29:18.880506 [debug] [MainThread]: On master: COMMIT
+[0m14:29:18.880895 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:29:18.881146 [debug] [MainThread]: Connection 'model.onsite_dbt.test_date_variables_w_macros' was properly closed.
+[0m14:29:18.881372 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m14:29:18.881582 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m14:29:18.881774 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m14:29:18.882013 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:29:18.882268 [info ] [MainThread]: 
+[0m14:29:18.882526 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 3.85 seconds (3.85s).
+[0m14:29:18.883008 [debug] [MainThread]: Command end result
+[0m14:29:18.967772 [info ] [MainThread]: 
+[0m14:29:18.968056 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m14:29:18.968213 [info ] [MainThread]: 
+[0m14:29:18.968402 [error] [MainThread]:   Database Error in model test_date_variables_w_macros (models/analytics/z_testing/test_date_variables_w_macros.sql)
+  TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 19:14: Function 'dateadd' not registered", query_id=20250425_122918_06809_fjrwa)
+[0m14:29:18.968547 [info ] [MainThread]: 
+[0m14:29:18.968691 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m14:29:18.969780 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 4.4401674, "process_user_time": 1.284353, "process_kernel_time": 0.209942, "process_mem_max_rss": "126533632", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:29:18.970034 [debug] [MainThread]: Command `dbt run` failed at 14:29:18.969994 after 4.44 seconds
+[0m14:29:18.970202 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:29:56.923754 | 63727c2b-b47e-4e28-92dd-0136a9292355 ==============================
+[0m14:29:56.923754 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:29:56.928375 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'debug': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'version_check': 'True', 'fail_fast': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'log_format': 'default', 'invocation_command': 'dbt run -s test_date_variables_w_macros', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m14:29:57.082507 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:29:57.092462 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:29:57.233825 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:29:57.234096 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:29:57.381718 [info ] [MainThread]: Found 68 models, 10 data tests, 47 sources, 444 macros
+[0m14:29:57.383216 [info ] [MainThread]: 
+[0m14:29:57.383524 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:29:57.383944 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:29:57.466429 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:29:57.466707 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:29:57.466858 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:29:59.762196 [debug] [ThreadPool]: SQL status: SUCCESS in 2.295 seconds
+[0m14:29:59.767105 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:29:59.778313 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_reporting)
+[0m14:29:59.778857 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m14:29:59.779343 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m14:29:59.779801 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m14:29:59.786058 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m14:29:59.793458 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:29:59.796488 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:29:59.799395 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:29:59.802171 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:29:59.804899 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:29:59.805176 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:29:59.805454 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:29:59.805741 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:29:59.806000 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:29:59.806245 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:29:59.806466 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:29:59.806640 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:29:59.806806 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:29:59.806970 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:29:59.807120 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:30:00.462803 [debug] [ThreadPool]: SQL status: SUCCESS in 0.656 seconds
+[0m14:30:00.467286 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:30:00.467945 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:30:00.488170 [debug] [ThreadPool]: SQL status: SUCCESS in 0.681 seconds
+[0m14:30:00.492767 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:30:00.493670 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:30:00.676466 [debug] [ThreadPool]: SQL status: SUCCESS in 0.869 seconds
+[0m14:30:00.681098 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:30:00.682206 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:30:00.682788 [debug] [ThreadPool]: SQL status: SUCCESS in 0.876 seconds
+[0m14:30:00.688957 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:30:00.689335 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:30:00.742308 [debug] [ThreadPool]: SQL status: SUCCESS in 0.935 seconds
+[0m14:30:00.745083 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:30:00.745443 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:30:00.755329 [debug] [MainThread]: On master: COMMIT
+[0m14:30:00.755767 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m14:30:00.756078 [info ] [MainThread]: 
+[0m14:30:00.758699 [debug] [Thread-1 (]: Began running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:30:00.759171 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [RUN]
+[0m14:30:00.759551 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now model.onsite_dbt.test_date_variables_w_macros)
+[0m14:30:00.759854 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.test_date_variables_w_macros
+[0m14:30:00.769857 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:30:00.777995 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.test_date_variables_w_macros
+[0m14:30:00.808514 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:30:00.808824 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+  create or replace view
+    "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+  security definer
+  as
+    
+
+
+
+    
+    
+    
+
+
+
+
+select date( '2025-04-25' ) as run_date
+     , date( dateadd('day', -2, '2025-04-25') ) as start_date
+     , date( dateadd('day', -1, dateadd('day', -2, '2025-04-25')) ) as end_date
+  
+[0m14:30:00.809034 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m14:30:01.212696 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250425_123001_06818_fjrwa
+[0m14:30:01.214221 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 19:14: Function 'dateadd' not registered", query_id=20250425_123001_06818_fjrwa)
+[0m14:30:01.215591 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: ROLLBACK
+[0m14:30:01.216658 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: Close
+[0m14:30:01.228487 [debug] [Thread-1 (]: Database Error in model test_date_variables_w_macros (models/analytics/z_testing/test_date_variables_w_macros.sql)
+  TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 19:14: Function 'dateadd' not registered", query_id=20250425_123001_06818_fjrwa)
+[0m14:30:01.230973 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [[31mERROR[0m in 0.47s]
+[0m14:30:01.231871 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:30:01.234175 [debug] [MainThread]: On master: COMMIT
+[0m14:30:01.234630 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:30:01.234940 [debug] [MainThread]: Connection 'model.onsite_dbt.test_date_variables_w_macros' was properly closed.
+[0m14:30:01.235228 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:30:01.235499 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m14:30:01.235767 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m14:30:01.236032 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m14:30:01.236351 [info ] [MainThread]: 
+[0m14:30:01.236698 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 3.85 seconds (3.85s).
+[0m14:30:01.237794 [debug] [MainThread]: Command end result
+[0m14:30:01.331638 [info ] [MainThread]: 
+[0m14:30:01.331940 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m14:30:01.332096 [info ] [MainThread]: 
+[0m14:30:01.332281 [error] [MainThread]:   Database Error in model test_date_variables_w_macros (models/analytics/z_testing/test_date_variables_w_macros.sql)
+  TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 19:14: Function 'dateadd' not registered", query_id=20250425_123001_06818_fjrwa)
+[0m14:30:01.332426 [info ] [MainThread]: 
+[0m14:30:01.332574 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m14:30:01.333658 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 4.4489055, "process_user_time": 1.31236, "process_kernel_time": 0.216109, "process_mem_max_rss": "125681664", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:30:01.333916 [debug] [MainThread]: Command `dbt run` failed at 14:30:01.333877 after 4.45 seconds
+[0m14:30:01.334079 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:31:50.073523 | e72d2fab-78ff-4fad-9059-846478a5fc3b ==============================
+[0m14:31:50.073523 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:31:50.080280 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'debug': 'False', 'version_check': 'True', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'fail_fast': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'static_parser': 'True', 'introspect': 'True', 'invocation_command': 'dbt run -s test_date_variables_w_macros', 'target_path': 'None', 'log_format': 'default', 'send_anonymous_usage_stats': 'False'}
+[0m14:31:50.234288 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:31:50.244400 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:31:50.393783 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:31:50.394069 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:31:50.550631 [info ] [MainThread]: Found 68 models, 10 data tests, 47 sources, 444 macros
+[0m14:31:50.552156 [info ] [MainThread]: 
+[0m14:31:50.552468 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:31:50.552916 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:31:50.655689 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:31:50.656003 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:31:50.656159 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:31:53.080742 [debug] [ThreadPool]: SQL status: SUCCESS in 2.424 seconds
+[0m14:31:53.084434 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:31:53.090154 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_mrt)
+[0m14:31:53.090519 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m14:31:53.098810 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:31:53.099385 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m14:31:53.099882 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m14:31:53.100266 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m14:31:53.102473 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:31:53.102780 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:31:53.104818 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:31:53.106758 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:31:53.108862 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:31:53.109150 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:31:53.109354 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:31:53.109527 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:31:53.109714 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:31:53.109893 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:31:53.110056 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:31:53.110692 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:31:53.110972 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:31:53.111408 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:31:53.850449 [debug] [ThreadPool]: SQL status: SUCCESS in 0.739 seconds
+[0m14:31:53.853404 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:31:53.854249 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:31:53.955226 [debug] [ThreadPool]: SQL status: SUCCESS in 0.844 seconds
+[0m14:31:53.959673 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:31:53.960195 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:31:53.986148 [debug] [ThreadPool]: SQL status: SUCCESS in 0.876 seconds
+[0m14:31:53.991471 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:31:53.992351 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:31:53.992874 [debug] [ThreadPool]: SQL status: SUCCESS in 0.882 seconds
+[0m14:31:54.001039 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:31:54.001310 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:31:54.188420 [debug] [ThreadPool]: SQL status: SUCCESS in 1.079 seconds
+[0m14:31:54.193062 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:31:54.193501 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:31:54.204789 [debug] [MainThread]: On master: COMMIT
+[0m14:31:54.205210 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m14:31:54.205547 [info ] [MainThread]: 
+[0m14:31:54.214342 [debug] [Thread-1 (]: Began running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:31:54.215039 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [RUN]
+[0m14:31:54.215660 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_mrt, now model.onsite_dbt.test_date_variables_w_macros)
+[0m14:31:54.216060 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.test_date_variables_w_macros
+[0m14:31:54.227438 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:31:54.233494 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.test_date_variables_w_macros
+[0m14:31:54.267495 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:31:54.267813 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+  
+    
+
+    create table "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+      
+      
+    as (
+      
+
+
+
+    
+    
+    
+
+
+
+
+select date( '2025-04-25' ) as run_date
+     , date( dateadd('day', -2, '2025-04-25') ) as start_date
+     , date( dateadd('day', -1, dateadd('day', -2, '2025-04-25')) ) as end_date
+    )
+[0m14:31:54.268007 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m14:31:54.701414 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250425_123154_06830_fjrwa
+[0m14:31:54.702024 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 22:14: Function 'dateadd' not registered", query_id=20250425_123154_06830_fjrwa)
+[0m14:31:54.702571 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: ROLLBACK
+[0m14:31:54.702913 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: Close
+[0m14:31:54.773837 [debug] [Thread-1 (]: Database Error in model test_date_variables_w_macros (models/analytics/z_testing/test_date_variables_w_macros.sql)
+  TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 22:14: Function 'dateadd' not registered", query_id=20250425_123154_06830_fjrwa)
+[0m14:31:54.775094 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [[31mERROR[0m in 0.56s]
+[0m14:31:54.775524 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:31:54.776878 [debug] [MainThread]: On master: COMMIT
+[0m14:31:54.777156 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:31:54.777327 [debug] [MainThread]: Connection 'model.onsite_dbt.test_date_variables_w_macros' was properly closed.
+[0m14:31:54.777476 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:31:54.777613 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m14:31:54.777748 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m14:31:54.777882 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m14:31:54.778044 [info ] [MainThread]: 
+[0m14:31:54.778224 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 4.23 seconds (4.23s).
+[0m14:31:54.778588 [debug] [MainThread]: Command end result
+[0m14:31:54.889335 [info ] [MainThread]: 
+[0m14:31:54.889654 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m14:31:54.889842 [info ] [MainThread]: 
+[0m14:31:54.890058 [error] [MainThread]:   Database Error in model test_date_variables_w_macros (models/analytics/z_testing/test_date_variables_w_macros.sql)
+  TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 22:14: Function 'dateadd' not registered", query_id=20250425_123154_06830_fjrwa)
+[0m14:31:54.890222 [info ] [MainThread]: 
+[0m14:31:54.890390 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m14:31:54.899575 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 4.8586564, "process_user_time": 1.249442, "process_kernel_time": 0.209095, "process_mem_max_rss": "124305408", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:31:54.899985 [debug] [MainThread]: Command `dbt run` failed at 14:31:54.899928 after 4.86 seconds
+[0m14:31:54.900191 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:32:26.211560 | 02e63251-1465-44fd-bdbe-b2da29a2446b ==============================
+[0m14:32:26.211560 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:32:26.217167 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'fail_fast': 'False', 'debug': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'warn_error': 'None', 'version_check': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'log_format': 'default', 'static_parser': 'True', 'target_path': 'None', 'invocation_command': 'dbt run -s test_date_variables_w_macros', 'send_anonymous_usage_stats': 'False'}
+[0m14:32:26.513977 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:32:26.548927 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:32:26.691587 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:32:26.691849 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:32:26.884706 [info ] [MainThread]: Found 68 models, 10 data tests, 47 sources, 444 macros
+[0m14:32:26.886390 [info ] [MainThread]: 
+[0m14:32:26.886739 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:32:26.887327 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:32:28.167935 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:32:28.168529 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:32:28.168901 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:32:30.446934 [debug] [ThreadPool]: SQL status: SUCCESS in 2.278 seconds
+[0m14:32:30.451507 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:32:30.462989 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_raw)
+[0m14:32:30.463569 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m14:32:30.464109 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m14:32:30.470107 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m14:32:30.477481 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:32:30.477894 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m14:32:30.480891 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:32:30.484320 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:32:30.487189 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:32:30.487462 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:32:30.489891 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:32:30.490136 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:32:30.490377 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:32:30.490604 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:32:30.490814 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:32:30.491019 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:32:30.491214 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:32:30.491373 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:32:30.491531 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:32:30.492179 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:32:31.159646 [debug] [ThreadPool]: SQL status: SUCCESS in 0.669 seconds
+[0m14:32:31.160996 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:32:31.161269 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:32:31.202775 [debug] [ThreadPool]: SQL status: SUCCESS in 0.711 seconds
+[0m14:32:31.204090 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:32:31.204576 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:32:31.204913 [debug] [ThreadPool]: SQL status: SUCCESS in 0.713 seconds
+[0m14:32:31.208664 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:32:31.208921 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:32:31.469688 [debug] [ThreadPool]: SQL status: SUCCESS in 0.978 seconds
+[0m14:32:31.474632 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:32:31.475228 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:32:31.623542 [debug] [ThreadPool]: SQL status: SUCCESS in 1.132 seconds
+[0m14:32:31.637470 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:32:31.637792 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:32:31.644646 [debug] [MainThread]: On master: COMMIT
+[0m14:32:31.645297 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m14:32:31.645730 [info ] [MainThread]: 
+[0m14:32:31.648939 [debug] [Thread-1 (]: Began running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:32:31.649590 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [RUN]
+[0m14:32:31.650266 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now model.onsite_dbt.test_date_variables_w_macros)
+[0m14:32:31.650629 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.test_date_variables_w_macros
+[0m14:32:31.656883 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:32:31.661648 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.test_date_variables_w_macros
+[0m14:32:31.699537 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:32:31.699912 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+  
+    
+
+    create table "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+      
+      
+    as (
+      
+
+
+
+    
+    
+    
+
+
+
+
+select date( '2025-04-25' ) as run_date
+     , date( date_add('day', -2, '2025-04-25') ) as start_date
+     , date( date_add('day', -1, date_add('day', -2, '2025-04-25')) ) as end_date
+    )
+[0m14:32:31.700135 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m14:32:32.086557 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250425_123231_06838_fjrwa
+[0m14:32:32.087756 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 22:14: Unexpected parameters (varchar(3), integer, varchar(10)) for function date_add. Expected: date_add(varchar(x), bigint, date), date_add(varchar(x), bigint, time(p) with time zone), date_add(varchar(x), bigint, time(p)), date_add(varchar(x), bigint, timestamp(p) with time zone), date_add(varchar(x), bigint, timestamp(p))", query_id=20250425_123231_06838_fjrwa)
+[0m14:32:32.088542 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: ROLLBACK
+[0m14:32:32.089098 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: Close
+[0m14:32:32.100785 [debug] [Thread-1 (]: Database Error in model test_date_variables_w_macros (models/analytics/z_testing/test_date_variables_w_macros.sql)
+  TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 22:14: Unexpected parameters (varchar(3), integer, varchar(10)) for function date_add. Expected: date_add(varchar(x), bigint, date), date_add(varchar(x), bigint, time(p) with time zone), date_add(varchar(x), bigint, time(p)), date_add(varchar(x), bigint, timestamp(p) with time zone), date_add(varchar(x), bigint, timestamp(p))", query_id=20250425_123231_06838_fjrwa)
+[0m14:32:32.102547 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [[31mERROR[0m in 0.45s]
+[0m14:32:32.103329 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:32:32.105440 [debug] [MainThread]: On master: COMMIT
+[0m14:32:32.105894 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:32:32.106210 [debug] [MainThread]: Connection 'model.onsite_dbt.test_date_variables_w_macros' was properly closed.
+[0m14:32:32.106499 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:32:32.106771 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m14:32:32.107020 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m14:32:32.107242 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m14:32:32.107512 [info ] [MainThread]: 
+[0m14:32:32.107810 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 5.22 seconds (5.22s).
+[0m14:32:32.108556 [debug] [MainThread]: Command end result
+[0m14:32:32.197565 [info ] [MainThread]: 
+[0m14:32:32.197860 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m14:32:32.198018 [info ] [MainThread]: 
+[0m14:32:32.198222 [error] [MainThread]:   Database Error in model test_date_variables_w_macros (models/analytics/z_testing/test_date_variables_w_macros.sql)
+  TrinoUserError(type=USER_ERROR, name=FUNCTION_NOT_FOUND, message="line 22:14: Unexpected parameters (varchar(3), integer, varchar(10)) for function date_add. Expected: date_add(varchar(x), bigint, date), date_add(varchar(x), bigint, time(p) with time zone), date_add(varchar(x), bigint, time(p)), date_add(varchar(x), bigint, timestamp(p) with time zone), date_add(varchar(x), bigint, timestamp(p))", query_id=20250425_123231_06838_fjrwa)
+[0m14:32:32.198380 [info ] [MainThread]: 
+[0m14:32:32.198529 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m14:32:32.199597 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 6.053609, "process_user_time": 1.891577, "process_kernel_time": 0.462306, "process_mem_max_rss": "126582784", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:32:32.199863 [debug] [MainThread]: Command `dbt run` failed at 14:32:32.199822 after 6.05 seconds
+[0m14:32:32.200028 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:34:52.727172 | b233d765-bee3-4e58-a122-c14dda85e19e ==============================
+[0m14:34:52.727172 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:34:52.730200 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'version_check': 'True', 'fail_fast': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'debug': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'invocation_command': 'dbt run -s test_date_variables_w_macros', 'static_parser': 'True', 'introspect': 'True', 'target_path': 'None', 'log_format': 'default', 'send_anonymous_usage_stats': 'False'}
+[0m14:34:52.890956 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:34:52.901608 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:34:53.054609 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:34:53.054875 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:34:53.207629 [info ] [MainThread]: Found 68 models, 10 data tests, 47 sources, 444 macros
+[0m14:34:53.209152 [info ] [MainThread]: 
+[0m14:34:53.209483 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:34:53.209904 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:34:53.293304 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:34:53.293608 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:34:53.293829 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:34:56.328675 [debug] [ThreadPool]: SQL status: SUCCESS in 3.034 seconds
+[0m14:34:56.333278 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:34:56.339247 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_reporting)
+[0m14:34:56.339734 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m14:34:56.348017 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:34:56.348379 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m14:34:56.348816 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m14:34:56.350877 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:34:56.351370 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m14:34:56.351661 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:34:56.354163 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:34:56.356476 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:34:56.356792 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:34:56.358904 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:34:56.359180 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:34:56.359388 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:34:56.359600 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:34:56.359780 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:34:56.359957 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:34:56.360596 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:34:56.360860 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:34:56.361616 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:34:57.110888 [debug] [ThreadPool]: SQL status: SUCCESS in 0.752 seconds
+[0m14:34:57.114513 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:34:57.115036 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:34:57.320537 [debug] [ThreadPool]: SQL status: SUCCESS in 0.959 seconds
+[0m14:34:57.324518 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:34:57.325208 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:34:57.379077 [debug] [ThreadPool]: SQL status: SUCCESS in 1.017 seconds
+[0m14:34:57.382802 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:34:57.383132 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:34:57.414572 [debug] [ThreadPool]: SQL status: SUCCESS in 1.054 seconds
+[0m14:34:57.415314 [debug] [ThreadPool]: SQL status: SUCCESS in 1.056 seconds
+[0m14:34:57.416737 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:34:57.418672 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:34:57.419139 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:34:57.419417 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:34:57.427301 [debug] [MainThread]: On master: COMMIT
+[0m14:34:57.427692 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m14:34:57.428008 [info ] [MainThread]: 
+[0m14:34:57.430727 [debug] [Thread-1 (]: Began running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:34:57.431218 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [RUN]
+[0m14:34:57.431611 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now model.onsite_dbt.test_date_variables_w_macros)
+[0m14:34:57.431913 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.test_date_variables_w_macros
+[0m14:34:57.441785 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:34:57.449421 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.test_date_variables_w_macros
+[0m14:34:57.484577 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:34:57.484910 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+  
+    
+
+    create table "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+      
+      
+    as (
+      
+
+
+
+    
+    
+    
+
+
+
+
+select date( '2025-04-25' ) as run_date
+     , date( date_add('day', -2, date('2025-04-25') ) ) as start_date
+     , date( date_add('day', -1, date()date_add('day', -2, date('2025-04-25') )) ) ) as end_date
+    )
+[0m14:34:57.485122 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m14:34:57.851731 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250425_123457_06853_fjrwa
+[0m14:34:57.853401 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=SYNTAX_ERROR, message="line 23:40: mismatched input 'date_add'. Expecting: '%', ')', '*', '+', ',', '-', '.', '/', 'AND', 'AT', 'FILTER', 'IGNORE', 'OR', 'ORDER', 'OVER', 'RESPECT', '[', '||', <predicate>", query_id=20250425_123457_06853_fjrwa)
+[0m14:34:57.854837 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: ROLLBACK
+[0m14:34:57.855841 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: Close
+[0m14:34:57.865135 [debug] [Thread-1 (]: Database Error in model test_date_variables_w_macros (models/analytics/z_testing/test_date_variables_w_macros.sql)
+  TrinoUserError(type=USER_ERROR, name=SYNTAX_ERROR, message="line 23:40: mismatched input 'date_add'. Expecting: '%', ')', '*', '+', ',', '-', '.', '/', 'AND', 'AT', 'FILTER', 'IGNORE', 'OR', 'ORDER', 'OVER', 'RESPECT', '[', '||', <predicate>", query_id=20250425_123457_06853_fjrwa)
+[0m14:34:57.867087 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [[31mERROR[0m in 0.43s]
+[0m14:34:57.867762 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:34:57.869635 [debug] [MainThread]: On master: COMMIT
+[0m14:34:57.869981 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:34:57.870215 [debug] [MainThread]: Connection 'model.onsite_dbt.test_date_variables_w_macros' was properly closed.
+[0m14:34:57.870437 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:34:57.870642 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m14:34:57.870849 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m14:34:57.871046 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m14:34:57.871294 [info ] [MainThread]: 
+[0m14:34:57.871568 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 4.66 seconds (4.66s).
+[0m14:34:57.872089 [debug] [MainThread]: Command end result
+[0m14:34:57.959387 [info ] [MainThread]: 
+[0m14:34:57.959668 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m14:34:57.959827 [info ] [MainThread]: 
+[0m14:34:57.960020 [error] [MainThread]:   Database Error in model test_date_variables_w_macros (models/analytics/z_testing/test_date_variables_w_macros.sql)
+  TrinoUserError(type=USER_ERROR, name=SYNTAX_ERROR, message="line 23:40: mismatched input 'date_add'. Expecting: '%', ')', '*', '+', ',', '-', '.', '/', 'AND', 'AT', 'FILTER', 'IGNORE', 'OR', 'ORDER', 'OVER', 'RESPECT', '[', '||', <predicate>", query_id=20250425_123457_06853_fjrwa)
+[0m14:34:57.960171 [info ] [MainThread]: 
+[0m14:34:57.960315 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m14:34:57.961410 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 5.277076, "process_user_time": 1.28384, "process_kernel_time": 0.217885, "process_mem_max_rss": "125550592", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:34:57.961706 [debug] [MainThread]: Command `dbt run` failed at 14:34:57.961661 after 5.28 seconds
+[0m14:34:57.961887 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:35:17.579792 | 3927ca5c-c7ce-451d-ba4c-4e18a3530c53 ==============================
+[0m14:35:17.579792 [info ] [MainThread]: Running with dbt=1.8.0
+[0m14:35:17.582392 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'debug': 'False', 'warn_error': 'None', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'version_check': 'True', 'fail_fast': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'static_parser': 'True', 'invocation_command': 'dbt run -s test_date_variables_w_macros', 'introspect': 'True', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'send_anonymous_usage_stats': 'False'}
+[0m14:35:17.758457 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m14:35:17.768864 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m14:35:17.915609 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:35:17.915889 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:35:18.071707 [info ] [MainThread]: Found 68 models, 10 data tests, 47 sources, 444 macros
+[0m14:35:18.073228 [info ] [MainThread]: 
+[0m14:35:18.073556 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:35:18.073976 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:35:18.174994 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:35:18.175295 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:35:18.175453 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:35:20.250065 [debug] [ThreadPool]: SQL status: SUCCESS in 2.074 seconds
+[0m14:35:20.255359 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:35:20.267121 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_reporting)
+[0m14:35:20.267651 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m14:35:20.273460 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m14:35:20.281173 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:35:20.281529 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m14:35:20.281892 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m14:35:20.284856 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:35:20.287915 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:35:20.288193 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:35:20.290704 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:35:20.293231 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:35:20.293485 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:35:20.293743 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:35:20.293972 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:35:20.294189 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:35:20.294434 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:35:20.294646 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:35:20.294814 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:35:20.295413 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:35:20.295659 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:35:20.941508 [debug] [ThreadPool]: SQL status: SUCCESS in 0.646 seconds
+[0m14:35:20.943071 [debug] [ThreadPool]: SQL status: SUCCESS in 0.649 seconds
+[0m14:35:20.946878 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:35:20.949133 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:35:20.950283 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:35:20.950791 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:35:21.054512 [debug] [ThreadPool]: SQL status: SUCCESS in 0.760 seconds
+[0m14:35:21.056383 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:35:21.056720 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:35:21.193718 [debug] [ThreadPool]: SQL status: SUCCESS in 0.898 seconds
+[0m14:35:21.197825 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:35:21.198126 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:35:21.210512 [debug] [ThreadPool]: SQL status: SUCCESS in 0.915 seconds
+[0m14:35:21.213934 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:35:21.214366 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:35:21.226708 [debug] [MainThread]: On master: COMMIT
+[0m14:35:21.227172 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m14:35:21.227511 [info ] [MainThread]: 
+[0m14:35:21.230323 [debug] [Thread-1 (]: Began running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:35:21.230829 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [RUN]
+[0m14:35:21.231245 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now model.onsite_dbt.test_date_variables_w_macros)
+[0m14:35:21.231585 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.test_date_variables_w_macros
+[0m14:35:21.242728 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:35:21.248589 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.test_date_variables_w_macros
+[0m14:35:21.285131 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:35:21.285484 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+  
+    
+
+    create table "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+      
+      
+    as (
+      
+
+
+
+    
+    
+    
+
+
+
+
+select date( '2025-04-25' ) as run_date
+     , date( date_add('day', -2, date('2025-04-25') ) ) as start_date
+     , date( date_add('day', -1, date(date_add('day', -2, date('2025-04-25') )) ) ) as end_date
+    )
+[0m14:35:21.285703 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m14:35:23.021943 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.736 seconds
+[0m14:35:23.031937 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:35:23.032422 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+    describe "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+[0m14:35:23.612131 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.579 seconds
+[0m14:35:23.618847 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:35:23.619669 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+    describe "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros"
+[0m14:35:24.131161 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.511 seconds
+[0m14:35:24.149142 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:35:24.149633 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+    describe "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+[0m14:35:24.632971 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.483 seconds
+[0m14:35:24.641756 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:35:24.642163 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+    describe "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros"
+[0m14:35:25.107891 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.465 seconds
+[0m14:35:25.114327 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m14:35:25.120736 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:35:25.128843 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:35:25.129089 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+        
+            delete from "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros"
+            where (
+                run_date) in (
+                select run_date
+                from "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+            )
+[0m14:35:25.987952 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.858 seconds
+[0m14:35:25.989615 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:35:25.990869 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: insert into "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros" ("run_date", "start_date", "end_date")
+    (
+        select "run_date", "start_date", "end_date"
+        from "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+    )
+[0m14:35:27.651173 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.659 seconds
+[0m14:35:27.662583 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+[0m14:35:27.665122 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.test_date_variables_w_macros"
+[0m14:35:27.665541 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.test_date_variables_w_macros"} */
+
+    drop table if exists "iceberg"."ons_analytics_sandbox"."test_date_variables_w_macros__dbt_tmp"
+[0m14:35:28.599846 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.934 seconds
+[0m14:35:28.621043 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: ROLLBACK
+[0m14:35:28.621472 [debug] [Thread-1 (]: On model.onsite_dbt.test_date_variables_w_macros: Close
+[0m14:35:28.623034 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_sandbox.test_date_variables_w_macros  [[32mSUCCESS[0m in 7.39s]
+[0m14:35:28.623586 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.test_date_variables_w_macros
+[0m14:35:28.624816 [debug] [MainThread]: On master: COMMIT
+[0m14:35:28.625212 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:35:28.625471 [debug] [MainThread]: Connection 'model.onsite_dbt.test_date_variables_w_macros' was properly closed.
+[0m14:35:28.625698 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m14:35:28.625900 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m14:35:28.626077 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m14:35:28.626253 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:35:28.626476 [info ] [MainThread]: 
+[0m14:35:28.626721 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 10.55 seconds (10.55s).
+[0m14:35:28.627188 [debug] [MainThread]: Command end result
+[0m14:35:28.709671 [info ] [MainThread]: 
+[0m14:35:28.709987 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m14:35:28.710146 [info ] [MainThread]: 
+[0m14:35:28.710305 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m14:35:28.711387 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 11.163674, "process_user_time": 1.501885, "process_kernel_time": 0.231756, "process_mem_max_rss": "127729664", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m14:35:28.711659 [debug] [MainThread]: Command `dbt run` succeeded at 14:35:28.711617 after 11.16 seconds
+[0m14:35:28.711824 [debug] [MainThread]: Flushing usage events
