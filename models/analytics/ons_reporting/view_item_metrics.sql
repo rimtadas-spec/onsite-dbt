@@ -125,6 +125,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , cast(sum(fct.sum_list_impression_position) as double) as sum_list_impression_position
      , cast(sum(fct.count_item_clicks) as double) as count_clicks
      , cast(sum(fct.sum_list_click_position) as double) as sum_list_click_position
+     , cast(sum(fct.count_view_item) as double) as count_view_item
      --
      , cast(count(distinct case when fct.count_item_impressions > 0 					   then fct.session_id_adj end) as double) as unique_impressions
      , cast(count(distinct case when fct.count_item_impressions_w_any_filter > 0           then fct.session_id_adj end) as double) as unique_impressions_w_any_filter
@@ -193,7 +194,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , cast(count(distinct case when fct.count_notify_me_wishlist_button > 0               then fct.session_id_adj end) as double) as unique_notify_me_wishlist_button
      , cast(count(distinct case when fct.count_notify_me_wishlist_link > 0                 then fct.session_id_adj end) as double) as unique_notify_me_wishlist_link
      , cast(count(distinct case when fct.count_view_product_information > 0                then fct.session_id_adj end) as double) as unique_view_product_information
-     , cast(count(distinct case when fct.count_view_fit_and_measurement > 0                then fct.session_id_adj end) as double) as unique_view_fit_and_measurement
+     , cast(count(distinct case when fct.count_view_fit_and_measurements > 0               then fct.session_id_adj end) as double) as unique_view_fit_and_measurements
      , cast(count(distinct case when fct.count_view_materials_and_care > 0                 then fct.session_id_adj end) as double) as unique_view_materials_and_care
      , cast(count(distinct case when fct.count_collapse_product_information > 0            then fct.session_id_adj end) as double) as unique_collapse_product_information
      , cast(count(distinct case when fct.count_collapse_fit_and_measurements > 0           then fct.session_id_adj end) as double) as unique_collapse_fit_and_measurements

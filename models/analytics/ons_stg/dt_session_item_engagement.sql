@@ -122,7 +122,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 
      -- PDP product details
      , cast(count(case when event_name = 'view_element' and element = 'product information' then event_timestamp_utc end) as double) as count_view_product_information
-     , cast(count(case when event_name = 'view_element' and element = 'fit and measurements' then event_timestamp_utc end) as double) as count_view_fit_and_measurement
+     , cast(count(case when event_name = 'view_element' and element = 'fit and measurements' then event_timestamp_utc end) as double) as count_view_fit_and_measurements
      , cast(count(case when event_name = 'view_element' and element = 'materials and care' then event_timestamp_utc end) as double) as count_view_materials_and_care
 
      , cast(count(case when event_name = 'click_element' and element = 'product information' and click_type = 'collapse' then event_timestamp_utc end) as double) as count_collapse_product_information
