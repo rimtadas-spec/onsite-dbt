@@ -14,7 +14,7 @@ select
 , b.application_country
 , a.event_traffic_source 
 , a.event_traffic_medium
-, a.event_traffic_campaign 
+, regexp_replace(a.event_traffic_campaign ,'%(25)*3a', ':') as event_traffic_campaign 
 , count(*) as visit_events
 , sum(case when b.user_id is not null then 1 else 0 end) as visits_loggedin_events
 from  {{ ref('dt_ga_attribution_events_cleaned') }} a--iceberg.ons_analytics_stg.dt_ga_attribution_events_cleaned
@@ -26,18 +26,18 @@ and --a.event_date between date '2024-01-08' and date'2024-12-31'
       {% if is_incremental() %}
             a.event_date between date_add('day', -7, {{var("start_dt_2")}} ) and {{var("end_dt_1")}}
       {% else %}
-            a.event_date between DATE('2024-01-08') and {{var("end_dt_1")}}
+            a.event_date between DATE('2024-01-01') and {{var("end_dt_1")}}
       {% endif %}
 and --b.event_date between date '2024-01-08' and date'2024-12-31'
       {% if is_incremental() %}
             b.event_date between date_add('day', -7, {{var("start_dt_2")}} ) and {{var("end_dt_1")}}
       {% else %}
-            b.event_date between DATE('2024-01-08') and {{var("end_dt_1")}}
+            b.event_date between DATE('2024-01-01') and {{var("end_dt_1")}}
       {% endif %}
 where --a.event_date between date '2024-01-08' and date'2024-12-31'
       {% if is_incremental() %}
             a.event_date between date_add('day', -7, {{var("start_dt_2")}} ) and {{var("end_dt_1")}}
       {% else %}
-            a.event_date between DATE('2024-01-08') and {{var("end_dt_1")}}
+            a.event_date between DATE('2024-01-01') and {{var("end_dt_1")}}
       {% endif %}
 group by 2,3,4,5,6,7
