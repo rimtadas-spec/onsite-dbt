@@ -6,7 +6,7 @@
       unique_key='report_date',
       tags=["test"],
 	  on_schema_change='append_new_columns',
-      post_hook="delete from {{ this }} where report_date between date( '{{ start_date_ly }}' ) and date( '{{ end_date_ly }}' )"
+      post_hook="DELETE FROM {{ this }} WHERE report_date BETWEEN '{{ start_date_ty.strftime('%Y-%m-%d') }}' AND '{{ start_date_ty.strftime('%Y-%m-%d') }}'"
     )
 }}
 
@@ -31,6 +31,11 @@
 {% set end_date_ly = "date_add('day', " ~ -1 ~ ", date(" ~ run_date_ly ~ ") )" %}
 
 
+{{ log('run_date_ty: ' ~ run_date_ty, info=True) }}
+{{ log('start_date_ty: ' ~ start_date_ty, info=True) }}
+{{ log('end_date_ty: ' ~ end_date_ty, info=True) }}
+{{ log('start_date_ly: ' ~ start_date_ly, info=True) }}
+{{ log('end_date_ly: ' ~ end_date_ly, info=True) }}
 
 
 select report_date
@@ -40,3 +45,4 @@ where (
         or
        report_date between date( {{ start_date_ly }} ) and date( {{ end_date_ly }} )
       )
+
