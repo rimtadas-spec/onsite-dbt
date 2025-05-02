@@ -5,7 +5,7 @@
       incremental_strategy= 'delete+insert',
       unique_key='report_date',
       tags=["test"],
-	  on_schema_change='append_new_columns',
+	    on_schema_change='append_new_columns',
       post_hook="DELETE FROM {{ this }} WHERE report_date BETWEEN '{{ start_date_ty.strftime('%Y-%m-%d') }}' AND '{{ start_date_ty.strftime('%Y-%m-%d') }}'"
     )
 }}
