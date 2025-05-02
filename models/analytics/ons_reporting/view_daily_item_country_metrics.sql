@@ -11,18 +11,10 @@ with dim_sessions as (
 select event_date
 	 , session_id
 	 , max(application_environment) as application_environment
-	--  , max(device_category) as device_category
 	 , max(application_country) as application_country
 	 , max(user_club) as user_club
 from {{ ref("dim_ga_sessions") }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2025-04-01') and date('2025-04-02')
-{% endif %}
---
+where event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 group by 1,2
 )
 
@@ -36,14 +28,7 @@ select a.event_date
 	 , cast(count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as double) as unique_addtocarts
 from {{ ref("fct_session_item") }} a
 left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    a.event_date between date('2025-04-01') and date('2025-04-02')
-{% endif %}
---
+where a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 and (a.count_item_impressions >0 or a.count_item_clicks >0 or a.count_addtocart >0)
 group by 1,2,3,4
 )
@@ -53,17 +38,25 @@ select order_date
 	 , product_id
 	 , product_color_code
 	 , country_code_backend
-	 , cast(count(distinct order_code) as double) as unique_purchases
-	 , cast(count(distinct case when is_tracked = true then order_code end) as double) as unique_purchases_tracked
+	 --
+	 , cast(sum(qty_items_ordered) as double) as qty_items_ordered
+	 , cast(sum(qty_items_returned) as double) as qty_items_returned
+	 , cast(sum(qty_items_sold) as double) as qty_items_sold
+	 --
+	 , cast(sum(case when is_tracked = true then qty_items_ordered end) as double) as qty_items_ordered_tracked
+	 , cast(sum(case when is_tracked = true then qty_items_returned end) as double) as qty_items_returned_tracked
+	 , cast(sum(case when is_tracked = true then qty_items_sold end) as double) as qty_items_sold_tracked
+	 --
+	 , cast(sum(qty_items_sold_prediction) as double) as qty_items_sold_prediction
+	 , cast(sum(qty_items_returned_prediction) as decimal) as qty_items_returned_prediction
+	 --
+	 , cast(sum(case when order_timestamp_utc < date_add('day',-42, current_date) then cast(qty_items_returned as double) 
+	 				 else cast(qty_items_returned_prediction as double) / cast(nullif(qty_items_sold_prediction,0) as double) * qty_items_sold
+				end) 
+			as decimal) as qty_items_returned_anticipated
+	 --
 from {{ ref("fct_order_item") }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    order_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    order_date between date('2025-04-01') and date('2025-04-02')
-{% endif %}
---
+where order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 group by 1,2,3,4
 )
 
@@ -89,8 +82,17 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , coalesce(b.unique_clicks,0) as unique_clicks
      , coalesce(b.unique_addtocarts,0) as unique_addtocarts
 	 --
-	 , coalesce(c.unique_purchases,0) as unique_purchases
-	 , coalesce(c.unique_purchases_tracked,0) as unique_purchases_tracked
+	 , coalesce(c.qty_items_ordered,0) as qty_items_ordered
+	 , coalesce(c.qty_items_returned,0) as qty_items_returned
+	 , coalesce(c.qty_items_sold,0) as qty_items_sold
+	 --
+	 , coalesce(c.qty_items_ordered_tracked,0) as qty_items_ordered_tracked
+	 , coalesce(c.qty_items_returned_tracked,0) as qty_items_returned_tracked
+	 , coalesce(c.qty_items_sold_tracked,0) as qty_items_sold_tracked
+	 --
+	 , coalesce(c.qty_items_sold_prediction,0) as qty_items_sold_prediction
+	 , coalesce(c.qty_items_returned_prediction,0) as qty_items_returned_prediction
+	 --
 from base a
 --
 left join 
