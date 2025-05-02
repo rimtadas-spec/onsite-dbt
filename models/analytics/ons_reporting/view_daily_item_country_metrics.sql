@@ -23,9 +23,9 @@ select a.event_date
 	 , a.product_id
 	 , a.product_color_code
 	 , b.application_country
-	 , cast(count(distinct case when a.count_item_impressions >0 then a.session_id_adj end) as double) as unique_impressions
-	 , cast(count(distinct case when a.count_item_clicks >0 then a.session_id_adj end) as double) as unique_clicks
-	 , cast(count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as double) as unique_addtocarts
+	 , count(distinct case when a.count_item_impressions >0 then a.session_id_adj end) as unique_impressions
+	 , count(distinct case when a.count_item_clicks >0 then a.session_id_adj end) as unique_clicks
+	 , count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as unique_addtocarts
 from {{ ref("fct_session_item") }} a
 left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
 where a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
@@ -39,21 +39,20 @@ select order_date
 	 , product_color_code
 	 , country_code_backend
 	 --
-	 , cast(sum(qty_items_ordered) as double) as qty_items_ordered
-	 , cast(sum(qty_items_returned) as double) as qty_items_returned
-	 , cast(sum(qty_items_sold) as double) as qty_items_sold
+	 , sum(qty_items_ordered) as qty_items_ordered
+	 , sum(qty_items_returned) as qty_items_returned
+	 , sum(qty_items_sold) as qty_items_sold
 	 --
-	 , cast(sum(case when is_tracked = true then qty_items_ordered end) as double) as qty_items_ordered_tracked
-	 , cast(sum(case when is_tracked = true then qty_items_returned end) as double) as qty_items_returned_tracked
-	 , cast(sum(case when is_tracked = true then qty_items_sold end) as double) as qty_items_sold_tracked
+	 , sum(case when is_tracked = true then qty_items_ordered end) as qty_items_ordered_tracked
+	 , sum(case when is_tracked = true then qty_items_returned end) as qty_items_returned_tracked
+	 , sum(case when is_tracked = true then qty_items_sold end) as qty_items_sold_tracked
 	 --
-	 , cast(sum(qty_items_sold_prediction) as double) as qty_items_sold_prediction
-	 , cast(sum(qty_items_returned_prediction) as decimal) as qty_items_returned_prediction
+	 , sum(qty_items_sold_prediction) as qty_items_sold_prediction
+	 , sum(qty_items_returned_prediction) as qty_items_returned_prediction
 	 --
-	 , cast(sum(case when order_timestamp_utc < date_add('day',-42, current_date) then cast(qty_items_returned as double) 
-	 				 else cast(qty_items_returned_prediction as double) / cast(nullif(qty_items_sold_prediction,0) as double) * qty_items_sold
-				end) 
-			as decimal) as qty_items_returned_anticipated
+	 , sum(case when order_timestamp_utc < date_add('day',-42, current_date) then qty_items_returned
+	 	   	 	else qty_items_returned_prediction / nullif(qty_items_sold_prediction,0) * qty_items_sold
+		   end) as qty_items_returned_anticipated
 	 --
 from {{ ref("fct_order_item") }}
 where order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
