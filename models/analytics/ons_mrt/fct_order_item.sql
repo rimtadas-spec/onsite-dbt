@@ -17,6 +17,8 @@ select order_date
      , amt_pc_1_operative_prediction
      , amt_pc_2_reported_prediction
      , amt_pc_1_reported_prediction
+     , qty_items_sold as qty_items_sold_prediction
+     , qty_items_returned_prediction
 from {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }}
 --
 where 
@@ -75,6 +77,7 @@ select distinct
 	, sum(o.amt_nmv_before_return) as amt_nmv_before_return
 	, sum(o.qty_items_ordered) as qty_items_ordered
 	, sum(o.qty_items_sold) as qty_items_sold
+     , sum(o.qty_items_returned) as qty_items_returned
      , sum(o.amt_discount) as amt_discount
      , sum(o.amt_gmv_at_rrp) as amt_gmv_at_rrp
      , sum(o.amt_purchasing_costs_net_br) as amt_purchasing_costs_net_before_return
@@ -91,6 +94,8 @@ select distinct
      , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_2_reported else pr.amt_pc_2_reported_prediction end) as amt_pc_2_reported_anticipated
      , sum(case when o.order_timestamp <  date_add('day',-42, current_date) then o.amt_pc_1_reported else pr.amt_pc_1_reported_prediction end) as amt_pc_1_reported_anticipated
 
+     , sum(pr.qty_items_sold_prediction) as qty_items_sold_prediction
+     , sum(pr.qty_items_returned_prediction) as qty_items_returned_prediction
 
      --
 from {{ source('dat_core', 'fct_order_item') }} o
@@ -142,6 +147,7 @@ select o.order_date
      , cast(o.amt_nmv_before_return as double) as amt_nmv_before_return
      , cast(o.qty_items_ordered as double) as qty_items_ordered
      , cast(o.qty_items_sold as double) as qty_items_sold
+     , cast(o.qty_items_returned as double) as qty_items_returned
      , cast(o.amt_discount as double) as amt_discount
      , cast(o.amt_gmv_at_rrp as double) as amt_gmv_at_rrp
      , cast(o.amt_purchasing_costs_net_before_return as double) as amt_purchasing_costs_net_before_return
@@ -153,7 +159,9 @@ select o.order_date
      , cast(o.amt_pc_2_reported as double) as amt_pc_2_reported 
      , cast(o.amt_pc_1_reported  as double) as amt_pc_1_reported 
      , cast(o.amt_pc_2_reported_anticipated as double) as amt_pc_2_reported_anticipated
-     , cast(o.amt_pc_1_reported_anticipated as double) as amt_pc_1_reported_anticipated  
+     , cast(o.amt_pc_1_reported_anticipated as double) as amt_pc_1_reported_anticipated
+     , cast(o.qty_items_sold_prediction as double) as qty_items_sold_prediction
+     , cast(o.qty_items_returned_prediction as double) as qty_items_returned_prediction
         
 from order_data o
 left join
