@@ -157,7 +157,7 @@ select distinct
      , max(a.item_gender) as item_gender
      , max(a.product_name) as product_name
      , max(a.marketplace_partner) as marketplace_partner
-     , max(cast(a.product_designer_id as decimal)) as product_designer_id
+     , max(a.product_designer_id) as product_designer_id
      , max(a.product_designer) as product_designer
      , max(a.product_designer_cluster) as product_designer_cluster
      , max(a.season_type) as season_type
@@ -188,7 +188,7 @@ select distinct
 from base a
 left join
      luxury_designers b
-on cast(a.product_designer_id as int) = cast(b.designer_id as int)
+on a.product_designer_id = b.designer_id
 left join
      first_online_date c
 on a.product_variant_id = c.product_variant_id

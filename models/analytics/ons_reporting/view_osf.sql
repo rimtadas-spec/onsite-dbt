@@ -15,14 +15,7 @@ select event_date
      , application_country
      , user_club
 from {{ ref('dim_ga_sessions') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-09-16') and date('2024-09-30')
-{% endif %}
---
+where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 )
 
 , base as (
@@ -52,14 +45,7 @@ select distinct
     --  , cast(sum(a.count_addtocarts) as double) as count_addtocarts
 from {{ ref('fct_osf') }} a
 left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    a.event_date between date('2024-09-16') and date('2024-09-30')
-{% endif %}
---
+where a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 )
 
@@ -67,14 +53,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 , dim_product_item_availability as (
 select *
 from {{ ref('dim_product_item_availability') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    report_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    report_date between date('2024-09-16') and date('2024-09-30')
-{% endif %}
---
+where report_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 )
 
 
