@@ -23,9 +23,9 @@ select a.event_date
 	 , a.product_id
 	 , a.product_color_code
 	 , b.application_country
-	 , count(distinct case when a.count_item_impressions >0 then a.session_id_adj end) as unique_impressions
-	 , count(distinct case when a.count_item_clicks >0 then a.session_id_adj end) as unique_clicks
-	 , count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as unique_addtocarts
+	 , cast(count(distinct case when a.count_item_impressions >0 then a.session_id_adj end) as double) as unique_impressions
+	 , cast(count(distinct case when a.count_item_clicks >0 then a.session_id_adj end) as double) as unique_clicks
+	 , cast(count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as double) as unique_addtocarts
 from {{ ref("fct_session_item") }} a
 left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
 where a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
@@ -50,9 +50,10 @@ select order_date
 	 , sum(qty_items_sold_prediction) as qty_items_sold_prediction
 	 , sum(qty_items_returned_prediction) as qty_items_returned_prediction
 	 --
-	 , sum(case when order_timestamp_utc < date_add('day',-42, current_date) then qty_items_returned
-	 	   	 	else qty_items_returned_prediction / nullif(qty_items_sold_prediction,0) * qty_items_sold
-		   end) as qty_items_returned_anticipated
+	 , cast(sum(case when order_timestamp_utc < date_add('day',-42, current_date) then qty_items_returned
+	 	   			 else qty_items_returned_prediction / nullif(qty_items_sold_prediction,0) * qty_items_sold
+		   		end) 
+			as decimal(30,0)) as qty_items_returned_anticipated
 	 --
 from {{ ref("fct_order_item") }}
 where order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
@@ -92,6 +93,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 , coalesce(c.qty_items_sold_prediction,0) as qty_items_sold_prediction
 	 , coalesce(c.qty_items_returned_prediction,0) as qty_items_returned_prediction
 	 --
+	 , coalesce(c.qty_items_returned_anticipated,0) as qty_items_returned_anticipated
 from base a
 --
 left join 
