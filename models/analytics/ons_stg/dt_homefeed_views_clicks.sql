@@ -36,16 +36,41 @@ where event_name in ('view_promotion','select_promotion')
 and lower(creative_name) not in ('loyaltyheader') -- Loyaltyheader is handled in a coming step, because this is a mix of different event types
 group by 1,2,3,4,5,6
 )
-
+,favouritedesignerseeall as(
+--getting the designer name in the field promotion_id for the creative name favouritedesignerseeall
+select session_id,
+user_id,
+event_date,
+creative_name,
+promotion_id,
+location_id,
+campaign_viewed,
+campaign_clicked,
+campaign_firstevent_view,
+campaign_firstevent_click,
+case when creative_name= 'favouritedesignerseeall' then designer_name end as designer_name_favouritedesignerseeall
+from promotion_events a
+left join iceberg.dat_core.dim_designer b
+on cast(b.designer_id as varchar) = cast(SPLIT_PART(promotion_id, '_', 2) as varchar)
+)
 -- Extract the parts in the designerslider so that we can rearrange and map to a productlist later on
 -- structure of promoid for designerslider:  women/Designers/marc o'polo 
 ,designer_details as (
-select *, 
+select session_id,
+user_id,
+event_date,
+creative_name,
+case when creative_name= 'favouritedesignerseeall' then designer_name_favouritedesignerseeall else  promotion_id end as promotion_id,
+location_id,
+campaign_viewed,
+campaign_clicked,
+campaign_firstevent_view,
+campaign_firstevent_click, 
 case when (lower(creative_name) like '%designerslider%' or lower(creative_name) like '%designericon%')  
     then SPLIT_PART(promotion_id, '/', 2) end as designer_name,
 case when (lower(creative_name) like '%designerslider%' or lower(creative_name) like '%designericon%')  
     then SPLIT_PART(promotion_id, '/', 1) end as designer_gender
-from promotion_events
+from favouritedesignerseeall
 )
 
 
@@ -122,7 +147,10 @@ on case when lower(a.promotion_id) like 'female/%'
                                  'standard designer',
                                  'favourite designer',
                                  'your recently viewed items',
-                                 'product ad')
+                                 'product ad',
+                                 'favourite designer new in'
+                                 , 'wl low sock')
+     or lower(a.item_list_name) in (select distinct lower(homefeed_elements) from {{ source('rd_playground', 'is_homefeed_element') }})
      or lower(a.item_list_name) like '%/topseller/%' 
      or lower(a.item_list_name) like '%home%slider%'
      or lower(a.item_list_id) like '%product%slider%'
