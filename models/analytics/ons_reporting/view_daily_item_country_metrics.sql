@@ -53,7 +53,7 @@ select order_date
 	 , cast(sum(case when order_timestamp_utc < date_add('day',-42, current_date) then qty_items_returned
 	 	   			 else qty_items_returned_prediction / nullif(qty_items_sold_prediction,0) * qty_items_sold
 		   		end) 
-			as decimal(30,0)) as qty_items_returned_anticipated
+			as double) as qty_items_returned_anticipated
 	 --
 from {{ ref("fct_order_item") }}
 where order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
