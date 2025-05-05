@@ -82,18 +82,18 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , coalesce(b.unique_clicks,0) as unique_clicks
      , coalesce(b.unique_addtocarts,0) as unique_addtocarts
 	 --
-	 , coalesce(c.qty_items_ordered,0) as qty_items_ordered
-	 , coalesce(c.qty_items_returned,0) as qty_items_returned
-	 , coalesce(c.qty_items_sold,0) as qty_items_sold
+	 , coalesce(c.qty_items_ordered,0) as count_items_ordered
+	 , coalesce(c.qty_items_returned,0) as count_items_returned
+	 , coalesce(c.qty_items_sold,0) as count_items_sold
 	 --
-	 , coalesce(c.qty_items_ordered_tracked,0) as qty_items_ordered_tracked
-	 , coalesce(c.qty_items_returned_tracked,0) as qty_items_returned_tracked
-	 , coalesce(c.qty_items_sold_tracked,0) as qty_items_sold_tracked
+	 , coalesce(c.qty_items_ordered_tracked,0) as count_items_ordered_tracked
+	 , coalesce(c.qty_items_returned_tracked,0) as count_items_returned_tracked
+	 , coalesce(c.qty_items_sold_tracked,0) as count_items_sold_tracked
 	 --
-	 , coalesce(c.qty_items_sold_prediction,0) as qty_items_sold_prediction
-	 , coalesce(c.qty_items_returned_prediction,0) as qty_items_returned_prediction
+	 , coalesce(c.qty_items_sold_prediction,0) as count_items_sold_prediction
+	 , coalesce(c.qty_items_returned_prediction,0) as count_items_returned_prediction
 	 --
-	 , coalesce(c.qty_items_returned_anticipated,0) as qty_items_returned_anticipated
+	 , coalesce(c.qty_items_returned_anticipated,0) as count_items_returned_anticipated
 from base a
 --
 left join 
