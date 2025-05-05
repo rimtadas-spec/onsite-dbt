@@ -11,19 +11,23 @@ with orders as (
 select order_date
 	 , session_id
 	 , product_id
-	 , product_color_code 
+	 , product_color_code
+	 --
 	 , sum(qty_items_ordered) as count_items_ordered
+	 , sum(qty_items_returned) as count_items_returned
 	 , sum(qty_items_sold) as count_items_sold
-	 , sum(amt_nmv_anticipated) as amt_nmv_anticipated
+	 --
+	 , sum(qty_items_sold_prediction) as count_items_sold_prediction
+	 , sum(qty_items_returned_prediction) as count_items_returned_prediction
+	 --
+	 , cast(sum(case when order_timestamp_utc < date_add('day',-42, current_date) then qty_items_returned
+	 	   			 else qty_items_returned_prediction / nullif(qty_items_sold_prediction,0) * qty_items_sold
+		   		end) 
+			as double) as count_items_returned_anticipated
+	 --
+     , sum(amt_nmv_anticipated) as amt_nmv_anticipated
 from {{ ref("fct_order_item") }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    order_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    order_date between date('2025-04-01') and date('2025-04-02')
-{% endif %}
---
+where order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 and is_tracked = true
 group by 1,2,3,4
 )
@@ -32,18 +36,10 @@ group by 1,2,3,4
 select event_date
 	 , session_id
 	 , max(application_environment) as application_environment
-	--  , max(device_category) as device_category
 	 , max(application_country) as application_country
 	 , max(user_club) as user_club
 from {{ ref("dim_ga_sessions") }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2025-04-01') and date('2025-04-02')
-{% endif %}
---
+where event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 group by 1,2
 )
 
@@ -205,19 +201,19 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , cast(count(distinct case when fct.count_copy_voucher_code_from_banner_pdp > 0       then fct.session_id_adj end) as double) as unique_copy_voucher_code_from_banner_pdp
      , cast(count(distinct case when fct.count_purchase > 0                                then fct.session_id_adj end) as double) as unique_purchase
 	 --
-	 , cast(sum(o.count_items_ordered) as double) as count_items_ordered
-	 , cast(sum(o.count_items_sold) as double) as count_items_sold
-	 , cast(sum(o.amt_nmv_anticipated) as double) as amt_nmv_anticipated
-	 
+	 , sum(o.count_items_ordered) as count_items_ordered
+	 , sum(o.count_items_returned) as count_items_returned
+	 , sum(o.count_items_sold) as count_items_sold
+	 --
+	 , sum(o.count_items_sold_prediction) as count_items_sold_prediction
+	 , sum(o.count_items_returned_prediction) as count_items_returned_prediction
+	 --
+	 , sum(o.count_items_returned_anticipated) as count_items_returned_anticipated
+     --
+	 , sum(o.amt_nmv_anticipated) as amt_nmv_anticipated
+	 --
 from {{ ref("fct_session_item") }} fct
 left join dim_sessions dim on fct.event_date = dim.event_date and fct.session_id = dim.session_id
 left join orders o 		   on fct.event_date = o.order_date and fct.session_id = o.session_id and fct.product_id = o.product_id and fct.product_color_code = o.product_color_code
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    fct.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    fct.event_date between date('2025-04-01') and date('2025-04-02')
-{% endif %}
---
+where fct.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 group by 1,2,3,4,5,6,7,8,9,10--,11--,12,13,14,15--,16
