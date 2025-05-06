@@ -12,6 +12,7 @@ select order_date
 	 , session_id
 	 , product_id
 	 , product_color_code
+   , sap_style_id_with_cv_fallback
 	 --
 	 , sum(qty_items_ordered) as count_items_ordered
 	 , sum(qty_items_returned) as count_items_returned
@@ -29,7 +30,7 @@ select order_date
 from {{ ref("fct_order_item") }}
 where order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 and is_tracked = true
-group by 1,2,3,4
+group by 1,2,3,4,5
 )
 
 , dim_sessions as (
@@ -213,7 +214,20 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 , sum(o.amt_nmv_anticipated) as amt_nmv_anticipated
 	 --
 from {{ ref("fct_session_item") }} fct
-left join dim_sessions dim on fct.event_date = dim.event_date and fct.session_id = dim.session_id
-left join orders o 		   on fct.event_date = o.order_date and fct.session_id = o.session_id and fct.product_id = o.product_id and fct.product_color_code = o.product_color_code
+--
+left join dim_sessions dim 
+on fct.event_date = dim.event_date
+and fct.session_id = dim.session_id
+--
+left join orders o
+on fct.event_date = o.order_date 
+and fct.session_id = o.session_id 
+and fct.product_id = o.product_id
+and (
+     coalesce(fct.product_color_code,'999') = coalesce(o.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+     or 
+     fct.product_color_code = o.sap_style_id_with_cv_fallback
+    )
+--
 where fct.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
 group by 1,2,3,4,5,6,7,8,9,10--,11--,12,13,14,15--,16

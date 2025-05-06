@@ -2,7 +2,7 @@
     config(
       unique_key='event_date',
       properties={"partitioning": "ARRAY['event_date']"},
-      tags=["level4"],
+      tags=["starburst","level4"],
     )
 }}
 
