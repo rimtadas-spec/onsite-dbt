@@ -17,4 +17,4 @@ helm upgrade dbt-osa-daily oci://bestsecretdockerregistry.azurecr.io/helm/infras
 helm upgrade dbt-osa-daily-once oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
     --install \
     --namespace osa-prod \
-    --values helm/values.cron.yaml
+    --values helm/values.dbt-osa-daily-once.yaml
