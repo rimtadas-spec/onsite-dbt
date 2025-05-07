@@ -73,6 +73,8 @@ select product_id
      , l3_mh_sub_department_code
      , l4_mh_merchandise_class_code
      , l5_mh_merchandise_category_code
+     , vendor_primary_size
+     , vendor_secondary_size
 from {{ source('dat_core', 'dim_product_item') }}
 )
 
@@ -123,6 +125,8 @@ select product_id
      , l3_mh_sub_department_code
      , l4_mh_merchandise_class_code
      , l5_mh_merchandise_category_code
+     , vendor_primary_size
+     , vendor_secondary_size
 from {{ source('dat_core', 'dim_product_item') }}
 where length(sap_style_id_with_cv_fallback) > 2
 )
@@ -185,6 +189,8 @@ select distinct
      , max(a.l4_mh_merchandise_class_code) as l4_mh_merchandise_class_code
      , max(a.l5_mh_merchandise_category_code) as l5_mh_merchandise_category_code
      --
+     , max(a.vendor_primary_size) as vendor_primary_size
+     , max(a.vendor_secondary_size) as vendor_secondary_size
 from base a
 left join
      luxury_designers b
