@@ -9,16 +9,12 @@ helm upgrade dbt-osa-daily oci://bestsecretdockerregistry.azurecr.io/helm/infras
 
 
 
-# Helm upgrade for the first CronJob
 helm upgrade dbt-osa-daily oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
     --install \
     --namespace osa-prod \
-    --values helm/values.cron.yaml \
-    --set cronJob.name=dbt-osa-daily
+    --values helm/values.dbt-osa-daily.yaml
 
-# Helm upgrade for the second CronJob
 helm upgrade dbt-osa-daily-once oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
     --install \
     --namespace osa-prod \
-    --values helm/values.cron.yaml \
-    --set cronJob.name=dbt-osa-daily-once
+    --values helm/values.cron.yaml
