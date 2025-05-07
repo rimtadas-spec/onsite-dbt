@@ -50,8 +50,8 @@ left join iceberg.dat_core.dim_designer b
     a.first_view_timestamp,
     a.first_click_timestamp,
     lower(b.item_list_name) as item_list_name,
-    b.item_id,
-    b.productclick_firstevent
+    case when a.creative_name = 'HomeFilterChips' then null else b.item_id end as item_id,
+    case when a.creative_name = 'HomeFilterChips' then null else b.productclick_firstevent end as productclick_firstevent
   from {{ ref('dt_homefeed_views_clicks') }}  a 
   left join select_item_mapped b 
             on a.session_id=b.session_id 

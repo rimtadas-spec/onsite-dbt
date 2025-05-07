@@ -193,7 +193,70 @@ on case when lower(a.promotion_id) like 'female/%'
   group by 1,2,3,4,5,6
 )
 
+---adding homefeed filter chips usage
+, filter_chip_clicks as (
 
+select event_date 
+, min(event_timestamp_utc) as first_click_timestamp
+, session_id
+, user_id
+, filter_value
+from {{ ref('ga_events') }}
+    {% if is_incremental() %}
+    where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+    {% else %}
+    where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+    {% endif %}
+and event_name = 'apply_filter'
+and lower(page_screen) like '%home%'
+and lower(filter_group) = 'favourite designer new in'
+group by 1,3,4,5
+
+)
+, impressions as (
+select event_date
+, event_timestamp_utc
+, session_id
+, user_id
+, 'favourite designer new in' as impression_type
+, '' as designer_id
+from {{ ref('ga_events_view_item_list') }}
+    {% if is_incremental() %}
+    where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+    {% else %}
+    where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+    {% endif %}
+and lower(page_screen) like '%home%'
+and lower(item_list_name) = 'favourite designer new in'
+group by 1,2,3,4,5,6
+
+union all
+
+select event_date
+, event_timestamp_utc
+, session_id
+, user_id
+, 'favouritedesignerseeall' as impression_type
+, promotion_id as desgner_id
+from {{ ref('ga_events') }}
+    {% if is_incremental() %}
+    where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+    {% else %}
+    where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+    {% endif %}
+and event_name = 'view_promotion'
+and lower(creative_name) = 'favouritedesignerseeall'
+and lower(page_screen) like '%home%'
+group by 1,2,3,4,5,6
+),
+first_impression_session as (
+select event_date
+, min(event_timestamp_utc) as first_view_timestamp
+, session_id
+, user_id
+from impressions
+group by 1,3,4
+)
 
 
 --################### MERGE campaigns, sliders and loyaltyheader data ##########################
@@ -247,3 +310,25 @@ cast(campaign_clicked as double) as campaign_clicked,
 campaign_firstevent_view as first_view_timestamp,
 campaign_firstevent_click as first_click_timestamp
 from loyaltyheader
+
+union all
+
+select
+cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+'homefilterchips' as element_type,
+a.event_date,
+a.session_id,
+a.user_id,
+'HomeFilterChips' as creative_name,
+case when filter_value is null then 'no_filter_chip_applied' else filter_value end as promotion_id,
+cast(NULL as varchar) as location_id,
+cast(case when first_view_timestamp is not null then 1 else 0 end as double) as campaign_viewed,
+cast(case when first_click_timestamp is not null then 1 else 0 end as double) as campaign_clicked,
+first_view_timestamp as first_view_timestamp,
+first_click_timestamp as first_click_timestamp
+from first_impression_session a
+left join
+filter_chip_clicks b
+on a.event_date = b.event_date
+and a.session_id = b.session_id
+and a.user_id = b.user_id
