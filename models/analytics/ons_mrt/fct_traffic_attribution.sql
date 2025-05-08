@@ -2,7 +2,7 @@
     config(
       unique_key='order_date',
       properties={"partitioning": "ARRAY['order_date']"},
-      tags=["level3"],
+      tags=["level3","many"],
     )
 }}
 

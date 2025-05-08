@@ -3,7 +3,7 @@
       materialized='incremental',
       unique_key='report_date',
       properties={"partitioning": "ARRAY['report_date']"},
-      tags=["starburst","level1"],
+      tags=["starburst","level0","once"],
     )
 }}
 

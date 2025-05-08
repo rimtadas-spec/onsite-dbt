@@ -3,7 +3,7 @@
       materialized='incremental',
       unique_key='report_date',
       incremental_strategy='delete+insert',
-      tags=["ga4","starburst","view","level0"],
+      tags=["starburst","level0","bq"],
 	  on_schema_change='append_new_columns',
     )
 }}
