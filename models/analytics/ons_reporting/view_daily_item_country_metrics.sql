@@ -17,7 +17,6 @@ select event_date
 	 , session_id
 	 , max(application_environment) as application_environment
 	 , max(application_country) as application_country
-	 , max(user_club) as user_club
 from {{ ref("dim_ga_sessions") }}
 where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2
