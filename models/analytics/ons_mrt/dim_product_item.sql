@@ -2,7 +2,7 @@
     config(
       materialized='table',
       unique_key=['product_id','product_color_code'],
-      tags=["starburst","level0"],
+      tags=["starburst","level1","once"],
     )
 }}
 

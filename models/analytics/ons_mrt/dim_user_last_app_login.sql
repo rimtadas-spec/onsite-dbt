@@ -2,7 +2,7 @@
     config(
       materialized='table',
       unique_key=['user_id'],
-      tags=["starburst","level1"],
+      tags=["starburst","level1","once"],
     )
 }}
 

@@ -3,7 +3,7 @@
       materialized='table',
       properties={"partitioning": "ARRAY['report_date']"},
       unique_key=['report_date','campaign_id','product_id'],
-      tags=["starburst","level0"],
+      tags=["starburst","level0","once"],
     )
 }}
 
