@@ -7,6 +7,11 @@
 }}
 
 
+-- setup date variables
+{% set start_date = var("start_dt_43") %}
+{% set end_date = var("end_dt_1") %}
+
+
 with dim_sessions as (
 select event_date
 	 , session_id
@@ -14,7 +19,7 @@ select event_date
 	 , max(application_country) as application_country
 	 , max(user_club) as user_club
 from {{ ref("dim_ga_sessions") }}
-where event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2
 )
 
@@ -28,7 +33,7 @@ select a.event_date
 	 , cast(count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as double) as unique_addtocarts
 from {{ ref("fct_session_item") }} a
 left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
-where a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and (a.count_item_impressions >0 or a.count_item_clicks >0 or a.count_addtocart >0)
 group by 1,2,3,4
 )
@@ -36,8 +41,8 @@ group by 1,2,3,4
 , orders as (
 select order_date
 	 , product_id
-	 , product_color_code
-	 , country_code_backend
+	 , sap_style_id_with_cv_fallback as product_color_code
+	 , country_code_backend as application_country
 	 --
 	 , sum(qty_items_ordered) as qty_items_ordered
 	 , sum(qty_items_returned) as qty_items_returned
@@ -56,7 +61,7 @@ select order_date
 			as double) as qty_items_returned_anticipated
 	 --
 from {{ ref("fct_order_item") }}
-where order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4
 )
 
@@ -66,9 +71,20 @@ select event_date, product_id, product_color_code, application_country
 from (
 	  select event_date, product_id, product_color_code, application_country from engagement_agg group by 1,2,3,4
 	  union all
-	  select order_date as event_date, product_id, product_color_code, country_code_backend as application_country from orders group by 1,2,3,4
+	  select order_date as event_date, product_id, product_color_code, application_country from orders group by 1,2,3,4
 	 ) group by 1,2,3,4
 )
+
+
+-- pull interpolation data
+, interpolation_data as (
+select login_date
+	 , customer_country_code
+	 , share_tracked
+from {{ ref("dt_interpolation_factor_daily_country") }}
+where login_date between date( {{ start_date }} ) and date( {{ end_date }} )
+)
+
 
 -- final table
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
@@ -78,33 +94,47 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , a.product_color_code
      , a.application_country
 	 --
-     , coalesce(b.unique_impressions,0) as unique_impressions
-     , coalesce(b.unique_clicks,0) as unique_clicks
-     , coalesce(b.unique_addtocarts,0) as unique_addtocarts
+     , coalesce(e.unique_impressions,0) as unique_impressions
+     , coalesce(e.unique_clicks,0) as unique_clicks
+     , coalesce(e.unique_addtocarts,0) as unique_addtocarts
 	 --
-	 , coalesce(c.qty_items_ordered,0) as count_items_ordered
-	 , coalesce(c.qty_items_returned,0) as count_items_returned
-	 , coalesce(c.qty_items_sold,0) as count_items_sold
+	 , coalesce(o.qty_items_ordered,0) as count_items_ordered
+	 , coalesce(o.qty_items_returned,0) as count_items_returned
+	 , coalesce(o.qty_items_sold,0) as count_items_sold
 	 --
-	 , coalesce(c.qty_items_ordered_tracked,0) as count_items_ordered_tracked
-	 , coalesce(c.qty_items_returned_tracked,0) as count_items_returned_tracked
-	 , coalesce(c.qty_items_sold_tracked,0) as count_items_sold_tracked
+	 , coalesce(o.qty_items_ordered_tracked,0) as count_items_ordered_tracked
+	 , coalesce(o.qty_items_returned_tracked,0) as count_items_returned_tracked
+	 , coalesce(o.qty_items_sold_tracked,0) as count_items_sold_tracked
 	 --
-	 , coalesce(c.qty_items_sold_prediction,0) as count_items_sold_prediction
-	 , coalesce(c.qty_items_returned_prediction,0) as count_items_returned_prediction
+	 , coalesce(o.qty_items_sold_prediction,0) as count_items_sold_prediction
+	 , coalesce(o.qty_items_returned_prediction,0) as count_items_returned_prediction
 	 --
-	 , coalesce(c.qty_items_returned_anticipated,0) as count_items_returned_anticipated
+	 , coalesce(o.qty_items_returned_anticipated,0) as count_items_returned_anticipated
+	 --
+	 --
+	 , i.share_tracked as interpolation_factor
+	 --
+     , coalesce(e.unique_impressions,0) / coalesce(i.share_tracked,0) as unique_impressions_interpolated
+     , coalesce(e.unique_clicks,0) / coalesce(i.share_tracked,0) as unique_clicks_interpolated
+     , coalesce(e.unique_addtocarts,0) / coalesce(i.share_tracked,0) as unique_addtocarts_interpolated
+	 --
 from base a
 --
 left join 
-	 engagement_agg b 
-on a.event_date = b.event_date 
-and a.product_id = b.product_id 
-and coalesce(a.product_color_code,'999') = coalesce(b.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
-and a.application_country = b.application_country
+	 engagement_agg e
+on a.event_date = e.event_date 
+and a.product_id = e.product_id 
+and coalesce(a.product_color_code,'999') = coalesce(e.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+and a.application_country = e.application_country
 --
-left join orders c
-on a.event_date = c.order_date 
-and a.product_id = c.product_id 
-and a.product_color_code = c.product_color_code 
-and a.application_country = c.country_code_backend
+left join 
+	 orders o
+on a.event_date = o.order_date 
+and a.product_id = o.product_id
+and coalesce(a.product_color_code,'999') = coalesce(o.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+and a.application_country = o.application_country
+--
+left join
+	 interpolation_data i
+on a.event_date = i.login_date
+and a.application_country = i.customer_country_code

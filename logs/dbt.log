@@ -144467,3 +144467,1781 @@ group by 1,2
 [0m10:18:42.000406 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 96.19694, "process_user_time": 1.983427, "process_kernel_time": 0.262344, "process_mem_max_rss": "127401984", "process_in_blocks": "0", "process_out_blocks": "0"}
 [0m10:18:42.000690 [debug] [MainThread]: Command `dbt run` succeeded at 10:18:42.000647 after 96.20 seconds
 [0m10:18:42.000867 [debug] [MainThread]: Flushing usage events
+
+
+============================== 10:47:28.248258 | 8e80ad28-98d7-4e6e-826e-d540d50ac3f1 ==============================
+[0m10:47:28.248258 [info ] [MainThread]: Running with dbt=1.8.0
+[0m10:47:28.256787 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'fail_fast': 'False', 'debug': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'version_check': 'True', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'invocation_command': 'dbt run -s view_daily_item_country_metrics', 'static_parser': 'True', 'log_format': 'default', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m10:47:28.575688 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m10:47:28.618417 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m10:47:29.583613 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 2 files changed.
+[0m10:47:29.585436 [debug] [MainThread]: Partial parsing: updated file: onsite_dbt://models/analytics/ons_reporting/schema.yml
+[0m10:47:29.585782 [debug] [MainThread]: Partial parsing: updated file: onsite_dbt://models/analytics/ons_reporting/view_daily_item_country_metrics.sql
+[0m10:47:29.961748 [info ] [MainThread]: Found 72 models, 10 data tests, 48 sources, 444 macros
+[0m10:47:29.963416 [info ] [MainThread]: 
+[0m10:47:29.963725 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m10:47:29.964168 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m10:47:30.805662 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m10:47:30.806030 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m10:47:30.806432 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:47:37.329373 [debug] [ThreadPool]: SQL status: SUCCESS in 6.522 seconds
+[0m10:47:37.332919 [debug] [ThreadPool]: On list_iceberg: Close
+[0m10:47:37.339448 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_raw)
+[0m10:47:37.347926 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m10:47:37.348421 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m10:47:37.348744 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m10:47:37.349170 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m10:47:37.349437 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m10:47:37.349755 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m10:47:37.351829 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m10:47:37.353799 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m10:47:37.355616 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m10:47:37.355812 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m10:47:37.357636 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m10:47:37.357830 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m10:47:37.358019 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m10:47:37.358194 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m10:47:37.358789 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m10:47:37.359043 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:47:37.359410 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:47:37.359545 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:47:37.359673 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:47:38.227896 [debug] [ThreadPool]: SQL status: SUCCESS in 0.868 seconds
+[0m10:47:38.230597 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m10:47:38.230896 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m10:47:38.233087 [debug] [ThreadPool]: SQL status: SUCCESS in 0.877 seconds
+[0m10:47:38.233879 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m10:47:38.234038 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m10:47:38.390490 [debug] [ThreadPool]: SQL status: SUCCESS in 1.031 seconds
+[0m10:47:38.393912 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m10:47:38.394178 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m10:47:38.523786 [debug] [ThreadPool]: SQL status: SUCCESS in 1.164 seconds
+[0m10:47:38.528105 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m10:47:38.528404 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m10:47:38.625850 [debug] [ThreadPool]: SQL status: SUCCESS in 1.266 seconds
+[0m10:47:38.629627 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m10:47:38.630112 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m10:47:38.635649 [debug] [MainThread]: On master: COMMIT
+[0m10:47:38.636038 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m10:47:38.636515 [info ] [MainThread]: 
+[0m10:47:38.641904 [debug] [Thread-1 (]: Began running node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:47:38.642304 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_reporting.view_daily_item_country_metrics  [RUN]
+[0m10:47:38.642679 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now model.onsite_dbt.view_daily_item_country_metrics)
+[0m10:47:38.642922 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:47:38.649583 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:47:38.654783 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:47:38.709806 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:47:38.710378 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_daily_item_country_metrics"} */
+select * from (
+        
+
+
+-- setup date variables
+
+
+
+
+with dim_sessions as (
+select event_date
+	 , session_id
+	 , max(application_environment) as application_environment
+	 , max(application_country) as application_country
+	 , max(user_club) as user_club
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where event_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+group by 1,2
+)
+
+, engagement_agg as (
+select a.event_date
+	 , a.product_id
+	 , a.product_color_code
+	 , b.application_country
+	 , cast(count(distinct case when a.count_item_impressions >0 then a.session_id_adj end) as double) as unique_impressions
+	 , cast(count(distinct case when a.count_item_clicks >0 then a.session_id_adj end) as double) as unique_clicks
+	 , cast(count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as double) as unique_addtocarts
+from "iceberg"."ons_analytics_mrt"."fct_session_item" a
+left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+where a.event_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+and (a.count_item_impressions >0 or a.count_item_clicks >0 or a.count_addtocart >0)
+group by 1,2,3,4
+)
+
+, orders as (
+select order_date
+	 , product_id
+	 , product_color_code
+   	 , sap_style_id_with_cv_fallback
+	 , country_code_backend
+	 --
+	 , sum(qty_items_ordered) as qty_items_ordered
+	 , sum(qty_items_returned) as qty_items_returned
+	 , sum(qty_items_sold) as qty_items_sold
+	 --
+	 , sum(case when is_tracked = true then qty_items_ordered end) as qty_items_ordered_tracked
+	 , sum(case when is_tracked = true then qty_items_returned end) as qty_items_returned_tracked
+	 , sum(case when is_tracked = true then qty_items_sold end) as qty_items_sold_tracked
+	 --
+	 , sum(qty_items_sold_prediction) as qty_items_sold_prediction
+	 , sum(qty_items_returned_prediction) as qty_items_returned_prediction
+	 --
+	 , cast(sum(case when order_timestamp_utc < date_add('day',-42, current_date) then qty_items_returned
+	 	   			 else qty_items_returned_prediction / nullif(qty_items_sold_prediction,0) * qty_items_sold
+		   		end) 
+			as double) as qty_items_returned_anticipated
+	 --
+from "iceberg"."ons_analytics_mrt"."fct_order_item"
+where order_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+group by 1,2,3,4,5
+)
+
+-- create item base
+, base as (
+select event_date, product_id, product_color_code, application_country 
+from (
+	  select event_date, product_id, product_color_code, application_country from engagement_agg group by 1,2,3,4
+	  union all
+	  select order_date as event_date, product_id, product_color_code, country_code_backend as application_country from orders group by 1,2,3,4
+	 ) group by 1,2,3,4
+)
+
+
+-- pull interpolation data
+, interpolation_data as (
+select login_date
+	 , customer_country_code
+	 , share_tracked
+from "iceberg"."ons_analytics_reporting"."dt_interpolation_factor_daily_country"
+where login_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+)
+
+
+-- final table
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.product_id
+     , a.product_color_code
+     , a.application_country
+	 --
+     , coalesce(e.unique_impressions,0) as unique_impressions
+     , coalesce(e.unique_clicks,0) as unique_clicks
+     , coalesce(e.unique_addtocarts,0) as unique_addtocarts
+	 --
+	 , coalesce(o.qty_items_ordered,0) as count_items_ordered
+	 , coalesce(o.qty_items_returned,0) as count_items_returned
+	 , coalesce(o.qty_items_sold,0) as count_items_sold
+	 --
+	 , coalesce(o.qty_items_ordered_tracked,0) as count_items_ordered_tracked
+	 , coalesce(o.qty_items_returned_tracked,0) as count_items_returned_tracked
+	 , coalesce(o.qty_items_sold_tracked,0) as count_items_sold_tracked
+	 --
+	 , coalesce(o.qty_items_sold_prediction,0) as count_items_sold_prediction
+	 , coalesce(o.qty_items_returned_prediction,0) as count_items_returned_prediction
+	 --
+	 , coalesce(c.qty_items_returned_anticipated,0) as count_items_returned_anticipated
+	 --
+	 --
+	 , i.share_tracked as interpolation_factor
+	 --
+     , coalesce(e.unique_impressions,0) / coalesce(i.share_tracked,0) as unique_impressions_interpolated
+     , coalesce(e.unique_clicks,0) / coalesce(i.share_tracked,0) as unique_clicks_interpolated
+     , coalesce(e.unique_addtocarts,0) / coalesce(i.share_tracked,0) as unique_addtocarts_interpolated
+	 --
+from base a
+--
+left join 
+	 engagement_agg e
+on a.event_date = e.event_date 
+and a.product_id = e.product_id 
+and coalesce(a.product_color_code,'999') = coalesce(e.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+and a.application_country = e.application_country
+--
+left join 
+	 orders o
+on a.event_date = o.order_date 
+and a.product_id = o.product_id
+and (
+     coalesce(a.product_color_code,'999') = coalesce(o.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+     or 
+     a.product_color_code = o.sap_style_id_with_cv_fallback
+    )
+and a.application_country = o.country_code_backend
+--
+left join
+	 interpolation_data i
+on a.event_date = i.login_date
+and a.application_country = i.customer_country_code
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m10:47:38.710803 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m10:47:39.362482 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250508_084738_02414_fjrwa
+[0m10:47:39.363573 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 109:14: Column 'c.qty_items_returned_anticipated' cannot be resolved", query_id=20250508_084738_02414_fjrwa)
+[0m10:47:39.364139 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: Close
+[0m10:47:39.477961 [debug] [Thread-1 (]: Database Error in model view_daily_item_country_metrics (models/analytics/ons_reporting/view_daily_item_country_metrics.sql)
+  TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 109:14: Column 'c.qty_items_returned_anticipated' cannot be resolved", query_id=20250508_084738_02414_fjrwa)
+[0m10:47:39.480639 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_reporting.view_daily_item_country_metrics  [[31mERROR[0m in 0.84s]
+[0m10:47:39.481601 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:47:39.483889 [debug] [MainThread]: On master: COMMIT
+[0m10:47:39.484338 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m10:47:39.484653 [debug] [MainThread]: Connection 'model.onsite_dbt.view_daily_item_country_metrics' was properly closed.
+[0m10:47:39.484940 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m10:47:39.485221 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m10:47:39.485487 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m10:47:39.485753 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m10:47:39.486086 [info ] [MainThread]: 
+[0m10:47:39.486445 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 9.52 seconds (9.52s).
+[0m10:47:39.487384 [debug] [MainThread]: Command end result
+[0m10:47:39.568630 [info ] [MainThread]: 
+[0m10:47:39.569036 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m10:47:39.569212 [info ] [MainThread]: 
+[0m10:47:39.569434 [error] [MainThread]:   Database Error in model view_daily_item_country_metrics (models/analytics/ons_reporting/view_daily_item_country_metrics.sql)
+  TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 109:14: Column 'c.qty_items_returned_anticipated' cannot be resolved", query_id=20250508_084738_02414_fjrwa)
+[0m10:47:39.569600 [info ] [MainThread]: 
+[0m10:47:39.569763 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m10:47:39.585436 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 11.445309, "process_user_time": 3.141083, "process_kernel_time": 0.598732, "process_mem_max_rss": "136577024", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m10:47:39.585928 [debug] [MainThread]: Command `dbt run` failed at 10:47:39.585869 after 11.45 seconds
+[0m10:47:39.586172 [debug] [MainThread]: Flushing usage events
+
+
+============================== 10:47:57.507731 | 125e6ca3-81e7-485f-94f9-81d2c1251215 ==============================
+[0m10:47:57.507731 [info ] [MainThread]: Running with dbt=1.8.0
+[0m10:47:57.510419 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'debug': 'False', 'version_check': 'True', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'fail_fast': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'static_parser': 'True', 'invocation_command': 'dbt run -s view_daily_item_country_metrics', 'target_path': 'None', 'log_format': 'default', 'send_anonymous_usage_stats': 'False'}
+[0m10:47:57.682951 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m10:47:57.693264 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m10:47:57.899760 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 1 files changed.
+[0m10:47:57.900311 [debug] [MainThread]: Partial parsing: updated file: onsite_dbt://models/analytics/ons_reporting/view_daily_item_country_metrics.sql
+[0m10:47:58.174796 [info ] [MainThread]: Found 72 models, 10 data tests, 48 sources, 444 macros
+[0m10:47:58.176302 [info ] [MainThread]: 
+[0m10:47:58.176612 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m10:47:58.177052 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m10:47:58.257345 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m10:47:58.257625 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m10:47:58.257780 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:48:00.546831 [debug] [ThreadPool]: SQL status: SUCCESS in 2.288 seconds
+[0m10:48:00.554936 [debug] [ThreadPool]: On list_iceberg: Close
+[0m10:48:00.568220 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_reporting)
+[0m10:48:00.568777 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m10:48:00.569251 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m10:48:00.569699 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m10:48:00.576036 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m10:48:00.582303 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m10:48:00.585050 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m10:48:00.587665 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m10:48:00.590151 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m10:48:00.592588 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m10:48:00.592821 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m10:48:00.593059 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m10:48:00.593298 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m10:48:00.593524 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m10:48:00.593746 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m10:48:00.593944 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m10:48:00.594136 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:48:00.594329 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:48:00.594495 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:48:00.594659 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:48:01.408330 [debug] [ThreadPool]: SQL status: SUCCESS in 0.814 seconds
+[0m10:48:01.413547 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m10:48:01.414958 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m10:48:01.471002 [debug] [ThreadPool]: SQL status: SUCCESS in 0.877 seconds
+[0m10:48:01.475192 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m10:48:01.475784 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m10:48:01.846257 [debug] [ThreadPool]: SQL status: SUCCESS in 1.252 seconds
+[0m10:48:01.851859 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m10:48:01.852539 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m10:48:01.964536 [debug] [ThreadPool]: SQL status: SUCCESS in 1.370 seconds
+[0m10:48:01.969973 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m10:48:01.970588 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m10:48:02.091251 [debug] [ThreadPool]: SQL status: SUCCESS in 1.496 seconds
+[0m10:48:02.097841 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m10:48:02.098343 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m10:48:02.108211 [debug] [MainThread]: On master: COMMIT
+[0m10:48:02.108711 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m10:48:02.109082 [info ] [MainThread]: 
+[0m10:48:02.113016 [debug] [Thread-1 (]: Began running node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:48:02.113576 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_reporting.view_daily_item_country_metrics  [RUN]
+[0m10:48:02.113993 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now model.onsite_dbt.view_daily_item_country_metrics)
+[0m10:48:02.114436 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:48:02.122237 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:48:02.129469 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:48:02.179689 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:48:02.180227 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_daily_item_country_metrics"} */
+select * from (
+        
+
+
+-- setup date variables
+
+
+
+
+with dim_sessions as (
+select event_date
+	 , session_id
+	 , max(application_environment) as application_environment
+	 , max(application_country) as application_country
+	 , max(user_club) as user_club
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where event_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+group by 1,2
+)
+
+, engagement_agg as (
+select a.event_date
+	 , a.product_id
+	 , a.product_color_code
+	 , b.application_country
+	 , cast(count(distinct case when a.count_item_impressions >0 then a.session_id_adj end) as double) as unique_impressions
+	 , cast(count(distinct case when a.count_item_clicks >0 then a.session_id_adj end) as double) as unique_clicks
+	 , cast(count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as double) as unique_addtocarts
+from "iceberg"."ons_analytics_mrt"."fct_session_item" a
+left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+where a.event_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+and (a.count_item_impressions >0 or a.count_item_clicks >0 or a.count_addtocart >0)
+group by 1,2,3,4
+)
+
+, orders as (
+select order_date
+	 , product_id
+	 , product_color_code
+   	 , sap_style_id_with_cv_fallback
+	 , country_code_backend
+	 --
+	 , sum(qty_items_ordered) as qty_items_ordered
+	 , sum(qty_items_returned) as qty_items_returned
+	 , sum(qty_items_sold) as qty_items_sold
+	 --
+	 , sum(case when is_tracked = true then qty_items_ordered end) as qty_items_ordered_tracked
+	 , sum(case when is_tracked = true then qty_items_returned end) as qty_items_returned_tracked
+	 , sum(case when is_tracked = true then qty_items_sold end) as qty_items_sold_tracked
+	 --
+	 , sum(qty_items_sold_prediction) as qty_items_sold_prediction
+	 , sum(qty_items_returned_prediction) as qty_items_returned_prediction
+	 --
+	 , cast(sum(case when order_timestamp_utc < date_add('day',-42, current_date) then qty_items_returned
+	 	   			 else qty_items_returned_prediction / nullif(qty_items_sold_prediction,0) * qty_items_sold
+		   		end) 
+			as double) as qty_items_returned_anticipated
+	 --
+from "iceberg"."ons_analytics_mrt"."fct_order_item"
+where order_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+group by 1,2,3,4,5
+)
+
+-- create item base
+, base as (
+select event_date, product_id, product_color_code, application_country 
+from (
+	  select event_date, product_id, product_color_code, application_country from engagement_agg group by 1,2,3,4
+	  union all
+	  select order_date as event_date, product_id, product_color_code, country_code_backend as application_country from orders group by 1,2,3,4
+	 ) group by 1,2,3,4
+)
+
+
+-- pull interpolation data
+, interpolation_data as (
+select login_date
+	 , customer_country_code
+	 , share_tracked
+from "iceberg"."ons_analytics_reporting"."dt_interpolation_factor_daily_country"
+where login_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+)
+
+
+-- final table
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.product_id
+     , a.product_color_code
+     , a.application_country
+	 --
+     , coalesce(e.unique_impressions,0) as unique_impressions
+     , coalesce(e.unique_clicks,0) as unique_clicks
+     , coalesce(e.unique_addtocarts,0) as unique_addtocarts
+	 --
+	 , coalesce(o.qty_items_ordered,0) as count_items_ordered
+	 , coalesce(o.qty_items_returned,0) as count_items_returned
+	 , coalesce(o.qty_items_sold,0) as count_items_sold
+	 --
+	 , coalesce(o.qty_items_ordered_tracked,0) as count_items_ordered_tracked
+	 , coalesce(o.qty_items_returned_tracked,0) as count_items_returned_tracked
+	 , coalesce(o.qty_items_sold_tracked,0) as count_items_sold_tracked
+	 --
+	 , coalesce(o.qty_items_sold_prediction,0) as count_items_sold_prediction
+	 , coalesce(o.qty_items_returned_prediction,0) as count_items_returned_prediction
+	 --
+	 , coalesce(o.qty_items_returned_anticipated,0) as count_items_returned_anticipated
+	 --
+	 --
+	 , i.share_tracked as interpolation_factor
+	 --
+     , coalesce(e.unique_impressions,0) / coalesce(i.share_tracked,0) as unique_impressions_interpolated
+     , coalesce(e.unique_clicks,0) / coalesce(i.share_tracked,0) as unique_clicks_interpolated
+     , coalesce(e.unique_addtocarts,0) / coalesce(i.share_tracked,0) as unique_addtocarts_interpolated
+	 --
+from base a
+--
+left join 
+	 engagement_agg e
+on a.event_date = e.event_date 
+and a.product_id = e.product_id 
+and coalesce(a.product_color_code,'999') = coalesce(e.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+and a.application_country = e.application_country
+--
+left join 
+	 orders o
+on a.event_date = o.order_date 
+and a.product_id = o.product_id
+and (
+     coalesce(a.product_color_code,'999') = coalesce(o.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+     or 
+     a.product_color_code = o.sap_style_id_with_cv_fallback
+    )
+and a.application_country = o.country_code_backend
+--
+left join
+	 interpolation_data i
+on a.event_date = i.login_date
+and a.application_country = i.customer_country_code
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m10:48:02.180637 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m10:48:02.922040 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.741 seconds
+[0m10:48:02.943774 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:48:02.944378 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_daily_item_country_metrics"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as product_id, 
+      
+    cast(null as varchar)
+ as product_color_code, 
+      
+    cast(null as varchar)
+ as application_country, 
+      
+    cast(null as double)
+ as unique_impressions, 
+      
+    cast(null as double)
+ as unique_clicks, 
+      
+    cast(null as double)
+ as unique_addtocarts, 
+      
+    cast(null as double)
+ as count_items_ordered, 
+      
+    cast(null as double)
+ as count_items_returned, 
+      
+    cast(null as double)
+ as count_items_sold, 
+      
+    cast(null as double)
+ as count_items_ordered_tracked, 
+      
+    cast(null as double)
+ as count_items_returned_tracked, 
+      
+    cast(null as double)
+ as count_items_sold_tracked, 
+      
+    cast(null as double)
+ as count_items_sold_prediction, 
+      
+    cast(null as double)
+ as count_items_returned_prediction, 
+      
+    cast(null as double)
+ as count_items_returned_anticipated, 
+      
+    cast(null as double)
+ as interpolation_factor, 
+      
+    cast(null as double)
+ as unique_impressions_interpolated, 
+      
+    cast(null as double)
+ as unique_clicks_interpolated, 
+      
+    cast(null as double)
+ as unique_addtocarts_interpolated
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m10:48:03.261619 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.316 seconds
+[0m10:48:03.287188 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:48:03.312501 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:48:03.312889 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_daily_item_country_metrics"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_reporting"."view_daily_item_country_metrics"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    event_date date,
+    product_id varchar,
+    product_color_code varchar,
+    application_country varchar,
+    unique_impressions double,
+    unique_clicks double,
+    unique_addtocarts double,
+    count_items_ordered double,
+    count_items_returned double,
+    count_items_sold double,
+    count_items_ordered_tracked double,
+    count_items_returned_tracked double,
+    count_items_sold_tracked double,
+    count_items_sold_prediction double,
+    count_items_returned_prediction double,
+    count_items_returned_anticipated double,
+    interpolation_factor double,
+    unique_impressions_interpolated double,
+    unique_clicks_interpolated double,
+    unique_addtocarts_interpolated double
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m10:48:03.979415 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.666 seconds
+[0m10:48:03.981182 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:48:03.982409 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: insert into "iceberg"."ons_analytics_reporting"."view_daily_item_country_metrics"
+    (
+      
+    select modified_at_timestamp_utc, event_date, product_id, product_color_code, application_country, unique_impressions, unique_clicks, unique_addtocarts, count_items_ordered, count_items_returned, count_items_sold, count_items_ordered_tracked, count_items_returned_tracked, count_items_sold_tracked, count_items_sold_prediction, count_items_returned_prediction, count_items_returned_anticipated, interpolation_factor, unique_impressions_interpolated, unique_clicks_interpolated, unique_addtocarts_interpolated
+    from (
+        
+
+
+-- setup date variables
+
+
+
+
+with dim_sessions as (
+select event_date
+	 , session_id
+	 , max(application_environment) as application_environment
+	 , max(application_country) as application_country
+	 , max(user_club) as user_club
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where event_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+group by 1,2
+)
+
+, engagement_agg as (
+select a.event_date
+	 , a.product_id
+	 , a.product_color_code
+	 , b.application_country
+	 , cast(count(distinct case when a.count_item_impressions >0 then a.session_id_adj end) as double) as unique_impressions
+	 , cast(count(distinct case when a.count_item_clicks >0 then a.session_id_adj end) as double) as unique_clicks
+	 , cast(count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as double) as unique_addtocarts
+from "iceberg"."ons_analytics_mrt"."fct_session_item" a
+left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+where a.event_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+and (a.count_item_impressions >0 or a.count_item_clicks >0 or a.count_addtocart >0)
+group by 1,2,3,4
+)
+
+, orders as (
+select order_date
+	 , product_id
+	 , product_color_code
+   	 , sap_style_id_with_cv_fallback
+	 , country_code_backend
+	 --
+	 , sum(qty_items_ordered) as qty_items_ordered
+	 , sum(qty_items_returned) as qty_items_returned
+	 , sum(qty_items_sold) as qty_items_sold
+	 --
+	 , sum(case when is_tracked = true then qty_items_ordered end) as qty_items_ordered_tracked
+	 , sum(case when is_tracked = true then qty_items_returned end) as qty_items_returned_tracked
+	 , sum(case when is_tracked = true then qty_items_sold end) as qty_items_sold_tracked
+	 --
+	 , sum(qty_items_sold_prediction) as qty_items_sold_prediction
+	 , sum(qty_items_returned_prediction) as qty_items_returned_prediction
+	 --
+	 , cast(sum(case when order_timestamp_utc < date_add('day',-42, current_date) then qty_items_returned
+	 	   			 else qty_items_returned_prediction / nullif(qty_items_sold_prediction,0) * qty_items_sold
+		   		end) 
+			as double) as qty_items_returned_anticipated
+	 --
+from "iceberg"."ons_analytics_mrt"."fct_order_item"
+where order_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+group by 1,2,3,4,5
+)
+
+-- create item base
+, base as (
+select event_date, product_id, product_color_code, application_country 
+from (
+	  select event_date, product_id, product_color_code, application_country from engagement_agg group by 1,2,3,4
+	  union all
+	  select order_date as event_date, product_id, product_color_code, country_code_backend as application_country from orders group by 1,2,3,4
+	 ) group by 1,2,3,4
+)
+
+
+-- pull interpolation data
+, interpolation_data as (
+select login_date
+	 , customer_country_code
+	 , share_tracked
+from "iceberg"."ons_analytics_reporting"."dt_interpolation_factor_daily_country"
+where login_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+)
+
+
+-- final table
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.product_id
+     , a.product_color_code
+     , a.application_country
+	 --
+     , coalesce(e.unique_impressions,0) as unique_impressions
+     , coalesce(e.unique_clicks,0) as unique_clicks
+     , coalesce(e.unique_addtocarts,0) as unique_addtocarts
+	 --
+	 , coalesce(o.qty_items_ordered,0) as count_items_ordered
+	 , coalesce(o.qty_items_returned,0) as count_items_returned
+	 , coalesce(o.qty_items_sold,0) as count_items_sold
+	 --
+	 , coalesce(o.qty_items_ordered_tracked,0) as count_items_ordered_tracked
+	 , coalesce(o.qty_items_returned_tracked,0) as count_items_returned_tracked
+	 , coalesce(o.qty_items_sold_tracked,0) as count_items_sold_tracked
+	 --
+	 , coalesce(o.qty_items_sold_prediction,0) as count_items_sold_prediction
+	 , coalesce(o.qty_items_returned_prediction,0) as count_items_returned_prediction
+	 --
+	 , coalesce(o.qty_items_returned_anticipated,0) as count_items_returned_anticipated
+	 --
+	 --
+	 , i.share_tracked as interpolation_factor
+	 --
+     , coalesce(e.unique_impressions,0) / coalesce(i.share_tracked,0) as unique_impressions_interpolated
+     , coalesce(e.unique_clicks,0) / coalesce(i.share_tracked,0) as unique_clicks_interpolated
+     , coalesce(e.unique_addtocarts,0) / coalesce(i.share_tracked,0) as unique_addtocarts_interpolated
+	 --
+from base a
+--
+left join 
+	 engagement_agg e
+on a.event_date = e.event_date 
+and a.product_id = e.product_id 
+and coalesce(a.product_color_code,'999') = coalesce(e.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+and a.application_country = e.application_country
+--
+left join 
+	 orders o
+on a.event_date = o.order_date 
+and a.product_id = o.product_id
+and (
+     coalesce(a.product_color_code,'999') = coalesce(o.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+     or 
+     a.product_color_code = o.sap_style_id_with_cv_fallback
+    )
+and a.application_country = o.country_code_backend
+--
+left join
+	 interpolation_data i
+on a.event_date = i.login_date
+and a.application_country = i.customer_country_code
+    ) as model_subq
+    )
+  
+[0m10:48:43.975916 [debug] [Thread-1 (]: SQL status: SUCCESS in 39.991 seconds
+[0m10:48:43.988149 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_reporting"."view_daily_item_country_metrics__dbt_tmp"
+[0m10:48:43.990926 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:48:43.991360 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_daily_item_country_metrics"} */
+
+    drop table if exists "iceberg"."ons_analytics_reporting"."view_daily_item_country_metrics__dbt_tmp"
+[0m10:48:44.380654 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.389 seconds
+[0m10:48:44.400782 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: ROLLBACK
+[0m10:48:44.401271 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: Close
+[0m10:48:44.404406 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_reporting.view_daily_item_country_metrics  [[32mSUCCESS[0m in 42.29s]
+[0m10:48:44.405036 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:48:44.406285 [debug] [MainThread]: On master: COMMIT
+[0m10:48:44.406680 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m10:48:44.406936 [debug] [MainThread]: Connection 'model.onsite_dbt.view_daily_item_country_metrics' was properly closed.
+[0m10:48:44.407161 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m10:48:44.407371 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m10:48:44.407572 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m10:48:44.407772 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m10:48:44.408027 [info ] [MainThread]: 
+[0m10:48:44.408305 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 46.23 seconds (46.23s).
+[0m10:48:44.408845 [debug] [MainThread]: Command end result
+[0m10:48:44.479073 [info ] [MainThread]: 
+[0m10:48:44.479385 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m10:48:44.479549 [info ] [MainThread]: 
+[0m10:48:44.479716 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m10:48:44.481061 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 47.010128, "process_user_time": 2.509718, "process_kernel_time": 0.243432, "process_mem_max_rss": "134168576", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m10:48:44.481375 [debug] [MainThread]: Command `dbt run` succeeded at 10:48:44.481332 after 47.01 seconds
+[0m10:48:44.481574 [debug] [MainThread]: Flushing usage events
+
+
+============================== 10:55:27.642047 | a38fa300-dc5a-4495-bd3a-a0d1f0670e54 ==============================
+[0m10:55:27.642047 [info ] [MainThread]: Running with dbt=1.8.0
+[0m10:55:27.650704 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'fail_fast': 'False', 'version_check': 'True', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'debug': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'invocation_command': 'dbt run -s view_daily_item_country_metrics', 'static_parser': 'True', 'target_path': 'None', 'log_format': 'default', 'send_anonymous_usage_stats': 'False'}
+[0m10:55:27.995760 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m10:55:28.047276 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m10:55:28.969071 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 1 files changed.
+[0m10:55:28.970429 [debug] [MainThread]: Partial parsing: updated file: onsite_dbt://models/analytics/ons_reporting/view_daily_item_country_metrics.sql
+[0m10:55:29.370729 [info ] [MainThread]: Found 72 models, 10 data tests, 48 sources, 444 macros
+[0m10:55:29.372576 [info ] [MainThread]: 
+[0m10:55:29.372938 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m10:55:29.373456 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m10:55:30.654011 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m10:55:30.654461 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m10:55:30.654777 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:55:34.963224 [debug] [ThreadPool]: SQL status: SUCCESS in 4.308 seconds
+[0m10:55:34.969428 [debug] [ThreadPool]: On list_iceberg: Close
+[0m10:55:34.982422 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_stg)
+[0m10:55:34.982998 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m10:55:34.983426 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m10:55:34.983851 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m10:55:34.990578 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m10:55:34.996810 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m10:55:34.999764 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m10:55:35.002410 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m10:55:35.004886 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m10:55:35.008007 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m10:55:35.008409 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m10:55:35.008688 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m10:55:35.008937 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m10:55:35.009177 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m10:55:35.009412 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m10:55:35.009634 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m10:55:35.009825 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:55:35.009984 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:55:35.010150 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:55:35.010325 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:55:35.705880 [debug] [ThreadPool]: SQL status: SUCCESS in 0.696 seconds
+[0m10:55:35.708795 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m10:55:35.709594 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m10:55:35.978566 [debug] [ThreadPool]: SQL status: SUCCESS in 0.968 seconds
+[0m10:55:35.981972 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m10:55:35.982505 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m10:55:36.041748 [debug] [ThreadPool]: SQL status: SUCCESS in 1.032 seconds
+[0m10:55:36.044789 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m10:55:36.045346 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m10:55:36.111839 [debug] [ThreadPool]: SQL status: SUCCESS in 1.102 seconds
+[0m10:55:36.116253 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m10:55:36.116883 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m10:55:36.210899 [debug] [ThreadPool]: SQL status: SUCCESS in 1.201 seconds
+[0m10:55:36.217716 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m10:55:36.218381 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m10:55:36.230930 [debug] [MainThread]: On master: COMMIT
+[0m10:55:36.231530 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m10:55:36.231922 [info ] [MainThread]: 
+[0m10:55:36.242567 [debug] [Thread-1 (]: Began running node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:55:36.243173 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_reporting.view_daily_item_country_metrics  [RUN]
+[0m10:55:36.243605 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now model.onsite_dbt.view_daily_item_country_metrics)
+[0m10:55:36.243921 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:55:36.273581 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:55:36.295211 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:55:36.340786 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:55:36.341286 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_daily_item_country_metrics"} */
+select * from (
+        
+
+
+-- setup date variables
+
+
+
+
+with dim_sessions as (
+select event_date
+	 , session_id
+	 , max(application_environment) as application_environment
+	 , max(application_country) as application_country
+	 , max(user_club) as user_club
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where event_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+group by 1,2
+)
+
+, engagement_agg as (
+select a.event_date
+	 , a.product_id
+	 , a.product_color_code
+	 , b.application_country
+	 , cast(count(distinct case when a.count_item_impressions >0 then a.session_id_adj end) as double) as unique_impressions
+	 , cast(count(distinct case when a.count_item_clicks >0 then a.session_id_adj end) as double) as unique_clicks
+	 , cast(count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as double) as unique_addtocarts
+from "iceberg"."ons_analytics_mrt"."fct_session_item" a
+left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+where a.event_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+and (a.count_item_impressions >0 or a.count_item_clicks >0 or a.count_addtocart >0)
+group by 1,2,3,4
+)
+
+, orders as (
+select order_date
+	 , product_id
+	 , sap_style_id_with_cv_fallback as product_color_code
+	 , country_code_backend as application_country
+	 --
+	 , sum(qty_items_ordered) as qty_items_ordered
+	 , sum(qty_items_returned) as qty_items_returned
+	 , sum(qty_items_sold) as qty_items_sold
+	 --
+	 , sum(case when is_tracked = true then qty_items_ordered end) as qty_items_ordered_tracked
+	 , sum(case when is_tracked = true then qty_items_returned end) as qty_items_returned_tracked
+	 , sum(case when is_tracked = true then qty_items_sold end) as qty_items_sold_tracked
+	 --
+	 , sum(qty_items_sold_prediction) as qty_items_sold_prediction
+	 , sum(qty_items_returned_prediction) as qty_items_returned_prediction
+	 --
+	 , cast(sum(case when order_timestamp_utc < date_add('day',-42, current_date) then qty_items_returned
+	 	   			 else qty_items_returned_prediction / nullif(qty_items_sold_prediction,0) * qty_items_sold
+		   		end) 
+			as double) as qty_items_returned_anticipated
+	 --
+from "iceberg"."ons_analytics_mrt"."fct_order_item"
+where order_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+group by 1,2,3,4
+)
+
+-- create item base
+, base as (
+select event_date, product_id, product_color_code, application_country 
+from (
+	  select event_date, product_id, product_color_code, application_country from engagement_agg group by 1,2,3,4
+	  union all
+	  select order_date as event_date, product_id, product_color_code, application_country from orders group by 1,2,3,4
+	 ) group by 1,2,3,4
+)
+
+
+-- pull interpolation data
+, interpolation_data as (
+select login_date
+	 , customer_country_code
+	 , share_tracked
+from "iceberg"."ons_analytics_reporting"."dt_interpolation_factor_daily_country"
+where login_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+)
+
+
+-- final table
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.product_id
+     , a.product_color_code
+     , a.application_country
+	 --
+     , coalesce(e.unique_impressions,0) as unique_impressions
+     , coalesce(e.unique_clicks,0) as unique_clicks
+     , coalesce(e.unique_addtocarts,0) as unique_addtocarts
+	 --
+	 , coalesce(o.qty_items_ordered,0) as count_items_ordered
+	 , coalesce(o.qty_items_returned,0) as count_items_returned
+	 , coalesce(o.qty_items_sold,0) as count_items_sold
+	 --
+	 , coalesce(o.qty_items_ordered_tracked,0) as count_items_ordered_tracked
+	 , coalesce(o.qty_items_returned_tracked,0) as count_items_returned_tracked
+	 , coalesce(o.qty_items_sold_tracked,0) as count_items_sold_tracked
+	 --
+	 , coalesce(o.qty_items_sold_prediction,0) as count_items_sold_prediction
+	 , coalesce(o.qty_items_returned_prediction,0) as count_items_returned_prediction
+	 --
+	 , coalesce(o.qty_items_returned_anticipated,0) as count_items_returned_anticipated
+	 --
+	 --
+	 , i.share_tracked as interpolation_factor
+	 --
+     , coalesce(e.unique_impressions,0) / coalesce(i.share_tracked,0) as unique_impressions_interpolated
+     , coalesce(e.unique_clicks,0) / coalesce(i.share_tracked,0) as unique_clicks_interpolated
+     , coalesce(e.unique_addtocarts,0) / coalesce(i.share_tracked,0) as unique_addtocarts_interpolated
+	 --
+from base a
+--
+left join 
+	 engagement_agg e
+on a.event_date = e.event_date 
+and a.product_id = e.product_id 
+and coalesce(a.product_color_code,'999') = coalesce(e.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+and a.application_country = e.application_country
+--
+left join 
+	 orders o
+on a.event_date = o.order_date 
+and a.product_id = o.product_id
+and coalesce(a.product_color_code,'999') = coalesce(o.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+and a.application_country = o.country_code_backend
+--
+left join
+	 interpolation_data i
+on a.event_date = i.login_date
+and a.application_country = i.customer_country_code
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m10:55:36.341659 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m10:55:36.968707 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250508_085536_02452_fjrwa
+[0m10:55:36.970011 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 131:29: Column 'o.country_code_backend' cannot be resolved", query_id=20250508_085536_02452_fjrwa)
+[0m10:55:36.971000 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: Close
+[0m10:55:37.091322 [debug] [Thread-1 (]: Database Error in model view_daily_item_country_metrics (models/analytics/ons_reporting/view_daily_item_country_metrics.sql)
+  TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 131:29: Column 'o.country_code_backend' cannot be resolved", query_id=20250508_085536_02452_fjrwa)
+[0m10:55:37.094112 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_reporting.view_daily_item_country_metrics  [[31mERROR[0m in 0.85s]
+[0m10:55:37.095073 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:55:37.097467 [debug] [MainThread]: On master: COMMIT
+[0m10:55:37.097923 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m10:55:37.098241 [debug] [MainThread]: Connection 'model.onsite_dbt.view_daily_item_country_metrics' was properly closed.
+[0m10:55:37.098532 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m10:55:37.098802 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m10:55:37.099065 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m10:55:37.099333 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m10:55:37.099664 [info ] [MainThread]: 
+[0m10:55:37.100030 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 7.73 seconds (7.73s).
+[0m10:55:37.100748 [debug] [MainThread]: Command end result
+[0m10:55:37.183792 [info ] [MainThread]: 
+[0m10:55:37.184116 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m10:55:37.184280 [info ] [MainThread]: 
+[0m10:55:37.184486 [error] [MainThread]:   Database Error in model view_daily_item_country_metrics (models/analytics/ons_reporting/view_daily_item_country_metrics.sql)
+  TrinoUserError(type=USER_ERROR, name=COLUMN_NOT_FOUND, message="line 131:29: Column 'o.country_code_backend' cannot be resolved", query_id=20250508_085536_02452_fjrwa)
+[0m10:55:37.184639 [info ] [MainThread]: 
+[0m10:55:37.184806 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m10:55:37.209505 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 9.694873, "process_user_time": 2.806473, "process_kernel_time": 0.672136, "process_mem_max_rss": "137445376", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m10:55:37.210051 [debug] [MainThread]: Command `dbt run` failed at 10:55:37.209991 after 9.70 seconds
+[0m10:55:37.210323 [debug] [MainThread]: Flushing usage events
+
+
+============================== 10:55:58.346739 | 0289aabf-ef8d-40eb-9f40-73ac71151048 ==============================
+[0m10:55:58.346739 [info ] [MainThread]: Running with dbt=1.8.0
+[0m10:55:58.353900 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'fail_fast': 'False', 'warn_error': 'None', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'version_check': 'True', 'debug': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'invocation_command': 'dbt run -s view_daily_item_country_metrics', 'introspect': 'True', 'static_parser': 'True', 'target_path': 'None', 'log_format': 'default', 'send_anonymous_usage_stats': 'False'}
+[0m10:55:58.521580 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m10:55:58.531105 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m10:55:58.728545 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 1 files changed.
+[0m10:55:58.729127 [debug] [MainThread]: Partial parsing: updated file: onsite_dbt://models/analytics/ons_reporting/view_daily_item_country_metrics.sql
+[0m10:55:59.030114 [info ] [MainThread]: Found 72 models, 10 data tests, 48 sources, 444 macros
+[0m10:55:59.031634 [info ] [MainThread]: 
+[0m10:55:59.031945 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m10:55:59.032397 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m10:55:59.127786 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m10:55:59.128055 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m10:55:59.128203 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:56:01.423743 [debug] [ThreadPool]: SQL status: SUCCESS in 2.295 seconds
+[0m10:56:01.430802 [debug] [ThreadPool]: On list_iceberg: Close
+[0m10:56:01.442495 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_stg)
+[0m10:56:01.443127 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m10:56:01.443597 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m10:56:01.444095 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m10:56:01.450422 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m10:56:01.457256 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m10:56:01.460332 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m10:56:01.463254 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m10:56:01.465743 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m10:56:01.468285 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m10:56:01.468547 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m10:56:01.468821 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m10:56:01.469079 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m10:56:01.469329 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m10:56:01.469576 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m10:56:01.469800 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m10:56:01.469979 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:56:01.470154 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:56:01.470326 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:56:01.470493 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m10:56:02.359333 [debug] [ThreadPool]: SQL status: SUCCESS in 0.889 seconds
+[0m10:56:02.361490 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m10:56:02.362128 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m10:56:02.463970 [debug] [ThreadPool]: SQL status: SUCCESS in 0.994 seconds
+[0m10:56:02.467338 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m10:56:02.467943 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m10:56:02.492290 [debug] [ThreadPool]: SQL status: SUCCESS in 1.022 seconds
+[0m10:56:02.494341 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m10:56:02.494801 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m10:56:02.751584 [debug] [ThreadPool]: SQL status: SUCCESS in 1.281 seconds
+[0m10:56:02.753310 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m10:56:02.753502 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m10:56:02.777160 [debug] [ThreadPool]: SQL status: SUCCESS in 1.307 seconds
+[0m10:56:02.778337 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m10:56:02.778510 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m10:56:02.783671 [debug] [MainThread]: On master: COMMIT
+[0m10:56:02.783958 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m10:56:02.784171 [info ] [MainThread]: 
+[0m10:56:02.787262 [debug] [Thread-1 (]: Began running node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:56:02.787581 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_reporting.view_daily_item_country_metrics  [RUN]
+[0m10:56:02.787842 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now model.onsite_dbt.view_daily_item_country_metrics)
+[0m10:56:02.788047 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:56:02.792708 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:56:02.802553 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:56:02.844406 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:56:02.844981 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_daily_item_country_metrics"} */
+select * from (
+        
+
+
+-- setup date variables
+
+
+
+
+with dim_sessions as (
+select event_date
+	 , session_id
+	 , max(application_environment) as application_environment
+	 , max(application_country) as application_country
+	 , max(user_club) as user_club
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where event_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+group by 1,2
+)
+
+, engagement_agg as (
+select a.event_date
+	 , a.product_id
+	 , a.product_color_code
+	 , b.application_country
+	 , cast(count(distinct case when a.count_item_impressions >0 then a.session_id_adj end) as double) as unique_impressions
+	 , cast(count(distinct case when a.count_item_clicks >0 then a.session_id_adj end) as double) as unique_clicks
+	 , cast(count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as double) as unique_addtocarts
+from "iceberg"."ons_analytics_mrt"."fct_session_item" a
+left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+where a.event_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+and (a.count_item_impressions >0 or a.count_item_clicks >0 or a.count_addtocart >0)
+group by 1,2,3,4
+)
+
+, orders as (
+select order_date
+	 , product_id
+	 , sap_style_id_with_cv_fallback as product_color_code
+	 , country_code_backend as application_country
+	 --
+	 , sum(qty_items_ordered) as qty_items_ordered
+	 , sum(qty_items_returned) as qty_items_returned
+	 , sum(qty_items_sold) as qty_items_sold
+	 --
+	 , sum(case when is_tracked = true then qty_items_ordered end) as qty_items_ordered_tracked
+	 , sum(case when is_tracked = true then qty_items_returned end) as qty_items_returned_tracked
+	 , sum(case when is_tracked = true then qty_items_sold end) as qty_items_sold_tracked
+	 --
+	 , sum(qty_items_sold_prediction) as qty_items_sold_prediction
+	 , sum(qty_items_returned_prediction) as qty_items_returned_prediction
+	 --
+	 , cast(sum(case when order_timestamp_utc < date_add('day',-42, current_date) then qty_items_returned
+	 	   			 else qty_items_returned_prediction / nullif(qty_items_sold_prediction,0) * qty_items_sold
+		   		end) 
+			as double) as qty_items_returned_anticipated
+	 --
+from "iceberg"."ons_analytics_mrt"."fct_order_item"
+where order_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+group by 1,2,3,4
+)
+
+-- create item base
+, base as (
+select event_date, product_id, product_color_code, application_country 
+from (
+	  select event_date, product_id, product_color_code, application_country from engagement_agg group by 1,2,3,4
+	  union all
+	  select order_date as event_date, product_id, product_color_code, application_country from orders group by 1,2,3,4
+	 ) group by 1,2,3,4
+)
+
+
+-- pull interpolation data
+, interpolation_data as (
+select login_date
+	 , customer_country_code
+	 , share_tracked
+from "iceberg"."ons_analytics_reporting"."dt_interpolation_factor_daily_country"
+where login_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+)
+
+
+-- final table
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.product_id
+     , a.product_color_code
+     , a.application_country
+	 --
+     , coalesce(e.unique_impressions,0) as unique_impressions
+     , coalesce(e.unique_clicks,0) as unique_clicks
+     , coalesce(e.unique_addtocarts,0) as unique_addtocarts
+	 --
+	 , coalesce(o.qty_items_ordered,0) as count_items_ordered
+	 , coalesce(o.qty_items_returned,0) as count_items_returned
+	 , coalesce(o.qty_items_sold,0) as count_items_sold
+	 --
+	 , coalesce(o.qty_items_ordered_tracked,0) as count_items_ordered_tracked
+	 , coalesce(o.qty_items_returned_tracked,0) as count_items_returned_tracked
+	 , coalesce(o.qty_items_sold_tracked,0) as count_items_sold_tracked
+	 --
+	 , coalesce(o.qty_items_sold_prediction,0) as count_items_sold_prediction
+	 , coalesce(o.qty_items_returned_prediction,0) as count_items_returned_prediction
+	 --
+	 , coalesce(o.qty_items_returned_anticipated,0) as count_items_returned_anticipated
+	 --
+	 --
+	 , i.share_tracked as interpolation_factor
+	 --
+     , coalesce(e.unique_impressions,0) / coalesce(i.share_tracked,0) as unique_impressions_interpolated
+     , coalesce(e.unique_clicks,0) / coalesce(i.share_tracked,0) as unique_clicks_interpolated
+     , coalesce(e.unique_addtocarts,0) / coalesce(i.share_tracked,0) as unique_addtocarts_interpolated
+	 --
+from base a
+--
+left join 
+	 engagement_agg e
+on a.event_date = e.event_date 
+and a.product_id = e.product_id 
+and coalesce(a.product_color_code,'999') = coalesce(e.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+and a.application_country = e.application_country
+--
+left join 
+	 orders o
+on a.event_date = o.order_date 
+and a.product_id = o.product_id
+and coalesce(a.product_color_code,'999') = coalesce(o.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+and a.application_country = o.application_country
+--
+left join
+	 interpolation_data i
+on a.event_date = i.login_date
+and a.application_country = i.customer_country_code
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m10:56:02.845363 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m10:56:03.584378 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.739 seconds
+[0m10:56:03.605346 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:56:03.605921 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_daily_item_country_metrics"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as product_id, 
+      
+    cast(null as varchar)
+ as product_color_code, 
+      
+    cast(null as varchar)
+ as application_country, 
+      
+    cast(null as double)
+ as unique_impressions, 
+      
+    cast(null as double)
+ as unique_clicks, 
+      
+    cast(null as double)
+ as unique_addtocarts, 
+      
+    cast(null as double)
+ as count_items_ordered, 
+      
+    cast(null as double)
+ as count_items_returned, 
+      
+    cast(null as double)
+ as count_items_sold, 
+      
+    cast(null as double)
+ as count_items_ordered_tracked, 
+      
+    cast(null as double)
+ as count_items_returned_tracked, 
+      
+    cast(null as double)
+ as count_items_sold_tracked, 
+      
+    cast(null as double)
+ as count_items_sold_prediction, 
+      
+    cast(null as double)
+ as count_items_returned_prediction, 
+      
+    cast(null as double)
+ as count_items_returned_anticipated, 
+      
+    cast(null as double)
+ as interpolation_factor, 
+      
+    cast(null as double)
+ as unique_impressions_interpolated, 
+      
+    cast(null as double)
+ as unique_clicks_interpolated, 
+      
+    cast(null as double)
+ as unique_addtocarts_interpolated
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m10:56:03.974282 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.368 seconds
+[0m10:56:03.995859 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:56:04.023578 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:56:04.023990 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_daily_item_country_metrics"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_reporting"."view_daily_item_country_metrics"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    event_date date,
+    product_id varchar,
+    product_color_code varchar,
+    application_country varchar,
+    unique_impressions double,
+    unique_clicks double,
+    unique_addtocarts double,
+    count_items_ordered double,
+    count_items_returned double,
+    count_items_sold double,
+    count_items_ordered_tracked double,
+    count_items_returned_tracked double,
+    count_items_sold_tracked double,
+    count_items_sold_prediction double,
+    count_items_returned_prediction double,
+    count_items_returned_anticipated double,
+    interpolation_factor double,
+    unique_impressions_interpolated double,
+    unique_clicks_interpolated double,
+    unique_addtocarts_interpolated double
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m10:56:04.749287 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.725 seconds
+[0m10:56:04.750693 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:56:04.752188 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: insert into "iceberg"."ons_analytics_reporting"."view_daily_item_country_metrics"
+    (
+      
+    select modified_at_timestamp_utc, event_date, product_id, product_color_code, application_country, unique_impressions, unique_clicks, unique_addtocarts, count_items_ordered, count_items_returned, count_items_sold, count_items_ordered_tracked, count_items_returned_tracked, count_items_sold_tracked, count_items_sold_prediction, count_items_returned_prediction, count_items_returned_anticipated, interpolation_factor, unique_impressions_interpolated, unique_clicks_interpolated, unique_addtocarts_interpolated
+    from (
+        
+
+
+-- setup date variables
+
+
+
+
+with dim_sessions as (
+select event_date
+	 , session_id
+	 , max(application_environment) as application_environment
+	 , max(application_country) as application_country
+	 , max(user_club) as user_club
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions"
+where event_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+group by 1,2
+)
+
+, engagement_agg as (
+select a.event_date
+	 , a.product_id
+	 , a.product_color_code
+	 , b.application_country
+	 , cast(count(distinct case when a.count_item_impressions >0 then a.session_id_adj end) as double) as unique_impressions
+	 , cast(count(distinct case when a.count_item_clicks >0 then a.session_id_adj end) as double) as unique_clicks
+	 , cast(count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as double) as unique_addtocarts
+from "iceberg"."ons_analytics_mrt"."fct_session_item" a
+left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+where a.event_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+and (a.count_item_impressions >0 or a.count_item_clicks >0 or a.count_addtocart >0)
+group by 1,2,3,4
+)
+
+, orders as (
+select order_date
+	 , product_id
+	 , sap_style_id_with_cv_fallback as product_color_code
+	 , country_code_backend as application_country
+	 --
+	 , sum(qty_items_ordered) as qty_items_ordered
+	 , sum(qty_items_returned) as qty_items_returned
+	 , sum(qty_items_sold) as qty_items_sold
+	 --
+	 , sum(case when is_tracked = true then qty_items_ordered end) as qty_items_ordered_tracked
+	 , sum(case when is_tracked = true then qty_items_returned end) as qty_items_returned_tracked
+	 , sum(case when is_tracked = true then qty_items_sold end) as qty_items_sold_tracked
+	 --
+	 , sum(qty_items_sold_prediction) as qty_items_sold_prediction
+	 , sum(qty_items_returned_prediction) as qty_items_returned_prediction
+	 --
+	 , cast(sum(case when order_timestamp_utc < date_add('day',-42, current_date) then qty_items_returned
+	 	   			 else qty_items_returned_prediction / nullif(qty_items_sold_prediction,0) * qty_items_sold
+		   		end) 
+			as double) as qty_items_returned_anticipated
+	 --
+from "iceberg"."ons_analytics_mrt"."fct_order_item"
+where order_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+group by 1,2,3,4
+)
+
+-- create item base
+, base as (
+select event_date, product_id, product_color_code, application_country 
+from (
+	  select event_date, product_id, product_color_code, application_country from engagement_agg group by 1,2,3,4
+	  union all
+	  select order_date as event_date, product_id, product_color_code, application_country from orders group by 1,2,3,4
+	 ) group by 1,2,3,4
+)
+
+
+-- pull interpolation data
+, interpolation_data as (
+select login_date
+	 , customer_country_code
+	 , share_tracked
+from "iceberg"."ons_analytics_reporting"."dt_interpolation_factor_daily_country"
+where login_date between date( date_add('day', -2, date( '2025-05-08' ) ) ) and date( date_add('day', -1, date( '2025-05-08' ) ) )
+)
+
+
+-- final table
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.product_id
+     , a.product_color_code
+     , a.application_country
+	 --
+     , coalesce(e.unique_impressions,0) as unique_impressions
+     , coalesce(e.unique_clicks,0) as unique_clicks
+     , coalesce(e.unique_addtocarts,0) as unique_addtocarts
+	 --
+	 , coalesce(o.qty_items_ordered,0) as count_items_ordered
+	 , coalesce(o.qty_items_returned,0) as count_items_returned
+	 , coalesce(o.qty_items_sold,0) as count_items_sold
+	 --
+	 , coalesce(o.qty_items_ordered_tracked,0) as count_items_ordered_tracked
+	 , coalesce(o.qty_items_returned_tracked,0) as count_items_returned_tracked
+	 , coalesce(o.qty_items_sold_tracked,0) as count_items_sold_tracked
+	 --
+	 , coalesce(o.qty_items_sold_prediction,0) as count_items_sold_prediction
+	 , coalesce(o.qty_items_returned_prediction,0) as count_items_returned_prediction
+	 --
+	 , coalesce(o.qty_items_returned_anticipated,0) as count_items_returned_anticipated
+	 --
+	 --
+	 , i.share_tracked as interpolation_factor
+	 --
+     , coalesce(e.unique_impressions,0) / coalesce(i.share_tracked,0) as unique_impressions_interpolated
+     , coalesce(e.unique_clicks,0) / coalesce(i.share_tracked,0) as unique_clicks_interpolated
+     , coalesce(e.unique_addtocarts,0) / coalesce(i.share_tracked,0) as unique_addtocarts_interpolated
+	 --
+from base a
+--
+left join 
+	 engagement_agg e
+on a.event_date = e.event_date 
+and a.product_id = e.product_id 
+and coalesce(a.product_color_code,'999') = coalesce(e.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+and a.application_country = e.application_country
+--
+left join 
+	 orders o
+on a.event_date = o.order_date 
+and a.product_id = o.product_id
+and coalesce(a.product_color_code,'999') = coalesce(o.product_color_code,'999') -- the coalesce is to force join the engagement events from '/cart.htm' where we currently don't track this parameter
+and a.application_country = o.application_country
+--
+left join
+	 interpolation_data i
+on a.event_date = i.login_date
+and a.application_country = i.customer_country_code
+    ) as model_subq
+    )
+  
+[0m10:56:42.962972 [debug] [Thread-1 (]: SQL status: SUCCESS in 38.209 seconds
+[0m10:56:42.974076 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_reporting"."view_daily_item_country_metrics__dbt_tmp"
+[0m10:56:42.976226 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_daily_item_country_metrics"
+[0m10:56:42.976601 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_daily_item_country_metrics"} */
+
+    drop table if exists "iceberg"."ons_analytics_reporting"."view_daily_item_country_metrics__dbt_tmp"
+[0m10:56:43.286217 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.309 seconds
+[0m10:56:43.303708 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: ROLLBACK
+[0m10:56:43.304078 [debug] [Thread-1 (]: On model.onsite_dbt.view_daily_item_country_metrics: Close
+[0m10:56:43.306444 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_reporting.view_daily_item_country_metrics  [[32mSUCCESS[0m in 40.52s]
+[0m10:56:43.306910 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.view_daily_item_country_metrics
+[0m10:56:43.307959 [debug] [MainThread]: On master: COMMIT
+[0m10:56:43.308287 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m10:56:43.308503 [debug] [MainThread]: Connection 'model.onsite_dbt.view_daily_item_country_metrics' was properly closed.
+[0m10:56:43.308689 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m10:56:43.308865 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m10:56:43.309052 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m10:56:43.309218 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m10:56:43.309421 [info ] [MainThread]: 
+[0m10:56:43.309640 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 44.28 seconds (44.28s).
+[0m10:56:43.310073 [debug] [MainThread]: Command end result
+[0m10:56:43.390106 [info ] [MainThread]: 
+[0m10:56:43.390455 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m10:56:43.390617 [info ] [MainThread]: 
+[0m10:56:43.390785 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m10:56:43.393219 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 45.089092, "process_user_time": 2.318264, "process_kernel_time": 0.242223, "process_mem_max_rss": "132972544", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m10:56:43.393598 [debug] [MainThread]: Command `dbt run` succeeded at 10:56:43.393543 after 45.09 seconds
+[0m10:56:43.393818 [debug] [MainThread]: Flushing usage events
