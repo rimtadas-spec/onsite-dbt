@@ -74,16 +74,14 @@ from (
 	 ) group by 1,2,3,4
 )
 
-
--- pull interpolation data
-, interpolation_data as (
+-- pull extrapolation data
+, extrapolation_data as (
 select login_date
 	 , customer_country_code
 	 , share_tracked
-from {{ ref("dt_interpolation_factor_daily_country") }}
+from {{ ref("dt_extrapolation_factor_daily_country") }}
 where login_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
-
 
 -- final table
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
@@ -111,11 +109,11 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 , coalesce(o.qty_items_returned_anticipated,0) as count_items_returned_anticipated
 	 --
 	 --
-	 , i.share_tracked as interpolation_factor
+	 , i.share_tracked as extrapolation_factor
 	 --
-     , coalesce(e.unique_impressions,0) / coalesce(i.share_tracked,0) as unique_impressions_interpolated
-     , coalesce(e.unique_clicks,0) / coalesce(i.share_tracked,0) as unique_clicks_interpolated
-     , coalesce(e.unique_addtocarts,0) / coalesce(i.share_tracked,0) as unique_addtocarts_interpolated
+     , coalesce(e.unique_impressions,0) / coalesce(i.share_tracked,0) as unique_impressions_extrapolated
+     , coalesce(e.unique_clicks,0) / coalesce(i.share_tracked,0) as unique_clicks_extrapolated
+     , coalesce(e.unique_addtocarts,0) / coalesce(i.share_tracked,0) as unique_addtocarts_extrapolated
 	 --
 from base a
 --
