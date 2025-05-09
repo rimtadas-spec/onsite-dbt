@@ -4,7 +4,7 @@
       unique_key='event_date',
       properties={"partitioning": "ARRAY['event_date']"},
       incremental_strategy='delete+insert',
-      tags=["ga4","level1"],
+      tags=["bq","level1"],
 	 on_schema_change='append_new_columns',
     )
 }}
