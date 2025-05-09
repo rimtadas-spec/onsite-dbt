@@ -132,6 +132,6 @@ and coalesce(a.product_color_code,'999') = coalesce(o.product_color_code,'999') 
 and a.application_country = o.application_country
 --
 left join
-	 interpolation_data i
+	 extrapolation_data i
 on a.event_date = i.login_date
 and a.application_country = i.customer_country_code
