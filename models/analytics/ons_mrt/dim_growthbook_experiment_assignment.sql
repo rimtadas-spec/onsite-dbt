@@ -3,7 +3,7 @@
       materialized='incremental',
       unique_key='event_date',
       incremental_strategy='delete+insert',
-      tags=["starburst","growthbook", "level8","once"],
+      tags=["starburst","growthbook", "level8","once","many"],
 	  on_schema_change='append_new_columns',
     )
 }}

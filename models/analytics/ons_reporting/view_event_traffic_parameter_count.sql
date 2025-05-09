@@ -19,7 +19,7 @@ select
 , sum(case when b.user_id is not null then 1 else 0 end) as visits_loggedin_events
 from  {{ ref('dt_ga_attribution_events_cleaned') }} a--iceberg.ons_analytics_stg.dt_ga_attribution_events_cleaned
 left join
-iceberg.ons_analytics_stg.dim_ga_sessions b
+{{ ref('dim_ga_sessions') }} b --iceberg.ons_analytics_stg.dim_ga_sessions
 on a.event_date = b.event_date
 and a.session_id = b.session_id
 and --a.event_date between date '2024-01-08' and date'2024-12-31'

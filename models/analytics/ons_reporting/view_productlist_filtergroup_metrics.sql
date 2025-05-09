@@ -4,7 +4,7 @@
       unique_key='event_date',
       incremental_strategy='delete+insert',
     partition_by={'field': 'event_date','data_type': 'date'},
-      tags=["starburst","growthbook","level4","once"],
+      tags=["starburst","growthbook","level4","once","many"],
     on_schema_change='append_new_columns',
     )
 }}

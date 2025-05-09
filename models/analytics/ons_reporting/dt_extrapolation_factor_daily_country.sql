@@ -2,7 +2,7 @@
     config(
       unique_key='login_date',
       properties={"partitioning": "ARRAY['login_date']"},
-      tags=["starburst","level2","once"],
+      tags=["starburst","level2","once","many"],
     )
 }}
 
