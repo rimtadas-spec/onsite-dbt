@@ -8,7 +8,7 @@
 
 
 -- setup date variables
-{% set start_date = var("start_dt_43") %}
+{% set start_date = var("start_dt_2") %}
 {% set end_date = var("end_dt_1") %}
 
 
@@ -29,7 +29,10 @@ select a.event_date
 	 , b.application_country
 	 , cast(count(distinct case when a.count_item_impressions >0 then a.session_id_adj end) as double) as unique_impressions
 	 , cast(count(distinct case when a.count_item_clicks >0 then a.session_id_adj end) as double) as unique_clicks
+	 , cast(count(distinct case when a.count_view_item >0 then a.session_id_adj end) as double) as unique_item_view
 	 , cast(count(distinct case when a.count_addtocart >0 then a.session_id_adj end) as double) as unique_addtocarts
+	 , cast(count(distinct case when a.count_addtowishlist >0 then a.session_id_adj end) as double) as unique_addtowishlist
+	 , cast(count(distinct case when a.count_notify_me >0 then a.session_id_adj end) as double) as unique_notify_me
 from {{ ref("fct_session_item") }} a
 left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
 where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
@@ -93,7 +96,10 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 --
      , coalesce(e.unique_impressions,0) as unique_impressions
      , coalesce(e.unique_clicks,0) as unique_clicks
+     , coalesce(e.unique_item_view,0) as unique_item_view
      , coalesce(e.unique_addtocarts,0) as unique_addtocarts
+     , coalesce(e.unique_addtowishlist,0) as unique_addtowishlist
+     , coalesce(e.unique_notify_me,0) as unique_notify_me
 	 --
 	 , coalesce(o.qty_items_ordered,0) as count_items_ordered
 	 , coalesce(o.qty_items_returned,0) as count_items_returned
@@ -108,12 +114,12 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 --
 	 , coalesce(o.qty_items_returned_anticipated,0) as count_items_returned_anticipated
 	 --
-	 --
-	 , i.share_tracked as extrapolation_factor
-	 --
      , coalesce(e.unique_impressions,0) / coalesce(i.share_tracked,0) as unique_impressions_extrapolated
      , coalesce(e.unique_clicks,0) / coalesce(i.share_tracked,0) as unique_clicks_extrapolated
+     , coalesce(e.unique_item_view,0) / coalesce(i.share_tracked,0) as unique_item_view_extrapolated
      , coalesce(e.unique_addtocarts,0) / coalesce(i.share_tracked,0) as unique_addtocarts_extrapolated
+     , coalesce(e.unique_addtowishlist,0) / coalesce(i.share_tracked,0) as unique_addtowishlist_extrapolated
+     , coalesce(e.unique_notify_me,0) / coalesce(i.share_tracked,0) as unique_notify_me_extrapolated
 	 --
 from base a
 --
