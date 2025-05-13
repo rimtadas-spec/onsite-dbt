@@ -143,7 +143,11 @@ select distinct
 , SUM(unique_list_itemid_index_impressions_category) AS unique_list_itemid_index_impressions_category
 , MAX(with_entrance_and_home) AS with_entrance_and_home
 , SUM(unique_storiesclick) AS unique_storiesclick
-
+, sum(count_click_filter_group) as count_click_filter_group
+, sum(count_click_filter_size) as count_click_filter_size
+, sum(count_click_filter_designer) as count_click_filter_designer
+, sum(count_apply_filter_size) as count_apply_filter_size
+, sum(count_apply_filter_designer) as count_apply_filter_designer
 
 from BASE_DATA a
 group by 3

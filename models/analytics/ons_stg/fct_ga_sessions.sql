@@ -172,6 +172,15 @@ select distinct
      , count(distinct case when event_name = 'select_item' and (active_filter is null or active_filter = 'undefined' or active_filter like '%object%') and item_id is not null then item_id end) as unique_productclicks_wo_active_filter
      --
      , count(distinct case when event_name='select_promotion' and ( lower(creative_name) like '%campaign%' or promotion_id like 'campaign_%') then promotion_id end) as unique_storiesclick
+     --
+     -- calculate overall filter click events
+     , count(case when event_name = 'click_filter_group' then event_timestamp_utc end) as count_click_filter_group
+     -- calculate size filter (excluding my size) and designer filter click events
+     , count(case when event_name = 'click_filter_group' and filter_group like '%size%' and filter_group not like '%my%' then event_timestamp_utc end) as count_click_filter_size
+     , count(case when event_name = 'click_filter_group' and filter_group like '%designer%' then event_timestamp_utc end) as count_click_filter_designer
+     -- calculate size filter (excluding my size) and designer filter apply events
+     , count(case when event_name = 'apply_filter' and filter_group like '%size%' and filter_group not like '%my%' then event_timestamp_utc end) as count_apply_filter_size
+     , count(case when event_name = 'apply_filter' and filter_group like '%designer%' then event_timestamp_utc end) as count_apply_filter_designer
 from base_data
 group by 1,2,3,5
 )
@@ -354,6 +363,12 @@ select f.data_source_
      , lower(fl.page_navigation) like '%entrance/index.htm%' and (lower(fl.page_navigation) like '%home%' or lower(fl.page_navigation) like '%new_category%') as with_entrance_and_home
 
      , cast(f.unique_storiesclick as double) as unique_storiesclick
+
+     , cast(f.count_click_filter_group as double) as count_click_filter_group
+     , cast(f.count_click_filter_size as double) as count_click_filter_size
+     , cast(f.count_click_filter_designer as double) as count_click_filter_designer
+     , cast(f.count_apply_filter_size as double) as count_apply_filter_size
+     , cast(f.count_apply_filter_designer as double) as count_apply_filter_designer
 
 from base f
 left join {{ ref('dim_session_page_screen') }} fl on f.session_id_adj = fl.session_id_adj   and f.event_date = fl.event_date
