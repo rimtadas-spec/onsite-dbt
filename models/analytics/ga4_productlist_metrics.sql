@@ -59,6 +59,7 @@ select 'GA4' as ga_source
      , cast(users_w_filter_transaction as double) as users_w_filter_transaction
      , cast(total_product_impressions_w_filter as double) as total_product_impressions_w_filter
      , cast(distinct_item_impressions_w_filter as double) as distinct_item_impressions_w_filter
+     , applicationlanguage
 from {{ source('ga4_reporting', 'productlist_metrics') }}
 where
 -- adapt the date period depending on whether the load is incremental or not
@@ -160,6 +161,7 @@ select 'GA4' as ga_source
      , cast(0 as double) as users_w_filter_transaction
      , cast(0 as double) as total_product_impressions_w_filter
      , cast(0 as double) as distinct_item_impressions_w_filter
+     , '' as applicationlanguage
 from (
       select a.*
            , dr.AMT_RRP
@@ -185,11 +187,56 @@ select * from impressions_final
 )
 
 -- join designer dimensions
-select a.*
-     , b.designer_name
-     , b.is_luxury as is_luxury_designer
-     , b.product_designer_cluster
+select a.ga_source
+, a.event_date
+, a.item_list_name
+, a.is_luxury
+, a.search_source
+, a.userclub
+, a.applicationcountry
+, a.applicationenvironment
+, a.user_dayssinceregistration
+, a.user_registrationsource
+, a.sessions_view
+, a.sessions_productclick
+, a.sessions_a2c
+, a.sessions_a2w
+, a.sessions_transaction
+, a.total_product_impressions
+, a.productclicks
+, a.addtocart
+, a.addtowishlist
+, a.transactions
+, a.users_view
+, a.users_productclick
+, a.users_a2c
+, a.users_a2w
+, a.users_transaction
+, a.distinct_item_impressions
+, a.impressions
+, a.total_discount_rate
+, a.sessions_w_filter_view
+, a.sessions_w_filter_productclick
+, a.sessions_w_filter_a2c
+, a.sessions_w_filter_a2w
+, a.sessions_w_filter_transaction
+, a.productclicks_w_filter
+, a.addtocart_w_filter
+, a.addtowishlist_w_filter
+, a.transactions_w_filter
+, a.users_w_filter_view
+, a.users_w_filter_productclick
+, a.users_w_filter_a2c
+, a.users_w_filter_a2w
+, a.users_w_filter_transaction
+, a.total_product_impressions_w_filter
+, a.distinct_item_impressions_w_filter
+
+, b.designer_name
+, b.is_luxury as is_luxury_designer
+, b.product_designer_cluster
+, a.applicationlanguage
 from merged a
 left join 
      {{ source('dat_core', 'dim_designer') }} b
-on try_cast(split_part(a.item_list_name, '/', 3) as bigint) = cast(b.designer_id as bigint)
+on try_cast(split_part(a.item_list_name, '/', 3) as varchar) = cast(b.designer_id as varchar)
