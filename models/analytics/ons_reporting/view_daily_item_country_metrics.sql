@@ -8,7 +8,7 @@
 
 
 -- setup date variables
-{% set start_date = var("start_dt_2") %}
+{% set start_date = var("start_dt_43") %}
 {% set end_date = var("end_dt_1") %}
 
 
