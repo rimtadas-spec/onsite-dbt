@@ -95,4 +95,5 @@ select 'ga4' as data_source_
      , cast(section_position as bigint) as section_position
      , size_type
      , active_product_image
+     , event_traffic_content
 from base

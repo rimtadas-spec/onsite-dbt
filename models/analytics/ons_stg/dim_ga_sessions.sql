@@ -69,6 +69,11 @@ select data_source_
      , operating_system_version_minor
      , operating_system_version_patch
      , cast(null as varchar) as user_abtest_groups_legacy -- this is the legacy abtest group dimension (userABTestGroups) - no data in the table since 16.09.2024
+     , first_traffic_content
+     , last_traffic_content
+     , session_traffic_content
+     , manual_traffic_content
+     , registration_traffic_content
 from {{ source('ga_daily_raw', 'dim_ga_sessions') }}
 where
 --

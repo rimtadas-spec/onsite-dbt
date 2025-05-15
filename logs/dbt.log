@@ -154221,3 +154221,347 @@ left join "iceberg"."ons_analytics_stg"."dt_addtocarts_sellingprice" a2c
 [0m17:46:10.562235 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 1370.077, "process_user_time": 5.746028, "process_kernel_time": 0.88269, "process_mem_max_rss": "129400832", "process_in_blocks": "0", "process_out_blocks": "0"}
 [0m17:46:10.562713 [debug] [MainThread]: Command `dbt run` succeeded at 17:46:10.562649 after 1370.08 seconds
 [0m17:46:10.562924 [debug] [MainThread]: Flushing usage events
+
+
+============================== 16:51:23.390530 | a95985be-1eeb-4701-912f-8d90696db718 ==============================
+[0m16:51:23.390530 [info ] [MainThread]: Running with dbt=1.8.0
+[0m16:51:23.399048 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'debug': 'False', 'fail_fast': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'version_check': 'True', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'invocation_command': 'dbt run -s test_schema_metadata_extract', 'static_parser': 'True', 'log_format': 'default', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m16:51:23.731659 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m16:51:23.806398 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m16:51:24.567153 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 2 files changed.
+[0m16:51:24.567929 [debug] [MainThread]: Partial parsing: updated file: onsite_dbt://models/analytics/z_testing/test_schema_metadata_extract.sql
+[0m16:51:24.568221 [debug] [MainThread]: Partial parsing: updated file: onsite_dbt://models/analytics/view_tmp_size_recommender_monitoring.sql
+[0m16:51:24.948553 [info ] [MainThread]: Found 74 models, 10 data tests, 48 sources, 444 macros
+[0m16:51:24.950170 [info ] [MainThread]: 
+[0m16:51:24.950491 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m16:51:24.950964 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m16:51:26.307812 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m16:51:26.308181 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m16:51:26.308397 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:51:29.314288 [debug] [ThreadPool]: SQL status: SUCCESS in 3.005 seconds
+[0m16:51:29.319854 [debug] [ThreadPool]: On list_iceberg: Close
+[0m16:51:29.328627 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_reporting)
+[0m16:51:29.329081 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m16:51:29.329463 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m16:51:29.335368 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m16:51:29.341249 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m16:51:29.341743 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m16:51:29.344812 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m16:51:29.347319 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m16:51:29.349617 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m16:51:29.349868 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m16:51:29.352233 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m16:51:29.352568 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m16:51:29.352881 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m16:51:29.353124 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m16:51:29.353324 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m16:51:29.353509 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m16:51:29.353682 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:51:29.353827 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:51:29.353964 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:51:29.354582 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:51:30.138388 [debug] [ThreadPool]: SQL status: SUCCESS in 0.785 seconds
+[0m16:51:30.142719 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m16:51:30.143367 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m16:51:30.175949 [debug] [ThreadPool]: SQL status: SUCCESS in 0.822 seconds
+[0m16:51:30.177925 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m16:51:30.178271 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m16:51:30.402029 [debug] [ThreadPool]: SQL status: SUCCESS in 1.048 seconds
+[0m16:51:30.405954 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m16:51:30.406421 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m16:51:30.417266 [debug] [ThreadPool]: SQL status: SUCCESS in 1.063 seconds
+[0m16:51:30.419863 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m16:51:30.420364 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m16:51:30.483866 [debug] [ThreadPool]: SQL status: SUCCESS in 1.130 seconds
+[0m16:51:30.485496 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m16:51:30.485801 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m16:51:30.489380 [debug] [MainThread]: On master: COMMIT
+[0m16:51:30.489820 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m16:51:30.490165 [info ] [MainThread]: 
+[0m16:51:30.502123 [debug] [Thread-1 (]: Began running node model.onsite_dbt.test_schema_metadata_extract
+[0m16:51:30.502689 [info ] [Thread-1 (]: 1 of 1 START sql table model ons_analytics_mrt.test_schema_metadata_extract .... [RUN]
+[0m16:51:30.503126 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now model.onsite_dbt.test_schema_metadata_extract)
+[0m16:51:30.503476 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.test_schema_metadata_extract
+[0m16:51:30.573837 [debug] [Thread-1 (]: Compilation Error in model test_schema_metadata_extract (models/analytics/z_testing/test_schema_metadata_extract.sql)
+  'read_file' is undefined. This can happen when calling a macro that does not exist. Check for typos and/or install package dependencies with "dbt deps".
+[0m16:51:30.575553 [error] [Thread-1 (]: 1 of 1 ERROR creating sql table model ons_analytics_mrt.test_schema_metadata_extract  [[31mERROR[0m in 0.07s]
+[0m16:51:30.576130 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.test_schema_metadata_extract
+[0m16:51:30.577769 [debug] [MainThread]: On master: COMMIT
+[0m16:51:30.578169 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m16:51:30.578426 [debug] [MainThread]: Connection 'model.onsite_dbt.test_schema_metadata_extract' was properly closed.
+[0m16:51:30.578649 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m16:51:30.578835 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m16:51:30.579012 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m16:51:30.579177 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m16:51:30.579398 [info ] [MainThread]: 
+[0m16:51:30.579646 [info ] [MainThread]: Finished running 1 table model in 0 hours 0 minutes and 5.63 seconds (5.63s).
+[0m16:51:30.580079 [debug] [MainThread]: Command end result
+[0m16:51:30.660428 [info ] [MainThread]: 
+[0m16:51:30.660769 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m16:51:30.660939 [info ] [MainThread]: 
+[0m16:51:30.661154 [error] [MainThread]:   Compilation Error in model test_schema_metadata_extract (models/analytics/z_testing/test_schema_metadata_extract.sql)
+  'read_file' is undefined. This can happen when calling a macro that does not exist. Check for typos and/or install package dependencies with "dbt deps".
+[0m16:51:30.661307 [info ] [MainThread]: 
+[0m16:51:30.661474 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m16:51:30.711360 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 7.461077, "process_user_time": 2.261318, "process_kernel_time": 0.687577, "process_mem_max_rss": "130564096", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m16:51:30.711847 [debug] [MainThread]: Command `dbt run` failed at 16:51:30.711789 after 7.46 seconds
+[0m16:51:30.712102 [debug] [MainThread]: Flushing usage events
+
+
+============================== 16:52:14.579357 | 8e06ef50-7a60-4493-9f9e-50180f7640fe ==============================
+[0m16:52:14.579357 [info ] [MainThread]: Running with dbt=1.9.4
+[0m16:52:14.592317 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'fail_fast': 'False', 'debug': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'version_check': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'empty': 'False', 'quiet': 'False', 'no_print': 'None', 'log_format': 'default', 'introspect': 'True', 'invocation_command': 'dbt run -s test_schema_metadata_extract', 'static_parser': 'True', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'send_anonymous_usage_stats': 'False'}
+[0m16:52:15.330369 [info ] [MainThread]: Registered adapter: trino=1.9.1
+[0m16:52:15.451691 [debug] [MainThread]: checksum: b5597158181700c50f5bc1c71fe28b37a6fb85633dc5323885263678b6bc782c, vars: {}, profile: , target: , version: 1.9.4
+[0m16:52:15.517029 [info ] [MainThread]: Unable to do partial parsing because of a version mismatch
+[0m16:52:17.070870 [debug] [MainThread]: Wrote artifact WritableManifest to /Users/angel.aksentiev/0_bs_repos/onsite-dbt/target/manifest.json
+[0m16:52:17.089952 [debug] [MainThread]: Wrote artifact SemanticManifest to /Users/angel.aksentiev/0_bs_repos/onsite-dbt/target/semantic_manifest.json
+[0m16:52:17.161247 [info ] [MainThread]: Found 74 models, 10 data tests, 48 sources, 455 macros
+[0m16:52:17.162883 [info ] [MainThread]: 
+[0m16:52:17.163124 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m16:52:17.163293 [info ] [MainThread]: 
+[0m16:52:17.163566 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m16:52:17.164050 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m16:52:18.184100 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m16:52:18.184676 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m16:52:18.185046 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:52:18.185356 [warn ] [ThreadPool]: [[33mWARNING[0m]: SSL certificate validation is disabled by default. It is legacy behavior which will be changed in future releases. It is strongly advised to enable `require_certificate_validation` flag or explicitly set `cert` configuration to `True` for security reasons. You may receive an error after that if your SSL setup is incorrect.
+You may opt into the new behavior sooner by setting `flags.require_certificate_validation` to `True` in `dbt_project.yml`.
+Visit https://docs.getdbt.com/reference/global-configs/behavior-changes for more information.
+[0m16:52:20.334114 [debug] [ThreadPool]: SQL status: SUCCESS in 2.149 seconds
+[0m16:52:20.336773 [debug] [ThreadPool]: On list_iceberg: Close
+[0m16:52:20.346370 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_mrt)
+[0m16:52:20.346880 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m16:52:20.358523 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m16:52:20.358926 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m16:52:20.359310 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m16:52:20.359698 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m16:52:20.362422 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m16:52:20.362729 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m16:52:20.366231 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m16:52:20.368620 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m16:52:20.371002 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m16:52:20.371245 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m16:52:20.371457 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m16:52:20.371660 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m16:52:20.371889 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m16:52:20.372110 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m16:52:20.372302 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:52:20.372896 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:52:20.373154 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:52:20.373545 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:52:21.172156 [debug] [ThreadPool]: SQL status: SUCCESS in 0.799 seconds
+[0m16:52:21.174375 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m16:52:21.174841 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m16:52:21.205165 [debug] [ThreadPool]: SQL status: SUCCESS in 0.832 seconds
+[0m16:52:21.206631 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m16:52:21.206935 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m16:52:21.319492 [debug] [ThreadPool]: SQL status: SUCCESS in 0.947 seconds
+[0m16:52:21.321400 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m16:52:21.321753 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m16:52:21.429660 [debug] [ThreadPool]: SQL status: SUCCESS in 1.058 seconds
+[0m16:52:21.431428 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m16:52:21.431625 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m16:52:26.433429 [debug] [ThreadPool]: SQL status: SUCCESS in 6.060 seconds
+[0m16:52:26.436416 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m16:52:26.436820 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m16:52:26.445968 [debug] [MainThread]: On master: COMMIT
+[0m16:52:26.449648 [debug] [Thread-1 (]: Began running node model.onsite_dbt.test_schema_metadata_extract
+[0m16:52:26.450240 [info ] [Thread-1 (]: 1 of 1 START sql table model ons_analytics_mrt.test_schema_metadata_extract .... [RUN]
+[0m16:52:26.450679 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_mrt, now model.onsite_dbt.test_schema_metadata_extract)
+[0m16:52:26.450995 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.test_schema_metadata_extract
+[0m16:52:26.530307 [debug] [Thread-1 (]: Compilation Error in model test_schema_metadata_extract (models/analytics/z_testing/test_schema_metadata_extract.sql)
+  'read_file' is undefined. This can happen when calling a macro that does not exist. Check for typos and/or install package dependencies with "dbt deps".
+[0m16:52:26.535679 [error] [Thread-1 (]: 1 of 1 ERROR creating sql table model ons_analytics_mrt.test_schema_metadata_extract  [[31mERROR[0m in 0.08s]
+[0m16:52:26.536424 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.test_schema_metadata_extract
+[0m16:52:26.536987 [debug] [Thread-11 ]: Marking all children of 'model.onsite_dbt.test_schema_metadata_extract' to be skipped because of status 'error'.  Reason: Compilation Error in model test_schema_metadata_extract (models/analytics/z_testing/test_schema_metadata_extract.sql)
+  'read_file' is undefined. This can happen when calling a macro that does not exist. Check for typos and/or install package dependencies with "dbt deps"..
+[0m16:52:26.539124 [debug] [MainThread]: On master: COMMIT
+[0m16:52:26.539519 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m16:52:26.539801 [debug] [MainThread]: Connection 'model.onsite_dbt.test_schema_metadata_extract' was properly closed.
+[0m16:52:26.540059 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m16:52:26.540301 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m16:52:26.540534 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m16:52:26.540760 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m16:52:26.541192 [info ] [MainThread]: 
+[0m16:52:26.541549 [info ] [MainThread]: Finished running 1 table model in 0 hours 0 minutes and 9.38 seconds (9.38s).
+[0m16:52:26.542541 [debug] [MainThread]: Command end result
+[0m16:52:26.646072 [debug] [MainThread]: Wrote artifact WritableManifest to /Users/angel.aksentiev/0_bs_repos/onsite-dbt/target/manifest.json
+[0m16:52:26.653889 [debug] [MainThread]: Wrote artifact SemanticManifest to /Users/angel.aksentiev/0_bs_repos/onsite-dbt/target/semantic_manifest.json
+[0m16:52:26.657003 [debug] [MainThread]: Wrote artifact RunExecutionResult to /Users/angel.aksentiev/0_bs_repos/onsite-dbt/target/run_results.json
+[0m16:52:26.657184 [info ] [MainThread]: 
+[0m16:52:26.657386 [info ] [MainThread]: [31mCompleted with 1 error, 0 partial successes, and 0 warnings:[0m
+[0m16:52:26.657616 [info ] [MainThread]: 
+[0m16:52:26.657847 [error] [MainThread]:   Compilation Error in model test_schema_metadata_extract (models/analytics/z_testing/test_schema_metadata_extract.sql)
+  'read_file' is undefined. This can happen when calling a macro that does not exist. Check for typos and/or install package dependencies with "dbt deps".
+[0m16:52:26.658008 [info ] [MainThread]: 
+[0m16:52:26.658186 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m16:52:26.659914 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": false, "command_wall_clock_time": 12.128048, "process_in_blocks": "0", "process_kernel_time": 0.683736, "process_mem_max_rss": "141721600", "process_out_blocks": "0", "process_user_time": 3.376631}
+[0m16:52:26.660204 [debug] [MainThread]: Command `dbt run` failed at 16:52:26.660160 after 12.13 seconds
+[0m16:52:26.660390 [debug] [MainThread]: Flushing usage events
