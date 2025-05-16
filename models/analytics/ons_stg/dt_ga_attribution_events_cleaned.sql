@@ -7,12 +7,6 @@
 }}
 
 
-
-{% set start_date = var("start_dt_2") %}
-{% set end_date = var("end_dt_1") %}
-
-
-
 -- This script extracts all traffic source events and put into on table. If we have sessions without any traffic source, we add them as well (these will be direct)
 -- Duplicate traffic sources are also removed in this step 
 
@@ -27,16 +21,16 @@ select distinct
      , event_traffic_source
      , event_traffic_campaign
      , event_traffic_medium
-     , event_traffic_content
 from {{ ref('ga_events') }}
-where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
--- we take all events where at least one source is non null 
-and (
-     event_traffic_source   is not null or 
-     event_traffic_campaign is not null or 
-     event_traffic_medium   is not null or 
-     event_traffic_content  is not null
-    )
+where 
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% else %}
+    event_date between date('2024-09-16') and {{var("end_dt_1")}}
+{% endif %}
+--
+and (event_traffic_source is not null or event_traffic_campaign is not null or event_traffic_medium is not null) -- here we take all events where at least one source is non null 
 )
 
 
@@ -44,9 +38,8 @@ and (
 , attributions0 as (
 select * 
 from base
---
+-- where event_date between (select start_dt from dates) and (select end_dt from dates)
 union all
---
 select event_date
      , user_id
      , session_id
@@ -55,14 +48,16 @@ select event_date
      , 'direct' as event_traffic_source
      , 'direct' as event_traffic_campaign
      , 'direct' as event_traffic_medium
-     , 'direct' as event_traffic_content
 from {{ ref('dim_ga_sessions') }}
-where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% else %}
+    event_date between date('2024-09-16') and {{var("end_dt_1")}}
+{% endif %}
 and session_id = session_id_adj
-and first_traffic_source   is null 
-and first_traffic_medium   is null 
-and first_traffic_campaign is null
-and irst_traffic_content   is null
+and first_traffic_source is null and first_traffic_medium is null and first_traffic_campaign is null 
 )
 
 -- There are some duplicates need to be removed. Sometimes in a session we have the same traffic source multiple times within a very short timeframe, and we dont want to count these duplicates. 
@@ -72,7 +67,6 @@ select *
      , lag(event_traffic_source)   over (partition by user_id order by event_timestamp_utc, event_name asc) as prev_traffic_source
      , lag(event_traffic_campaign) over (partition by user_id order by event_timestamp_utc, event_name asc) as prev_traffic_campaign
      , lag(event_traffic_medium)   over (partition by user_id order by event_timestamp_utc, event_name asc) as prev_traffic_medium
-     , lag(event_traffic_content)  over (partition by user_id order by event_timestamp_utc, event_name asc) as prev_traffic_content
 	 --
 	 , date_diff('second', lag(event_timestamp_utc) over (partition by user_id order by event_timestamp_utc, event_name asc), event_timestamp_utc) as seconds_to_prev
 	 --
@@ -86,7 +80,14 @@ select event_date
      , user_id
      , application_environment
 from {{ ref('dim_ga_sessions') }}
-where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% else %}
+    event_date between date('2024-09-16') and {{var("end_dt_1")}}
+{% endif %}
+--
 )
 
 -- get session fact data
@@ -98,7 +99,14 @@ select event_date
      , count_addtowishlists
      , count_productclicks
 from {{ ref('fct_ga_sessions') }}
-where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% else %}
+    event_date between date('2024-09-16') and {{var("end_dt_1")}}
+{% endif %}
+--
 )
 
 
@@ -115,24 +123,17 @@ from (
            , a.session_id
            , a.event_timestamp_utc
            , a.event_name
-           --
            , a.event_traffic_source
            , a.event_traffic_campaign
            , a.event_traffic_medium
-           , a.event_traffic_content
-           --
            , a.prev_traffic_source
            , a.prev_traffic_campaign
            , a.prev_traffic_medium
-           , a.prev_traffic_content
-           --
            , cast(a.seconds_to_prev as bigint) as seconds_to_prev
-           --
            --  here we create the flag 
       	   , a.event_traffic_source   = a.prev_traffic_source   and 
              a.event_traffic_campaign = a.prev_traffic_campaign and
              a.event_traffic_medium   = a.prev_traffic_medium   and
-             a.event_traffic_content  = a.prev_traffic_content  and
              a.seconds_to_prev between 0 and 5
              as same_flag
            --
@@ -140,7 +141,6 @@ from (
            , cast(c.count_addtowishlists as double) as count_addtowishlists
            , cast(c.count_productclicks as double) as count_productclicks
            , c.session_landing_page
-           --
       from attributions a 
       left join dim_ga_sessions b on a.session_id = b.session_id  and a.event_date = b.event_date
       left join fct_ga_sessions c on a.session_id = c.session_id  and a.event_date = c.event_date
