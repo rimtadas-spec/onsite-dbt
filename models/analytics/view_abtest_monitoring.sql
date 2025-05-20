@@ -5,7 +5,7 @@
       properties={"partitioning": "ARRAY['event_date']"},
       cluster_by=["abtestgroup"],
       incremental_strategy='delete+insert',
-      tags=["ga4","starburst","level3","bq1"],
+      tags=["ga4","level3","bq1"],
 	  on_schema_change='append_new_columns',
     )
 }}
