@@ -11,6 +11,12 @@ helm upgrade dbt-osa-daily-once oci://bestsecretdockerregistry.azurecr.io/helm/i
 
 
 
+helm upgrade dbt-osa-test oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
+    --install \
+    --namespace osa-prod \
+    --values helm/values.dbt-osa-test.yaml
+
+
 helm upgrade dbt-osa-daily-many oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
     --install \
     --namespace osa-prod \
