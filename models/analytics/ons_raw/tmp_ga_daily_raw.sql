@@ -8,6 +8,15 @@
 }}
 
 
+-- set script variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates
+{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+
+
+
 with base as (
 select *
      , coalesce(
@@ -19,7 +28,7 @@ select *
                ) as screen_name_clean
      , regexp_extract( split_part(page_full,'?',1), '\b\/{1}.*') as page_clean -- strip dmain and subdomain, and ? parameter from page
 from {{ source('ga_daily_raw', 'tmp_ga_daily_raw') }}
-where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
@@ -43,20 +52,20 @@ select 'ga4' as data_source_
                 (case when regexp_like(screen_name_clean, '^\/home|^\/new\.htm|^new$|^home$|https\:\/\/www\.bestsecret\.com$') then 'home' else screen_name_clean end)
               , (case when regexp_like(page_clean, '^\/home|^\/new\.htm') then '/home.htm' else page_clean end)
                ) as page_screen
-     , case when item_list_name in ('(not set)','') then null else item_list_name end as item_list_name
-     , case when item_list_id in ('(not set)','') then null else item_list_id end as item_list_id
+     , case when item_list_name in ('(not set)','','(none)') then null else item_list_name end as item_list_name
+     , case when item_list_id in ('(not set)','','(none)') then null else item_list_id end as item_list_id
 	, try(cast(item_list_index as bigint)) as item_list_index
 	, coalesce(is_luxury,false) = true as is_luxury
      , case when gender = 'female' then 'women'
             when gender = 'male'   then 'men'
             else gender
        end as gender
-     , case when item_id in ('(not set)','') then null else item_id end as item_id
-     , case when promotion_id in ('(not set)','') then null else promotion_id end as promotion_id
-     , case when creative_name in ('(not set)','') then null else creative_name end as creative_name
-     , case when event_traffic_source in ('(not set)','') then null else event_traffic_source end as event_traffic_source
-     , case when event_traffic_medium in ('(not set)','') then null else event_traffic_medium end as event_traffic_medium
-     , event_traffic_campaign
+     , case when item_id in ('(not set)','','(none)') then null else item_id end as item_id
+     , case when promotion_id in ('(not set)','','(none)') then null else promotion_id end as promotion_id
+     , case when creative_name in ('(not set)','','(none)') then null else creative_name end as creative_name
+     , case when event_traffic_source in ('(not set)','','(none)') then null else event_traffic_source end as event_traffic_source
+     , case when event_traffic_medium in ('(not set)','','(none)') then null else event_traffic_medium end as event_traffic_medium
+     , regexp_replace(event_traffic_campaign,'(?i)%(25)*3a', ':') as event_traffic_campaign
      , cast(location_id as bigint) as location_id
      , filter_group
      , page_load
@@ -95,5 +104,14 @@ select 'ga4' as data_source_
      , cast(section_position as bigint) as section_position
      , size_type
      , active_product_image
-     , event_traffic_content
+	 -- keep the raw content parameter for reference
+     , event_traffic_content as event_traffic_content_raw    
+	 -- fix know typos in the content parameter - the macro 'transform_traffic_content' is defined in /macros/transform_traffic_content.sql
+     , concat(
+             {{ transform_traffic_content( "split_part(event_traffic_content,':',1)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(event_traffic_content,':',2)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(event_traffic_content,':',3)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(event_traffic_content,':',4)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(event_traffic_content,':',5)" ) }}
+            ) as event_traffic_content
 from base
