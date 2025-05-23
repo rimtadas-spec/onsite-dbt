@@ -7,17 +7,21 @@
 }}
 
 
+-- set script variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates
+{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+
+
 with dim_ga_sessions as (
 select event_date
      , session_id
      , data_source_
      , session_id_adj
 from {{ ref('dim_ga_sessions') }}
---
-{% if is_incremental() %}
-    where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
@@ -88,10 +92,11 @@ select b.data_source_
      , a.section_position
 	 , a.size_type
 	 , a.active_product_image
-	 , a.event_traffic_content
+	 , a.event_traffic_content_raw     
+	 , a.event_traffic_content	 
 from {{ ref('tmp_ga_daily_raw') }} a
 left join 
 	 dim_ga_sessions b
 on a.event_date = b.event_date and a.session_id = b.session_id 
 where a.event_name != 'view_item_list'
-and a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+and a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )

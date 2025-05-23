@@ -8,6 +8,14 @@
 
 
 
+-- set script variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates
+{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+
+
 
 select data_source_
      , cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
@@ -48,38 +56,75 @@ select data_source_
      , user_newsletter_gender
      , user_club
      , is_overlapping_session
-     , first_traffic_source
-     , first_traffic_medium
-     , first_traffic_campaign
-     , last_traffic_source
-     , last_traffic_medium
-     , last_traffic_campaign
-     , session_traffic_campaign
-     , session_traffic_medium
-     , session_traffic_source
-     , manual_traffic_campaign
-     , manual_traffic_medium
-     , manual_traffic_source
-     , registration_traffic_campaign
-     , registration_traffic_medium
-     , registration_traffic_source
+     --
+     , case when first_traffic_source in ('(not set)','','(none)') then null else first_traffic_source end as first_traffic_source
+     , case when first_traffic_medium in ('(not set)','','(none)') then null else first_traffic_medium end as first_traffic_medium
+     , regexp_replace(first_traffic_campaign,'(?i)%(25)*3a', ':') as first_traffic_campaign
+     --
+     , case when last_traffic_source in ('(not set)','','(none)') then null else last_traffic_source end as last_traffic_source
+     , case when last_traffic_medium in ('(not set)','','(none)') then null else last_traffic_medium end as last_traffic_medium
+     , regexp_replace(last_traffic_campaign,'(?i)%(25)*3a', ':') as last_traffic_campaign
+     --
+     , case when session_traffic_source in ('(not set)','','(none)') then null else session_traffic_source end as session_traffic_source
+     , case when session_traffic_medium in ('(not set)','','(none)') then null else session_traffic_medium end as session_traffic_medium
+     , regexp_replace(session_traffic_campaign,'(?i)%(25)*3a', ':') as session_traffic_campaign
+     --
+     , case when manual_traffic_source in ('(not set)','','(none)') then null else manual_traffic_source end as manual_traffic_source
+     , case when manual_traffic_medium in ('(not set)','','(none)') then null else manual_traffic_medium end as manual_traffic_medium
+     , regexp_replace(manual_traffic_campaign,'(?i)%(25)*3a', ':') as manual_traffic_campaign
+     --
+     , case when registration_traffic_source in ('(not set)','','(none)') then null else registration_traffic_source end as registration_traffic_source
+     , case when registration_traffic_medium in ('(not set)','','(none)') then null else registration_traffic_medium end as registration_traffic_medium
+     , regexp_replace(registration_traffic_campaign,'(?i)%(25)*3a', ':') as registration_traffic_campaign
+     --
      , operating_system
      , operating_system_version
      , operating_system_version_major
      , operating_system_version_minor
      , operating_system_version_patch
      , cast(null as varchar) as user_abtest_groups_legacy -- this is the legacy abtest group dimension (userABTestGroups) - no data in the table since 16.09.2024
-     , first_traffic_content
-     , last_traffic_content
-     , session_traffic_content
-     , manual_traffic_content
-     , registration_traffic_content
+     --
+     -- fix know typos in the content parameter - the macro 'transform_traffic_content' is defined in /macros/transform_traffic_content.sql
+        -- first_traffic_content
+     , concat(
+             {{ transform_traffic_content( "split_part(first_traffic_content,':',1)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(first_traffic_content,':',2)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(first_traffic_content,':',3)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(first_traffic_content,':',4)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(first_traffic_content,':',5)" ) }}
+            ) as first_traffic_content
+        -- last_traffic_content
+     , concat(
+             {{ transform_traffic_content( "split_part(last_traffic_content,':',1)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(last_traffic_content,':',2)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(last_traffic_content,':',3)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(last_traffic_content,':',4)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(last_traffic_content,':',5)" ) }}
+            ) as last_traffic_content
+        -- session_traffic_content
+     , concat(
+             {{ transform_traffic_content( "split_part(session_traffic_content,':',1)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(session_traffic_content,':',2)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(session_traffic_content,':',3)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(session_traffic_content,':',4)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(session_traffic_content,':',5)" ) }}
+            ) as session_traffic_content
+        -- manual_traffic_content
+     , concat(
+             {{ transform_traffic_content( "split_part(manual_traffic_content,':',1)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(manual_traffic_content,':',2)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(manual_traffic_content,':',3)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(manual_traffic_content,':',4)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(manual_traffic_content,':',5)" ) }}
+            ) as manual_traffic_content
+        -- registration_traffic_content
+     , concat(
+             {{ transform_traffic_content( "split_part(registration_traffic_content,':',1)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(registration_traffic_content,':',2)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(registration_traffic_content,':',3)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(registration_traffic_content,':',4)" ) }} , ':' ,
+             {{ transform_traffic_content( "split_part(registration_traffic_content,':',5)" ) }}
+            ) as registration_traffic_content
+     --
 from {{ source('ga_daily_raw', 'dim_ga_sessions') }}
-where
---
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-09-13') and {{var("end_dt_1")}}
-{% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
