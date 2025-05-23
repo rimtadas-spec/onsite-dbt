@@ -373,8 +373,8 @@ select distinct
 
 , case when a.user_id is not null then true ELSE false end as is_loggedin
 
-, cast(top_20.total_sales_price as double) as  total_sales_price_top20positions_viewitemlist
-, cast(top_20.unique_list_itemid_impessions_top20 as double) as unique_list_itemid_impessions_top20
+, cast( null as double) as  total_sales_price_top20positions_viewitemlist --top_20.total_sales_price
+, cast( null as double) as unique_list_itemid_impessions_top20--top_20.unique_list_itemid_impessions_top20
 
 , cast(a2c.total_sales_price as double) as  total_sales_price_addtocarts
 , cast(a2c.count_addtocarts_w_sp as double) as count_addtocarts_w_sp
@@ -405,9 +405,9 @@ left join order_data o
     on a.session_id_adj = o.session_id_adj
     --and a.user_id = o.user_id
     and a.event_date = o.event_date
-left join {{ ref('dt_top20positions_viewitemlist_sellingprice') }} top_20
-    on a.session_id_adj = top_20.session_id
-    and a.event_date = top_20.event_date
+--left join {{ ref('dt_top20positions_viewitemlist_sellingprice') }} top_20
+--    on a.session_id_adj = top_20.session_id
+--    and a.event_date = top_20.event_date
 left join {{ ref('dt_addtocarts_sellingprice') }} a2c
     on a.session_id_adj = a2c.session_id
     and a.event_date = a2c.event_date
