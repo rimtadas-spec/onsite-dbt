@@ -3,7 +3,7 @@
       unique_key='event_date',
       properties={"partitioning": "ARRAY['event_date']"},
 	    on_schema_change='append_new_columns',
-      tags=["starburst","level2","once","many"],
+      tags=["level2"],
     )
 }}
 

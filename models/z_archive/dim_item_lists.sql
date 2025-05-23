@@ -3,7 +3,7 @@
     config(
       materialized='table',
       unique_key=['item_list_name'],
-      tags=["starburst","level3","once"],
+      tags=["level3"],
     )
 }}
 
