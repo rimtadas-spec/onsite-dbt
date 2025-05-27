@@ -26,7 +26,7 @@
 {% set start_date = "date_add('day', " ~ -7 ~ ", date(" ~ run_date ~ ") )" %}
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
 */
-WITH (partitioning = ARRAY['registration_date']) AS
+
 with registrations as (
 select event_date
 , lower(SPLIT_PART(REGEXP_EXTRACT(page_full, '(?i)[&?]utm_source=([^&]+)'), '=', 2))  as registration_traffic_source
