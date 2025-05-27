@@ -2,16 +2,16 @@
     config(
       unique_key='event_date',
       properties={"partitioning": "ARRAY['event_date']"},
-      tags=["level4","once","many"], 
+      tags=["starburst","level4","once"], 
     )
 }}
--- MAYBE STILL ONLY RUN ONCE - THE ONLY DAT CORE DEPENDENCY IS THE JOURNIES TABLE
+
 
 -- set date variables
     -- run date reference - usually today
 {% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
     -- start and end dates - final output
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %} -- this can be set to '2024-09-23', the earliest
+{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %} -- the earliest, this can be set to the min event_date from dt_attribution_events_clean + 7 days
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
      -- for attribution processing
 {% set start_date_attr = "date_add('day', " ~ -7 ~ ", date(" ~ start_date ~ ") )" %}
@@ -19,7 +19,6 @@
 
 
 -- Get excluded journeys
--- This table is relevant starting q3 2024
 with excluded_journeys as (
 select array_join( array_agg( lower(campaign_id) order by campaign_id), '|') as excluded_journeys_list
 from {{ source('dmd_mrt_marketing', 'dim_journeys') }}
@@ -54,7 +53,7 @@ from (
            -- identify sessions originating from excluded journeys
            , regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) as is_exclusion_source
            -- identify direct sessions or sessions originating from excluded journeys
-           , event_name = 'direct' or regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) as is_direct_or_exclusion_source     
+           , event_name = 'direct' or regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) as is_direct_or_exclusion_source
       from {{ ref('dt_attribution_events_clean') }}
       where event_date between date( {{ start_date_attr }} ) and date( {{ end_date }} )
      )
@@ -75,7 +74,7 @@ from(
             -- here we do the lookback for the non-null value 
             -- because trino sql doesn't support ignore nulls, we will first create a helper column and then max it in the next step
           , case when is_direct then last_value(event_timestamp_utc_nondirect) over w1 end as previous_nondirect_timestamp_utc_helper
-          , case when is_direct then last_value(event_timestamp_utc_nondirect_or_exclusion) over w1 end as previous_nondirect_or_excl_timestamp_utc_helper -- CHECK IF THIS IS BAED ON THE NON DIRECT OR JUST THE EXCLUSION FALG
+          , case when is_direct then last_value(event_timestamp_utc_nondirect_or_exclusion) over w1 end as previous_nondirect_or_excl_timestamp_utc_helper
      from attr1
      window w1 as (partition by user_id order by event_timestamp_utc rows between unbounded preceding and 1 preceding) 
     )
@@ -86,7 +85,7 @@ window w2 as (partition by user_id order by event_timestamp_utc rows between unb
 -- Now we do a selfjoin, join on the last previous nondirect event timestamp 
 , attr3 as (
 select a.*
-     -- IF JOIN NOT NEEDED, THEN DROP THESE COLUMNS
+     --
      , b.event_traffic_source as event_traffic_source_attributed
      , b.event_traffic_campaign as event_traffic_campaign_attributed
      , b.event_traffic_medium as event_traffic_medium_attributed
@@ -97,12 +96,14 @@ select a.*
      , c.event_traffic_medium as event_traffic_medium_attributed_w_excl
      , c.event_traffic_content as event_traffic_content_attributed_w_excl
 from attr2 a 
-left join attr2 b on a.user_id = b.user_id and a.previous_nondirect_timestamp_utc = b.event_timestamp_utc -- NEED TO CONFIRM THAT THIS JOIN IS NEEDED STILL
+left join attr2 b on a.user_id = b.user_id and a.previous_nondirect_timestamp_utc = b.event_timestamp_utc
 left join attr2 c on a.user_id = c.user_id and a.previous_nondirect_or_excl_timestamp_utc = c.event_timestamp_utc
 )
 
 
-select user_id
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , user_id
      , event_date
      , session_id
      , application_environment
