@@ -6,26 +6,6 @@
     )
 }}
 
--- setup date variables
-{% if is_incremental() %}
-
-    {% set start_date = var("start_dt_2") %}
-    {% set end_date = var("end_dt_1") %}
-
-{% else %}
-
-    {% set start_date = "'2025-01-01'" %}
-    {% set end_date = var("end_dt_1") %}
-
-{% endif %}
-/*
--- set script variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-    -- start and end dates
-{% set start_date = "date_add('day', " ~ -7 ~ ", date(" ~ run_date ~ ") )" %}
-{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-*/
 
 with registrations as (
 select event_date
@@ -74,31 +54,3 @@ and b.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4,5,6,7,8,9,10,11
 )
 select * from registration_dimensions
---select sum(registrations) from registration_dimensions--9577
-select ga4_registration_session_country, sum(registrations)
-from registration_dimensions
-group by 1
-order by 2 desc
-/*
-PL	2397
-IT	1951
-FR	998
-RO	893
-DE	741
-NL	458
-BG	332
-CH	306
-BE	239
-AT	230
-GR	178
-SE	156
-CZ	141
-HR	123
-SI	121
-SK	89
-LV	70
-LT	67
-CY	39
-EE	32
-LU	16
-*/
