@@ -2,7 +2,7 @@
     config(
       unique_key='event_date',
       properties={"partitioning": "ARRAY['event_date']"},
-      tags=["level3","once"],
+      tags=["starburst","level3","once"],
     )
 }}
 
@@ -128,7 +128,8 @@ and page_screen_rank_asc = 1
 -- we could probably adjust this up a bit, still to define -> no real rational to use 5 seconds instead of 10 or 30 
 -- we also add a few session metrics from sessions fact that will be used in other reportings
 -- finally we filter on the created flag
-select * 
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , * 
 from (
       select b.user_id as user_id_sessiondim
            , b.application_environment
@@ -141,12 +142,12 @@ from (
            , a.event_name
            --
            , a.event_traffic_source
-           , regexp_replace(a.event_traffic_campaign,'(?i)%(25)*3a', ':') as event_traffic_campaign
+           , a.event_traffic_campaign
            , a.event_traffic_medium
            , a.event_traffic_content
            --
            , a.prev_traffic_source
-           , regexp_replace(a.prev_traffic_campaign,'(?i)%(25)*3a', ':') as prev_traffic_campaign
+           , a.prev_traffic_campaign
            , a.prev_traffic_medium
            , a.prev_traffic_content
            --
