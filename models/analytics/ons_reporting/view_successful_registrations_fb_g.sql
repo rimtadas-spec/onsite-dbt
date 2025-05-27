@@ -18,7 +18,11 @@ select event_date
 , session_id
 
 from {{ ref('ga_events') }}
-where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+{% if is_incremental() %}
+    where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+{% else %}
+    where event_date BETWEEN DATE('2025-01-01') AND {{var("end_dt_1")}}
+{% endif %}
 and event_name = 'successful_user_registration'
 and lower(SPLIT_PART(REGEXP_EXTRACT(page_full, '(?i)[&?]utm_source=([^&]+)'), '=', 2)) = 'fb_g'--only paid social
 group by 1,2,3,4,5,6,7,8
@@ -50,7 +54,11 @@ left join
 {{ ref('dim_ga_sessions') }} b
 on a.event_date = b.event_date
 and a.session_id = b.session_id
-and b.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+{% if is_incremental() %}
+    and b.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+{% else %}
+    and b.event_date BETWEEN DATE('2025-01-01') AND {{var("end_dt_1")}}
+{% endif %}
 group by 1,2,3,4,5,6,7,8,9,10,11
 )
 select * from registration_dimensions
