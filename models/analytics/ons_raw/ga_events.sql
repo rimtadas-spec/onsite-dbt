@@ -93,7 +93,8 @@ select b.data_source_
 	 , a.size_type
 	 , a.active_product_image
 	 , a.event_traffic_content_raw     
-	 , a.event_traffic_content	 
+	 , a.event_traffic_content
+	 , a.with_vendor_size
 from {{ ref('tmp_ga_daily_raw') }} a
 left join 
 	 dim_ga_sessions b
