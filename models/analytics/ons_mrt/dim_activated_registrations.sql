@@ -1,7 +1,7 @@
 {{
     config(
       unique_key='event_date',
-      properties={"partitioning": "ARRAY['event_date']"},
+      properties={"partitioning": "ARRAY['activation_date']"},
       tags=["starburst", "level2"],
     )
 }}
@@ -10,12 +10,12 @@
     -- run date reference - usually today
 {% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
     -- start and end dates
-{% set start_date = "date_add('day', " ~ -7 ~ ", date(" ~ run_date ~ ") )" %}
+{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
 {% set start_date_46 = "date_add('day', " ~ -46 ~ ", date(" ~ start_date ~ ") )" %}
 
 
-WITH (partitioning = ARRAY['activation_date']) AS
+
 with sign_up_completed as (
     select distinct
     event_date
