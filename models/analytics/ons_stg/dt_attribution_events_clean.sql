@@ -121,6 +121,7 @@ select event_date
 from {{ ref('ga_events_page_screen_views') }}
 where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and page_screen_rank_asc = 1
+group by 1,2,3
 )
 
 
@@ -154,18 +155,18 @@ from (
            , cast(a.seconds_to_prev as bigint) as seconds_to_prev
            --
            --  here we create the flag 
-      	   , coalesce(a.event_traffic_source = a.prev_traffic_source   and 
-                      a.event_traffic_campaign = a.prev_traffic_campaign and
-                      a.event_traffic_medium   = a.prev_traffic_medium   and
-                      a.event_traffic_content  = a.prev_traffic_content  and
-                      a.seconds_to_prev between 0 and 5
-                     , false) as same_flag
+      	   , coalesce(a.event_traffic_source   = a.prev_traffic_source   and 
+                        a.event_traffic_campaign = a.prev_traffic_campaign and
+                        a.event_traffic_medium   = a.prev_traffic_medium   and
+                        a.event_traffic_content  = a.prev_traffic_content  and
+                        a.seconds_to_prev between 0 and 5
+                       , false) as same_flag
            --
            , c.session_landing_page
            --
-           , cast( count(case when d.event_name = 'add_to_cart' then d.event_timestamp_utc end) as double) as count_addtocarts
+           , cast( count(case when d.event_name = 'add_to_cart'     then d.event_timestamp_utc end) as double) as count_addtocarts
            , cast( count(case when d.event_name = 'add_to_wishlist' then d.event_timestamp_utc end) as double) as count_addtowishlists
-           , cast( count(case when d.event_name = 'select_item' then d.event_timestamp_utc end) as double) as count_productclicks
+           , cast( count(case when d.event_name = 'select_item'     then d.event_timestamp_utc end) as double) as count_productclicks
            --
       from attributions a 
       left join dim_ga_sessions b on a.session_id = b.session_id and a.event_date = b.event_date

@@ -8,20 +8,28 @@
 
 
 
+-- set date variables
+-- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+
+-- start date depending on whther it's a first or incremental run of the table
+{% if is_incremental() %}
+     {% set start_date = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
+{% else %}
+     {% set start_date = "'2024-01-01'"  %}
+{% endif %}
+
+-- end date
+{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+
+
+
 with ga_transactions as (
-select distinct
-       event_date
+select event_date
      , transaction_id
      , max(session_id) as session_id
 from {{ ref('ga_transactions') }}
-where
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-	event_date between date('2024-01-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2
 )
 
@@ -82,12 +90,5 @@ left join
      {{ source('dat_core', 'dim_customer') }} cust 
 on o.customer_id = cust.customer_id
 --
-where
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-	o.order_date between date('2024-01-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where o.order_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and o.is_webshop
