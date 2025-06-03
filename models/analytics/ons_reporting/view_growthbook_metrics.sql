@@ -4,7 +4,7 @@
     )
 }}
 
--- properties={"partitioning": "ARRAY['event_date']"},
+
 
 -- set date variables
     -- run date reference - usually today
@@ -14,14 +14,17 @@
 {% if is_incremental() %}
 
     {% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
-    {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+    {% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+    {% set date_43    = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
 
 {% else %}
 
     {% set start_date = "'2025-01-01'" %}
-    {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+    {% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+    {% set date_43    = ~ start_date ~ %} -- dummy
 
 {% endif %}
+
 
 
 with fct_user_session as (
@@ -90,7 +93,8 @@ select event_date
      , count_apply_filter_size
      --
 from {{ ref("fct_user_session") }}
-where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where event_date = date( {{ date_43 }} )
+or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 , dim_user_session as (
@@ -110,7 +114,8 @@ select event_date
      , date_diff('day', date(customer_activation_timestamp_utc), date(cohort_timestamp_utc)) as days_between_activation_to_cohort
      --
 from {{ ref("dim_user_session") }}
-where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where event_date = date( {{ date_43 }} )
+or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
