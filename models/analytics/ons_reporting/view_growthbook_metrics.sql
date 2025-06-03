@@ -1,5 +1,7 @@
 {{
     config(
+      unique_key='event_date',
+      properties={"partitioning": "ARRAY['event_date']"},
       tags=["level9","once","many"],
     )
 }}
@@ -20,7 +22,7 @@
 {% else %}
 
     {% set start_date = "'2025-01-01'" %}
-    {% set end_date = "'2025-01-01'" %}
+    {% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
     {% set date_43    = "'2025-01-01'" %} -- dummy
 
 {% endif %}
@@ -119,8 +121,9 @@ or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
-select fct.start_timestamp_utc as "timestamp"
-     , fct.session_id_adj as session_id
+select fct.event_date
+     , fct.start_timestamp_utc
+     , fct.session_id_adj
      , fct.user_id
      , dim.application_environment
      , dim.application_environment_detail
