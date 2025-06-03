@@ -21,7 +21,7 @@
 
     {% set start_date = "'2025-01-01'" %}
     {% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-    {% set date_43    = ~ start_date ~ %} -- dummy
+    {% set date_43    = start_date %} -- dummy
 
 {% endif %}
 
