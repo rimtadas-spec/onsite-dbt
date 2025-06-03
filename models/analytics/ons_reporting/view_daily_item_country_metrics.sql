@@ -7,9 +7,15 @@
 }}
 
 
--- setup date variables
-{% set start_date = var("start_dt_43") %}
-{% set end_date = var("end_dt_1") %}
+
+-- set date variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates
+{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+{% set date_43    = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
+
 
 
 with dim_sessions as (
@@ -18,7 +24,8 @@ select event_date
 	 , max(application_environment) as application_environment
 	 , max(application_country) as application_country
 from {{ ref("dim_ga_sessions") }}
-where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where event_date = date( {{ date_43 }} )
+or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2
 )
 
@@ -35,7 +42,7 @@ select a.event_date
 	 , cast(count(distinct case when a.count_notify_me >0 then a.session_id_adj end) as double) as unique_notify_me
 from {{ ref("fct_session_item") }} a
 left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
-where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where (a.event_date = date( {{ date_43 }} ) or a.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 and (a.count_item_impressions >0 or a.count_item_clicks >0 or a.count_addtocart >0)
 group by 1,2,3,4
 )
@@ -63,7 +70,7 @@ select order_date
 			as double) as qty_items_returned_anticipated
 	 --
 from {{ ref("fct_order_item") }}
-where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where (order_date = date( {{ date_43 }} ) or order_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 group by 1,2,3,4
 )
 
@@ -83,7 +90,7 @@ select login_date
 	 , customer_country_code
 	 , share_tracked
 from {{ ref("dt_extrapolation_factor_daily_country") }}
-where login_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where (login_date = date( {{ date_43 }} ) or login_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 )
 
 -- final table

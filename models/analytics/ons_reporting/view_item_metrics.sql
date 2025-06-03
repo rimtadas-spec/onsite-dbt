@@ -7,6 +7,17 @@
 }}
 
 
+
+-- set date variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates
+{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+{% set date_43    = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
+
+
+
 with orders as (
 select order_date
 	 , session_id
@@ -28,10 +39,11 @@ select order_date
 	 --
      , sum(amt_nmv_anticipated) as amt_nmv_anticipated
 from {{ ref("fct_order_item") }}
-where order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+where (order_date = date( {{ date_43 }} ) or order_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 and is_tracked = true
 group by 1,2,3,4,5
 )
+
 
 , dim_sessions as (
 select event_date
@@ -40,7 +52,8 @@ select event_date
 	 , max(application_country) as application_country
 	 , max(user_club) as user_club
 from {{ ref("dim_ga_sessions") }}
-where event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+where event_date = date( {{ date_43 }} )
+or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2
 )
 
@@ -229,5 +242,6 @@ and (
      fct.product_color_code = o.sap_style_id_with_cv_fallback
     )
 --
-where fct.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+where fct.event_date = date( {{ date_43 }} )
+or fct.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4,5,6,7,8,9,10--,11--,12,13,14,15--,16
