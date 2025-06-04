@@ -2,7 +2,7 @@
     config(
       unique_key='event_date',
       properties={"partitioning": "ARRAY['event_date']"},
-      tags=["level4"],
+      tags=["starburst","level4"],
     )
 }}
 
@@ -19,7 +19,7 @@
 
 with  select_item_events as (
 --all product clicks
-select event_name
+select distinct event_name
      , event_date
      , session_id
      , session_id_adj
@@ -46,7 +46,7 @@ and item_id is not null
 
 -- get view_item data
 , view_item_events as (
-select event_name
+select distinct event_name
      , event_date
      , session_id
      , session_id_adj
