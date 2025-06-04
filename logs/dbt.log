@@ -7536,3 +7536,736 @@ inner join dim_user_session dim on fct.event_date = dim.event_date and fct.sessi
     ) as model_subq
     )
   
+
+
+============================== 13:05:21.526937 | 65e6b1fe-2412-47f7-829d-0a75d07965a3 ==============================
+[0m13:05:21.526937 [info ] [MainThread]: Running with dbt=1.9.1
+[0m13:05:21.535725 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'fail_fast': 'False', 'version_check': 'True', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'debug': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'empty': 'False', 'quiet': 'False', 'no_print': 'None', 'log_format': 'default', 'introspect': 'True', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'invocation_command': 'dbt run -s dim_user_session', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m13:05:21.862731 [info ] [MainThread]: Registered adapter: trino=1.9.1
+[0m13:05:21.998019 [debug] [MainThread]: checksum: 5e8d1596cf4eae33c11286bbb248a722d21b9f00d8a7ced8137c642517055418, vars: {}, profile: , target: , version: 1.9.1
+[0m13:05:22.844245 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m13:05:22.844539 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m13:05:22.981060 [debug] [MainThread]: Wrote artifact WritableManifest to /Users/angel.aksentiev/0_bs_repos/onsite-dbt/target/manifest.json
+[0m13:05:23.002836 [debug] [MainThread]: Wrote artifact SemanticManifest to /Users/angel.aksentiev/0_bs_repos/onsite-dbt/target/semantic_manifest.json
+[0m13:05:23.093981 [info ] [MainThread]: Found 87 models, 10 data tests, 48 sources, 456 macros
+[0m13:05:23.095788 [info ] [MainThread]: 
+[0m13:05:23.096003 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m13:05:23.096156 [info ] [MainThread]: 
+[0m13:05:23.096426 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m13:05:23.096876 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m13:05:24.443762 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m13:05:24.444041 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m13:05:24.444203 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:05:24.444341 [warn ] [ThreadPool]: [[33mWARNING[0m]: SSL certificate validation is disabled by default. It is legacy behavior which will be changed in future releases. It is strongly advised to enable `require_certificate_validation` flag or explicitly set `cert` configuration to `True` for security reasons. You may receive an error after that if your SSL setup is incorrect.
+You may opt into the new behavior sooner by setting `flags.require_certificate_validation` to `True` in `dbt_project.yml`.
+Visit https://docs.getdbt.com/reference/global-configs/behavior-changes for more information.
+[0m13:05:26.605524 [debug] [ThreadPool]: SQL status: SUCCESS in 2.161 seconds
+[0m13:05:26.609737 [debug] [ThreadPool]: On list_iceberg: Close
+[0m13:05:26.622695 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_mrt)
+[0m13:05:26.623308 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m13:05:26.636804 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m13:05:26.637322 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m13:05:26.640277 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m13:05:26.640656 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m13:05:26.641006 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m13:05:26.641415 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m13:05:26.644179 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m13:05:26.644495 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m13:05:26.647144 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m13:05:26.650436 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m13:05:26.650666 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m13:05:26.650878 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m13:05:26.651074 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:05:26.651266 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m13:05:26.651489 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m13:05:26.651787 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:05:26.652096 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:05:26.652390 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m13:05:27.465770 [debug] [ThreadPool]: SQL status: SUCCESS in 0.813 seconds
+[0m13:05:27.469274 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m13:05:27.469918 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m13:05:28.980779 [debug] [ThreadPool]: SQL status: SUCCESS in 2.330 seconds
+[0m13:05:28.983400 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m13:05:28.984375 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m13:05:29.635764 [debug] [ThreadPool]: SQL status: SUCCESS in 2.984 seconds
+[0m13:05:29.639096 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m13:05:29.639440 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m13:05:29.663707 [debug] [ThreadPool]: SQL status: SUCCESS in 3.013 seconds
+[0m13:05:29.665737 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m13:05:29.665993 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m13:05:30.026421 [debug] [ThreadPool]: SQL status: SUCCESS in 3.374 seconds
+[0m13:05:30.029500 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m13:05:30.030024 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m13:05:30.036161 [debug] [MainThread]: On master: COMMIT
+[0m13:05:30.038353 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_user_session
+[0m13:05:30.039043 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.dim_user_session .......... [RUN]
+[0m13:05:30.039569 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_mrt, now model.onsite_dbt.dim_user_session)
+[0m13:05:30.039981 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_user_session
+[0m13:05:30.049589 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_user_session"
+[0m13:05:30.062753 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_user_session
+[0m13:05:30.117479 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_user_session"
+[0m13:05:30.118055 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_user_session"} */
+select * from (
+        
+
+
+
+-- set date variables
+    -- run date reference - usually today
+
+    -- start and end dates
+
+
+
+
+
+
+with new_customer as (
+select ga_customer_id
+     , cast(min(( cast ( at_timezone ( with_timezone (cohort_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))))as timestamp(6)) as cohort_timestamp_utc
+from "iceberg"."dat_core"."fct_customer_first_cohort"
+where cohort_timestamp is not null
+and ga_customer_id is not null
+--and is_webshop
+group by 1
+)
+
+
+, new_account as (
+select ga_customer_id
+     , customer_country_code
+     , cast ( at_timezone ( with_timezone (customer_registration_initiation_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6)) as customer_registration_initiation_timestamp_utc
+     , cast ( at_timezone ( with_timezone (customer_activation_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6)) as customer_activation_timestamp_utc
+     , case when customer_vip_level = 'basic' then 'status_group_basic'
+            when customer_vip_level = 'silver' then 'status_group_10'
+            when customer_vip_level = 'gold' then 'status_group_20'
+            when customer_vip_level = 'diamond' then 'status_group_30'
+            else 'undefined' end as customer_vip_level
+     , is_activated_account
+     , case when customer_subchannel_mapped = 'viral' then 'viral'
+            when customer_subchannel_mapped in ('influencer', 'podcast')  then 'influencer'
+            when customer_subchannel_mapped in ('facebook', 'instagram', 'snapchat', 'tiktok', 'pinterest') then 'paid_social'
+            when customer_subchannel_mapped in ('affiliate', 'newsletter', 'print', 'parcelinserts') then 'partnership'
+            else 'other'
+       end as customer_marketing_channel
+from "iceberg"."dat_core"."dim_customer"
+where ga_customer_id is not null
+group by 1,2,3,4,5,6,7
+) 
+
+select distinct
+       max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
+	 , adj.session_id_adj
+     -- user id
+	 , max(adj.user_id) as user_id
+     -- date and timestamps
+	 , min(a.event_date) as event_date
+     , min(adj.start_timestamp_utc) as start_timestamp_utc
+     , max(adj.last_timestamp_utc) as last_timestamp_utc
+     -- application dimensions
+     , max(case when adj.application_country = 'undefined' then customer_country_code
+                else adj.application_country end) as application_country
+     , max(adj.application_language) as application_language
+     , max(lower(adj.application_environment)) as application_environment
+     , max(adj.application_version) as application_version
+     , max(adj.application_version_major) as application_version_major
+     , max(adj.application_version_minor) as application_version_minor
+     , max(adj.application_version_patch) as application_version_patch
+     -- user dimensions
+     , max(lower(case when adj.user_club is null or adj.user_club = 'undefined' then 'undefined'
+                when adj.user_club is not null then a.user_club
+                else new_account.customer_vip_level end)) as user_club
+     , max(lower(adj.user_registration_channel)) as user_registration_channel
+     , max(lower(adj.user_registration_source_acquisition)) as user_registration_source_acquisition
+     , try(cast(max(case when customer_registration_initiation_timestamp_utc is not null
+                            then DATE_DIFF('day', customer_registration_initiation_timestamp_utc, adj.start_timestamp_utc)
+                         when customer_registration_initiation_timestamp_utc is null and adj.user_days_since_registration != 'undefined'
+                            then cast(adj.user_days_since_registration as bigint)
+                         else null end) as bigint)) as user_days_since_registration
+     -- device dimensions
+     , max(lower(adj.device_category)) as device_category
+     , max(lower(adj.device_language)) as device_language
+     -- browser dimensions
+     , max(lower(adj.browser)) as browser
+     , max(adj.browser_version) as browser_version
+     -- utm dimensions
+     , max(lower(adj.first_traffic_source)) as traffic_source
+     , max(lower(adj.first_traffic_medium)) as traffic_medium
+     , max(lower(adj.first_traffic_campaign)) as traffic_campaign
+     -- utm dimensions attributed
+     , max(lower(coalesce(tr.traffic_source_attributed, adj.first_traffic_source))) as traffic_source_attributed
+     , max(lower(coalesce(tr.traffic_campaign_attributed, adj.first_traffic_campaign))) as traffic_campaign_attributed
+     , max(lower(coalesce(tr.traffic_medium_attributed, adj.first_traffic_medium))) as traffic_medium_attributed
+     -- page/screen navigation - ignoring the filter and the sort screens
+     , max(page_navigation) as page_navigation
+     , max(views.session_landing_page) as session_landing_page
+     , max(session_exit_page) as session_exit_page
+     , max(cohort_timestamp_utc) as cohort_timestamp_utc
+     , max(customer_activation_timestamp_utc) as customer_activation_timestamp_utc
+     , max(is_activated_account) as is_activated_account
+     , max(customer_marketing_channel) as customer_marketing_channel
+     , max(lower(adj.operating_system)) AS operating_system
+     , max(lower(adj.operating_system_version)) AS operating_system_version
+     , max(adj.operating_system_version_major) AS operating_system_version_major
+     , max(adj.operating_system_version_minor) AS operating_system_version_minor
+     , max(adj.operating_system_version_patch) AS operating_system_version_patch
+     , max(customer_registration_initiation_timestamp_utc) as customer_registration_initiation_timestamp_utc
+     , max(lower(adj.geo_country)) as geo_country
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions" a --"bigquery"."ga4"."ga4_sessions_dim" a 
+
+left join "iceberg"."ons_analytics_stg"."dim_ga_sessions" adj 
+on a.event_date = adj.event_date 
+and a.session_id_adj = adj.session_id
+and (adj.event_date = date( date_add('day', -43, date('2025-06-04') ) ) or adj.event_date between date( date_add('day', -2, date('2025-06-04') ) ) and date( date_add('day', -1, date('2025-06-04') ) ))
+and (a.event_date = date( date_add('day', -43, date('2025-06-04') ) ) or a.event_date between date( date_add('day', -2, date('2025-06-04') ) ) and date( date_add('day', -1, date('2025-06-04') ) ))
+
+left join 
+     "iceberg"."ons_analytics_stg"."dt_ga_sessions_traffic_attribution"  tr --"bigquery"."ga4"."ga4_sessions_traffic_attribution"
+on a.event_date = tr.event_date 
+and a.session_id = tr.session_id 
+and a.user_id = tr.user_id
+and (tr.event_date = date( date_add('day', -43, date('2025-06-04') ) ) or tr.event_date between date( date_add('day', -2, date('2025-06-04') ) ) and date( date_add('day', -1, date('2025-06-04') ) ))
+    
+-- page details
+left join 
+    "iceberg"."ons_analytics_stg"."dim_session_page_screen" views
+on a.event_date = views.event_date 
+and a.session_id_adj = views.session_id_adj
+and (views.event_date = date( date_add('day', -43, date('2025-06-04') ) ) or views.event_date between date( date_add('day', -2, date('2025-06-04') ) ) and date( date_add('day', -1, date('2025-06-04') ) ))
+
+-- user details
+left join
+ new_customer
+on a.user_id = new_customer.ga_customer_id
+
+left join 
+ new_account
+on a.user_id = new_account.ga_customer_id
+
+where a.event_date = date( date_add('day', -43, date('2025-06-04') ) ) 
+or a.event_date between date( date_add('day', -2, date('2025-06-04') ) ) and date( date_add('day', -1, date('2025-06-04') ) )
+
+group by 2
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m13:05:30.118474 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m13:06:00.389892 [debug] [Thread-1 (]: SQL status: SUCCESS in 30.271 seconds
+[0m13:06:00.412417 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_user_session"
+[0m13:06:00.413146 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_user_session"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp(6))
+ as modified_at_timestamp_utc, 
+      
+    cast(null as varchar)
+ as session_id_adj, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as timestamp)
+ as start_timestamp_utc, 
+      
+    cast(null as timestamp)
+ as last_timestamp_utc, 
+      
+    cast(null as varchar)
+ as application_country, 
+      
+    cast(null as varchar)
+ as application_language, 
+      
+    cast(null as varchar)
+ as application_environment, 
+      
+    cast(null as varchar)
+ as application_version, 
+      
+    cast(null as bigint)
+ as application_version_major, 
+      
+    cast(null as varchar)
+ as application_version_minor, 
+      
+    cast(null as varchar)
+ as application_version_patch, 
+      
+    cast(null as varchar)
+ as user_club, 
+      
+    cast(null as varchar)
+ as user_registration_channel, 
+      
+    cast(null as varchar)
+ as user_registration_source_acquisition, 
+      
+    cast(null as bigint)
+ as user_days_since_registration, 
+      
+    cast(null as varchar)
+ as device_category, 
+      
+    cast(null as varchar)
+ as device_language, 
+      
+    cast(null as varchar)
+ as browser, 
+      
+    cast(null as varchar)
+ as browser_version, 
+      
+    cast(null as varchar)
+ as traffic_source, 
+      
+    cast(null as varchar)
+ as traffic_medium, 
+      
+    cast(null as varchar)
+ as traffic_campaign, 
+      
+    cast(null as varchar)
+ as traffic_source_attributed, 
+      
+    cast(null as varchar)
+ as traffic_campaign_attributed, 
+      
+    cast(null as varchar)
+ as traffic_medium_attributed, 
+      
+    cast(null as varchar)
+ as page_navigation, 
+      
+    cast(null as varchar)
+ as session_landing_page, 
+      
+    cast(null as varchar)
+ as session_exit_page, 
+      
+    cast(null as timestamp(6))
+ as cohort_timestamp_utc, 
+      
+    cast(null as timestamp(6))
+ as customer_activation_timestamp_utc, 
+      
+    cast(null as boolean)
+ as is_activated_account, 
+      
+    cast(null as varchar)
+ as customer_marketing_channel, 
+      
+    cast(null as varchar)
+ as operating_system, 
+      
+    cast(null as varchar)
+ as operating_system_version, 
+      
+    cast(null as bigint)
+ as operating_system_version_major, 
+      
+    cast(null as bigint)
+ as operating_system_version_minor, 
+      
+    cast(null as bigint)
+ as operating_system_version_patch, 
+      
+    cast(null as timestamp)
+ as customer_registration_initiation_timestamp_utc, 
+      
+    cast(null as varchar)
+ as geo_country
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m13:06:00.754884 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.341 seconds
+[0m13:06:00.799985 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_user_session"
+[0m13:06:00.800438 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_user_session"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."dim_user_session__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp(6),
+    session_id_adj varchar,
+    user_id varchar,
+    event_date date,
+    start_timestamp_utc timestamp,
+    last_timestamp_utc timestamp,
+    application_country varchar,
+    application_language varchar,
+    application_environment varchar,
+    application_version varchar,
+    application_version_major bigint,
+    application_version_minor varchar,
+    application_version_patch varchar,
+    user_club varchar,
+    user_registration_channel varchar,
+    user_registration_source_acquisition varchar,
+    user_days_since_registration bigint,
+    device_category varchar,
+    device_language varchar,
+    browser varchar,
+    browser_version varchar,
+    traffic_source varchar,
+    traffic_medium varchar,
+    traffic_campaign varchar,
+    traffic_source_attributed varchar,
+    traffic_campaign_attributed varchar,
+    traffic_medium_attributed varchar,
+    page_navigation varchar,
+    session_landing_page varchar,
+    session_exit_page varchar,
+    cohort_timestamp_utc timestamp(6),
+    customer_activation_timestamp_utc timestamp(6),
+    is_activated_account boolean,
+    customer_marketing_channel varchar,
+    operating_system varchar,
+    operating_system_version varchar,
+    operating_system_version_major bigint,
+    operating_system_version_minor bigint,
+    operating_system_version_patch bigint,
+    customer_registration_initiation_timestamp_utc timestamp,
+    geo_country varchar
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m13:06:04.785954 [debug] [Thread-1 (]: SQL status: CREATE TABLE in 3.985 seconds
+[0m13:06:04.788544 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_user_session"
+[0m13:06:04.790102 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: insert into "iceberg"."ons_analytics_mrt"."dim_user_session__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, session_id_adj, user_id, event_date, start_timestamp_utc, last_timestamp_utc, application_country, application_language, application_environment, application_version, application_version_major, application_version_minor, application_version_patch, user_club, user_registration_channel, user_registration_source_acquisition, user_days_since_registration, device_category, device_language, browser, browser_version, traffic_source, traffic_medium, traffic_campaign, traffic_source_attributed, traffic_campaign_attributed, traffic_medium_attributed, page_navigation, session_landing_page, session_exit_page, cohort_timestamp_utc, customer_activation_timestamp_utc, is_activated_account, customer_marketing_channel, operating_system, operating_system_version, operating_system_version_major, operating_system_version_minor, operating_system_version_patch, customer_registration_initiation_timestamp_utc, geo_country
+    from (
+        
+
+
+
+-- set date variables
+    -- run date reference - usually today
+
+    -- start and end dates
+
+
+
+
+
+
+with new_customer as (
+select ga_customer_id
+     , cast(min(( cast ( at_timezone ( with_timezone (cohort_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))))as timestamp(6)) as cohort_timestamp_utc
+from "iceberg"."dat_core"."fct_customer_first_cohort"
+where cohort_timestamp is not null
+and ga_customer_id is not null
+--and is_webshop
+group by 1
+)
+
+
+, new_account as (
+select ga_customer_id
+     , customer_country_code
+     , cast ( at_timezone ( with_timezone (customer_registration_initiation_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6)) as customer_registration_initiation_timestamp_utc
+     , cast ( at_timezone ( with_timezone (customer_activation_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6)) as customer_activation_timestamp_utc
+     , case when customer_vip_level = 'basic' then 'status_group_basic'
+            when customer_vip_level = 'silver' then 'status_group_10'
+            when customer_vip_level = 'gold' then 'status_group_20'
+            when customer_vip_level = 'diamond' then 'status_group_30'
+            else 'undefined' end as customer_vip_level
+     , is_activated_account
+     , case when customer_subchannel_mapped = 'viral' then 'viral'
+            when customer_subchannel_mapped in ('influencer', 'podcast')  then 'influencer'
+            when customer_subchannel_mapped in ('facebook', 'instagram', 'snapchat', 'tiktok', 'pinterest') then 'paid_social'
+            when customer_subchannel_mapped in ('affiliate', 'newsletter', 'print', 'parcelinserts') then 'partnership'
+            else 'other'
+       end as customer_marketing_channel
+from "iceberg"."dat_core"."dim_customer"
+where ga_customer_id is not null
+group by 1,2,3,4,5,6,7
+) 
+
+select distinct
+       max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
+	 , adj.session_id_adj
+     -- user id
+	 , max(adj.user_id) as user_id
+     -- date and timestamps
+	 , min(a.event_date) as event_date
+     , min(adj.start_timestamp_utc) as start_timestamp_utc
+     , max(adj.last_timestamp_utc) as last_timestamp_utc
+     -- application dimensions
+     , max(case when adj.application_country = 'undefined' then customer_country_code
+                else adj.application_country end) as application_country
+     , max(adj.application_language) as application_language
+     , max(lower(adj.application_environment)) as application_environment
+     , max(adj.application_version) as application_version
+     , max(adj.application_version_major) as application_version_major
+     , max(adj.application_version_minor) as application_version_minor
+     , max(adj.application_version_patch) as application_version_patch
+     -- user dimensions
+     , max(lower(case when adj.user_club is null or adj.user_club = 'undefined' then 'undefined'
+                when adj.user_club is not null then a.user_club
+                else new_account.customer_vip_level end)) as user_club
+     , max(lower(adj.user_registration_channel)) as user_registration_channel
+     , max(lower(adj.user_registration_source_acquisition)) as user_registration_source_acquisition
+     , try(cast(max(case when customer_registration_initiation_timestamp_utc is not null
+                            then DATE_DIFF('day', customer_registration_initiation_timestamp_utc, adj.start_timestamp_utc)
+                         when customer_registration_initiation_timestamp_utc is null and adj.user_days_since_registration != 'undefined'
+                            then cast(adj.user_days_since_registration as bigint)
+                         else null end) as bigint)) as user_days_since_registration
+     -- device dimensions
+     , max(lower(adj.device_category)) as device_category
+     , max(lower(adj.device_language)) as device_language
+     -- browser dimensions
+     , max(lower(adj.browser)) as browser
+     , max(adj.browser_version) as browser_version
+     -- utm dimensions
+     , max(lower(adj.first_traffic_source)) as traffic_source
+     , max(lower(adj.first_traffic_medium)) as traffic_medium
+     , max(lower(adj.first_traffic_campaign)) as traffic_campaign
+     -- utm dimensions attributed
+     , max(lower(coalesce(tr.traffic_source_attributed, adj.first_traffic_source))) as traffic_source_attributed
+     , max(lower(coalesce(tr.traffic_campaign_attributed, adj.first_traffic_campaign))) as traffic_campaign_attributed
+     , max(lower(coalesce(tr.traffic_medium_attributed, adj.first_traffic_medium))) as traffic_medium_attributed
+     -- page/screen navigation - ignoring the filter and the sort screens
+     , max(page_navigation) as page_navigation
+     , max(views.session_landing_page) as session_landing_page
+     , max(session_exit_page) as session_exit_page
+     , max(cohort_timestamp_utc) as cohort_timestamp_utc
+     , max(customer_activation_timestamp_utc) as customer_activation_timestamp_utc
+     , max(is_activated_account) as is_activated_account
+     , max(customer_marketing_channel) as customer_marketing_channel
+     , max(lower(adj.operating_system)) AS operating_system
+     , max(lower(adj.operating_system_version)) AS operating_system_version
+     , max(adj.operating_system_version_major) AS operating_system_version_major
+     , max(adj.operating_system_version_minor) AS operating_system_version_minor
+     , max(adj.operating_system_version_patch) AS operating_system_version_patch
+     , max(customer_registration_initiation_timestamp_utc) as customer_registration_initiation_timestamp_utc
+     , max(lower(adj.geo_country)) as geo_country
+from "iceberg"."ons_analytics_stg"."dim_ga_sessions" a --"bigquery"."ga4"."ga4_sessions_dim" a 
+
+left join "iceberg"."ons_analytics_stg"."dim_ga_sessions" adj 
+on a.event_date = adj.event_date 
+and a.session_id_adj = adj.session_id
+and (adj.event_date = date( date_add('day', -43, date('2025-06-04') ) ) or adj.event_date between date( date_add('day', -2, date('2025-06-04') ) ) and date( date_add('day', -1, date('2025-06-04') ) ))
+and (a.event_date = date( date_add('day', -43, date('2025-06-04') ) ) or a.event_date between date( date_add('day', -2, date('2025-06-04') ) ) and date( date_add('day', -1, date('2025-06-04') ) ))
+
+left join 
+     "iceberg"."ons_analytics_stg"."dt_ga_sessions_traffic_attribution"  tr --"bigquery"."ga4"."ga4_sessions_traffic_attribution"
+on a.event_date = tr.event_date 
+and a.session_id = tr.session_id 
+and a.user_id = tr.user_id
+and (tr.event_date = date( date_add('day', -43, date('2025-06-04') ) ) or tr.event_date between date( date_add('day', -2, date('2025-06-04') ) ) and date( date_add('day', -1, date('2025-06-04') ) ))
+    
+-- page details
+left join 
+    "iceberg"."ons_analytics_stg"."dim_session_page_screen" views
+on a.event_date = views.event_date 
+and a.session_id_adj = views.session_id_adj
+and (views.event_date = date( date_add('day', -43, date('2025-06-04') ) ) or views.event_date between date( date_add('day', -2, date('2025-06-04') ) ) and date( date_add('day', -1, date('2025-06-04') ) ))
+
+-- user details
+left join
+ new_customer
+on a.user_id = new_customer.ga_customer_id
+
+left join 
+ new_account
+on a.user_id = new_account.ga_customer_id
+
+where a.event_date = date( date_add('day', -43, date('2025-06-04') ) ) 
+or a.event_date between date( date_add('day', -2, date('2025-06-04') ) ) and date( date_add('day', -1, date('2025-06-04') ) )
+
+group by 2
+    ) as model_subq
+    )
+  
+[0m13:12:05.337688 [debug] [Thread-1 (]: SQL status: INSERT (3_492_271 rows) in 360.547 seconds
+[0m13:12:05.354619 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_user_session"
+[0m13:12:05.355172 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_user_session"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'dim_user_session__dbt_tmp'
+[0m13:12:05.792236 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.436 seconds
+[0m13:12:05.800239 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_user_session"
+[0m13:12:05.800986 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_user_session"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'dim_user_session'
+[0m13:12:06.271579 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.470 seconds
+[0m13:12:06.287120 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_user_session"
+[0m13:12:06.287560 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_user_session"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'dim_user_session__dbt_tmp'
+[0m13:12:06.733702 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.445 seconds
+[0m13:12:06.741353 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_user_session"
+[0m13:12:06.741913 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_user_session"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'dim_user_session'
+[0m13:12:07.288028 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.545 seconds
+[0m13:12:07.308647 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_mrt"."dim_user_session":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m13:12:07.319658 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dim_user_session"
+[0m13:12:07.324767 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_user_session"
+[0m13:12:07.325127 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_user_session"} */
+
+        
+            delete from "iceberg"."ons_analytics_mrt"."dim_user_session"
+            where (
+                event_date) in (
+                select event_date
+                from "iceberg"."ons_analytics_mrt"."dim_user_session__dbt_tmp"
+            )
+[0m13:14:40.036074 [debug] [Thread-1 (]: SQL status: DELETE (3_477_988 rows) in 152.711 seconds
+[0m13:14:40.038130 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_user_session"
+[0m13:14:40.039028 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: insert into "iceberg"."ons_analytics_mrt"."dim_user_session" ("modified_at_timestamp_utc", "session_id_adj", "user_id", "event_date", "start_timestamp_utc", "last_timestamp_utc", "application_country", "application_language", "application_environment", "application_version", "application_version_major", "application_version_minor", "application_version_patch", "user_club", "user_registration_channel", "user_registration_source_acquisition", "user_days_since_registration", "device_category", "device_language", "browser", "browser_version", "traffic_source", "traffic_medium", "traffic_campaign", "traffic_source_attributed", "traffic_campaign_attributed", "traffic_medium_attributed", "page_navigation", "session_landing_page", "session_exit_page", "cohort_timestamp_utc", "customer_activation_timestamp_utc", "is_activated_account", "customer_marketing_channel", "operating_system", "operating_system_version", "operating_system_version_major", "operating_system_version_minor", "operating_system_version_patch", "customer_registration_initiation_timestamp_utc", "geo_country")
+    (
+        select "modified_at_timestamp_utc", "session_id_adj", "user_id", "event_date", "start_timestamp_utc", "last_timestamp_utc", "application_country", "application_language", "application_environment", "application_version", "application_version_major", "application_version_minor", "application_version_patch", "user_club", "user_registration_channel", "user_registration_source_acquisition", "user_days_since_registration", "device_category", "device_language", "browser", "browser_version", "traffic_source", "traffic_medium", "traffic_campaign", "traffic_source_attributed", "traffic_campaign_attributed", "traffic_medium_attributed", "page_navigation", "session_landing_page", "session_exit_page", "cohort_timestamp_utc", "customer_activation_timestamp_utc", "is_activated_account", "customer_marketing_channel", "operating_system", "operating_system_version", "operating_system_version_major", "operating_system_version_minor", "operating_system_version_patch", "customer_registration_initiation_timestamp_utc", "geo_country"
+        from "iceberg"."ons_analytics_mrt"."dim_user_session__dbt_tmp"
+    )
+[0m13:15:15.109006 [debug] [Thread-1 (]: SQL status: INSERT (3_492_271 rows) in 35.068 seconds
+[0m13:15:15.118779 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."dim_user_session__dbt_tmp"
+[0m13:15:15.121274 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_user_session"
+[0m13:15:15.121758 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_user_session"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."dim_user_session__dbt_tmp"
+[0m13:15:16.828661 [debug] [Thread-1 (]: SQL status: DROP TABLE in 1.706 seconds
+[0m13:15:16.850965 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: ROLLBACK
+[0m13:15:16.851439 [debug] [Thread-1 (]: On model.onsite_dbt.dim_user_session: Close
+[0m13:15:16.861878 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_mrt.dim_user_session ..... [[32mINSERT (3_492_271 rows)[0m in 586.81s]
+[0m13:15:16.862563 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_user_session
+[0m13:15:16.863934 [debug] [MainThread]: On master: COMMIT
+[0m13:15:16.864403 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m13:15:16.864716 [debug] [MainThread]: Connection 'model.onsite_dbt.dim_user_session' was properly closed.
+[0m13:15:16.864994 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m13:15:16.865249 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m13:15:16.865489 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m13:15:16.865689 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m13:15:16.865944 [info ] [MainThread]: 
+[0m13:15:16.866214 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 9 minutes and 53.77 seconds (593.77s).
+[0m13:15:16.866765 [debug] [MainThread]: Command end result
+[0m13:15:16.943171 [debug] [MainThread]: Wrote artifact WritableManifest to /Users/angel.aksentiev/0_bs_repos/onsite-dbt/target/manifest.json
+[0m13:15:16.963830 [debug] [MainThread]: Wrote artifact SemanticManifest to /Users/angel.aksentiev/0_bs_repos/onsite-dbt/target/semantic_manifest.json
+[0m13:15:16.975235 [debug] [MainThread]: Wrote artifact RunExecutionResult to /Users/angel.aksentiev/0_bs_repos/onsite-dbt/target/run_results.json
+[0m13:15:16.975452 [info ] [MainThread]: 
+[0m13:15:16.975698 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m13:15:16.975869 [info ] [MainThread]: 
+[0m13:15:16.976049 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m13:15:17.046834 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 595.6646, "process_in_blocks": "0", "process_kernel_time": 0.90493, "process_mem_max_rss": "139476992", "process_out_blocks": "0", "process_user_time": 4.421922}
+[0m13:15:17.047364 [debug] [MainThread]: Command `dbt run` succeeded at 13:15:17.047295 after 595.67 seconds
+[0m13:15:17.047668 [debug] [MainThread]: Flushing usage events
