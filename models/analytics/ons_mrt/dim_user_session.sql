@@ -11,6 +11,16 @@
 
 
 
+-- set date variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates
+{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+{% set date_43    = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
+
+
+
 with new_customer as (
 select ga_customer_id
      , cast(min(( cast ( at_timezone ( with_timezone (cohort_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))))as timestamp(6)) as cohort_timestamp_utc
@@ -40,7 +50,6 @@ select ga_customer_id
             else 'other'
        end as customer_marketing_channel
 from {{ source('dat_core', 'dim_customer') }}
-
 where ga_customer_id is not null
 group by 1,2,3,4,5,6,7
 ) 
@@ -105,45 +114,25 @@ select distinct
      , max(lower(adj.geo_country)) as geo_country
 from {{ ref('dim_ga_sessions') }} a --"bigquery"."ga4"."ga4_sessions_dim" a 
 
-left join {{ ref('dim_ga_sessions') }} adj on a.event_date = adj.event_date and a.session_id_adj = adj.session_id
--- adapt the date period depending on whether the load is incremental or not
+left join {{ ref('dim_ga_sessions') }} adj 
+on a.event_date = adj.event_date 
+and a.session_id_adj = adj.session_id
+and (adj.event_date = date( {{ date_43 }} ) or adj.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
+and (a.event_date = date( {{ date_43 }} ) or a.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 
-    {% if is_incremental() %}
-        and adj.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-    {% else %}
-        and adj.event_date between date('2024-08-01') and {{var("end_dt_1")}}
-    {% endif %}
-
-    {% if is_incremental() %}
-        and a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-    {% else %}
-        and a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
-    {% endif %}
 left join 
      {{ ref('dt_ga_sessions_traffic_attribution') }}  tr --"bigquery"."ga4"."ga4_sessions_traffic_attribution"
 on a.event_date = tr.event_date 
 and a.session_id = tr.session_id 
 and a.user_id = tr.user_id
--- adapt the date period depending on whether the load is incremental or not
-
-    {% if is_incremental() %}
-        and tr.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-    {% else %}
-        and tr.event_date between date('2024-08-01') and {{var("end_dt_1")}}
-    {% endif %}
+and (tr.event_date = date( {{ date_43 }} ) or tr.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
     
 -- page details
 left join 
     {{ ref('dim_session_page_screen') }} views
 on a.event_date = views.event_date 
 and a.session_id_adj = views.session_id_adj
--- adapt the date period depending on whether the load is incremental or not
-
-    {% if is_incremental() %}
-        and views.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-    {% else %}
-        and views.event_date between date('2024-08-01') and {{var("end_dt_1")}}
-    {% endif %}
+and (views.event_date = date( {{ date_43 }} ) or views.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 
 -- user details
 left join
@@ -153,13 +142,8 @@ on a.user_id = new_customer.ga_customer_id
 left join 
  new_account
 on a.user_id = new_account.ga_customer_id
-where
-    -- adapt the date period depending on whether the load is incremental or not
 
-    {% if is_incremental() %}
-        a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-    {% else %}
-        a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
-    {% endif %}
-  
+where a.event_date = date( {{ date_43 }} ) 
+or a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+
 group by 2

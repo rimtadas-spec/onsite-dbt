@@ -11,15 +11,21 @@
 
 
 
+-- set date variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates
+{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+{% set date_43    = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
+
+
+
 with base_data as (
 select *  
 from {{ ref('fct_ga_sessions') }} --iceberg.ons_analytics_stg.fct_ga_sessions 
-where 
-{% if is_incremental() %}
-    event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-08-01') and {{var("end_dt_1")}}
-{% endif %}
+where event_date = date( {{ date_43 }} ) 
+or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
@@ -160,12 +166,7 @@ group by 3
         , sum(campaign_clicked) as count_homefeed_element_clicks
         from {{ ref('fct_homefeed_attribution_sessionlevel') }}-- iceberg.ons_analytics_mrt.fct_homefeed_attribution_sessionlevel
         where is_feed_element
-        and 
-        {% if is_incremental() %}
-            event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-        {% else %}
-            event_date between date('2024-08-01') and {{var("end_dt_1")}}
-        {% endif %}
+        and (event_date = date( {{ date_43 }} ) or event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
         group by 1,2
 )
 
@@ -204,12 +205,8 @@ select distinct
      , count(distinct case when with_addtowishlist >0 and addtowishlist_firsthit > list_firsthit then concat(item_list_name, is_luxury) end) as unique_list_addtowishlists
      , count(distinct case when with_transaction >0 and transaction_firsthit > list_firsthit then concat(item_list_name, is_luxury) end) as unique_list_transactions
 from  {{ source('ga4_staging', 'ga4_productlist_metrics_raw') }}--bigquery.ga4_staging.ga4_productlist_metrics_raw
-where
-{% if is_incremental() %}
-    event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-08-01') and {{var("end_dt_1")}}
-{% endif %}
+where event_date = date( {{ date_43 }} ) 
+or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3
 )
 
@@ -260,12 +257,8 @@ select distinct
      , count(distinct case when regexp_like(search_results,'(?i)^0') then concat(search_results, search_term, search_source) end) as unique_searches
      , count(distinct case when not regexp_like(search_results,'(?i)^0') then concat(search_results, search_term, search_source) end) as unique_searches_no_result
 from {{ ref('ga_events_search') }} --iceberg.ons_analytics_raw.ga_events_search
-where
-        {% if is_incremental() %}
-            event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-        {% else %}
-            event_date between date('2024-08-01') and {{var("end_dt_1")}}
-        {% endif %}
+where event_date = date( {{ date_43 }} ) 
+or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 2
 )
  -- SIZE SELECTOR DATA
@@ -276,12 +269,7 @@ select distinct
      , sum(qty_open_sizeselector) as count_open_sizeselector
      , sum(qty_select_sizeselector) as count_select_sizeselector
 from {{ source('ga4', 'ga4_product_fact') }} --bigquery.ga4.ga4_product_fact
-where
-        {% if is_incremental() %}
-            event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-        {% else %}
-            event_date between date('2024-08-01') and {{var("end_dt_1")}}
-        {% endif %}
+where (event_date = date( {{ date_43 }} ) or event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 and qty_open_sizeselector > 0
 group by 1,2
 )
@@ -310,12 +298,7 @@ from {{ ref('dim_user_session') }} a
 left join {{ ref('fct_order') }} o
 on a.user_id = o.ga_customer_id 
 and o.order_timestamp_utc between a.start_timestamp_utc and a.last_timestamp_utc
-and --o.order_date between (select start_dt from date_selection) and (select end_dt from date_selection)
-        {% if is_incremental() %}
-            o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-        {% else %}
-            o.order_date between date('2024-08-01') and {{var("end_dt_1")}}
-        {% endif %}
+and (order_date = date( {{ date_43 }} ) or order_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 group by 1,2,3,4,5
 )
 select distinct 
