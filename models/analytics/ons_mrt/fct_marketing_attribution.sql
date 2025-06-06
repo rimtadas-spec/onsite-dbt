@@ -11,8 +11,14 @@
     -- run date reference - usually today
 {% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
     -- start and end dates - final output
-{% set start_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %} -- -43 usually
+{% set start_date = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+
+
+{% set start_date = "'2025-06-03'" %}
+{% set end_date = "'2025-06-03'" %}
+
+
      -- for attribution processing
 {% set start_date_attr = "date_add('day', " ~ -14 ~ ", date(" ~ start_date ~ ") )" %}
 
@@ -56,6 +62,17 @@ where exclude_from_revenue_attribution = true
 )
 
 
+-- get first order timestamp per customer - STILL NEEDS TO BE JOINED TO THE ORDER DATA
+, first_cohort as (
+select ga_customer_id
+     , cast( at_timezone( with_timezone( min(cohort_timestamp), 'Europe/Berlin'), 'UTC') as timestamp (6)) as cohort_timestamp_utc
+from {{ source('dat_core', 'fct_customer_first_cohort') }}
+where cohort_timestamp is not null
+and ga_customer_id is not null
+group by 1
+)
+
+
 -- get order data
 , base as (
 select o.order_date
@@ -64,6 +81,7 @@ select o.order_date
      , o.hyb_customer_id
      , o.ga_customer_id
      , cust.customer_gender
+	 , cust.customer_registration_channel
      , club.status_group as customer_club
      , o.session_id as order_session_id
      , o.country_code_backend as customer_country_code
@@ -107,26 +125,16 @@ select event_date
      , event_traffic_medium
      , event_traffic_content
 	 --
-     , is_direct
-    --  , days_since_previous_nondirect
-	 , try(cast(days_since_previous_nondirect as bigint)) as days_since_previous_nondirect
-	 --
-    --  , coalesce(event_traffic_campaign_attributed_w_excl, 'direct') as event_traffic_campaign_attributed_w_excl
-	--  , coalesce(event_traffic_source_attributed_w_excl,   'direct') as event_traffic_source_attributed_w_excl
-    --  , coalesce(event_traffic_medium_attributed_w_excl,   'direct') as event_traffic_medium_attributed_w_excl
-    --  , coalesce(event_traffic_content_attributed_w_excl,  'direct') as event_traffic_content_attributed_w_excl
 	 , event_traffic_campaign_attributed_w_excl
 	 , event_traffic_source_attributed_w_excl
 	 , event_traffic_medium_attributed_w_excl
 	 , event_traffic_content_attributed_w_excl
 	 --
-	--  , event_traffic_campaign_attributed_w_excl is null and
-	--    event_traffic_source_attributed_w_excl 	is null and
-	--    event_traffic_medium_attributed_w_excl	is null and
-	--    event_traffic_content_attributed_w_excl 	is null
-	--    as is_direct_attributed_w_excl
+     , is_direct
+	 , is_exclusion_source
+	 , is_direct_or_exclusion_source
 	 --
-    --  , days_since_previous_nondirect_or_excl
+	 , try(cast(days_since_previous_nondirect as bigint)) as days_since_previous_nondirect
 	 , try(cast(days_since_previous_nondirect_or_excl as bigint)) as days_since_previous_nondirect_or_excl
 	 --
      , cast(sum(count_addtocarts) as double) as count_addtocarts
@@ -140,7 +148,7 @@ select event_date
 from {{ ref('dt_attribution_events_final') }}
 where event_date between date( {{ start_date_attr }} ) and date( {{ end_date }} )
 and user_id is not null
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17--,18
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
 )
 
 -- Now join on the attributions, with key user id together with condition that the touch must happen before the order timestamp
@@ -157,6 +165,7 @@ from (
       	   , a.*
      	--    , cast(coalesce(a.count_productclicks,0) * 1 + coalesce(a.count_addtowishlists,0) * 10 + coalesce(a.count_addtocarts,0) * 20 as bigint) as session_value_v2
      	   , cast(date_diff('day', date(a.event_timestamp_utc), o.order_date) as bigint) as days_before_transaction
+		   , a.event_timestamp_utc as event_timestamp_utc_a
       from base o
       left join	
 	  	   attributions a 
@@ -167,13 +176,29 @@ from (
 where days_before_transaction <= 13 -- 14 days
 )
 
---------- 
--- UNTIL HERE THE SCRIPT IS ADJUSTED
----------
 
-
-
-
+-- select session_id from base_w_attribution where order_code = '2137670291' group by 1
+/*
+select distinct
+	   order_date
+	 , order_code
+	 , event_date
+	 , session_id
+	 , event_timestamp_utc_a
+	 , days_before_transaction
+	 , days_before_transaction < 7 as is_7d
+	 , is_direct
+	 , event_timestamp_utc
+	 , event_traffic_campaign
+	 , event_traffic_campaign_attributed_w_excl
+	--  , event_traffic_campaign_attr_excl_src
+	--  , amt_nmv_anticipated_attributed_lt
+	--  , amt_nmv_anticipated_attributed_sv
+from base_w_attribution
+where order_code = '2137670291'
+-- group by 1,2,3,4,5,6,7,8,9,10
+order by order_date, order_code, event_timestamp_utc_a desc
+*/
 
 -- Final base 1) add some additional dimension calculations; 2) format all columns to schema
 , base_final as (
@@ -195,13 +220,17 @@ select order_date
 	 , event_traffic_source
 	 , event_traffic_medium
 	 , event_traffic_content
-	 , is_direct
 	 --
 	 , event_traffic_campaign_attributed_w_excl
 	 , event_traffic_source_attributed_w_excl
 	 , event_traffic_medium_attributed_w_excl
 	 , event_traffic_content_attributed_w_excl
-	--  , is_direct_attributed_w_excl
+	 --
+	 , is_direct
+	 , is_exclusion_source
+	 , is_direct_or_exclusion_source
+	 --
+	 , days_since_previous_nondirect
 	 , days_since_previous_nondirect_or_excl
 	 --
 	 --
@@ -220,7 +249,6 @@ select order_date
 	--  , event_traffic_source_attributed
 	--  , event_traffic_campaign_attributed
 	--  , event_traffic_medium_attributed
-	--  , days_since_previous_nondirect
 	 --
 	 , count_addtocarts
 	 , count_addtowishlists
@@ -268,11 +296,11 @@ select order_date
 	 , sum(session_value) over (partition by order_code)  as session_value_total
 	 --
 	 -- count total nbr of rows per order code
-	 , count(*) over (partition by order_code) as order_rows
-	 , row_number() over (partition by order_code order by event_timestamp_utc asc) as order_row_rk --??
+	 , count(*) over (partition by order_code) as order_rows -- to deprecate ??
+	 , row_number() over (partition by order_code order by event_timestamp_utc asc) as order_row_rk -- ?? -- needed for the grouping in the next step to help with deduplication of the measures
 	 --
 	 -- count total nbr of rows with a ga user_id
-	 , sum(case when session_id is not null then 1 end) over (partition by order_code) as order_rows_with_sessionid
+	 , sum(case when session_id is not null then 1 end) over (partition by order_code) as order_rows_with_sessionid -- to deprecate ?? -- used to be used to calculate with_ga_visit in Looker
 
 	 -- with a ga visit flag
 	 , coalesce(sum(case when session_id is not null then 1 end) over (partition by order_code),0) > 0 as with_ga_visit
@@ -374,8 +402,17 @@ where sessionvalue_v2_14d = 0
 order by order_date, order_code, event_timestamp_utc
 */
 
+/*
+select * 
+from base_final
+order by count_touches
+*/
 
 
+
+
+
+, tst as (
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      , *
 
@@ -479,7 +516,12 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 
 
 
-	   -- calculate 14D UTM dimensions -- THE EXCLUSION LIST DOESN'T MAKE SENSE OUTSITE OF THE CAMPAIGN PARAMETER -- HOW DO WE DO THE REST ???
+	   -- THE EXCLUSION LIST DOESN'T MAKE SENSE OUTSITE OF THE CAMPAIGN PARAMETER -- HOW DO WE DO THE REST ???
+	   -- THE BELOW DIMESIONS ARE CONSIDERING '7-DAY' CAMPAIGN TIMEOUT - THEN THEY ARE OVERWRITTEN AGAIN IN LOOKER 
+	   		-- HOW DO WE WANT TO HANDLE THIS? 
+			-- SHOULD WE BUILD THESE IN TWO SEPARATE REPORTING TABLES? 
+
+	   -- calculate 14D UTM dimensions 
        -- with exclusions
      , case when coalesce(touches_14d,0) = 0 then 'No tracking data'
             when attribution_window_14d = true then
@@ -500,6 +542,14 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
             else event_traffic_campaign
        end as event_traffic_campaign_attr_excl_src
 
+	 , case when is_direct_or_exclusion_source = true and coalesce(days_since_previous_nondirect_or_excl,7) < 7 then
+            	case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
+              		 else coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign)
+              	end
+            else event_traffic_campaign
+       end as event_traffic_campaign_attr_excl_src_new
+
+/*
        --
        --
 
@@ -566,25 +616,38 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
        			end
        	   	else event_traffic_content
        end as event_traffic_content_attr_excl_src
-
-
-       --
-       --
-    --  , case when coalesce(touches_14d,0) = 0 then 'No tracking data'
-    --         when attribution_window_14d = true then
-    --           case when is_direct = true and days_since_previous_nondirect_or_excl < 7 then coalesce(channel_grouping_attributed_w_excl, channel_grouping)
-    --           	   else channel_grouping
-    --           end
-    --         else 'Outside attribution window'
-    --    end as channel_grouping_attr_excl_src_14d
-
+*/
 from base_final
 
-where order_code in ('2137670251','2137670262','2137670291','2137670333',
-					 '2137670307', -- order_rows = 1
-					 '2137670341' -- session_value_v2_14d = 0
-					)
+-- where order_code in ('2137670251','2137670262','2137670291','2137670333',
+-- 					 '2137670307', -- order_rows = 1
+-- 					 '2137670341' -- session_value_v2_14d = 0
+-- 					)
+-- where order_code = '2137670291'
 
 window w as (partition by order_code, order_row_rk)
+	 , w1 as (partition by order_code)
 
-order by order_date, order_code, event_timestamp_utc
+-- order by order_date, order_code, event_timestamp_utc
+)
+
+
+select distinct
+	   order_date
+	 , order_code
+	 , event_date
+	 , days_since_previous_nondirect_or_excl
+	 , days_since_previous_nondirect
+	 , is_direct
+	 , is_exclusion_source
+	 , is_direct_or_exclusion_source
+	 , event_timestamp_utc
+	 , event_traffic_campaign
+	 , event_traffic_campaign_attributed_w_excl
+	 , event_traffic_campaign_attr_excl_src
+	 , event_traffic_campaign_attr_excl_src_new
+	 , amt_nmv_anticipated_attributed_lt
+	 , amt_nmv_anticipated_attributed_sv
+from tst
+where not is_direct and is_exclusion_source --and days_since_previous_nondirect_or_excl < 7
+order by order_date, order_code, event_timestamp_utc desc
