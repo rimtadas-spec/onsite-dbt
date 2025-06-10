@@ -91,8 +91,8 @@ select event_date
      , count_productclicks_home
      
      -- filters - normalise these to session level because there is a way to bypass the click filter event at the moment
-     , count(distinct case when count_click_filter_size > 0 then session_id_adj end) over (partition by session_id_adj) as count_click_filter_size
-     , count(distinct case when count_apply_filter_size > 0 then session_id_adj end) over (partition by session_id_adj) as count_apply_filter_size
+     , cast(sum(case when count_click_filter_size > 0 then 1 end) over (partition by session_id_adj) as double) as count_click_filter_size
+     , cast(sum(case when count_apply_filter_size > 0 then 1 end) over (partition by session_id_adj) as double) as count_apply_filter_size
      --
 from {{ ref("fct_user_session") }}
 where event_date = date( {{ date_43 }} )
