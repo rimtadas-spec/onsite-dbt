@@ -10010,3 +10010,753 @@ inner join dim_user_session dim on fct.event_date = dim.event_date and fct.sessi
     ) as model_subq
     )
   
+
+
+============================== 16:12:18.250132 | 48eea153-34f1-4103-90fd-8812ff72f76b ==============================
+[0m16:12:18.250132 [info ] [MainThread]: Running with dbt=1.8.0
+[0m16:12:18.257549 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'fail_fast': 'False', 'version_check': 'True', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'warn_error': 'None', 'debug': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'static_parser': 'True', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'invocation_command': 'dbt run -s dt_attribution_events_final', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m16:12:18.583000 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m16:12:18.623440 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m16:12:18.684760 [info ] [MainThread]: Unable to do partial parsing because of a version mismatch
+[0m16:12:20.476747 [info ] [MainThread]: Found 89 models, 12 data tests, 48 sources, 445 macros
+[0m16:12:20.478674 [info ] [MainThread]: 
+[0m16:12:20.479032 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m16:12:20.479573 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m16:12:21.525485 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m16:12:21.526080 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m16:12:21.526453 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:12:26.574438 [debug] [ThreadPool]: SQL status: SUCCESS in 5.047 seconds
+[0m16:12:26.577498 [debug] [ThreadPool]: On list_iceberg: Close
+[0m16:12:26.587506 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_raw)
+[0m16:12:26.595631 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m16:12:26.596002 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m16:12:26.596329 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m16:12:26.596599 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m16:12:26.596873 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m16:12:26.598845 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m16:12:26.599085 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m16:12:26.599273 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m16:12:26.601063 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m16:12:26.602889 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m16:12:26.603066 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m16:12:26.605386 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m16:12:26.605910 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m16:12:26.606095 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m16:12:26.606284 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:12:26.606464 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m16:12:26.606811 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:12:26.606945 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:12:26.607320 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m16:12:27.342201 [debug] [ThreadPool]: SQL status: SUCCESS in 0.743 seconds
+[0m16:12:27.344658 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m16:12:27.344953 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m16:12:27.371690 [debug] [ThreadPool]: SQL status: SUCCESS in 0.765 seconds
+[0m16:12:27.374896 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m16:12:27.375110 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m16:12:27.430033 [debug] [ThreadPool]: SQL status: SUCCESS in 0.823 seconds
+[0m16:12:27.434410 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m16:12:27.434693 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m16:12:27.578564 [debug] [ThreadPool]: SQL status: SUCCESS in 0.972 seconds
+[0m16:12:27.583379 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m16:12:27.583593 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m16:12:27.605955 [debug] [ThreadPool]: SQL status: SUCCESS in 0.998 seconds
+[0m16:12:27.610114 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m16:12:27.610355 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m16:12:27.615424 [debug] [MainThread]: On master: COMMIT
+[0m16:12:27.615681 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m16:12:27.615866 [info ] [MainThread]: 
+[0m16:12:27.621301 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dt_attribution_events_final
+[0m16:12:27.621607 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_stg.dt_attribution_events_final  [RUN]
+[0m16:12:27.621846 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now model.onsite_dbt.dt_attribution_events_final)
+[0m16:12:27.622061 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dt_attribution_events_final
+[0m16:12:27.625855 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dt_attribution_events_final"
+[0m16:12:27.630916 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dt_attribution_events_final
+[0m16:12:27.672621 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_attribution_events_final"
+[0m16:12:27.673179 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_attribution_events_final"} */
+select * from (
+        
+
+
+-- set date variables
+    -- run date reference - usually today
+
+    -- start and end dates - final output
+ -- the earliest, this can be set to the min event_date from dt_attribution_events_clean + 7 days
+
+
+
+
+
+     -- for attribution processing
+
+
+
+
+-- Get excluded journeys
+with excluded_journeys as (
+select array_join( array_agg( lower(campaign_id) order by campaign_id), '|') as excluded_journeys_list
+from "iceberg"."dmd_mrt_marketing"."dim_journeys"
+where exclude_from_revenue_attribution = true
+)
+
+
+-- Here we set flags if a session is direct (is_direct) or direct including exclusion campaigns (is_direct_or_exclusion_source)
+-- Thereafter, we create a column with the event_timestamps for the non-direct sources. (this will be needed in the next step). 
+-- If the session is direct, this field will give null 
+, attr1 as (
+select *
+     , case when not is_direct then event_timestamp_utc end as event_timestamp_utc_nondirect
+     , case when not is_direct_or_exclusion_source then event_timestamp_utc end as event_timestamp_utc_nondirect_or_exclusion 
+from (
+      select coalesce(user_id, user_id_sessiondim) as user_id
+           , event_date
+           , session_id
+           , application_environment
+           , event_timestamp_utc
+           , event_name
+           --
+           , event_traffic_campaign
+           , event_traffic_source
+           , event_traffic_medium
+           , event_traffic_content
+           --
+           -- recode traffic dimensions to direct when they are from an exclusion journey
+           -- the exclusions can only identified based on the campaign value
+           , case when regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) then 'direct' else event_traffic_campaign end as event_traffic_campaign_w_excl
+           , case when regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) then 'direct' else event_traffic_source end as event_traffic_source_w_excl
+           , case when regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) then 'direct' else event_traffic_medium end as event_traffic_medium_w_excl
+           , case when regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) then 'direct' else event_traffic_content end as event_traffic_content_w_excl
+           --
+           , session_landing_page
+           -- identify direct sessions
+           , event_name = 'direct' as is_direct
+           -- identify sessions originating from excluded journeys
+           , regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) as is_exclusion_source
+           -- identify direct sessions or sessions originating from excluded journeys
+           , event_name = 'direct' or regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) as is_direct_or_exclusion_source
+           --
+           , count_addtocarts
+           , count_addtowishlists
+           , count_productclicks
+      from "iceberg"."ons_analytics_stg"."dt_attribution_events_clean"
+      where event_date between date( date_add('day', -7, date('2025-06-04') ) ) and date( '2025-06-09' )
+     )
+)
+
+
+-- In this step we look back for the previous nun-null value in the created event_timestamp column  
+, attr2 as (
+select *
+     --
+     , case when is_direct then max(previous_nondirect_timestamp_utc_helper) over w2 end as previous_nondirect_timestamp_utc
+     , case when is_direct_or_exclusion_source then max(previous_nondirect_or_excl_timestamp_utc_helper) over w2 end as previous_nondirect_or_excl_timestamp_utc
+     --
+     , date_diff('day', (case when is_direct then max(previous_nondirect_timestamp_utc_helper) over w2 end), event_timestamp_utc) as days_since_previous_nondirect
+     , date_diff('day', (case when is_direct_or_exclusion_source then max(previous_nondirect_or_excl_timestamp_utc_helper) over w2 end), event_timestamp_utc) as days_since_previous_nondirect_or_excl
+from( 
+     select *
+            -- here we do the lookback for the non-null value 
+            -- because trino sql doesn't support ignore nulls, we will first create a helper column and then max it in the next step
+          , case when is_direct then last_value(event_timestamp_utc_nondirect) over w1 end as previous_nondirect_timestamp_utc_helper
+          , case when is_direct_or_exclusion_source then last_value(event_timestamp_utc_nondirect_or_exclusion) over w1 end as previous_nondirect_or_excl_timestamp_utc_helper
+     from attr1
+     window w1 as (partition by user_id order by event_timestamp_utc rows between unbounded preceding and 1 preceding) 
+    )
+window w2 as (partition by user_id order by event_timestamp_utc rows between unbounded preceding and current row)
+)
+
+
+-- Now we do a selfjoin, join on the last previous nondirect event timestamp 
+, attr3 as (
+select a.*
+     -- attributed dimesions
+     , b.event_traffic_campaign as event_traffic_campaign_attributed
+     , b.event_traffic_source as event_traffic_source_attributed
+     , b.event_traffic_medium as event_traffic_medium_attributed
+     , b.event_traffic_content as event_traffic_content_attributed
+     -- attributed with exclusion dimensions
+     , c.event_traffic_campaign_w_excl as event_traffic_campaign_attributed_w_excl
+     , c.event_traffic_source_w_excl as event_traffic_source_attributed_w_excl
+     , c.event_traffic_medium_w_excl as event_traffic_medium_attributed_w_excl
+     , c.event_traffic_content_w_excl as event_traffic_content_attributed_w_excl
+from attr2 a 
+left join attr2 b on a.user_id = b.user_id and a.previous_nondirect_timestamp_utc = b.event_timestamp_utc
+left join attr2 c on a.user_id = c.user_id and a.previous_nondirect_or_excl_timestamp_utc = c.event_timestamp_utc
+)
+
+
+-- final table
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , user_id
+     , event_date
+     , session_id
+     , application_environment
+     , event_timestamp_utc
+     , event_name
+     --
+     -- raw
+     , event_traffic_campaign
+     , event_traffic_source
+     , event_traffic_medium
+     , event_traffic_content
+     --
+     -- raw - excluded journeys
+     , event_traffic_campaign_w_excl
+     , event_traffic_source_w_excl
+     , event_traffic_medium_w_excl
+     , event_traffic_content_w_excl
+     --
+     -- attributed
+     , event_traffic_campaign_attributed
+     , event_traffic_source_attributed
+     , event_traffic_medium_attributed
+     , event_traffic_content_attributed
+     --
+     -- attributed - excluded journeys
+     , event_traffic_campaign_attributed_w_excl
+     , event_traffic_source_attributed_w_excl
+     , event_traffic_medium_attributed_w_excl
+     , event_traffic_content_attributed_w_excl
+     --
+     , is_direct
+     , is_exclusion_source
+     , is_direct_or_exclusion_source
+     --
+     , session_landing_page
+     --
+     , cast(event_timestamp_utc_nondirect as timestamp(6)) as event_timestamp_utc_nondirect
+     , cast(event_timestamp_utc_nondirect_or_exclusion as timestamp(6)) as event_timestamp_utc_nondirect_or_exclusion
+     --
+     , cast(previous_nondirect_timestamp_utc as timestamp(6)) as previous_nondirect_timestamp_utc
+     , cast(previous_nondirect_or_excl_timestamp_utc as timestamp(6)) as previous_nondirect_or_excl_timestamp_utc
+     --
+     , cast(days_since_previous_nondirect as bigint) as days_since_previous_nondirect
+     , cast(days_since_previous_nondirect_or_excl as bigint) as days_since_previous_nondirect_or_excl
+     --
+     , cast(date_diff('hour', previous_nondirect_timestamp_utc, event_timestamp_utc) as bigint) as hours_since_previous_nondirect
+     , cast(date_diff('hour', previous_nondirect_or_excl_timestamp_utc, event_timestamp_utc) as bigint) as hours_since_previous_nondirect_or_excl
+     --
+     , count_addtocarts
+     , count_addtowishlists
+     , count_productclicks
+     --
+from attr3 
+where event_date between date( '2025-06-04' ) and date( '2025-06-09' )
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m16:12:27.673613 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m16:12:28.288589 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.614 seconds
+[0m16:12:28.302233 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_attribution_events_final"
+[0m16:12:28.302637 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_attribution_events_final"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as session_id, 
+      
+    cast(null as varchar)
+ as application_environment, 
+      
+    cast(null as timestamp)
+ as event_timestamp_utc, 
+      
+    cast(null as varchar)
+ as event_name, 
+      
+    cast(null as varchar)
+ as event_traffic_campaign, 
+      
+    cast(null as varchar)
+ as event_traffic_source, 
+      
+    cast(null as varchar)
+ as event_traffic_medium, 
+      
+    cast(null as varchar)
+ as event_traffic_content, 
+      
+    cast(null as varchar)
+ as event_traffic_campaign_w_excl, 
+      
+    cast(null as varchar)
+ as event_traffic_source_w_excl, 
+      
+    cast(null as varchar)
+ as event_traffic_medium_w_excl, 
+      
+    cast(null as varchar)
+ as event_traffic_content_w_excl, 
+      
+    cast(null as double)
+ as count_addtocarts, 
+      
+    cast(null as double)
+ as count_addtowishlists, 
+      
+    cast(null as double)
+ as count_productclicks, 
+      
+    cast(null as varchar)
+ as session_landing_page, 
+      
+    cast(null as boolean)
+ as is_direct, 
+      
+    cast(null as boolean)
+ as is_exclusion_source, 
+      
+    cast(null as boolean)
+ as is_direct_or_exclusion_source, 
+      
+    cast(null as timestamp)
+ as event_timestamp_utc_nondirect, 
+      
+    cast(null as timestamp)
+ as event_timestamp_utc_nondirect_or_exclusion, 
+      
+    cast(null as timestamp)
+ as previous_nondirect_timestamp_utc, 
+      
+    cast(null as timestamp)
+ as previous_nondirect_or_excl_timestamp_utc, 
+      
+    cast(null as bigint)
+ as days_since_previous_nondirect, 
+      
+    cast(null as bigint)
+ as days_since_previous_nondirect_or_excl, 
+      
+    cast(null as varchar)
+ as event_traffic_campaign_attributed, 
+      
+    cast(null as varchar)
+ as event_traffic_source_attributed, 
+      
+    cast(null as varchar)
+ as event_traffic_medium_attributed, 
+      
+    cast(null as varchar)
+ as event_traffic_content_attributed, 
+      
+    cast(null as varchar)
+ as event_traffic_campaign_attributed_w_excl, 
+      
+    cast(null as varchar)
+ as event_traffic_source_attributed_w_excl, 
+      
+    cast(null as varchar)
+ as event_traffic_medium_attributed_w_excl, 
+      
+    cast(null as varchar)
+ as event_traffic_content_attributed_w_excl, 
+      
+    cast(null as bigint)
+ as hours_since_previous_nondirect, 
+      
+    cast(null as bigint)
+ as hours_since_previous_nondirect_or_excl
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m16:12:29.078462 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.775 seconds
+[0m16:12:29.116118 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_attribution_events_final"
+[0m16:12:29.116565 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_attribution_events_final"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_stg"."dt_attribution_events_final__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    user_id varchar,
+    event_date date,
+    session_id varchar,
+    application_environment varchar,
+    event_timestamp_utc timestamp,
+    event_name varchar,
+    event_traffic_campaign varchar,
+    event_traffic_source varchar,
+    event_traffic_medium varchar,
+    event_traffic_content varchar,
+    event_traffic_campaign_w_excl varchar,
+    event_traffic_source_w_excl varchar,
+    event_traffic_medium_w_excl varchar,
+    event_traffic_content_w_excl varchar,
+    count_addtocarts double,
+    count_addtowishlists double,
+    count_productclicks double,
+    session_landing_page varchar,
+    is_direct boolean,
+    is_exclusion_source boolean,
+    is_direct_or_exclusion_source boolean,
+    event_timestamp_utc_nondirect timestamp,
+    event_timestamp_utc_nondirect_or_exclusion timestamp,
+    previous_nondirect_timestamp_utc timestamp,
+    previous_nondirect_or_excl_timestamp_utc timestamp,
+    days_since_previous_nondirect bigint,
+    days_since_previous_nondirect_or_excl bigint,
+    event_traffic_campaign_attributed varchar,
+    event_traffic_source_attributed varchar,
+    event_traffic_medium_attributed varchar,
+    event_traffic_content_attributed varchar,
+    event_traffic_campaign_attributed_w_excl varchar,
+    event_traffic_source_attributed_w_excl varchar,
+    event_traffic_medium_attributed_w_excl varchar,
+    event_traffic_content_attributed_w_excl varchar,
+    hours_since_previous_nondirect bigint,
+    hours_since_previous_nondirect_or_excl bigint
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m16:12:29.779968 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.663 seconds
+[0m16:12:29.782106 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_attribution_events_final"
+[0m16:12:29.784572 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: insert into "iceberg"."ons_analytics_stg"."dt_attribution_events_final__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, user_id, event_date, session_id, application_environment, event_timestamp_utc, event_name, event_traffic_campaign, event_traffic_source, event_traffic_medium, event_traffic_content, event_traffic_campaign_w_excl, event_traffic_source_w_excl, event_traffic_medium_w_excl, event_traffic_content_w_excl, count_addtocarts, count_addtowishlists, count_productclicks, session_landing_page, is_direct, is_exclusion_source, is_direct_or_exclusion_source, event_timestamp_utc_nondirect, event_timestamp_utc_nondirect_or_exclusion, previous_nondirect_timestamp_utc, previous_nondirect_or_excl_timestamp_utc, days_since_previous_nondirect, days_since_previous_nondirect_or_excl, event_traffic_campaign_attributed, event_traffic_source_attributed, event_traffic_medium_attributed, event_traffic_content_attributed, event_traffic_campaign_attributed_w_excl, event_traffic_source_attributed_w_excl, event_traffic_medium_attributed_w_excl, event_traffic_content_attributed_w_excl, hours_since_previous_nondirect, hours_since_previous_nondirect_or_excl
+    from (
+        
+
+
+-- set date variables
+    -- run date reference - usually today
+
+    -- start and end dates - final output
+ -- the earliest, this can be set to the min event_date from dt_attribution_events_clean + 7 days
+
+
+
+
+
+     -- for attribution processing
+
+
+
+
+-- Get excluded journeys
+with excluded_journeys as (
+select array_join( array_agg( lower(campaign_id) order by campaign_id), '|') as excluded_journeys_list
+from "iceberg"."dmd_mrt_marketing"."dim_journeys"
+where exclude_from_revenue_attribution = true
+)
+
+
+-- Here we set flags if a session is direct (is_direct) or direct including exclusion campaigns (is_direct_or_exclusion_source)
+-- Thereafter, we create a column with the event_timestamps for the non-direct sources. (this will be needed in the next step). 
+-- If the session is direct, this field will give null 
+, attr1 as (
+select *
+     , case when not is_direct then event_timestamp_utc end as event_timestamp_utc_nondirect
+     , case when not is_direct_or_exclusion_source then event_timestamp_utc end as event_timestamp_utc_nondirect_or_exclusion 
+from (
+      select coalesce(user_id, user_id_sessiondim) as user_id
+           , event_date
+           , session_id
+           , application_environment
+           , event_timestamp_utc
+           , event_name
+           --
+           , event_traffic_campaign
+           , event_traffic_source
+           , event_traffic_medium
+           , event_traffic_content
+           --
+           -- recode traffic dimensions to direct when they are from an exclusion journey
+           -- the exclusions can only identified based on the campaign value
+           , case when regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) then 'direct' else event_traffic_campaign end as event_traffic_campaign_w_excl
+           , case when regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) then 'direct' else event_traffic_source end as event_traffic_source_w_excl
+           , case when regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) then 'direct' else event_traffic_medium end as event_traffic_medium_w_excl
+           , case when regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) then 'direct' else event_traffic_content end as event_traffic_content_w_excl
+           --
+           , session_landing_page
+           -- identify direct sessions
+           , event_name = 'direct' as is_direct
+           -- identify sessions originating from excluded journeys
+           , regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) as is_exclusion_source
+           -- identify direct sessions or sessions originating from excluded journeys
+           , event_name = 'direct' or regexp_like(event_traffic_campaign, (select excluded_journeys_list from excluded_journeys) ) as is_direct_or_exclusion_source
+           --
+           , count_addtocarts
+           , count_addtowishlists
+           , count_productclicks
+      from "iceberg"."ons_analytics_stg"."dt_attribution_events_clean"
+      where event_date between date( date_add('day', -7, date('2025-06-04') ) ) and date( '2025-06-09' )
+     )
+)
+
+
+-- In this step we look back for the previous nun-null value in the created event_timestamp column  
+, attr2 as (
+select *
+     --
+     , case when is_direct then max(previous_nondirect_timestamp_utc_helper) over w2 end as previous_nondirect_timestamp_utc
+     , case when is_direct_or_exclusion_source then max(previous_nondirect_or_excl_timestamp_utc_helper) over w2 end as previous_nondirect_or_excl_timestamp_utc
+     --
+     , date_diff('day', (case when is_direct then max(previous_nondirect_timestamp_utc_helper) over w2 end), event_timestamp_utc) as days_since_previous_nondirect
+     , date_diff('day', (case when is_direct_or_exclusion_source then max(previous_nondirect_or_excl_timestamp_utc_helper) over w2 end), event_timestamp_utc) as days_since_previous_nondirect_or_excl
+from( 
+     select *
+            -- here we do the lookback for the non-null value 
+            -- because trino sql doesn't support ignore nulls, we will first create a helper column and then max it in the next step
+          , case when is_direct then last_value(event_timestamp_utc_nondirect) over w1 end as previous_nondirect_timestamp_utc_helper
+          , case when is_direct_or_exclusion_source then last_value(event_timestamp_utc_nondirect_or_exclusion) over w1 end as previous_nondirect_or_excl_timestamp_utc_helper
+     from attr1
+     window w1 as (partition by user_id order by event_timestamp_utc rows between unbounded preceding and 1 preceding) 
+    )
+window w2 as (partition by user_id order by event_timestamp_utc rows between unbounded preceding and current row)
+)
+
+
+-- Now we do a selfjoin, join on the last previous nondirect event timestamp 
+, attr3 as (
+select a.*
+     -- attributed dimesions
+     , b.event_traffic_campaign as event_traffic_campaign_attributed
+     , b.event_traffic_source as event_traffic_source_attributed
+     , b.event_traffic_medium as event_traffic_medium_attributed
+     , b.event_traffic_content as event_traffic_content_attributed
+     -- attributed with exclusion dimensions
+     , c.event_traffic_campaign_w_excl as event_traffic_campaign_attributed_w_excl
+     , c.event_traffic_source_w_excl as event_traffic_source_attributed_w_excl
+     , c.event_traffic_medium_w_excl as event_traffic_medium_attributed_w_excl
+     , c.event_traffic_content_w_excl as event_traffic_content_attributed_w_excl
+from attr2 a 
+left join attr2 b on a.user_id = b.user_id and a.previous_nondirect_timestamp_utc = b.event_timestamp_utc
+left join attr2 c on a.user_id = c.user_id and a.previous_nondirect_or_excl_timestamp_utc = c.event_timestamp_utc
+)
+
+
+-- final table
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , user_id
+     , event_date
+     , session_id
+     , application_environment
+     , event_timestamp_utc
+     , event_name
+     --
+     -- raw
+     , event_traffic_campaign
+     , event_traffic_source
+     , event_traffic_medium
+     , event_traffic_content
+     --
+     -- raw - excluded journeys
+     , event_traffic_campaign_w_excl
+     , event_traffic_source_w_excl
+     , event_traffic_medium_w_excl
+     , event_traffic_content_w_excl
+     --
+     -- attributed
+     , event_traffic_campaign_attributed
+     , event_traffic_source_attributed
+     , event_traffic_medium_attributed
+     , event_traffic_content_attributed
+     --
+     -- attributed - excluded journeys
+     , event_traffic_campaign_attributed_w_excl
+     , event_traffic_source_attributed_w_excl
+     , event_traffic_medium_attributed_w_excl
+     , event_traffic_content_attributed_w_excl
+     --
+     , is_direct
+     , is_exclusion_source
+     , is_direct_or_exclusion_source
+     --
+     , session_landing_page
+     --
+     , cast(event_timestamp_utc_nondirect as timestamp(6)) as event_timestamp_utc_nondirect
+     , cast(event_timestamp_utc_nondirect_or_exclusion as timestamp(6)) as event_timestamp_utc_nondirect_or_exclusion
+     --
+     , cast(previous_nondirect_timestamp_utc as timestamp(6)) as previous_nondirect_timestamp_utc
+     , cast(previous_nondirect_or_excl_timestamp_utc as timestamp(6)) as previous_nondirect_or_excl_timestamp_utc
+     --
+     , cast(days_since_previous_nondirect as bigint) as days_since_previous_nondirect
+     , cast(days_since_previous_nondirect_or_excl as bigint) as days_since_previous_nondirect_or_excl
+     --
+     , cast(date_diff('hour', previous_nondirect_timestamp_utc, event_timestamp_utc) as bigint) as hours_since_previous_nondirect
+     , cast(date_diff('hour', previous_nondirect_or_excl_timestamp_utc, event_timestamp_utc) as bigint) as hours_since_previous_nondirect_or_excl
+     --
+     , count_addtocarts
+     , count_addtowishlists
+     , count_productclicks
+     --
+from attr3 
+where event_date between date( '2025-06-04' ) and date( '2025-06-09' )
+    ) as model_subq
+    )
+  
+[0m16:14:30.717090 [debug] [Thread-1 (]: SQL status: SUCCESS in 120.930 seconds
+[0m16:14:30.733530 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_attribution_events_final"
+[0m16:14:30.734036 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_attribution_events_final"} */
+
+    describe "iceberg"."ons_analytics_stg"."dt_attribution_events_final__dbt_tmp"
+[0m16:14:31.278218 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.543 seconds
+[0m16:14:31.285916 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_attribution_events_final"
+[0m16:14:31.286426 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_attribution_events_final"} */
+
+    describe "iceberg"."ons_analytics_stg"."dt_attribution_events_final"
+[0m16:14:31.743681 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.457 seconds
+[0m16:14:31.763670 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_attribution_events_final"
+[0m16:14:31.764141 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_attribution_events_final"} */
+
+    describe "iceberg"."ons_analytics_stg"."dt_attribution_events_final__dbt_tmp"
+[0m16:14:32.312978 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.548 seconds
+[0m16:14:32.320774 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_attribution_events_final"
+[0m16:14:32.321633 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_attribution_events_final"} */
+
+    describe "iceberg"."ons_analytics_stg"."dt_attribution_events_final"
+[0m16:14:32.844625 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.522 seconds
+[0m16:14:32.865025 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_stg"."dt_attribution_events_final":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m16:14:32.876080 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dt_attribution_events_final"
+[0m16:14:32.891525 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_attribution_events_final"
+[0m16:14:32.891844 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_attribution_events_final"} */
+
+        
+            delete from "iceberg"."ons_analytics_stg"."dt_attribution_events_final"
+            where (
+                event_date) in (
+                select event_date
+                from "iceberg"."ons_analytics_stg"."dt_attribution_events_final__dbt_tmp"
+            )
+[0m16:14:34.343656 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.451 seconds
+[0m16:14:34.345420 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_attribution_events_final"
+[0m16:14:34.346572 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: insert into "iceberg"."ons_analytics_stg"."dt_attribution_events_final" ("modified_at_timestamp_utc", "user_id", "event_date", "session_id", "application_environment", "event_timestamp_utc", "event_name", "event_traffic_campaign", "event_traffic_source", "event_traffic_medium", "event_traffic_content", "event_traffic_campaign_w_excl", "event_traffic_source_w_excl", "event_traffic_medium_w_excl", "event_traffic_content_w_excl", "count_addtocarts", "count_addtowishlists", "count_productclicks", "session_landing_page", "is_direct", "is_exclusion_source", "is_direct_or_exclusion_source", "event_timestamp_utc_nondirect", "event_timestamp_utc_nondirect_or_exclusion", "previous_nondirect_timestamp_utc", "previous_nondirect_or_excl_timestamp_utc", "days_since_previous_nondirect", "days_since_previous_nondirect_or_excl", "event_traffic_campaign_attributed", "event_traffic_source_attributed", "event_traffic_medium_attributed", "event_traffic_content_attributed", "event_traffic_campaign_attributed_w_excl", "event_traffic_source_attributed_w_excl", "event_traffic_medium_attributed_w_excl", "event_traffic_content_attributed_w_excl", "hours_since_previous_nondirect", "hours_since_previous_nondirect_or_excl")
+    (
+        select "modified_at_timestamp_utc", "user_id", "event_date", "session_id", "application_environment", "event_timestamp_utc", "event_name", "event_traffic_campaign", "event_traffic_source", "event_traffic_medium", "event_traffic_content", "event_traffic_campaign_w_excl", "event_traffic_source_w_excl", "event_traffic_medium_w_excl", "event_traffic_content_w_excl", "count_addtocarts", "count_addtowishlists", "count_productclicks", "session_landing_page", "is_direct", "is_exclusion_source", "is_direct_or_exclusion_source", "event_timestamp_utc_nondirect", "event_timestamp_utc_nondirect_or_exclusion", "previous_nondirect_timestamp_utc", "previous_nondirect_or_excl_timestamp_utc", "days_since_previous_nondirect", "days_since_previous_nondirect_or_excl", "event_traffic_campaign_attributed", "event_traffic_source_attributed", "event_traffic_medium_attributed", "event_traffic_content_attributed", "event_traffic_campaign_attributed_w_excl", "event_traffic_source_attributed_w_excl", "event_traffic_medium_attributed_w_excl", "event_traffic_content_attributed_w_excl", "hours_since_previous_nondirect", "hours_since_previous_nondirect_or_excl"
+        from "iceberg"."ons_analytics_stg"."dt_attribution_events_final__dbt_tmp"
+    )
+[0m16:14:47.906677 [debug] [Thread-1 (]: SQL status: SUCCESS in 13.559 seconds
+[0m16:14:47.919286 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_stg"."dt_attribution_events_final__dbt_tmp"
+[0m16:14:47.921779 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dt_attribution_events_final"
+[0m16:14:47.922256 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dt_attribution_events_final"} */
+
+    drop table if exists "iceberg"."ons_analytics_stg"."dt_attribution_events_final__dbt_tmp"
+[0m16:14:50.613612 [debug] [Thread-1 (]: SQL status: SUCCESS in 2.691 seconds
+[0m16:14:50.630416 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: ROLLBACK
+[0m16:14:50.630743 [debug] [Thread-1 (]: On model.onsite_dbt.dt_attribution_events_final: Close
+[0m16:14:50.631799 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_stg.dt_attribution_events_final  [[32mSUCCESS[0m in 143.01s]
+[0m16:14:50.632254 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dt_attribution_events_final
+[0m16:14:50.633134 [debug] [MainThread]: On master: COMMIT
+[0m16:14:50.633364 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m16:14:50.633525 [debug] [MainThread]: Connection 'model.onsite_dbt.dt_attribution_events_final' was properly closed.
+[0m16:14:50.633671 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m16:14:50.633809 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m16:14:50.633938 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m16:14:50.634061 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m16:14:50.634223 [info ] [MainThread]: 
+[0m16:14:50.634392 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 2 minutes and 30.16 seconds (150.16s).
+[0m16:14:50.634730 [debug] [MainThread]: Command end result
+[0m16:14:50.702826 [info ] [MainThread]: 
+[0m16:14:50.703146 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m16:14:50.703313 [info ] [MainThread]: 
+[0m16:14:50.703473 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m16:14:50.755570 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 152.61707, "process_user_time": 4.237806, "process_kernel_time": 0.757163, "process_mem_max_rss": "135446528", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m16:14:50.756033 [debug] [MainThread]: Command `dbt run` succeeded at 16:14:50.755971 after 152.62 seconds
+[0m16:14:50.756259 [debug] [MainThread]: Flushing usage events
