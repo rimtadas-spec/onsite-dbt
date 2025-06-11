@@ -10,12 +10,11 @@
     -- run date reference - usually today
 {% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
     -- start and end dates
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
-{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+{% set start_date = "date_add('day', " ~ -45 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = "date_add('day', " ~ -31 ~ ", date(" ~ run_date ~ ") )" %}
 
 
 --this table contains all the product clicks and the pdp view which does not have a product click before that.
-
 
 with  select_item_events as (
 --all product clicks
@@ -37,6 +36,9 @@ select distinct event_name
      , active_filter_flag
      , page_screen
      , search_source
+     , item_list_name_1
+     , item_list_name_2
+     , item_list_name_3
 from  {{ ref('ga_events_select_item') }}--iceberg.ons_analytics_raw.ga_events_select_item
 where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and session_id is not null
@@ -64,6 +66,9 @@ select distinct event_name
      , null as active_filter_flag
      , page_screen
      , null as search_source
+     , null as item_list_name_1
+     , null as item_list_name_2
+     , null as item_list_name_3
 from {{ ref('ga_events') }}
 where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and event_name = 'view_item'
@@ -93,6 +98,9 @@ select event_name
      , null as active_filter_flag
      , page_screen
      , null as search_source
+     , null as item_list_name_1
+     , null as item_list_name_2
+     , null as item_list_name_3
 from (
 select a.event_name
      , a.event_date

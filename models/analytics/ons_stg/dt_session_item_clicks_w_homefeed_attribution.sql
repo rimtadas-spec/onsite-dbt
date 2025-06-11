@@ -10,13 +10,13 @@
     -- run date reference - usually today
 {% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
     -- start and end dates
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
-{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+{% set start_date = "date_add('day', " ~ -45 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = "date_add('day', " ~ -31 ~ ", date(" ~ run_date ~ ") )" %}
 
 
 with select_item_base as (
 select *
-  , CASE WHEN LOWER(item_list_name) LIKE '%/designers/%' THEN SPLIT_PART(item_list_name, '/', 3) END AS DESIGNER_ID
+  , CASE WHEN LOWER(item_list_name) LIKE '%/designers/%' THEN item_list_name_3 END AS DESIGNER_ID
   from  {{ ref('dt_session_item_clicks_enriched') }} a  
 where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 
@@ -25,7 +25,7 @@ where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 ,select_item_mapped as (
 select a.*
 , CASE WHEN LOWER(item_list_name) LIKE '%/designers/%' THEN 
-     CONCAT(SPLIT_PART(item_list_name, '/', 1), '/', SPLIT_PART(item_list_name, '/', 2), '/', b.designer_name) 
+     CONCAT(item_list_name_1, '/', item_list_name_2, '/', b.designer_name) 
 ELSE item_list_name END AS item_list_name_vf
 from select_item_base a 
 left join iceberg.dat_core.dim_designer b
@@ -82,7 +82,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11
 )
 --getting the product clicks from homefeed stories and home page banner mapped to the select item base
 , homefeed_campaign_productcliks as (
-select distinct
+select
 a.event_name
 , a.event_date
 , a.session_id
@@ -101,6 +101,9 @@ a.event_name
 , a.active_filter_flag
 , a.page_screen
 , a.search_source
+, a.item_list_name_1
+, a.item_list_name_2
+, a.item_list_name_3
 , a.item_list_name_vf
 , max(coalesce(b.creative_name, c.creative_name)) as creative_name
 , max(coalesce(b.promotion_id, c.promotion_id)) as promotion_id
@@ -112,7 +115,7 @@ left join
 homefeed_clicks b
 on a.event_date = b.event_date
 and a.session_id = b.session_id
-and ( SPLIT_PART(a.item_list_name, '/', 3) = b.promotion_id 
+and ( item_list_name_3 = b.promotion_id 
 and LOWER(a.item_list_name) LIKE '%campaigns%')
 and a.event_timestamp_utc>=b.productclick_firstevent
 and a.event_timestamp_utc>=b.first_click_timestamp
@@ -124,11 +127,11 @@ and lower(a.item_list_name) like '%supercategory%'
 and lower(c.promotion_id) like '%supercategory%'
 and a.event_timestamp_utc>=c.productclick_firstevent
 and a.event_timestamp_utc>=c.first_click_timestamp
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22
 ) 
 --getting the product clicks from homefeed CQL and DQL and home page banner mapped to the select item base
 , homfeed_cql_dql_productclicks as (
-select distinct
+select
 a.event_name
 , a.event_date
 , a.session_id
@@ -147,6 +150,9 @@ a.event_name
 , a.active_filter_flag
 , a.page_screen
 , a.search_source
+, a.item_list_name_1
+, a.item_list_name_2
+, a.item_list_name_3
 , a.item_list_name_vf
 , max(coalesce(a.creative_name,b.creative_name, c.creative_name)) as creative_name
 --, null as promotion_id
@@ -173,7 +179,7 @@ and a.event_timestamp_utc>=c.productclick_firstevent
 and a.event_timestamp_utc>=c.first_click_timestamp
 AND (lower(c.creative_name) like '%designerslider%' or lower(c.creative_name) like '%designericon%')
 and lower(a.item_list_name_vf) =lower(c.item_list_name)
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22
 )
 --getting the product clicks from homefeed product sliders and home page banner mapped to the select item base
 , homefeed_product_slider_productclicks as (
@@ -196,6 +202,9 @@ a.event_name
 , a.active_filter_flag
 , a.page_screen
 , a.search_source
+, a.item_list_name_1
+, a.item_list_name_2
+, a.item_list_name_3
 , a.item_list_name_vf
 , coalesce(a.creative_name,b.creative_name) as creative_name
 , coalesce(a.promotion_id,b.promotion_id) as promotion_id
