@@ -125,6 +125,11 @@ select event_date
      , event_traffic_medium
      , event_traffic_content
 	 --
+	 , event_traffic_campaign_w_excl
+	 , event_traffic_source_w_excl
+     , event_traffic_medium_w_excl
+     , event_traffic_content_w_excl
+	 --
 	 , event_traffic_campaign_attributed_w_excl
 	 , event_traffic_source_attributed_w_excl
 	 , event_traffic_medium_attributed_w_excl
@@ -148,7 +153,7 @@ select event_date
 from {{ ref('dt_attribution_events_final') }}
 where event_date between date( {{ start_date_attr }} ) and date( {{ end_date }} )
 and user_id is not null
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23
 )
 
 -- Now join on the attributions, with key user id together with condition that the touch must happen before the order timestamp
@@ -178,6 +183,9 @@ where days_before_transaction <= 13 -- 14 days
 
 
 -- select session_id from base_w_attribution where order_code = '2137670291' group by 1
+
+select session_id from base_w_attribution where order_code = '2137670261' group by 1
+
 /*
 select distinct
 	   order_date
@@ -220,6 +228,11 @@ select order_date
 	 , event_traffic_source
 	 , event_traffic_medium
 	 , event_traffic_content
+	 --
+	 , event_traffic_campaign_w_excl
+	 , event_traffic_source_w_excl
+	 , event_traffic_medium_w_excl
+	 , event_traffic_content_w_excl
 	 --
 	 , event_traffic_campaign_attributed_w_excl
 	 , event_traffic_source_attributed_w_excl
@@ -542,12 +555,19 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
             else event_traffic_campaign
        end as event_traffic_campaign_attr_excl_src
 
-	 , case when is_direct_or_exclusion_source = true and coalesce(days_since_previous_nondirect_or_excl,7) < 7 then
+	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 7 then
             	case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
               		 else coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign)
               	end
-            else event_traffic_campaign
-       end as event_traffic_campaign_attr_excl_src_new
+            else event_traffic_campaign_w_excl
+       end as event_traffic_campaign_attr_excl_src_new--_7d
+
+	--  , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 1 then
+    --         	case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
+    --           		 else coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign)
+    --           	end	
+    --         else event_traffic_campaign_w_excl
+    --    end as event_traffic_campaign_attr_excl_src_new_1d
 
 /*
        --
@@ -631,23 +651,27 @@ window w as (partition by order_code, order_row_rk)
 -- order by order_date, order_code, event_timestamp_utc
 )
 
-
+select distinct session_id from (
 select distinct
 	   order_date
 	 , order_code
 	 , event_date
-	 , days_since_previous_nondirect_or_excl
 	 , days_since_previous_nondirect
+	 , days_since_previous_nondirect_or_excl
 	 , is_direct
 	 , is_exclusion_source
 	 , is_direct_or_exclusion_source
 	 , event_timestamp_utc
 	 , event_traffic_campaign
+	 , event_traffic_campaign_w_excl
 	 , event_traffic_campaign_attributed_w_excl
 	 , event_traffic_campaign_attr_excl_src
 	 , event_traffic_campaign_attr_excl_src_new
 	 , amt_nmv_anticipated_attributed_lt
 	 , amt_nmv_anticipated_attributed_sv
 from tst
-where not is_direct and is_exclusion_source --and days_since_previous_nondirect_or_excl < 7
+-- where not is_direct and is_exclusion_source --and days_since_previous_nondirect_or_excl < 7
+-- where order_code = '2137670291' -- no previous non direct, non exclusion within 7 days from the last touch point
+where order_code = '2137670261' -- mix of previous direct and previous campaigns (non exclusion) with 7 days from last touch point
 order by order_date, order_code, event_timestamp_utc desc
+)
