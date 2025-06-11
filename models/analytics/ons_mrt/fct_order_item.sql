@@ -97,7 +97,11 @@ select distinct
      , sum(pr.qty_items_sold_prediction) as qty_items_sold_prediction
      , sum(pr.qty_items_returned_prediction) as qty_items_returned_prediction
 
-     --
+     --discount and voucher amount
+     , sum(o.amt_nmv_after_discount) as amt_nmv_after_discount
+     , sum(o.amt_nmv_at_rrp) as amt_nmv_at_rrp
+     , sum(case when (not coalesce(( o.is_return_only ), false)) AND (NOT coalesce(( o.is_undeliverable ), false)) then amt_voucher_percentage_net_br  else null end) as amt_voucher_percentage_net_br
+
 from {{ source('dat_core', 'fct_order_item') }} o
 --
 left join
@@ -162,7 +166,11 @@ select o.order_date
      , cast(o.amt_pc_1_reported_anticipated as double) as amt_pc_1_reported_anticipated
      , cast(o.qty_items_sold_prediction as double) as qty_items_sold_prediction
      , cast(o.qty_items_returned_prediction as double) as qty_items_returned_prediction
-        
+     , cast(o.amt_nmv_after_discount as double) as amt_nmv_after_discount
+     , cast(o.amt_nmv_at_rrp as double) as amt_nmv_at_rrp
+     , cast((o.amt_nmv_at_rrp-o.amt_nmv_after_discount) as double) as amt_discount_net
+     , cast(o.amt_voucher_percentage_net_br as double) as amt_voucher_percentage_net_br
+     , cast(((o.amt_nmv_at_rrp-o.amt_nmv_after_discount)+o.amt_voucher_percentage_net_br) as double) as amt_discount_plus_voucher
 from order_data o
 left join
      ga_transactions ga
