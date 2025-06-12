@@ -1,8 +1,8 @@
 {{
     config(
-    materialized='incremental',
+    materialized='table',
     unique_key='fcms_id',
-    tags=["level6","once","datamart"],
+    tags=["starburst","level6","once","datamart"],
     )
 }}
 
@@ -12,7 +12,7 @@ with base1 as (
 select event_traffic_source
      , event_traffic_medium
      , event_traffic_campaign
-from {{ ref('dt_attribution_events_final') }}
+from {{ ref('dt_attribution_events_clean') }}
 group by 1,2,3
 )
 
@@ -143,52 +143,52 @@ from base3
 , base5 as (
 select 
     traffic_origin,
-    case
-        when traffic_origin = 'Direct' then 1
-        when traffic_origin = 'CRM Activities' then 2
-        when traffic_origin = 'Paid Activities' then 3
-        when traffic_origin = 'Organic Search' then 4
-        when traffic_origin = 'Member Sharing' then 5
-        when traffic_origin = 'Referral' then 6
-        when traffic_origin = 'Unsubscribes' then 7
-        when traffic_origin = 'Others' then 8
-    end as traffic_origin_index,
+    cast((case when traffic_origin = 'Direct' then 1
+               when traffic_origin = 'CRM Activities' then 2
+               when traffic_origin = 'Paid Activities' then 3
+               when traffic_origin = 'Organic Search' then 4
+               when traffic_origin = 'Member Sharing' then 5
+               when traffic_origin = 'Referral' then 6
+               when traffic_origin = 'Unsubscribes' then 7
+               when traffic_origin = 'Others' then 8
+          end)
+        ) as bigint as traffic_origin_index,
     traffic_origin_detailed,
-    case
-        when traffic_origin_detailed = 'Direct' then 1
-        when traffic_origin_detailed = 'CRM Assortment' then 2
-        when traffic_origin_detailed = 'CRM Behavioral' then 3
-        when traffic_origin_detailed = 'CRM Promotion' then 4
-        when traffic_origin_detailed = 'CRM Account' then 5
-        when traffic_origin_detailed = 'CRM Viral' then 6
-        when traffic_origin_detailed = 'CRM Email Logo' then 7
-        when traffic_origin_detailed = 'CRM Unclassified' then 8
-        when traffic_origin_detailed = 'Paid Acquisition' then 9
-        when traffic_origin_detailed = 'Paid Retargeting' then 10
-        else 11
-    end as traffic_origin_detailed_index,
+    cast((case when traffic_origin_detailed = 'Direct' then 1
+               when traffic_origin_detailed = 'CRM Assortment' then 2
+               when traffic_origin_detailed = 'CRM Behavioral' then 3
+               when traffic_origin_detailed = 'CRM Promotion' then 4
+               when traffic_origin_detailed = 'CRM Account' then 5
+               when traffic_origin_detailed = 'CRM Viral' then 6
+               when traffic_origin_detailed = 'CRM Email Logo' then 7
+               when traffic_origin_detailed = 'CRM Unclassified' then 8
+               when traffic_origin_detailed = 'Paid Acquisition' then 9
+               when traffic_origin_detailed = 'Paid Retargeting' then 10
+               else 11
+          end)
+        as bigint) as traffic_origin_detailed_index,
     traffic_character,
-    case 
-        when traffic_character = 'direct' then 1
-        when traffic_character = 'engagement' then 2
-        when traffic_character = 'transactional' then 3
-        when traffic_character = 'survey' then 4
-        when traffic_character = 'paid acquisition' then 5
-        when traffic_character = 'paid retargeting' then 6
-        when traffic_character = 'pricetag' then 7
-        when traffic_character = 'product share' then 8
-        when traffic_character = 'invitation' then 9
-        when traffic_character = 'email unsubscribe' then 10
-        when traffic_character = 'webshop unsubscribe' then 11
-        when traffic_character = 'registration unsubscribe' then 12
-        when traffic_character = 'google' then 13
-        when traffic_character = 'bing' then 14
-        when traffic_character = 'ecosia.org' then 15
-        when traffic_character = 'duckduckgo' then 16
-        when traffic_character = 'yahoo' then 17
-         when traffic_character = 'organic search (others)' then 17
-        else 13
-    end as traffic_character_index,
+    cast((case when traffic_character = 'direct' then 1
+               when traffic_character = 'engagement' then 2
+               when traffic_character = 'transactional' then 3
+               when traffic_character = 'survey' then 4
+               when traffic_character = 'paid acquisition' then 5
+               when traffic_character = 'paid retargeting' then 6
+               when traffic_character = 'pricetag' then 7
+               when traffic_character = 'product share' then 8
+               when traffic_character = 'invitation' then 9
+               when traffic_character = 'email unsubscribe' then 10
+               when traffic_character = 'webshop unsubscribe' then 11
+               when traffic_character = 'registration unsubscribe' then 12
+               when traffic_character = 'google' then 13
+               when traffic_character = 'bing' then 14
+               when traffic_character = 'ecosia.org' then 15
+               when traffic_character = 'duckduckgo' then 16
+               when traffic_character = 'yahoo' then 17
+               when traffic_character = 'organic search (others)' then 17
+               else 13
+           end)
+        as bigint) as traffic_character_index,
     traffic_canal,
     case 
         when traffic_canal = 'direct' then 1
@@ -211,57 +211,57 @@ select
         else 18
     end as traffic_canal_index,
     traffic_type,
-    case
-        when traffic_type = 'direct' then 0 
-        when traffic_type = 'daily newsletter' then 1
-        when traffic_type = 'bi-weekly newsletter' then 2
-        when traffic_type = 'special campaign' then 3
-        when traffic_type = 'engagement journey' then 4
-        when traffic_type = 'transactional journey' then 5
-        when traffic_type = 'survey journey' then 6
-        when traffic_type = 'transactional system' then 7
-        when traffic_type = 'meta acquisition' then 8
-        when traffic_type = 'tiktok acquisition' then 9
-        when traffic_type = 'youtube acquisition' then 10
-        when traffic_type = 'snapchat acquisition' then 11
-        when traffic_type = 'pinterest acquisition' then 12
-        when traffic_type = 'rtbh retargeting' then 13
-        when traffic_type = 'criteo retargeting' then 14
-        when traffic_type = 'meta retargeting' then 15
-        else 16
-    end as traffic_type_index,
+    cast((case when traffic_type = 'direct' then 0 
+               when traffic_type = 'daily newsletter' then 1
+               when traffic_type = 'bi-weekly newsletter' then 2
+               when traffic_type = 'special campaign' then 3
+               when traffic_type = 'engagement journey' then 4
+               when traffic_type = 'transactional journey' then 5
+               when traffic_type = 'survey journey' then 6
+               when traffic_type = 'transactional system' then 7
+               when traffic_type = 'meta acquisition' then 8
+               when traffic_type = 'tiktok acquisition' then 9
+               when traffic_type = 'youtube acquisition' then 10
+               when traffic_type = 'snapchat acquisition' then 11
+               when traffic_type = 'pinterest acquisition' then 12
+               when traffic_type = 'rtbh retargeting' then 13
+               when traffic_type = 'criteo retargeting' then 14
+               when traffic_type = 'meta retargeting' then 15
+               else 16
+          end)
+        as bigint) as traffic_type_index,
     traffic_type_detailed,
-    case
-        when traffic_type_detailed = 'direct' then 1 
-        when traffic_type_detailed = 'daily newsletter' then 2
-        when traffic_type_detailed = 'bi-weekly newsletter' then 3
-        when traffic_type_detailed = 'special campaign' then 4
-        when traffic_type_detailed = 'behavioral journey' then 5
-        when traffic_type_detailed = 'purchase journey' then 6
-        when traffic_type_detailed = 'registration journey' then 7
-        when traffic_type_detailed = 'account journey' then 8
-        when traffic_type_detailed = 'promotional journey' then 9
-        when traffic_type_detailed = 'csat survey' then 10
-        when traffic_type_detailed = 'sifting journey' then 11
-        when traffic_type_detailed = 'viralfraud' then 12
-        else 13
-    end as traffic_type_detailed_index,
+    cast((case when traffic_type_detailed = 'direct' then 1 
+               when traffic_type_detailed = 'daily newsletter' then 2
+               when traffic_type_detailed = 'bi-weekly newsletter' then 3
+               when traffic_type_detailed = 'special campaign' then 4
+               when traffic_type_detailed = 'behavioral journey' then 5
+               when traffic_type_detailed = 'purchase journey' then 6
+               when traffic_type_detailed = 'registration journey' then 7
+               when traffic_type_detailed = 'account journey' then 8
+               when traffic_type_detailed = 'promotional journey' then 9
+               when traffic_type_detailed = 'csat survey' then 10
+               when traffic_type_detailed = 'sifting journey' then 11
+               when traffic_type_detailed = 'viralfraud' then 12
+               else 13
+          end)
+        as bigint) as traffic_type_detailed_index,
     traffic_content,
-    case
-        when traffic_content = 'direct' then 1 
-        when traffic_content = 'assortment' then 2
-        when traffic_content = 'bihavioral' then 3
-        when traffic_content = 'promotional' then 4
-        when traffic_content = 'purchase' then 5
-        when traffic_content = 'registration' then 6
-        when traffic_content = 'account' then 7
-        when traffic_content = 'viral' then 8
-        when traffic_content = 'survey' then 9
-        when traffic_content = 'sifting' then 10
-        when traffic_content = 'system' then 11
-        when traffic_content = 'email logo' then 12
-        else 13
-    end as traffic_content_index,
+    cast((case when traffic_content = 'direct' then 1 
+               when traffic_content = 'assortment' then 2
+               when traffic_content = 'bihavioral' then 3
+               when traffic_content = 'promotional' then 4
+               when traffic_content = 'purchase' then 5
+               when traffic_content = 'registration' then 6
+               when traffic_content = 'account' then 7
+               when traffic_content = 'viral' then 8
+               when traffic_content = 'survey' then 9
+               when traffic_content = 'sifting' then 10
+               when traffic_content = 'system' then 11
+               when traffic_content = 'email logo' then 12
+               else 13
+          end)
+        as bigint) as traffic_content_index,
     campaign_id,
     campaign_name,
     event_traffic_source as traffic_source,
