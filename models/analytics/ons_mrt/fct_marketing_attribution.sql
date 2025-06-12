@@ -34,6 +34,7 @@ select event_date
 	 			when user_club = 'status_group_10' then 'silver'
 				when user_club = 'status_group_20' then 'gold'
 				when user_club = 'status_group_30' then 'diamond'
+				else null
 	   	   end
 		  ) as user_club
 from {{ ref('dim_ga_sessions') }}
@@ -65,12 +66,9 @@ group by 1
 
 -- get customer vip status 
 , vip_status as (
-select hyb_customer_id
-     , cast(valid_from as timestamp(6)) as valid_from_utc
-     , cast(valid_to as timestamp(6)) as valid_to_utc
-	 , vip_status
-from {{ source('dat_core', 'dim_customer_vip_status_hist') }}
--- where date(valid_from) between date( {{ start_date }} ) and date( {{ end_date }} )
+select *
+from {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} 
+where report_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
@@ -102,8 +100,8 @@ select o.order_date
      , o.ga_customer_id
      , cust.customer_gender
 	 , cust.customer_registration_channel
-     , club.vip_status as customer_club
-	 , dim.user_club
+     -- take tracking value if it exists and if not, take backend value
+	 , coalesce(dim.user_club, club.status_group)as customer_club
      , o.session_id as order_session_id
      , o.country_code_backend as customer_country_code
      -- take tracking value if it exists and if not, take backend value
@@ -122,7 +120,7 @@ from {{ ref('fct_order') }} o
 --
 left join dim_ga_sessions dim on o.order_date = dim.event_date and o.session_id = dim.session_id
 left join dim_customer cust   on o.ga_customer_id = cust.ga_customer_id
-left join vip_status club	  on o.hyb_customer_id = club.hyb_customer_id and o.order_timestamp_utc between club.valid_from_utc and club.valid_to_utc
+left join vip_status club 	  on o.order_date = club.report_date and o.hyb_customer_id = club.webshop_customer_id
 --
 where o.order_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and not o.is_cancelled
