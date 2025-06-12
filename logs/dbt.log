@@ -9184,3 +9184,1845 @@ select * from (
 [0m09:53:24.785685 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 6.7403665, "process_user_time": 2.591595, "process_kernel_time": 0.244738, "process_mem_max_rss": "135577600", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
 [0m09:53:24.785967 [debug] [MainThread]: Command `dbt run` failed at 09:53:24.785923 after 6.74 seconds
 [0m09:53:24.786136 [debug] [MainThread]: Flushing usage events
+
+
+============================== 11:37:30.668421 | 0ce96128-3f27-4c3f-81f1-1d33554a507d ==============================
+[0m11:37:30.668421 [info ] [MainThread]: Running with dbt=1.8.0
+[0m11:37:30.680085 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'fail_fast': 'False', 'warn_error': 'None', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'debug': 'False', 'version_check': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'static_parser': 'True', 'invocation_command': 'dbt run -s dim_traffic_clustering', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m11:37:31.027536 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m11:37:31.068012 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m11:37:31.141491 [info ] [MainThread]: Unable to do partial parsing because of a version mismatch
+[0m11:37:33.762346 [info ] [MainThread]: Found 89 models, 12 data tests, 49 sources, 445 macros
+[0m11:37:33.764253 [info ] [MainThread]: 
+[0m11:37:33.764649 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m11:37:33.765152 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m11:37:35.103236 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m11:37:35.103566 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m11:37:35.103731 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:37:39.019215 [debug] [ThreadPool]: SQL status: SUCCESS in 3.915 seconds
+[0m11:37:39.022468 [debug] [ThreadPool]: On list_iceberg: Close
+[0m11:37:39.028634 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_raw)
+[0m11:37:39.028972 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m11:37:39.029253 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m11:37:39.029520 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m11:37:39.037663 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m11:37:39.038108 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m11:37:39.040527 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m11:37:39.042616 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m11:37:39.076315 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m11:37:39.076765 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m11:37:39.079016 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m11:37:39.079265 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m11:37:39.079462 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m11:37:39.079647 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m11:37:39.079807 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m11:37:39.079960 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m11:37:39.080104 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:37:39.080225 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:37:39.080342 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:37:39.080886 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:37:39.826041 [debug] [ThreadPool]: SQL status: SUCCESS in 0.746 seconds
+[0m11:37:39.828715 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m11:37:39.829495 [debug] [ThreadPool]: SQL status: SUCCESS in 0.749 seconds
+[0m11:37:39.829905 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m11:37:39.830121 [debug] [ThreadPool]: SQL status: SUCCESS in 0.750 seconds
+[0m11:37:39.831047 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m11:37:39.832033 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m11:37:39.833246 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m11:37:39.833474 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m11:37:40.355629 [debug] [ThreadPool]: SQL status: SUCCESS in 1.275 seconds
+[0m11:37:40.361067 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m11:37:40.361512 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m11:37:40.477507 [debug] [ThreadPool]: SQL status: SUCCESS in 1.397 seconds
+[0m11:37:40.481607 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m11:37:40.481882 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m11:37:40.487047 [debug] [MainThread]: On master: COMMIT
+[0m11:37:40.487363 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m11:37:40.487551 [info ] [MainThread]: 
+[0m11:37:40.491996 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_traffic_clustering
+[0m11:37:40.492352 [info ] [Thread-1 (]: 1 of 1 START sql table model ons_analytics_mrt.dim_traffic_clustering .......... [RUN]
+[0m11:37:40.492702 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now model.onsite_dbt.dim_traffic_clustering)
+[0m11:37:40.492926 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_traffic_clustering
+[0m11:37:40.495940 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_traffic_clustering"
+[0m11:37:40.501240 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_traffic_clustering
+[0m11:37:40.550129 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_traffic_clustering"
+[0m11:37:40.550906 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_traffic_clustering"} */
+select * from (
+        
+
+
+
+with base1 as (
+select event_traffic_source
+     , event_traffic_medium
+     , event_traffic_campaign
+from "iceberg"."ons_analytics_stg"."dt_attribution_events_clean"
+group by 1,2,3
+)
+
+
+, base2 as (
+select
+    *,
+    case 
+        when event_traffic_source = 'direct' and event_traffic_medium = 'direct' and event_traffic_campaign = 'direct' then 'Direct'
+        when event_traffic_medium in ('email', 'push-notification','in-app-message') then 'CRM Activities'
+        when event_traffic_medium = 'referral' then 'Referral'
+        when event_traffic_medium in ('organic','cpc') then 'Organic Search'
+        when regexp_like(event_traffic_campaign, '(:insta:|:fborg:|:fb_g:|:tik:|:snpcht:|:pin:|:youtube:|:disp_rtbhouse:|:rtbhouse:|:disp_criteo:|:criteo)') then 'Paid Activities'
+        when event_traffic_medium in ('pricetag','pdp_share') or event_traffic_source like '%invitat%' or event_traffic_campaign like '%invitat%' then 'Member Sharing'
+        when event_traffic_medium in ('link','account','registration') then 'Unsubscribes'
+        else 'Others'
+    end as traffic_origin,
+    case
+        when event_traffic_medium in ('email', 'push-notification','in-app-message')  and (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then upper(regexp_extract(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}'))
+        when event_traffic_medium in ('email', 'push-notification','in-app-message')  and event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then upper(regexp_extract(lower(event_traffic_campaign),'b[jtan]s*[0-9]{1,}'))
+        else null
+    end as campaign_id
+from base1
+)
+
+
+, base3 as (
+select 
+b2.*, 
+case 
+    when event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}') then split_part(event_traffic_campaign, ':', 4)
+    when event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_name
+    else null
+end as campaign_name,
+case       
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_ass' then 'assortment'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_pro' then 'promotion'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_beh' then 'behavioral'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_acc' then 'account'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_vir' then 'viral'
+    when event_traffic_source = 'email-bestsecret-logo' then 'email logo'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_content
+    when traffic_origin = 'Direct' then 'direct'
+    else null
+end as traffic_content,
+case     
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then 'special campaign'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_type_detailed
+    when traffic_origin = 'Direct' then 'direct'
+    else null
+end as traffic_type_detailed,
+case        
+    when traffic_origin = 'Direct' then 'direct'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then 'special campaign'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_type
+    when  event_traffic_campaign not like '%retargeting%' and regexp_like(event_traffic_campaign, '(:fborg:|:fb_g:|:insta:)') then 'meta acquisition'
+    when  event_traffic_campaign like '%retargeting%' and regexp_like(event_traffic_campaign, '(:fborg:|:fb_g:|:insta:)') then 'meta retargeting'
+    when  event_traffic_campaign not like '%retargeting%' and regexp_like(event_traffic_campaign, '(:tik:)') then 'tiktok acquisition'
+    when  event_traffic_campaign like '%retargeting%' and regexp_like(event_traffic_campaign, '(:tik:)') then 'tiktok retargeting'
+    when  regexp_like(event_traffic_campaign, '(:snpcht:)') then 'snapchat acquisition'
+    when  regexp_like(event_traffic_campaign, '(:pin:)') then 'pinterest aquisition'
+    when  regexp_like(event_traffic_campaign, '(:youtube:)') then 'youtube acquisition'
+    when  regexp_like(event_traffic_campaign, '(:disp_rtbhouse:|:rtbhouse:)') then 'rtbh retargeting'
+    when  regexp_like(event_traffic_campaign, '(:disp_criteo:|:criteo)') then 'criteo retargeting'
+    else null
+end as traffic_type,
+case 
+    when traffic_origin = 'CRM Activities' and event_traffic_medium in ('email','in-app-message','push-notification') then event_traffic_medium
+    when regexp_like(event_traffic_campaign, '(:fborg:|:fb_g:|:insta:)') then 'meta'
+    when regexp_like(event_traffic_campaign, '(:tik:)') then 'tiktok'
+    when regexp_like(event_traffic_campaign, '(:snpcht:)') then 'snapchat'
+    when regexp_like(event_traffic_campaign, '(:pin:)') then 'pinterest'
+    when regexp_like(event_traffic_campaign, '(:youtube:)') then 'youtube'
+    when regexp_like(event_traffic_campaign, '(:disp_rtbhouse:|:rtbhouse:)') then 'rtbh'
+    when regexp_like(event_traffic_campaign, '(:disp_criteo:|:criteo)') then 'criteo'
+    when event_traffic_medium = 'pricetag' then 'pricetag'
+    when event_traffic_medium = 'pdp_share' then 'product share' 
+    when event_traffic_source like '%invitat%' or event_traffic_campaign like '%invitat%' then 'invitation'
+    when event_traffic_medium = 'link' then 'email unsubscribe'
+    when event_traffic_medium = 'account' then 'webshop unsubscribe'
+    when event_traffic_medium = 'registration' then 'registration unsubscribe'
+    when traffic_origin in ('Direct','Organic Search','Others') then event_traffic_source
+    else null 
+end as traffic_canal,
+case     
+    when (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then 'engagement'
+    when event_traffic_source = 'email-bestsecret-logo' then 'transactional'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_character
+    when traffic_origin = 'Paid Activities' and event_traffic_campaign not like '%retargeting%' then 'paid acquisition'
+    when traffic_origin = 'Paid Activities' and event_traffic_campaign like '%retargeting%' then 'paid retargeting'
+    when event_traffic_medium = 'pricetag' then 'pricetag'
+    when event_traffic_medium = 'pdp_share' then 'product share' 
+    when event_traffic_source like '%invitat%' or event_traffic_campaign like '%invitat%' then 'invitation'
+    when event_traffic_medium = 'link' then 'email unsubscribe'
+    when event_traffic_medium = 'account' then 'webshop unsubscribe'
+    when event_traffic_medium like '%registration%' then 'registration unsubscribe'
+    when traffic_origin = 'Direct' then 'direct'
+    when traffic_origin = 'Organic Search' and event_traffic_source in ('google','bing','ecosia.org','duckduckgo','yahoo') then event_traffic_source
+    when traffic_origin = 'Organic Search' and event_traffic_source not in ('google','bing','ecosia.org','duckduckgo','yahoo') then 'organic search (others)'
+    else null
+end as traffic_character
+from base2 as b2
+left join 
+     "iceberg"."dmd_mrt_marketing"."dim_journeys" as j
+on b2.campaign_id = j.campaign_id
+)
+
+
+, base4 as (
+select *, 
+       case
+        when traffic_origin = 'Direct' then 'Direct'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'assortment' then 'CRM Assortment'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'promotion' then 'CRM Promotion'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'behavioral' then 'CRM Behavioral'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'account' then 'CRM Account'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'viral' then 'CRM Viral'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'email logo' then 'CRM Email Logo'
+        when traffic_origin = 'CRM Activities' then 'CRM Unclassified'
+        when traffic_character = 'paid aquisition' then 'Paid Acquisition'
+        when traffic_character = 'paid retargeting' then 'Paid Retargeting'
+        else traffic_origin
+       end as traffic_origin_detailed
+from base3
+)
+
+
+, base5 as (
+select 
+    traffic_origin,
+    cast((case when traffic_origin = 'Direct' then 1
+               when traffic_origin = 'CRM Activities' then 2
+               when traffic_origin = 'Paid Activities' then 3
+               when traffic_origin = 'Organic Search' then 4
+               when traffic_origin = 'Member Sharing' then 5
+               when traffic_origin = 'Referral' then 6
+               when traffic_origin = 'Unsubscribes' then 7
+               when traffic_origin = 'Others' then 8
+          end)
+        ) as bigint as traffic_origin_index,
+    traffic_origin_detailed,
+    cast((case when traffic_origin_detailed = 'Direct' then 1
+               when traffic_origin_detailed = 'CRM Assortment' then 2
+               when traffic_origin_detailed = 'CRM Behavioral' then 3
+               when traffic_origin_detailed = 'CRM Promotion' then 4
+               when traffic_origin_detailed = 'CRM Account' then 5
+               when traffic_origin_detailed = 'CRM Viral' then 6
+               when traffic_origin_detailed = 'CRM Email Logo' then 7
+               when traffic_origin_detailed = 'CRM Unclassified' then 8
+               when traffic_origin_detailed = 'Paid Acquisition' then 9
+               when traffic_origin_detailed = 'Paid Retargeting' then 10
+               else 11
+          end)
+        as bigint) as traffic_origin_detailed_index,
+    traffic_character,
+    cast((case when traffic_character = 'direct' then 1
+               when traffic_character = 'engagement' then 2
+               when traffic_character = 'transactional' then 3
+               when traffic_character = 'survey' then 4
+               when traffic_character = 'paid acquisition' then 5
+               when traffic_character = 'paid retargeting' then 6
+               when traffic_character = 'pricetag' then 7
+               when traffic_character = 'product share' then 8
+               when traffic_character = 'invitation' then 9
+               when traffic_character = 'email unsubscribe' then 10
+               when traffic_character = 'webshop unsubscribe' then 11
+               when traffic_character = 'registration unsubscribe' then 12
+               when traffic_character = 'google' then 13
+               when traffic_character = 'bing' then 14
+               when traffic_character = 'ecosia.org' then 15
+               when traffic_character = 'duckduckgo' then 16
+               when traffic_character = 'yahoo' then 17
+               when traffic_character = 'organic search (others)' then 17
+               else 13
+           end)
+        as bigint) as traffic_character_index,
+    traffic_canal,
+    case 
+        when traffic_canal = 'direct' then 1
+        when traffic_canal = 'email' then 2
+        when traffic_canal = 'push-notification' then 3
+        when traffic_canal = 'in-app-message' then 4
+        when traffic_canal = 'meta' then 5
+        when traffic_canal = 'tiktok' then 6
+        when traffic_canal = 'youtube' then 7
+        when traffic_canal = 'snapchat' then 8
+        when traffic_canal = 'pinterest' then 9
+        when traffic_canal = 'rtbh' then 10
+        when traffic_canal = 'criteo' then 11
+        when traffic_canal = 'pricetag' then 12
+        when traffic_canal = 'product share'  then 13
+        when traffic_canal = 'invitation' then 14
+        when traffic_canal = 'email unsubscribe' then 15
+        when traffic_canal = 'webshop unsubscribe' then 16
+        when traffic_canal = 'registration unsubscribe' then 17
+        else 18
+    end as traffic_canal_index,
+    traffic_type,
+    cast((case when traffic_type = 'direct' then 0 
+               when traffic_type = 'daily newsletter' then 1
+               when traffic_type = 'bi-weekly newsletter' then 2
+               when traffic_type = 'special campaign' then 3
+               when traffic_type = 'engagement journey' then 4
+               when traffic_type = 'transactional journey' then 5
+               when traffic_type = 'survey journey' then 6
+               when traffic_type = 'transactional system' then 7
+               when traffic_type = 'meta acquisition' then 8
+               when traffic_type = 'tiktok acquisition' then 9
+               when traffic_type = 'youtube acquisition' then 10
+               when traffic_type = 'snapchat acquisition' then 11
+               when traffic_type = 'pinterest acquisition' then 12
+               when traffic_type = 'rtbh retargeting' then 13
+               when traffic_type = 'criteo retargeting' then 14
+               when traffic_type = 'meta retargeting' then 15
+               else 16
+          end)
+        as bigint) as traffic_type_index,
+    traffic_type_detailed,
+    cast((case when traffic_type_detailed = 'direct' then 1 
+               when traffic_type_detailed = 'daily newsletter' then 2
+               when traffic_type_detailed = 'bi-weekly newsletter' then 3
+               when traffic_type_detailed = 'special campaign' then 4
+               when traffic_type_detailed = 'behavioral journey' then 5
+               when traffic_type_detailed = 'purchase journey' then 6
+               when traffic_type_detailed = 'registration journey' then 7
+               when traffic_type_detailed = 'account journey' then 8
+               when traffic_type_detailed = 'promotional journey' then 9
+               when traffic_type_detailed = 'csat survey' then 10
+               when traffic_type_detailed = 'sifting journey' then 11
+               when traffic_type_detailed = 'viralfraud' then 12
+               else 13
+          end)
+        as bigint) as traffic_type_detailed_index,
+    traffic_content,
+    cast((case when traffic_content = 'direct' then 1 
+               when traffic_content = 'assortment' then 2
+               when traffic_content = 'bihavioral' then 3
+               when traffic_content = 'promotional' then 4
+               when traffic_content = 'purchase' then 5
+               when traffic_content = 'registration' then 6
+               when traffic_content = 'account' then 7
+               when traffic_content = 'viral' then 8
+               when traffic_content = 'survey' then 9
+               when traffic_content = 'sifting' then 10
+               when traffic_content = 'system' then 11
+               when traffic_content = 'email logo' then 12
+               else 13
+          end)
+        as bigint) as traffic_content_index,
+    campaign_id,
+    campaign_name,
+    event_traffic_source as traffic_source,
+    event_traffic_medium as traffic_medium,
+    event_traffic_campaign as traffic_campaign
+from base4
+)
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , cast(traffic_source as varchar) || '-' || cast(traffic_medium as varchar) || '-' || cast(traffic_campaign as varchar) as fcms_id
+     , *
+from base5
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m11:37:40.551806 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m11:37:40.922917 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20250612_093740_02295_gzax7
+[0m11:37:40.924068 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=SYNTAX_ERROR, message="line 151:9: mismatched input ')'. Expecting: '%', '*', '+', '-', '.', '/', 'AND', 'AS', 'AT', 'OR', '[', '||', <predicate>", query_id=20250612_093740_02295_gzax7)
+[0m11:37:40.925046 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: Close
+[0m11:37:40.994975 [debug] [Thread-1 (]: Database Error in model dim_traffic_clustering (models/analytics/ons_mrt/dim_traffic_clustering.sql)
+  TrinoUserError(type=USER_ERROR, name=SYNTAX_ERROR, message="line 151:9: mismatched input ')'. Expecting: '%', '*', '+', '-', '.', '/', 'AND', 'AS', 'AT', 'OR', '[', '||', <predicate>", query_id=20250612_093740_02295_gzax7)
+[0m11:37:40.996192 [error] [Thread-1 (]: 1 of 1 ERROR creating sql table model ons_analytics_mrt.dim_traffic_clustering . [[31mERROR[0m in 0.50s]
+[0m11:37:40.996582 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_traffic_clustering
+[0m11:37:40.997938 [debug] [MainThread]: On master: COMMIT
+[0m11:37:40.998228 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m11:37:40.998377 [debug] [MainThread]: Connection 'model.onsite_dbt.dim_traffic_clustering' was properly closed.
+[0m11:37:40.998526 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m11:37:40.998682 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m11:37:40.998809 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m11:37:40.998921 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m11:37:40.999070 [info ] [MainThread]: 
+[0m11:37:40.999225 [info ] [MainThread]: Finished running 1 table model in 0 hours 0 minutes and 7.23 seconds (7.23s).
+[0m11:37:40.999538 [debug] [MainThread]: Command end result
+[0m11:37:41.061418 [info ] [MainThread]: 
+[0m11:37:41.061746 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m11:37:41.061907 [info ] [MainThread]: 
+[0m11:37:41.062114 [error] [MainThread]:   Database Error in model dim_traffic_clustering (models/analytics/ons_mrt/dim_traffic_clustering.sql)
+  TrinoUserError(type=USER_ERROR, name=SYNTAX_ERROR, message="line 151:9: mismatched input ')'. Expecting: '%', '*', '+', '-', '.', '/', 'AND', 'AS', 'AT', 'OR', '[', '||', <predicate>", query_id=20250612_093740_02295_gzax7)
+[0m11:37:41.062274 [info ] [MainThread]: 
+[0m11:37:41.062428 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m11:37:41.099342 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 10.566831, "process_user_time": 3.350731, "process_kernel_time": 0.80401, "process_mem_max_rss": "138690560", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m11:37:41.099760 [debug] [MainThread]: Command `dbt run` failed at 11:37:41.099708 after 10.57 seconds
+[0m11:37:41.099952 [debug] [MainThread]: Flushing usage events
+
+
+============================== 11:38:38.023002 | bb8f71e8-1330-42d9-8a23-e8921c473e5f ==============================
+[0m11:38:38.023002 [info ] [MainThread]: Running with dbt=1.8.0
+[0m11:38:38.026455 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'version_check': 'True', 'debug': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'fail_fast': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'log_format': 'default', 'static_parser': 'True', 'target_path': 'None', 'invocation_command': 'dbt run -s dim_traffic_clustering', 'send_anonymous_usage_stats': 'False'}
+[0m11:38:38.225086 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m11:38:38.259464 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m11:38:38.326107 [info ] [MainThread]: Unable to do partial parsing because of a version mismatch
+[0m11:38:39.996020 [info ] [MainThread]: Found 89 models, 12 data tests, 49 sources, 445 macros
+[0m11:38:39.997875 [info ] [MainThread]: 
+[0m11:38:39.998227 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m11:38:39.998852 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m11:38:40.099934 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m11:38:40.100241 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m11:38:40.100396 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:38:42.371804 [debug] [ThreadPool]: SQL status: SUCCESS in 2.271 seconds
+[0m11:38:42.375490 [debug] [ThreadPool]: On list_iceberg: Close
+[0m11:38:42.381419 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_reporting)
+[0m11:38:42.381737 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m11:38:42.381998 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m11:38:42.382255 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m11:38:42.390449 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m11:38:42.390877 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m11:38:42.393431 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m11:38:42.395636 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m11:38:42.429744 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m11:38:42.430091 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m11:38:42.432379 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m11:38:42.432673 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m11:38:42.432938 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m11:38:42.433170 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m11:38:42.433438 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m11:38:42.433739 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m11:38:42.433924 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:38:42.434068 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:38:42.434209 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:38:42.434752 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:38:43.159896 [debug] [ThreadPool]: SQL status: SUCCESS in 0.726 seconds
+[0m11:38:43.164107 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m11:38:43.164431 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m11:38:43.237597 [debug] [ThreadPool]: SQL status: SUCCESS in 0.804 seconds
+[0m11:38:43.243419 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m11:38:43.243704 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m11:38:43.256671 [debug] [ThreadPool]: SQL status: SUCCESS in 0.823 seconds
+[0m11:38:43.260224 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m11:38:43.260829 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m11:38:43.373693 [debug] [ThreadPool]: SQL status: SUCCESS in 0.939 seconds
+[0m11:38:43.378248 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m11:38:43.378742 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m11:38:43.475220 [debug] [ThreadPool]: SQL status: SUCCESS in 1.041 seconds
+[0m11:38:43.479393 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m11:38:43.479686 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m11:38:43.485696 [debug] [MainThread]: On master: COMMIT
+[0m11:38:43.486028 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m11:38:43.486228 [info ] [MainThread]: 
+[0m11:38:43.489194 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_traffic_clustering
+[0m11:38:43.489543 [info ] [Thread-1 (]: 1 of 1 START sql table model ons_analytics_mrt.dim_traffic_clustering .......... [RUN]
+[0m11:38:43.489806 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now model.onsite_dbt.dim_traffic_clustering)
+[0m11:38:43.490001 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_traffic_clustering
+[0m11:38:43.493262 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_traffic_clustering"
+[0m11:38:43.513789 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_traffic_clustering
+[0m11:38:43.563900 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_traffic_clustering"
+[0m11:38:43.564771 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_traffic_clustering"} */
+select * from (
+        
+
+
+
+with base1 as (
+select event_traffic_source
+     , event_traffic_medium
+     , event_traffic_campaign
+from "iceberg"."ons_analytics_stg"."dt_attribution_events_clean"
+group by 1,2,3
+)
+
+
+, base2 as (
+select
+    *,
+    case 
+        when event_traffic_source = 'direct' and event_traffic_medium = 'direct' and event_traffic_campaign = 'direct' then 'Direct'
+        when event_traffic_medium in ('email', 'push-notification','in-app-message') then 'CRM Activities'
+        when event_traffic_medium = 'referral' then 'Referral'
+        when event_traffic_medium in ('organic','cpc') then 'Organic Search'
+        when regexp_like(event_traffic_campaign, '(:insta:|:fborg:|:fb_g:|:tik:|:snpcht:|:pin:|:youtube:|:disp_rtbhouse:|:rtbhouse:|:disp_criteo:|:criteo)') then 'Paid Activities'
+        when event_traffic_medium in ('pricetag','pdp_share') or event_traffic_source like '%invitat%' or event_traffic_campaign like '%invitat%' then 'Member Sharing'
+        when event_traffic_medium in ('link','account','registration') then 'Unsubscribes'
+        else 'Others'
+    end as traffic_origin,
+    case
+        when event_traffic_medium in ('email', 'push-notification','in-app-message')  and (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then upper(regexp_extract(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}'))
+        when event_traffic_medium in ('email', 'push-notification','in-app-message')  and event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then upper(regexp_extract(lower(event_traffic_campaign),'b[jtan]s*[0-9]{1,}'))
+        else null
+    end as campaign_id
+from base1
+)
+
+
+, base3 as (
+select 
+b2.*, 
+case 
+    when event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}') then split_part(event_traffic_campaign, ':', 4)
+    when event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_name
+    else null
+end as campaign_name,
+case       
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_ass' then 'assortment'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_pro' then 'promotion'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_beh' then 'behavioral'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_acc' then 'account'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_vir' then 'viral'
+    when event_traffic_source = 'email-bestsecret-logo' then 'email logo'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_content
+    when traffic_origin = 'Direct' then 'direct'
+    else null
+end as traffic_content,
+case     
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then 'special campaign'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_type_detailed
+    when traffic_origin = 'Direct' then 'direct'
+    else null
+end as traffic_type_detailed,
+case        
+    when traffic_origin = 'Direct' then 'direct'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then 'special campaign'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_type
+    when  event_traffic_campaign not like '%retargeting%' and regexp_like(event_traffic_campaign, '(:fborg:|:fb_g:|:insta:)') then 'meta acquisition'
+    when  event_traffic_campaign like '%retargeting%' and regexp_like(event_traffic_campaign, '(:fborg:|:fb_g:|:insta:)') then 'meta retargeting'
+    when  event_traffic_campaign not like '%retargeting%' and regexp_like(event_traffic_campaign, '(:tik:)') then 'tiktok acquisition'
+    when  event_traffic_campaign like '%retargeting%' and regexp_like(event_traffic_campaign, '(:tik:)') then 'tiktok retargeting'
+    when  regexp_like(event_traffic_campaign, '(:snpcht:)') then 'snapchat acquisition'
+    when  regexp_like(event_traffic_campaign, '(:pin:)') then 'pinterest aquisition'
+    when  regexp_like(event_traffic_campaign, '(:youtube:)') then 'youtube acquisition'
+    when  regexp_like(event_traffic_campaign, '(:disp_rtbhouse:|:rtbhouse:)') then 'rtbh retargeting'
+    when  regexp_like(event_traffic_campaign, '(:disp_criteo:|:criteo)') then 'criteo retargeting'
+    else null
+end as traffic_type,
+case 
+    when traffic_origin = 'CRM Activities' and event_traffic_medium in ('email','in-app-message','push-notification') then event_traffic_medium
+    when regexp_like(event_traffic_campaign, '(:fborg:|:fb_g:|:insta:)') then 'meta'
+    when regexp_like(event_traffic_campaign, '(:tik:)') then 'tiktok'
+    when regexp_like(event_traffic_campaign, '(:snpcht:)') then 'snapchat'
+    when regexp_like(event_traffic_campaign, '(:pin:)') then 'pinterest'
+    when regexp_like(event_traffic_campaign, '(:youtube:)') then 'youtube'
+    when regexp_like(event_traffic_campaign, '(:disp_rtbhouse:|:rtbhouse:)') then 'rtbh'
+    when regexp_like(event_traffic_campaign, '(:disp_criteo:|:criteo)') then 'criteo'
+    when event_traffic_medium = 'pricetag' then 'pricetag'
+    when event_traffic_medium = 'pdp_share' then 'product share' 
+    when event_traffic_source like '%invitat%' or event_traffic_campaign like '%invitat%' then 'invitation'
+    when event_traffic_medium = 'link' then 'email unsubscribe'
+    when event_traffic_medium = 'account' then 'webshop unsubscribe'
+    when event_traffic_medium = 'registration' then 'registration unsubscribe'
+    when traffic_origin in ('Direct','Organic Search','Others') then event_traffic_source
+    else null 
+end as traffic_canal,
+case     
+    when (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then 'engagement'
+    when event_traffic_source = 'email-bestsecret-logo' then 'transactional'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_character
+    when traffic_origin = 'Paid Activities' and event_traffic_campaign not like '%retargeting%' then 'paid acquisition'
+    when traffic_origin = 'Paid Activities' and event_traffic_campaign like '%retargeting%' then 'paid retargeting'
+    when event_traffic_medium = 'pricetag' then 'pricetag'
+    when event_traffic_medium = 'pdp_share' then 'product share' 
+    when event_traffic_source like '%invitat%' or event_traffic_campaign like '%invitat%' then 'invitation'
+    when event_traffic_medium = 'link' then 'email unsubscribe'
+    when event_traffic_medium = 'account' then 'webshop unsubscribe'
+    when event_traffic_medium like '%registration%' then 'registration unsubscribe'
+    when traffic_origin = 'Direct' then 'direct'
+    when traffic_origin = 'Organic Search' and event_traffic_source in ('google','bing','ecosia.org','duckduckgo','yahoo') then event_traffic_source
+    when traffic_origin = 'Organic Search' and event_traffic_source not in ('google','bing','ecosia.org','duckduckgo','yahoo') then 'organic search (others)'
+    else null
+end as traffic_character
+from base2 as b2
+left join 
+     "iceberg"."dmd_mrt_marketing"."dim_journeys" as j
+on b2.campaign_id = j.campaign_id
+)
+
+
+, base4 as (
+select *, 
+       case
+        when traffic_origin = 'Direct' then 'Direct'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'assortment' then 'CRM Assortment'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'promotion' then 'CRM Promotion'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'behavioral' then 'CRM Behavioral'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'account' then 'CRM Account'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'viral' then 'CRM Viral'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'email logo' then 'CRM Email Logo'
+        when traffic_origin = 'CRM Activities' then 'CRM Unclassified'
+        when traffic_character = 'paid aquisition' then 'Paid Acquisition'
+        when traffic_character = 'paid retargeting' then 'Paid Retargeting'
+        else traffic_origin
+       end as traffic_origin_detailed
+from base3
+)
+
+
+, base5 as (
+select 
+    traffic_origin,
+    cast((case when traffic_origin = 'Direct' then 1
+               when traffic_origin = 'CRM Activities' then 2
+               when traffic_origin = 'Paid Activities' then 3
+               when traffic_origin = 'Organic Search' then 4
+               when traffic_origin = 'Member Sharing' then 5
+               when traffic_origin = 'Referral' then 6
+               when traffic_origin = 'Unsubscribes' then 7
+               when traffic_origin = 'Others' then 8
+          end)
+        as bigint) as traffic_origin_index,
+    traffic_origin_detailed,
+    cast((case when traffic_origin_detailed = 'Direct' then 1
+               when traffic_origin_detailed = 'CRM Assortment' then 2
+               when traffic_origin_detailed = 'CRM Behavioral' then 3
+               when traffic_origin_detailed = 'CRM Promotion' then 4
+               when traffic_origin_detailed = 'CRM Account' then 5
+               when traffic_origin_detailed = 'CRM Viral' then 6
+               when traffic_origin_detailed = 'CRM Email Logo' then 7
+               when traffic_origin_detailed = 'CRM Unclassified' then 8
+               when traffic_origin_detailed = 'Paid Acquisition' then 9
+               when traffic_origin_detailed = 'Paid Retargeting' then 10
+               else 11
+          end)
+        as bigint) as traffic_origin_detailed_index,
+    traffic_character,
+    cast((case when traffic_character = 'direct' then 1
+               when traffic_character = 'engagement' then 2
+               when traffic_character = 'transactional' then 3
+               when traffic_character = 'survey' then 4
+               when traffic_character = 'paid acquisition' then 5
+               when traffic_character = 'paid retargeting' then 6
+               when traffic_character = 'pricetag' then 7
+               when traffic_character = 'product share' then 8
+               when traffic_character = 'invitation' then 9
+               when traffic_character = 'email unsubscribe' then 10
+               when traffic_character = 'webshop unsubscribe' then 11
+               when traffic_character = 'registration unsubscribe' then 12
+               when traffic_character = 'google' then 13
+               when traffic_character = 'bing' then 14
+               when traffic_character = 'ecosia.org' then 15
+               when traffic_character = 'duckduckgo' then 16
+               when traffic_character = 'yahoo' then 17
+               when traffic_character = 'organic search (others)' then 17
+               else 13
+           end)
+        as bigint) as traffic_character_index,
+    traffic_canal,
+    case 
+        when traffic_canal = 'direct' then 1
+        when traffic_canal = 'email' then 2
+        when traffic_canal = 'push-notification' then 3
+        when traffic_canal = 'in-app-message' then 4
+        when traffic_canal = 'meta' then 5
+        when traffic_canal = 'tiktok' then 6
+        when traffic_canal = 'youtube' then 7
+        when traffic_canal = 'snapchat' then 8
+        when traffic_canal = 'pinterest' then 9
+        when traffic_canal = 'rtbh' then 10
+        when traffic_canal = 'criteo' then 11
+        when traffic_canal = 'pricetag' then 12
+        when traffic_canal = 'product share'  then 13
+        when traffic_canal = 'invitation' then 14
+        when traffic_canal = 'email unsubscribe' then 15
+        when traffic_canal = 'webshop unsubscribe' then 16
+        when traffic_canal = 'registration unsubscribe' then 17
+        else 18
+    end as traffic_canal_index,
+    traffic_type,
+    cast((case when traffic_type = 'direct' then 0 
+               when traffic_type = 'daily newsletter' then 1
+               when traffic_type = 'bi-weekly newsletter' then 2
+               when traffic_type = 'special campaign' then 3
+               when traffic_type = 'engagement journey' then 4
+               when traffic_type = 'transactional journey' then 5
+               when traffic_type = 'survey journey' then 6
+               when traffic_type = 'transactional system' then 7
+               when traffic_type = 'meta acquisition' then 8
+               when traffic_type = 'tiktok acquisition' then 9
+               when traffic_type = 'youtube acquisition' then 10
+               when traffic_type = 'snapchat acquisition' then 11
+               when traffic_type = 'pinterest acquisition' then 12
+               when traffic_type = 'rtbh retargeting' then 13
+               when traffic_type = 'criteo retargeting' then 14
+               when traffic_type = 'meta retargeting' then 15
+               else 16
+          end)
+        as bigint) as traffic_type_index,
+    traffic_type_detailed,
+    cast((case when traffic_type_detailed = 'direct' then 1 
+               when traffic_type_detailed = 'daily newsletter' then 2
+               when traffic_type_detailed = 'bi-weekly newsletter' then 3
+               when traffic_type_detailed = 'special campaign' then 4
+               when traffic_type_detailed = 'behavioral journey' then 5
+               when traffic_type_detailed = 'purchase journey' then 6
+               when traffic_type_detailed = 'registration journey' then 7
+               when traffic_type_detailed = 'account journey' then 8
+               when traffic_type_detailed = 'promotional journey' then 9
+               when traffic_type_detailed = 'csat survey' then 10
+               when traffic_type_detailed = 'sifting journey' then 11
+               when traffic_type_detailed = 'viralfraud' then 12
+               else 13
+          end)
+        as bigint) as traffic_type_detailed_index,
+    traffic_content,
+    cast((case when traffic_content = 'direct' then 1 
+               when traffic_content = 'assortment' then 2
+               when traffic_content = 'bihavioral' then 3
+               when traffic_content = 'promotional' then 4
+               when traffic_content = 'purchase' then 5
+               when traffic_content = 'registration' then 6
+               when traffic_content = 'account' then 7
+               when traffic_content = 'viral' then 8
+               when traffic_content = 'survey' then 9
+               when traffic_content = 'sifting' then 10
+               when traffic_content = 'system' then 11
+               when traffic_content = 'email logo' then 12
+               else 13
+          end)
+        as bigint) as traffic_content_index,
+    campaign_id,
+    campaign_name,
+    event_traffic_source as traffic_source,
+    event_traffic_medium as traffic_medium,
+    event_traffic_campaign as traffic_campaign
+from base4
+)
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , cast(traffic_source as varchar) || '-' || cast(traffic_medium as varchar) || '-' || cast(traffic_campaign as varchar) as fcms_id
+     , *
+from base5
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m11:38:43.565500 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m11:38:44.197406 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.631 seconds
+[0m11:38:44.208685 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_traffic_clustering"
+[0m11:38:44.209091 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_traffic_clustering"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as varchar)
+ as fcms_id, 
+      
+    cast(null as varchar)
+ as traffic_origin, 
+      
+    cast(null as bigint)
+ as traffic_origin_index, 
+      
+    cast(null as varchar)
+ as traffic_origin_detailed, 
+      
+    cast(null as bigint)
+ as traffic_origin_detailed_index, 
+      
+    cast(null as varchar)
+ as traffic_character, 
+      
+    cast(null as bigint)
+ as traffic_character_index, 
+      
+    cast(null as varchar)
+ as traffic_canal, 
+      
+    cast(null as bigint)
+ as traffic_canal_index, 
+      
+    cast(null as varchar)
+ as traffic_type, 
+      
+    cast(null as bigint)
+ as traffic_type_index, 
+      
+    cast(null as varchar)
+ as traffic_type_detailed, 
+      
+    cast(null as bigint)
+ as traffic_type_detailed_index, 
+      
+    cast(null as varchar)
+ as traffic_content, 
+      
+    cast(null as bigint)
+ as traffic_content_index, 
+      
+    cast(null as varchar)
+ as campaign_id, 
+      
+    cast(null as varchar)
+ as campaign_name, 
+      
+    cast(null as varchar)
+ as traffic_source, 
+      
+    cast(null as varchar)
+ as traffic_medium, 
+      
+    cast(null as varchar)
+ as traffic_campaign
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m11:38:44.587730 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.378 seconds
+[0m11:38:44.593899 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: Close
+[0m11:38:44.611895 [debug] [Thread-1 (]: Compilation Error in model dim_traffic_clustering (models/analytics/ons_mrt/dim_traffic_clustering.sql)
+  This model has an enforced contract that failed.
+  Please ensure the name, data_type, and number of columns in your contract match the columns in your model's definition.
+  
+  | column_name         | definition_type | contract_type | mismatch_reason    |
+  | ------------------- | --------------- | ------------- | ------------------ |
+  | traffic_canal_index | INTEGER         | BIGINT        | data type mismatch |
+  
+  
+  > in macro assert_columns_equivalent (macros/relations/column/columns_spec_ddl.sql)
+  > called by macro default__get_assert_columns_equivalent (macros/relations/column/columns_spec_ddl.sql)
+  > called by macro get_assert_columns_equivalent (macros/relations/column/columns_spec_ddl.sql)
+  > called by macro trino__create_table_as (macros/adapters.sql)
+  > called by macro create_table_as (macros/relations/table/create.sql)
+  > called by macro statement (macros/etc/statement.sql)
+  > called by macro on_table_exists_logic (macros/materializations/table.sql)
+  > called by macro materialization_table_trino (macros/materializations/table.sql)
+  > called by model dim_traffic_clustering (models/analytics/ons_mrt/dim_traffic_clustering.sql)
+[0m11:38:44.613093 [error] [Thread-1 (]: 1 of 1 ERROR creating sql table model ons_analytics_mrt.dim_traffic_clustering . [[31mERROR[0m in 1.12s]
+[0m11:38:44.614122 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_traffic_clustering
+[0m11:38:44.616143 [debug] [MainThread]: On master: COMMIT
+[0m11:38:44.616427 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m11:38:44.616581 [debug] [MainThread]: Connection 'model.onsite_dbt.dim_traffic_clustering' was properly closed.
+[0m11:38:44.616712 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m11:38:44.616833 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m11:38:44.616956 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m11:38:44.617070 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m11:38:44.617242 [info ] [MainThread]: 
+[0m11:38:44.617412 [info ] [MainThread]: Finished running 1 table model in 0 hours 0 minutes and 4.62 seconds (4.62s).
+[0m11:38:44.617783 [debug] [MainThread]: Command end result
+[0m11:38:44.683712 [info ] [MainThread]: 
+[0m11:38:44.684060 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m11:38:44.684232 [info ] [MainThread]: 
+[0m11:38:44.684471 [error] [MainThread]:   Compilation Error in model dim_traffic_clustering (models/analytics/ons_mrt/dim_traffic_clustering.sql)
+  This model has an enforced contract that failed.
+  Please ensure the name, data_type, and number of columns in your contract match the columns in your model's definition.
+  
+  | column_name         | definition_type | contract_type | mismatch_reason    |
+  | ------------------- | --------------- | ------------- | ------------------ |
+  | traffic_canal_index | INTEGER         | BIGINT        | data type mismatch |
+  
+  
+  > in macro assert_columns_equivalent (macros/relations/column/columns_spec_ddl.sql)
+  > called by macro default__get_assert_columns_equivalent (macros/relations/column/columns_spec_ddl.sql)
+  > called by macro get_assert_columns_equivalent (macros/relations/column/columns_spec_ddl.sql)
+  > called by macro trino__create_table_as (macros/adapters.sql)
+  > called by macro create_table_as (macros/relations/table/create.sql)
+  > called by macro statement (macros/etc/statement.sql)
+  > called by macro on_table_exists_logic (macros/materializations/table.sql)
+  > called by macro materialization_table_trino (macros/materializations/table.sql)
+  > called by model dim_traffic_clustering (models/analytics/ons_mrt/dim_traffic_clustering.sql)
+[0m11:38:44.684708 [info ] [MainThread]: 
+[0m11:38:44.684869 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m11:38:44.697190 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 6.7555304, "process_user_time": 2.737869, "process_kernel_time": 0.2865, "process_mem_max_rss": "137347072", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m11:38:44.697567 [debug] [MainThread]: Command `dbt run` failed at 11:38:44.697515 after 6.76 seconds
+[0m11:38:44.697761 [debug] [MainThread]: Flushing usage events
+
+
+============================== 11:41:14.822207 | 2b84355d-a6c6-4094-be08-a075e09d9f22 ==============================
+[0m11:41:14.822207 [info ] [MainThread]: Running with dbt=1.8.0
+[0m11:41:14.826036 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'version_check': 'True', 'debug': 'False', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'warn_error': 'None', 'fail_fast': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'log_format': 'default', 'static_parser': 'True', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'invocation_command': 'dbt run -s dim_traffic_clustering', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m11:41:15.038958 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m11:41:15.056750 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m11:41:15.122393 [info ] [MainThread]: Unable to do partial parsing because of a version mismatch
+[0m11:41:16.809492 [info ] [MainThread]: Found 89 models, 12 data tests, 49 sources, 445 macros
+[0m11:41:16.811197 [info ] [MainThread]: 
+[0m11:41:16.811506 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m11:41:16.812030 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m11:41:16.914833 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m11:41:16.915173 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m11:41:16.915333 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:41:19.660464 [debug] [ThreadPool]: SQL status: SUCCESS in 2.745 seconds
+[0m11:41:19.662679 [debug] [ThreadPool]: On list_iceberg: Close
+[0m11:41:19.669912 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_raw)
+[0m11:41:19.670375 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m11:41:19.670689 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m11:41:19.671017 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m11:41:19.680070 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m11:41:19.680455 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m11:41:19.682983 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m11:41:19.685215 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m11:41:19.721361 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m11:41:19.721720 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m11:41:19.723919 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m11:41:19.724130 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m11:41:19.724317 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m11:41:19.724500 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m11:41:19.724663 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m11:41:19.724819 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m11:41:19.724957 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:41:19.725075 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:41:19.725189 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:41:19.725719 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:41:20.357612 [debug] [ThreadPool]: SQL status: SUCCESS in 0.633 seconds
+[0m11:41:20.361090 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m11:41:20.361444 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m11:41:20.416480 [debug] [ThreadPool]: SQL status: SUCCESS in 0.691 seconds
+[0m11:41:20.424342 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m11:41:20.424622 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m11:41:20.626650 [debug] [ThreadPool]: SQL status: SUCCESS in 0.901 seconds
+[0m11:41:20.629309 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m11:41:20.629592 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m11:41:21.010131 [debug] [ThreadPool]: SQL status: SUCCESS in 1.285 seconds
+[0m11:41:21.015230 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m11:41:21.015496 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m11:41:21.149515 [debug] [ThreadPool]: SQL status: SUCCESS in 1.424 seconds
+[0m11:41:21.152957 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m11:41:21.153248 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m11:41:21.157848 [debug] [MainThread]: On master: COMMIT
+[0m11:41:21.158081 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m11:41:21.158269 [info ] [MainThread]: 
+[0m11:41:21.174057 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_traffic_clustering
+[0m11:41:21.174462 [info ] [Thread-1 (]: 1 of 1 START sql table model ons_analytics_mrt.dim_traffic_clustering .......... [RUN]
+[0m11:41:21.174753 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now model.onsite_dbt.dim_traffic_clustering)
+[0m11:41:21.174937 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_traffic_clustering
+[0m11:41:21.178236 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_traffic_clustering"
+[0m11:41:21.182398 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_traffic_clustering
+[0m11:41:21.236583 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_traffic_clustering"
+[0m11:41:21.237436 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_traffic_clustering"} */
+select * from (
+        
+
+
+
+with base1 as (
+select event_traffic_source
+     , event_traffic_medium
+     , event_traffic_campaign
+from "iceberg"."ons_analytics_stg"."dt_attribution_events_clean"
+group by 1,2,3
+)
+
+
+, base2 as (
+select
+    *,
+    case 
+        when event_traffic_source = 'direct' and event_traffic_medium = 'direct' and event_traffic_campaign = 'direct' then 'Direct'
+        when event_traffic_medium in ('email', 'push-notification','in-app-message') then 'CRM Activities'
+        when event_traffic_medium = 'referral' then 'Referral'
+        when event_traffic_medium in ('organic','cpc') then 'Organic Search'
+        when regexp_like(event_traffic_campaign, '(:insta:|:fborg:|:fb_g:|:tik:|:snpcht:|:pin:|:youtube:|:disp_rtbhouse:|:rtbhouse:|:disp_criteo:|:criteo)') then 'Paid Activities'
+        when event_traffic_medium in ('pricetag','pdp_share') or event_traffic_source like '%invitat%' or event_traffic_campaign like '%invitat%' then 'Member Sharing'
+        when event_traffic_medium in ('link','account','registration') then 'Unsubscribes'
+        else 'Others'
+    end as traffic_origin,
+    case
+        when event_traffic_medium in ('email', 'push-notification','in-app-message')  and (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then upper(regexp_extract(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}'))
+        when event_traffic_medium in ('email', 'push-notification','in-app-message')  and event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then upper(regexp_extract(lower(event_traffic_campaign),'b[jtan]s*[0-9]{1,}'))
+        else null
+    end as campaign_id
+from base1
+)
+
+
+, base3 as (
+select 
+b2.*, 
+case 
+    when event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}') then split_part(event_traffic_campaign, ':', 4)
+    when event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_name
+    else null
+end as campaign_name,
+case       
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_ass' then 'assortment'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_pro' then 'promotion'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_beh' then 'behavioral'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_acc' then 'account'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_vir' then 'viral'
+    when event_traffic_source = 'email-bestsecret-logo' then 'email logo'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_content
+    when traffic_origin = 'Direct' then 'direct'
+    else null
+end as traffic_content,
+case     
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then 'special campaign'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_type_detailed
+    when traffic_origin = 'Direct' then 'direct'
+    else null
+end as traffic_type_detailed,
+case        
+    when traffic_origin = 'Direct' then 'direct'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then 'special campaign'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_type
+    when  event_traffic_campaign not like '%retargeting%' and regexp_like(event_traffic_campaign, '(:fborg:|:fb_g:|:insta:)') then 'meta acquisition'
+    when  event_traffic_campaign like '%retargeting%' and regexp_like(event_traffic_campaign, '(:fborg:|:fb_g:|:insta:)') then 'meta retargeting'
+    when  event_traffic_campaign not like '%retargeting%' and regexp_like(event_traffic_campaign, '(:tik:)') then 'tiktok acquisition'
+    when  event_traffic_campaign like '%retargeting%' and regexp_like(event_traffic_campaign, '(:tik:)') then 'tiktok retargeting'
+    when  regexp_like(event_traffic_campaign, '(:snpcht:)') then 'snapchat acquisition'
+    when  regexp_like(event_traffic_campaign, '(:pin:)') then 'pinterest aquisition'
+    when  regexp_like(event_traffic_campaign, '(:youtube:)') then 'youtube acquisition'
+    when  regexp_like(event_traffic_campaign, '(:disp_rtbhouse:|:rtbhouse:)') then 'rtbh retargeting'
+    when  regexp_like(event_traffic_campaign, '(:disp_criteo:|:criteo)') then 'criteo retargeting'
+    else null
+end as traffic_type,
+case 
+    when traffic_origin = 'CRM Activities' and event_traffic_medium in ('email','in-app-message','push-notification') then event_traffic_medium
+    when regexp_like(event_traffic_campaign, '(:fborg:|:fb_g:|:insta:)') then 'meta'
+    when regexp_like(event_traffic_campaign, '(:tik:)') then 'tiktok'
+    when regexp_like(event_traffic_campaign, '(:snpcht:)') then 'snapchat'
+    when regexp_like(event_traffic_campaign, '(:pin:)') then 'pinterest'
+    when regexp_like(event_traffic_campaign, '(:youtube:)') then 'youtube'
+    when regexp_like(event_traffic_campaign, '(:disp_rtbhouse:|:rtbhouse:)') then 'rtbh'
+    when regexp_like(event_traffic_campaign, '(:disp_criteo:|:criteo)') then 'criteo'
+    when event_traffic_medium = 'pricetag' then 'pricetag'
+    when event_traffic_medium = 'pdp_share' then 'product share' 
+    when event_traffic_source like '%invitat%' or event_traffic_campaign like '%invitat%' then 'invitation'
+    when event_traffic_medium = 'link' then 'email unsubscribe'
+    when event_traffic_medium = 'account' then 'webshop unsubscribe'
+    when event_traffic_medium = 'registration' then 'registration unsubscribe'
+    when traffic_origin in ('Direct','Organic Search','Others') then event_traffic_source
+    else null 
+end as traffic_canal,
+case     
+    when (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then 'engagement'
+    when event_traffic_source = 'email-bestsecret-logo' then 'transactional'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_character
+    when traffic_origin = 'Paid Activities' and event_traffic_campaign not like '%retargeting%' then 'paid acquisition'
+    when traffic_origin = 'Paid Activities' and event_traffic_campaign like '%retargeting%' then 'paid retargeting'
+    when event_traffic_medium = 'pricetag' then 'pricetag'
+    when event_traffic_medium = 'pdp_share' then 'product share' 
+    when event_traffic_source like '%invitat%' or event_traffic_campaign like '%invitat%' then 'invitation'
+    when event_traffic_medium = 'link' then 'email unsubscribe'
+    when event_traffic_medium = 'account' then 'webshop unsubscribe'
+    when event_traffic_medium like '%registration%' then 'registration unsubscribe'
+    when traffic_origin = 'Direct' then 'direct'
+    when traffic_origin = 'Organic Search' and event_traffic_source in ('google','bing','ecosia.org','duckduckgo','yahoo') then event_traffic_source
+    when traffic_origin = 'Organic Search' and event_traffic_source not in ('google','bing','ecosia.org','duckduckgo','yahoo') then 'organic search (others)'
+    else null
+end as traffic_character
+from base2 as b2
+left join 
+     "iceberg"."dmd_mrt_marketing"."dim_journeys" as j
+on b2.campaign_id = j.campaign_id
+)
+
+
+, base4 as (
+select *, 
+       case
+        when traffic_origin = 'Direct' then 'Direct'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'assortment' then 'CRM Assortment'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'promotion' then 'CRM Promotion'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'behavioral' then 'CRM Behavioral'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'account' then 'CRM Account'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'viral' then 'CRM Viral'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'email logo' then 'CRM Email Logo'
+        when traffic_origin = 'CRM Activities' then 'CRM Unclassified'
+        when traffic_character = 'paid aquisition' then 'Paid Acquisition'
+        when traffic_character = 'paid retargeting' then 'Paid Retargeting'
+        else traffic_origin
+       end as traffic_origin_detailed
+from base3
+)
+
+
+, base5 as (
+select 
+    traffic_origin,
+    cast((case when traffic_origin = 'Direct' then 1
+               when traffic_origin = 'CRM Activities' then 2
+               when traffic_origin = 'Paid Activities' then 3
+               when traffic_origin = 'Organic Search' then 4
+               when traffic_origin = 'Member Sharing' then 5
+               when traffic_origin = 'Referral' then 6
+               when traffic_origin = 'Unsubscribes' then 7
+               when traffic_origin = 'Others' then 8
+          end)
+        as bigint) as traffic_origin_index,
+    traffic_origin_detailed,
+    cast((case when traffic_origin_detailed = 'Direct' then 1
+               when traffic_origin_detailed = 'CRM Assortment' then 2
+               when traffic_origin_detailed = 'CRM Behavioral' then 3
+               when traffic_origin_detailed = 'CRM Promotion' then 4
+               when traffic_origin_detailed = 'CRM Account' then 5
+               when traffic_origin_detailed = 'CRM Viral' then 6
+               when traffic_origin_detailed = 'CRM Email Logo' then 7
+               when traffic_origin_detailed = 'CRM Unclassified' then 8
+               when traffic_origin_detailed = 'Paid Acquisition' then 9
+               when traffic_origin_detailed = 'Paid Retargeting' then 10
+               else 11
+          end)
+        as bigint) as traffic_origin_detailed_index,
+    traffic_character,
+    cast((case when traffic_character = 'direct' then 1
+               when traffic_character = 'engagement' then 2
+               when traffic_character = 'transactional' then 3
+               when traffic_character = 'survey' then 4
+               when traffic_character = 'paid acquisition' then 5
+               when traffic_character = 'paid retargeting' then 6
+               when traffic_character = 'pricetag' then 7
+               when traffic_character = 'product share' then 8
+               when traffic_character = 'invitation' then 9
+               when traffic_character = 'email unsubscribe' then 10
+               when traffic_character = 'webshop unsubscribe' then 11
+               when traffic_character = 'registration unsubscribe' then 12
+               when traffic_character = 'google' then 13
+               when traffic_character = 'bing' then 14
+               when traffic_character = 'ecosia.org' then 15
+               when traffic_character = 'duckduckgo' then 16
+               when traffic_character = 'yahoo' then 17
+               when traffic_character = 'organic search (others)' then 17
+               else 13
+           end)
+        as bigint) as traffic_character_index,
+    traffic_canal,
+    cast((case when traffic_canal = 'direct' then 1
+               when traffic_canal = 'email' then 2
+               when traffic_canal = 'push-notification' then 3
+               when traffic_canal = 'in-app-message' then 4
+               when traffic_canal = 'meta' then 5
+               when traffic_canal = 'tiktok' then 6
+               when traffic_canal = 'youtube' then 7
+               when traffic_canal = 'snapchat' then 8
+               when traffic_canal = 'pinterest' then 9
+               when traffic_canal = 'rtbh' then 10
+               when traffic_canal = 'criteo' then 11
+               when traffic_canal = 'pricetag' then 12
+               when traffic_canal = 'product share'  then 13
+               when traffic_canal = 'invitation' then 14
+               when traffic_canal = 'email unsubscribe' then 15
+               when traffic_canal = 'webshop unsubscribe' then 16
+               when traffic_canal = 'registration unsubscribe' then 17
+               else 18
+          end)
+        as bigint) as traffic_canal_index,
+    traffic_type,
+    cast((case when traffic_type = 'direct' then 0 
+               when traffic_type = 'daily newsletter' then 1
+               when traffic_type = 'bi-weekly newsletter' then 2
+               when traffic_type = 'special campaign' then 3
+               when traffic_type = 'engagement journey' then 4
+               when traffic_type = 'transactional journey' then 5
+               when traffic_type = 'survey journey' then 6
+               when traffic_type = 'transactional system' then 7
+               when traffic_type = 'meta acquisition' then 8
+               when traffic_type = 'tiktok acquisition' then 9
+               when traffic_type = 'youtube acquisition' then 10
+               when traffic_type = 'snapchat acquisition' then 11
+               when traffic_type = 'pinterest acquisition' then 12
+               when traffic_type = 'rtbh retargeting' then 13
+               when traffic_type = 'criteo retargeting' then 14
+               when traffic_type = 'meta retargeting' then 15
+               else 16
+          end)
+        as bigint) as traffic_type_index,
+    traffic_type_detailed,
+    cast((case when traffic_type_detailed = 'direct' then 1 
+               when traffic_type_detailed = 'daily newsletter' then 2
+               when traffic_type_detailed = 'bi-weekly newsletter' then 3
+               when traffic_type_detailed = 'special campaign' then 4
+               when traffic_type_detailed = 'behavioral journey' then 5
+               when traffic_type_detailed = 'purchase journey' then 6
+               when traffic_type_detailed = 'registration journey' then 7
+               when traffic_type_detailed = 'account journey' then 8
+               when traffic_type_detailed = 'promotional journey' then 9
+               when traffic_type_detailed = 'csat survey' then 10
+               when traffic_type_detailed = 'sifting journey' then 11
+               when traffic_type_detailed = 'viralfraud' then 12
+               else 13
+          end)
+        as bigint) as traffic_type_detailed_index,
+    traffic_content,
+    cast((case when traffic_content = 'direct' then 1 
+               when traffic_content = 'assortment' then 2
+               when traffic_content = 'bihavioral' then 3
+               when traffic_content = 'promotional' then 4
+               when traffic_content = 'purchase' then 5
+               when traffic_content = 'registration' then 6
+               when traffic_content = 'account' then 7
+               when traffic_content = 'viral' then 8
+               when traffic_content = 'survey' then 9
+               when traffic_content = 'sifting' then 10
+               when traffic_content = 'system' then 11
+               when traffic_content = 'email logo' then 12
+               else 13
+          end)
+        as bigint) as traffic_content_index,
+    campaign_id,
+    campaign_name,
+    event_traffic_source as traffic_source,
+    event_traffic_medium as traffic_medium,
+    event_traffic_campaign as traffic_campaign
+from base4
+)
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , cast(traffic_source as varchar) || '-' || cast(traffic_medium as varchar) || '-' || cast(traffic_campaign as varchar) as fcms_id
+     , *
+from base5
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m11:41:21.238111 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m11:41:21.840035 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.601 seconds
+[0m11:41:21.853340 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_traffic_clustering"
+[0m11:41:21.853761 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_traffic_clustering"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as varchar)
+ as fcms_id, 
+      
+    cast(null as varchar)
+ as traffic_origin, 
+      
+    cast(null as bigint)
+ as traffic_origin_index, 
+      
+    cast(null as varchar)
+ as traffic_origin_detailed, 
+      
+    cast(null as bigint)
+ as traffic_origin_detailed_index, 
+      
+    cast(null as varchar)
+ as traffic_character, 
+      
+    cast(null as bigint)
+ as traffic_character_index, 
+      
+    cast(null as varchar)
+ as traffic_canal, 
+      
+    cast(null as bigint)
+ as traffic_canal_index, 
+      
+    cast(null as varchar)
+ as traffic_type, 
+      
+    cast(null as bigint)
+ as traffic_type_index, 
+      
+    cast(null as varchar)
+ as traffic_type_detailed, 
+      
+    cast(null as bigint)
+ as traffic_type_detailed_index, 
+      
+    cast(null as varchar)
+ as traffic_content, 
+      
+    cast(null as bigint)
+ as traffic_content_index, 
+      
+    cast(null as varchar)
+ as campaign_id, 
+      
+    cast(null as varchar)
+ as campaign_name, 
+      
+    cast(null as varchar)
+ as traffic_source, 
+      
+    cast(null as varchar)
+ as traffic_medium, 
+      
+    cast(null as varchar)
+ as traffic_campaign
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m11:41:22.622733 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.768 seconds
+[0m11:41:22.635493 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dim_traffic_clustering"
+[0m11:41:22.656717 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_traffic_clustering"
+[0m11:41:22.657071 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_traffic_clustering"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."dim_traffic_clustering__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    fcms_id varchar,
+    traffic_origin varchar,
+    traffic_origin_index bigint,
+    traffic_origin_detailed varchar,
+    traffic_origin_detailed_index bigint,
+    traffic_character varchar,
+    traffic_character_index bigint,
+    traffic_canal varchar,
+    traffic_canal_index bigint,
+    traffic_type varchar,
+    traffic_type_index bigint,
+    traffic_type_detailed varchar,
+    traffic_type_detailed_index bigint,
+    traffic_content varchar,
+    traffic_content_index bigint,
+    campaign_id varchar,
+    campaign_name varchar,
+    traffic_source varchar,
+    traffic_medium varchar,
+    traffic_campaign varchar
+    
+    )
+
+    
+    
+    
+  
+[0m11:41:23.232258 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.575 seconds
+[0m11:41:23.233832 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_traffic_clustering"
+[0m11:41:23.235652 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: insert into "iceberg"."ons_analytics_mrt"."dim_traffic_clustering__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, fcms_id, traffic_origin, traffic_origin_index, traffic_origin_detailed, traffic_origin_detailed_index, traffic_character, traffic_character_index, traffic_canal, traffic_canal_index, traffic_type, traffic_type_index, traffic_type_detailed, traffic_type_detailed_index, traffic_content, traffic_content_index, campaign_id, campaign_name, traffic_source, traffic_medium, traffic_campaign
+    from (
+        
+
+
+
+with base1 as (
+select event_traffic_source
+     , event_traffic_medium
+     , event_traffic_campaign
+from "iceberg"."ons_analytics_stg"."dt_attribution_events_clean"
+group by 1,2,3
+)
+
+
+, base2 as (
+select
+    *,
+    case 
+        when event_traffic_source = 'direct' and event_traffic_medium = 'direct' and event_traffic_campaign = 'direct' then 'Direct'
+        when event_traffic_medium in ('email', 'push-notification','in-app-message') then 'CRM Activities'
+        when event_traffic_medium = 'referral' then 'Referral'
+        when event_traffic_medium in ('organic','cpc') then 'Organic Search'
+        when regexp_like(event_traffic_campaign, '(:insta:|:fborg:|:fb_g:|:tik:|:snpcht:|:pin:|:youtube:|:disp_rtbhouse:|:rtbhouse:|:disp_criteo:|:criteo)') then 'Paid Activities'
+        when event_traffic_medium in ('pricetag','pdp_share') or event_traffic_source like '%invitat%' or event_traffic_campaign like '%invitat%' then 'Member Sharing'
+        when event_traffic_medium in ('link','account','registration') then 'Unsubscribes'
+        else 'Others'
+    end as traffic_origin,
+    case
+        when event_traffic_medium in ('email', 'push-notification','in-app-message')  and (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then upper(regexp_extract(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}'))
+        when event_traffic_medium in ('email', 'push-notification','in-app-message')  and event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then upper(regexp_extract(lower(event_traffic_campaign),'b[jtan]s*[0-9]{1,}'))
+        else null
+    end as campaign_id
+from base1
+)
+
+
+, base3 as (
+select 
+b2.*, 
+case 
+    when event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}') then split_part(event_traffic_campaign, ':', 4)
+    when event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_name
+    else null
+end as campaign_name,
+case       
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_ass' then 'assortment'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_pro' then 'promotion'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_beh' then 'behavioral'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_acc' then 'account'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) and split_part(event_traffic_campaign, ':', 5) = 'cc_vir' then 'viral'
+    when event_traffic_source = 'email-bestsecret-logo' then 'email logo'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_content
+    when traffic_origin = 'Direct' then 'direct'
+    else null
+end as traffic_content,
+case     
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then 'special campaign'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_type_detailed
+    when traffic_origin = 'Direct' then 'direct'
+    else null
+end as traffic_type_detailed,
+case        
+    when traffic_origin = 'Direct' then 'direct'
+    when  (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then 'special campaign'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_type
+    when  event_traffic_campaign not like '%retargeting%' and regexp_like(event_traffic_campaign, '(:fborg:|:fb_g:|:insta:)') then 'meta acquisition'
+    when  event_traffic_campaign like '%retargeting%' and regexp_like(event_traffic_campaign, '(:fborg:|:fb_g:|:insta:)') then 'meta retargeting'
+    when  event_traffic_campaign not like '%retargeting%' and regexp_like(event_traffic_campaign, '(:tik:)') then 'tiktok acquisition'
+    when  event_traffic_campaign like '%retargeting%' and regexp_like(event_traffic_campaign, '(:tik:)') then 'tiktok retargeting'
+    when  regexp_like(event_traffic_campaign, '(:snpcht:)') then 'snapchat acquisition'
+    when  regexp_like(event_traffic_campaign, '(:pin:)') then 'pinterest aquisition'
+    when  regexp_like(event_traffic_campaign, '(:youtube:)') then 'youtube acquisition'
+    when  regexp_like(event_traffic_campaign, '(:disp_rtbhouse:|:rtbhouse:)') then 'rtbh retargeting'
+    when  regexp_like(event_traffic_campaign, '(:disp_criteo:|:criteo)') then 'criteo retargeting'
+    else null
+end as traffic_type,
+case 
+    when traffic_origin = 'CRM Activities' and event_traffic_medium in ('email','in-app-message','push-notification') then event_traffic_medium
+    when regexp_like(event_traffic_campaign, '(:fborg:|:fb_g:|:insta:)') then 'meta'
+    when regexp_like(event_traffic_campaign, '(:tik:)') then 'tiktok'
+    when regexp_like(event_traffic_campaign, '(:snpcht:)') then 'snapchat'
+    when regexp_like(event_traffic_campaign, '(:pin:)') then 'pinterest'
+    when regexp_like(event_traffic_campaign, '(:youtube:)') then 'youtube'
+    when regexp_like(event_traffic_campaign, '(:disp_rtbhouse:|:rtbhouse:)') then 'rtbh'
+    when regexp_like(event_traffic_campaign, '(:disp_criteo:|:criteo)') then 'criteo'
+    when event_traffic_medium = 'pricetag' then 'pricetag'
+    when event_traffic_medium = 'pdp_share' then 'product share' 
+    when event_traffic_source like '%invitat%' or event_traffic_campaign like '%invitat%' then 'invitation'
+    when event_traffic_medium = 'link' then 'email unsubscribe'
+    when event_traffic_medium = 'account' then 'webshop unsubscribe'
+    when event_traffic_medium = 'registration' then 'registration unsubscribe'
+    when traffic_origin in ('Direct','Organic Search','Others') then event_traffic_source
+    else null 
+end as traffic_canal,
+case     
+    when (event_traffic_source = 'special-campaign' or regexp_like(lower(event_traffic_campaign),'ems*-s*[0-9]{1,}')) then 'engagement'
+    when event_traffic_source = 'email-bestsecret-logo' then 'transactional'
+    when  event_traffic_source in ('journey','newsletter-daily','newsletter-bi-weekly') then j.campaign_character
+    when traffic_origin = 'Paid Activities' and event_traffic_campaign not like '%retargeting%' then 'paid acquisition'
+    when traffic_origin = 'Paid Activities' and event_traffic_campaign like '%retargeting%' then 'paid retargeting'
+    when event_traffic_medium = 'pricetag' then 'pricetag'
+    when event_traffic_medium = 'pdp_share' then 'product share' 
+    when event_traffic_source like '%invitat%' or event_traffic_campaign like '%invitat%' then 'invitation'
+    when event_traffic_medium = 'link' then 'email unsubscribe'
+    when event_traffic_medium = 'account' then 'webshop unsubscribe'
+    when event_traffic_medium like '%registration%' then 'registration unsubscribe'
+    when traffic_origin = 'Direct' then 'direct'
+    when traffic_origin = 'Organic Search' and event_traffic_source in ('google','bing','ecosia.org','duckduckgo','yahoo') then event_traffic_source
+    when traffic_origin = 'Organic Search' and event_traffic_source not in ('google','bing','ecosia.org','duckduckgo','yahoo') then 'organic search (others)'
+    else null
+end as traffic_character
+from base2 as b2
+left join 
+     "iceberg"."dmd_mrt_marketing"."dim_journeys" as j
+on b2.campaign_id = j.campaign_id
+)
+
+
+, base4 as (
+select *, 
+       case
+        when traffic_origin = 'Direct' then 'Direct'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'assortment' then 'CRM Assortment'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'promotion' then 'CRM Promotion'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'behavioral' then 'CRM Behavioral'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'account' then 'CRM Account'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'viral' then 'CRM Viral'
+        when traffic_origin = 'CRM Activities' and traffic_content = 'email logo' then 'CRM Email Logo'
+        when traffic_origin = 'CRM Activities' then 'CRM Unclassified'
+        when traffic_character = 'paid aquisition' then 'Paid Acquisition'
+        when traffic_character = 'paid retargeting' then 'Paid Retargeting'
+        else traffic_origin
+       end as traffic_origin_detailed
+from base3
+)
+
+
+, base5 as (
+select 
+    traffic_origin,
+    cast((case when traffic_origin = 'Direct' then 1
+               when traffic_origin = 'CRM Activities' then 2
+               when traffic_origin = 'Paid Activities' then 3
+               when traffic_origin = 'Organic Search' then 4
+               when traffic_origin = 'Member Sharing' then 5
+               when traffic_origin = 'Referral' then 6
+               when traffic_origin = 'Unsubscribes' then 7
+               when traffic_origin = 'Others' then 8
+          end)
+        as bigint) as traffic_origin_index,
+    traffic_origin_detailed,
+    cast((case when traffic_origin_detailed = 'Direct' then 1
+               when traffic_origin_detailed = 'CRM Assortment' then 2
+               when traffic_origin_detailed = 'CRM Behavioral' then 3
+               when traffic_origin_detailed = 'CRM Promotion' then 4
+               when traffic_origin_detailed = 'CRM Account' then 5
+               when traffic_origin_detailed = 'CRM Viral' then 6
+               when traffic_origin_detailed = 'CRM Email Logo' then 7
+               when traffic_origin_detailed = 'CRM Unclassified' then 8
+               when traffic_origin_detailed = 'Paid Acquisition' then 9
+               when traffic_origin_detailed = 'Paid Retargeting' then 10
+               else 11
+          end)
+        as bigint) as traffic_origin_detailed_index,
+    traffic_character,
+    cast((case when traffic_character = 'direct' then 1
+               when traffic_character = 'engagement' then 2
+               when traffic_character = 'transactional' then 3
+               when traffic_character = 'survey' then 4
+               when traffic_character = 'paid acquisition' then 5
+               when traffic_character = 'paid retargeting' then 6
+               when traffic_character = 'pricetag' then 7
+               when traffic_character = 'product share' then 8
+               when traffic_character = 'invitation' then 9
+               when traffic_character = 'email unsubscribe' then 10
+               when traffic_character = 'webshop unsubscribe' then 11
+               when traffic_character = 'registration unsubscribe' then 12
+               when traffic_character = 'google' then 13
+               when traffic_character = 'bing' then 14
+               when traffic_character = 'ecosia.org' then 15
+               when traffic_character = 'duckduckgo' then 16
+               when traffic_character = 'yahoo' then 17
+               when traffic_character = 'organic search (others)' then 17
+               else 13
+           end)
+        as bigint) as traffic_character_index,
+    traffic_canal,
+    cast((case when traffic_canal = 'direct' then 1
+               when traffic_canal = 'email' then 2
+               when traffic_canal = 'push-notification' then 3
+               when traffic_canal = 'in-app-message' then 4
+               when traffic_canal = 'meta' then 5
+               when traffic_canal = 'tiktok' then 6
+               when traffic_canal = 'youtube' then 7
+               when traffic_canal = 'snapchat' then 8
+               when traffic_canal = 'pinterest' then 9
+               when traffic_canal = 'rtbh' then 10
+               when traffic_canal = 'criteo' then 11
+               when traffic_canal = 'pricetag' then 12
+               when traffic_canal = 'product share'  then 13
+               when traffic_canal = 'invitation' then 14
+               when traffic_canal = 'email unsubscribe' then 15
+               when traffic_canal = 'webshop unsubscribe' then 16
+               when traffic_canal = 'registration unsubscribe' then 17
+               else 18
+          end)
+        as bigint) as traffic_canal_index,
+    traffic_type,
+    cast((case when traffic_type = 'direct' then 0 
+               when traffic_type = 'daily newsletter' then 1
+               when traffic_type = 'bi-weekly newsletter' then 2
+               when traffic_type = 'special campaign' then 3
+               when traffic_type = 'engagement journey' then 4
+               when traffic_type = 'transactional journey' then 5
+               when traffic_type = 'survey journey' then 6
+               when traffic_type = 'transactional system' then 7
+               when traffic_type = 'meta acquisition' then 8
+               when traffic_type = 'tiktok acquisition' then 9
+               when traffic_type = 'youtube acquisition' then 10
+               when traffic_type = 'snapchat acquisition' then 11
+               when traffic_type = 'pinterest acquisition' then 12
+               when traffic_type = 'rtbh retargeting' then 13
+               when traffic_type = 'criteo retargeting' then 14
+               when traffic_type = 'meta retargeting' then 15
+               else 16
+          end)
+        as bigint) as traffic_type_index,
+    traffic_type_detailed,
+    cast((case when traffic_type_detailed = 'direct' then 1 
+               when traffic_type_detailed = 'daily newsletter' then 2
+               when traffic_type_detailed = 'bi-weekly newsletter' then 3
+               when traffic_type_detailed = 'special campaign' then 4
+               when traffic_type_detailed = 'behavioral journey' then 5
+               when traffic_type_detailed = 'purchase journey' then 6
+               when traffic_type_detailed = 'registration journey' then 7
+               when traffic_type_detailed = 'account journey' then 8
+               when traffic_type_detailed = 'promotional journey' then 9
+               when traffic_type_detailed = 'csat survey' then 10
+               when traffic_type_detailed = 'sifting journey' then 11
+               when traffic_type_detailed = 'viralfraud' then 12
+               else 13
+          end)
+        as bigint) as traffic_type_detailed_index,
+    traffic_content,
+    cast((case when traffic_content = 'direct' then 1 
+               when traffic_content = 'assortment' then 2
+               when traffic_content = 'bihavioral' then 3
+               when traffic_content = 'promotional' then 4
+               when traffic_content = 'purchase' then 5
+               when traffic_content = 'registration' then 6
+               when traffic_content = 'account' then 7
+               when traffic_content = 'viral' then 8
+               when traffic_content = 'survey' then 9
+               when traffic_content = 'sifting' then 10
+               when traffic_content = 'system' then 11
+               when traffic_content = 'email logo' then 12
+               else 13
+          end)
+        as bigint) as traffic_content_index,
+    campaign_id,
+    campaign_name,
+    event_traffic_source as traffic_source,
+    event_traffic_medium as traffic_medium,
+    event_traffic_campaign as traffic_campaign
+from base4
+)
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , cast(traffic_source as varchar) || '-' || cast(traffic_medium as varchar) || '-' || cast(traffic_campaign as varchar) as fcms_id
+     , *
+from base5
+    ) as model_subq
+    )
+  
+[0m11:41:35.420899 [debug] [Thread-1 (]: SQL status: SUCCESS in 12.184 seconds
+[0m11:41:35.428239 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_traffic_clustering"
+[0m11:41:35.428619 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_traffic_clustering"} */
+alter table "iceberg"."ons_analytics_mrt"."dim_traffic_clustering__dbt_tmp" rename to "iceberg"."ons_analytics_mrt"."dim_traffic_clustering"
+[0m11:41:35.931213 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.502 seconds
+[0m11:41:35.940768 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."dim_traffic_clustering__dbt_backup"
+[0m11:41:35.942006 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_traffic_clustering"
+[0m11:41:35.942229 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_traffic_clustering"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."dim_traffic_clustering__dbt_backup"
+[0m11:41:36.279375 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.337 seconds
+[0m11:41:36.290338 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: ROLLBACK
+[0m11:41:36.290607 [debug] [Thread-1 (]: On model.onsite_dbt.dim_traffic_clustering: Close
+[0m11:41:36.291609 [info ] [Thread-1 (]: 1 of 1 OK created sql table model ons_analytics_mrt.dim_traffic_clustering ..... [[32mSUCCESS[0m in 15.12s]
+[0m11:41:36.291944 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_traffic_clustering
+[0m11:41:36.293055 [debug] [MainThread]: On master: COMMIT
+[0m11:41:36.293287 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m11:41:36.293428 [debug] [MainThread]: Connection 'model.onsite_dbt.dim_traffic_clustering' was properly closed.
+[0m11:41:36.293554 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m11:41:36.293676 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m11:41:36.293795 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m11:41:36.293906 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m11:41:36.294054 [info ] [MainThread]: 
+[0m11:41:36.294221 [info ] [MainThread]: Finished running 1 table model in 0 hours 0 minutes and 19.48 seconds (19.48s).
+[0m11:41:36.294531 [debug] [MainThread]: Command end result
+[0m11:41:36.379434 [info ] [MainThread]: 
+[0m11:41:36.379813 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m11:41:36.379989 [info ] [MainThread]: 
+[0m11:41:36.380161 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m11:41:36.382579 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 21.606892, "process_user_time": 2.885353, "process_kernel_time": 0.311557, "process_mem_max_rss": "138788864", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m11:41:36.382886 [debug] [MainThread]: Command `dbt run` succeeded at 11:41:36.382837 after 21.61 seconds
+[0m11:41:36.383076 [debug] [MainThread]: Flushing usage events

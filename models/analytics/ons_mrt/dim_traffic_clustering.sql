@@ -2,7 +2,7 @@
     config(
     materialized='table',
     unique_key='fcms_id',
-    tags=["starburst","level6","once","datamart"],
+    tags=["starburst","level5","once","datamart"],
     )
 }}
 
@@ -152,7 +152,7 @@ select
                when traffic_origin = 'Unsubscribes' then 7
                when traffic_origin = 'Others' then 8
           end)
-        ) as bigint as traffic_origin_index,
+        as bigint) as traffic_origin_index,
     traffic_origin_detailed,
     cast((case when traffic_origin_detailed = 'Direct' then 1
                when traffic_origin_detailed = 'CRM Assortment' then 2
@@ -190,26 +190,26 @@ select
            end)
         as bigint) as traffic_character_index,
     traffic_canal,
-    case 
-        when traffic_canal = 'direct' then 1
-        when traffic_canal = 'email' then 2
-        when traffic_canal = 'push-notification' then 3
-        when traffic_canal = 'in-app-message' then 4
-        when traffic_canal = 'meta' then 5
-        when traffic_canal = 'tiktok' then 6
-        when traffic_canal = 'youtube' then 7
-        when traffic_canal = 'snapchat' then 8
-        when traffic_canal = 'pinterest' then 9
-        when traffic_canal = 'rtbh' then 10
-        when traffic_canal = 'criteo' then 11
-        when traffic_canal = 'pricetag' then 12
-        when traffic_canal = 'product share'  then 13
-        when traffic_canal = 'invitation' then 14
-        when traffic_canal = 'email unsubscribe' then 15
-        when traffic_canal = 'webshop unsubscribe' then 16
-        when traffic_canal = 'registration unsubscribe' then 17
-        else 18
-    end as traffic_canal_index,
+    cast((case when traffic_canal = 'direct' then 1
+               when traffic_canal = 'email' then 2
+               when traffic_canal = 'push-notification' then 3
+               when traffic_canal = 'in-app-message' then 4
+               when traffic_canal = 'meta' then 5
+               when traffic_canal = 'tiktok' then 6
+               when traffic_canal = 'youtube' then 7
+               when traffic_canal = 'snapchat' then 8
+               when traffic_canal = 'pinterest' then 9
+               when traffic_canal = 'rtbh' then 10
+               when traffic_canal = 'criteo' then 11
+               when traffic_canal = 'pricetag' then 12
+               when traffic_canal = 'product share'  then 13
+               when traffic_canal = 'invitation' then 14
+               when traffic_canal = 'email unsubscribe' then 15
+               when traffic_canal = 'webshop unsubscribe' then 16
+               when traffic_canal = 'registration unsubscribe' then 17
+               else 18
+          end)
+        as bigint) as traffic_canal_index,
     traffic_type,
     cast((case when traffic_type = 'direct' then 0 
                when traffic_type = 'daily newsletter' then 1

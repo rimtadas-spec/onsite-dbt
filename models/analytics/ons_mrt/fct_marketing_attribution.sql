@@ -30,11 +30,28 @@ select event_date
      , session_id
      , max(case when regexp_like(application_environment,'app_i') then 'app_ios' else application_environment end) as application_environment
      , max(device_category) as device_category
+	 , max(case when user_club = 'status_group_basic' then 'basic'
+	 			when user_club = 'status_group_10' then 'silver'
+				when user_club = 'status_group_20' then 'gold'
+				when user_club = 'status_group_30' then 'diamond'
+	   	   end
+		  ) as user_club
 from {{ ref('dim_ga_sessions') }}
 where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2
 )
 
+/*
+select user_club
+	 , case when user_club = 'status_group_basic' then 'basic'
+	 		when user_club = 'status_group_10' then 'silver'
+			when user_club = 'status_group_20' then 'gold'
+			when user_club = 'status_group_30' then 'diamond'
+	   end as user_club2
+from dim_ga_sessions
+group by 1
+order by 1
+*/
 
 -- get customer dimensions from backend data
 , dim_customer as (
@@ -48,9 +65,12 @@ group by 1
 
 -- get customer vip status 
 , vip_status as (
-select *
-from {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} 
-where report_date between date( {{ start_date }} ) and date( {{ end_date }} )
+select hyb_customer_id
+     , cast(valid_from as timestamp(6)) as valid_from_utc
+     , cast(valid_to as timestamp(6)) as valid_to_utc
+	 , vip_status
+from {{ source('dat_core', 'dim_customer_vip_status_hist') }}
+-- where date(valid_from) between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
@@ -74,7 +94,7 @@ group by 1
 
 
 -- get order data
-, base as (
+-- , base as (
 select o.order_date
      , o.order_timestamp_utc
      , o.order_code
@@ -82,7 +102,8 @@ select o.order_date
      , o.ga_customer_id
      , cust.customer_gender
 	 , cust.customer_registration_channel
-     , club.status_group as customer_club
+     , club.vip_status as customer_club
+	 , dim.user_club
      , o.session_id as order_session_id
      , o.country_code_backend as customer_country_code
      -- take tracking value if it exists and if not, take backend value
@@ -101,11 +122,13 @@ from {{ ref('fct_order') }} o
 --
 left join dim_ga_sessions dim on o.order_date = dim.event_date and o.session_id = dim.session_id
 left join dim_customer cust   on o.ga_customer_id = cust.ga_customer_id
-left join vip_status club 	  on o.order_date = club.report_date and o.hyb_customer_id = club.webshop_customer_id
+left join vip_status club	  on o.hyb_customer_id = club.hyb_customer_id and o.order_timestamp_utc between club.valid_from_utc and club.valid_to_utc
 --
 where o.order_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and not o.is_cancelled
 and not o.is_return_only
+
+and o.hyb_customer_id = '91831766-462338'
 )
 
 
