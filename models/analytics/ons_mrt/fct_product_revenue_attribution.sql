@@ -44,6 +44,8 @@ select distinct
 	   o.hyb_customer_id
 	 , o.ga_customer_id 
 	 , o.country_code_backend
+	 , o.application_environment_backend as order_application_environment
+     , replace(o.device_backend,'phone','mobile')) as order_device_category
 	 , o.order_date 
 	 , o.order_code 
 	 , o.product_id
