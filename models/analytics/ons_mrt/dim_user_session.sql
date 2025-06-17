@@ -53,6 +53,28 @@ from {{ source('dat_core', 'dim_customer') }}
 where ga_customer_id is not null
 group by 1,2,3,4,5,6,7
 ) 
+, traffic_attribution as (
+select distinct 
+       event_date
+     , session_id
+     , user_id
+     , first_value(event_traffic_source_attributed_w_excl)   over (partition by event_date, session_id, user_id order by event_timestamp_utc asc) as traffic_source_attributed_w_excl
+     , first_value(event_traffic_campaign_attributed_w_excl) over (partition by event_date, session_id, user_id order by event_timestamp_utc asc) as traffic_campaign_attributed_w_excl
+     , first_value(event_traffic_medium_attributed_w_excl)   over (partition by event_date, session_id, user_id order by event_timestamp_utc asc) as traffic_medium_attributed_w_excl
+     --
+from {{ ref('dt_attribution_events_final') }}
+where 
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+{% else %}
+    event_date between date('2024-09-16') and {{var("end_dt_1")}}
+{% endif %}
+--
+and (days_since_previous_nondirect <=6 or days_since_previous_nondirect_or_excl <=6) -- we only use nondirect attributions if the last previous was up to 6 days before 
+and user_id is not null
+and session_id is not null
+)
 
 select distinct
        max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
@@ -94,9 +116,9 @@ select distinct
      , max(lower(adj.first_traffic_medium)) as traffic_medium
      , max(lower(adj.first_traffic_campaign)) as traffic_campaign
      -- utm dimensions attributed
-     , max(lower(coalesce(tr.traffic_source_attributed, adj.first_traffic_source))) as traffic_source_attributed
-     , max(lower(coalesce(tr.traffic_campaign_attributed, adj.first_traffic_campaign))) as traffic_campaign_attributed
-     , max(lower(coalesce(tr.traffic_medium_attributed, adj.first_traffic_medium))) as traffic_medium_attributed
+     , max(lower(coalesce(tr.traffic_source_attributed_w_excl, adj.first_traffic_source))) as traffic_source_attributed
+     , max(lower(coalesce(tr.traffic_campaign_attributed_w_excl, adj.first_traffic_campaign))) as traffic_campaign_attributed
+     , max(lower(coalesce(tr.traffic_medium_attributed_w_excl, adj.first_traffic_medium))) as traffic_medium_attributed
      -- page/screen navigation - ignoring the filter and the sort screens
      , max(page_navigation) as page_navigation
      , max(views.session_landing_page) as session_landing_page
@@ -121,7 +143,7 @@ and (adj.event_date = date( {{ date_43 }} ) or adj.event_date between date( {{ s
 and (a.event_date = date( {{ date_43 }} ) or a.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 
 left join 
-     {{ ref('dt_ga_sessions_traffic_attribution') }}  tr --"bigquery"."ga4"."ga4_sessions_traffic_attribution"
+     traffic_attribution  tr --"bigquery"."ga4"."ga4_sessions_traffic_attribution"
 on a.event_date = tr.event_date 
 and a.session_id = tr.session_id 
 and a.user_id = tr.user_id
