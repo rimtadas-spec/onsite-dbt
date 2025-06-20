@@ -1,0 +1,58 @@
+{{
+    config(
+      unique_key='order_date',
+      properties={"partitioning": "ARRAY['order_date']"},
+      tags=["starburst","level7","many"],
+    )
+}}
+
+
+-- set date variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates - final output
+{% set start_date = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , order_date
+     , order_timestamp_utc
+     , order_code
+     , event_date
+     , event_timestamp_utc
+     , session_id
+     , customer_gender
+     , customer_registration_channel
+     , customer_club
+     , buyer_type
+     --
+     , event_traffic_campaign_attr_excl_7d as event_traffic_campaign_attr_excl
+     , event_traffic_source_attr_excl_7d as event_traffic_source_attr_excl
+     , event_traffic_medium_attr_excl_7d as event_traffic_medium_attr_excl
+     , event_traffic_content_attr_excl_7d as event_traffic_content_attr_excl
+     --
+     -- define message send date and key for newsletters, journeys and special campaigns
+     , case when event_traffic_source_attr_excl_7d = 'special-campaign' 
+                then lower(replace(substring(event_traffic_campaign_attr_excl_7d,4,strpos(event_traffic_campaign_attr_excl_7d,':',4)-4),':','_'))
+            when event_traffic_source_attr_excl_7d in ('newsletter-daily','newsletter-bi-weekly','journey') 
+                then lower(replace(substring(event_traffic_campaign_attr_excl_7d,4,strpos(event_traffic_campaign_attr_excl_7d,':',2)+1),':','_'))
+       end as message_send_date_key
+     --
+     -- extract country from campaign parameter
+     , upper(regexp_extract(event_traffic_campaign_attr_excl_7d,'^\w{2}(?=\:)')) as event_traffic_campaign_country
+     --
+     -- last touch measures
+     , sum(amt_nmv_anticipated_attributed_lt) as amt_nmv_anticipated_attributed_lt
+     , sum(amt_pc_2_reported_anticipated_attributed_lt) as amt_pc_2_reported_anticipated_attributed_lt
+     , sum(count_orders_attributed_lt) as count_orders_attributed_lt
+     , sum(count_items_ordered_attributed_lt) as count_items_ordered_attributed_lt
+     -- session value measures
+     , sum(amt_nmv_anticipated_attributed_sv) as amt_nmv_anticipated_attributed_sv
+     , sum(amt_pc_2_reported_anticipated_attributed_sv) as amt_pc_2_reported_anticipated_attributed_sv
+     , sum(count_orders_attributed_sv) as count_orders_attributed_sv
+     , sum(count_items_ordered_attributed_sv) as count_items_ordered_attributed_sv
+     --
+from {{ ref('fct_marketing_attribution') }}
+where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17

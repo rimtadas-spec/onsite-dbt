@@ -2,7 +2,7 @@
     config(
       unique_key='order_date',
       properties={"partitioning": "ARRAY['order_date']"},
-      tags=["level3","many"],
+      tags=["starburst","level6","many"],
     )
 }}
 
@@ -13,12 +13,6 @@
     -- start and end dates - final output
 {% set start_date = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-
-
-{% set start_date = "'2025-06-03'" %}
-{% set end_date = "'2025-06-03'" %}
-
-
      -- for attribution processing - 14 days for attribution events = 0 to 13
 	 -- we also add 1 day buffer - this way we can calculate the 14 days based on the timestamp
 	 -- for example of the order is early in the day, the 14th day is technically the 15th day to keep 24hrs before the order timestamp
@@ -37,8 +31,7 @@ select event_date
 				when user_club = 'status_group_20' then 'gold'
 				when user_club = 'status_group_30' then 'diamond'
 				else null
-	   	   end
-		  ) as user_club
+	   	   end) as user_club
 from {{ ref('dim_ga_sessions') }}
 where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2
@@ -142,6 +135,11 @@ select event_date
      , event_traffic_medium_w_excl
      , event_traffic_content_w_excl
 	 --
+	 , event_traffic_campaign_attributed
+	 , event_traffic_source_attributed
+	 , event_traffic_medium_attributed
+	 , event_traffic_content_attributed
+	 --
 	 , event_traffic_campaign_attributed_w_excl
 	 , event_traffic_source_attributed_w_excl
 	 , event_traffic_medium_attributed_w_excl
@@ -165,12 +163,11 @@ select event_date
 from {{ ref('dt_attribution_events_final') }}
 where event_date between date( {{ start_date_attr }} ) and date( {{ end_date }} )
 and user_id is not null
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
 )
 
 -- Now join on the attributions, with key user id together with condition that the touch must happen before the order timestamp
--- We join 15 days back in time, but this is just to have a little buffer - later on the 7d and 14d windows will be created
--- Finally, we add some calculations for session value calculations, and days before transactions
+-- We join 13 days back in time
 , base_w_attribution as (
 select *
 	 --
@@ -181,13 +178,13 @@ select *
 	 , cast(count(*) over w1 as double) as count_touches
 	 --
 	 -- count the descending touch rank (needed to be able to identify last touch attribution)
-	 , row_number() over w2 as touch_rk_desc
+	 , cast(row_number() over w2 as bigint) as touch_rk_desc
 	 --
 	 -- sesssion value sum for the full period of the attribution
-	 , sum(session_value) over w1  as session_value_total
+	 , sum(session_value) over w1 as session_value_total
 	 --
 	 -- rank the order attribution rows - needed for the grouping in the next step to help with deduplication of the measures
-	 , row_number() over w3 as order_row_rk
+	 , cast(row_number() over w3 as bigint) as order_row_rk
 from (
 	  select o.*
       	   , a.*
@@ -216,56 +213,78 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 --
 	 -- Calculate Last Touch Attribution Metrics
 	 	-- Anticipated NMV
-	 , sum(case when touch_rk_desc = 1 then amt_nmv_anticipated end) over w1 as amt_nmv_anticipated_attributed_lt
+	 , cast(sum(case when touch_rk_desc = 1 then amt_nmv_anticipated end) over w1 as double) as amt_nmv_anticipated_attributed_lt
 	 	-- Anticipated PC2 - Reported
-	 , sum(case when touch_rk_desc = 1 then amt_pc_2_reported_anticipated end) over w1 as amt_pc_2_reported_anticipated_attributed_lt
+	 , cast(sum(case when touch_rk_desc = 1 then amt_pc_2_reported_anticipated end) over w1 as double) as amt_pc_2_reported_anticipated_attributed_lt
 	 	-- Number of Orders
-	 , sum(case when touch_rk_desc = 1 then 1 end) over w1 as count_orders_attributed_lt
+	 , cast(sum(case when touch_rk_desc = 1 then 1 end) over w1 as double) as count_orders_attributed_lt
 	 	-- Number of Ordered Items
-	 , sum(case when touch_rk_desc = 1 then qty_items_ordered end) over w1 as count_items_ordered_attributed_lt
+	 , cast(sum(case when touch_rk_desc = 1 then qty_items_ordered end) over w1 as double) as count_items_ordered_attributed_lt
 	 --
 	 --
 	 -- Calculate Session Value Attribution Metrics
 	 	-- Anticipated NMV
-	 , sum(case when session_value_total = 0 then amt_nmv_anticipated / count_touches
-      			when session_value_total > 0 then session_value / session_value_total * amt_nmv_anticipated
-       	   end) over w1 as amt_nmv_anticipated_attributed_sv
+	 , cast(sum(case when session_value_total = 0 then amt_nmv_anticipated / count_touches
+      				 when session_value_total > 0 then session_value / session_value_total * amt_nmv_anticipated
+       	   	    end) 
+		   over w1 as double) as amt_nmv_anticipated_attributed_sv
 	 	-- Anticipated PC2 - Reported
-	 , sum(case when session_value_total = 0 then amt_pc_2_reported_anticipated / count_touches
-      			when session_value_total > 0 then session_value / session_value_total * amt_pc_2_reported_anticipated
-       	   end) over w1 as amt_pc_2_reported_anticipated_attributed_sv
+	 , cast(sum(case when session_value_total = 0 then amt_pc_2_reported_anticipated / count_touches
+      		    	 when session_value_total > 0 then session_value / session_value_total * amt_pc_2_reported_anticipated
+       	   	    end) 
+		   over w1 as double) as amt_pc_2_reported_anticipated_attributed_sv
 	 	-- Number of Orders
-	 , sum(case when session_value_total = 0 then cast(1 as double) / count_touches
-      			when session_value_total > 0 then session_value / session_value_total * 1
-       	   end) over w1 as orders_attributed_sv
+	 , cast(sum(case when session_value_total = 0 then cast(1 as double) / count_touches
+      				 when session_value_total > 0 then session_value / session_value_total * 1
+       	   		end) over w1 
+			as double) as count_orders_attributed_sv
 	 	-- Number of Ordered Items
-	 , sum(case when session_value_total = 0 then qty_items_ordered / count_touches
-      			when session_value_total > 0 then session_value / session_value_total * qty_items_ordered
-       	   end) over w1 as count_items_ordered_attributed_sv
+	 , cast(sum(case when session_value_total = 0 then qty_items_ordered / count_touches
+      				 when session_value_total > 0 then session_value / session_value_total * qty_items_ordered
+       	   		end) over w1 
+			as double) as count_items_ordered_attributed_sv
 	 --
 	 --
 	 -- Calculate UTC Dimensions based on a 7-day campaign timeout period
+	 	-- Attributed
+	 , case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(event_traffic_campaign_attributed, event_traffic_campaign)
+            else event_traffic_campaign
+       end as event_traffic_campaign_attr_7d
+	   --
+	 , case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(event_traffic_source_attributed, event_traffic_source)
+            else event_traffic_source
+       end as event_traffic_source_attr_7d
+	   --
+	 , case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(event_traffic_medium_attributed, event_traffic_medium)
+            else event_traffic_medium
+       end as event_traffic_medium_attr_7d
+	   --
+	 , case when is_direct = true and days_since_previous_nondirect < 7 then coalesce(event_traffic_content_attributed, event_traffic_content)
+            else event_traffic_content
+       end as event_traffic_content_attr_7d
+	  	--
+	 	-- Attributed with Exclusion
 	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 7 then
             	case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
               		 else coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign)
               	end
             else event_traffic_campaign_w_excl
        end as event_traffic_campaign_attr_excl_7d
-
+	   --
 	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 7 then
        			case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
        			 	 else coalesce(event_traffic_source_attributed_w_excl, event_traffic_source)
        			end
        	    else event_traffic_source
        end as event_traffic_source_attr_excl_7d
-
+	   --
 	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 7 then
        			case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
        			 	 else coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium)
        			end
        	   	else event_traffic_medium
        end as event_traffic_medium_attr_excl_7d
-
+	   --
 	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 7 then
        			case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
        			 	 else coalesce(event_traffic_content_attributed_w_excl, event_traffic_content)
@@ -275,35 +294,53 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 --
 	 --
 	 -- Calculate UTC Dimensions based on a 1-day campaign timeout period
+	  	-- Attributed
+	 , case when is_direct = true and days_since_previous_nondirect < 1 then coalesce(event_traffic_campaign_attributed, event_traffic_campaign)
+            else event_traffic_campaign
+       end as event_traffic_campaign_attr_1d
+	   -- 
+	 , case when is_direct = true and days_since_previous_nondirect < 1 then coalesce(event_traffic_source_attributed, event_traffic_source)
+            else event_traffic_source
+       end as event_traffic_source_attr_1d
+	   --	 
+	 , case when is_direct = true and days_since_previous_nondirect < 1 then coalesce(event_traffic_medium_attributed, event_traffic_medium)
+            else event_traffic_medium
+       end as event_traffic_medium_attr_1d
+	   --	 
+	 , case when is_direct = true and days_since_previous_nondirect < 1 then coalesce(event_traffic_content_attributed, event_traffic_content)
+            else event_traffic_content
+       end as event_traffic_content_attr_1d
+	  	--
+	 	-- Attributed with Exclusion
 	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 1 then
             	case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
               		 else coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign)
               	end	
             else event_traffic_campaign_w_excl
        end as event_traffic_campaign_attr_excl_1d
-
+	   --
 	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 1 then
        			case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
        			 	 else coalesce(event_traffic_source_attributed_w_excl, event_traffic_source)
        			end
        	    else event_traffic_source
        end as event_traffic_source_attr_excl_1d
-
+	   --
 	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 1 then
        			case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
        			 	 else coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium)
        			end
        	   	else event_traffic_medium
        end as event_traffic_medium_attr_excl_1d
-
+	   --
 	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 1 then
        			case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
        			 	 else coalesce(event_traffic_content_attributed_w_excl, event_traffic_content)
        			end
        	   	else event_traffic_content
        end as event_traffic_content_attr_excl_1d
-
--- from base_final
+	 --
+	 --
 from base_w_attribution
 window w1 as (partition by order_code, order_row_rk)
 order by order_date, order_code, event_timestamp_utc
