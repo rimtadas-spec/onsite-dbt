@@ -86,6 +86,9 @@ select a.event_date
      -- discount rate
     --  , sum(b.discount_rate) as discount_rate
      , sum(b.discount_rate) * sum(a.count_list_impressions) as total_discount_rate -- should the multiplication come before the sum ???
+     --
+     , sum(rrp * impression)
+     , sum(amt_sales_price * impressions)
 from item_impressions a
 left join discount_rates b on a.event_date = b.report_date and a.product_id = b.product_id and a.product_color_code = b.product_color_code
 group by 1,2,3,4,5,6,7
@@ -249,6 +252,7 @@ left join transactions tr      on a.event_date = tr.event_date and a.session_id 
 left join dim_user_session dim on a.event_date = dim.event_date and a.session_id_adj = dim.session_id_adj
 )
 
+-- join the session_id_adj !!!
 
 ----------------
 

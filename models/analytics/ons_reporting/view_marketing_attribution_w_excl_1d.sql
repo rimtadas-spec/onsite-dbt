@@ -7,6 +7,7 @@
 }}
 
 
+
 -- set date variables
     -- run date reference - usually today
 {% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
@@ -15,12 +16,18 @@
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
 
 
+
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      , order_date
      , order_timestamp_utc
      , order_code
      , event_date
      , event_timestamp_utc
+     --
+     -- count the touchpoint days before the order and inflate with 1
+     -- this means that instead of 0 to 13, the returned values will be 1 to 14, where 1 means the two are on the same day - this was requested by demand
+     , cast(date_diff('day', event_date, order_date) + 1 as bigint) as days_before_transaction
+     --
      , session_id
      , customer_gender
      , customer_registration_channel
@@ -55,4 +62,4 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      --
 from {{ ref('fct_marketing_attribution') }}
 where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
