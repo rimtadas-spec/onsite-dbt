@@ -24,7 +24,8 @@
 {% set start_date_attr = "date_add('day', " ~ -28 ~ ", date(" ~ start_date ~ ") )" %}
 {% set start_date_attr_43 = "date_add('day', " ~ -43 ~ ", date(" ~ start_date_43 ~ ") )" %}
 
-
+--create table iceberg.ons_analytics_mrt.fct_product_revenue_attribution
+--WITH (partitioning = ARRAY['order_date']) AS
 with 
 
 --Get all select/view item events last x days (x days order + 28 days attribution window)
@@ -45,7 +46,7 @@ select distinct
 	 , o.ga_customer_id 
 	 , o.country_code_backend
 	 , o.application_environment_backend as order_application_environment
-     , replace(o.device_backend,'phone','mobile')) as order_device_category
+     , replace(o.device_backend,'phone','mobile') as order_device_category
 	 , o.order_date 
 	 , o.order_code 
 	 , o.product_id
@@ -57,7 +58,7 @@ select distinct
      , o.amt_nmv_anticipated
      , o.amt_pc_2_operative_anticipated
      , o.amt_pc_2_reported_anticipated
-     , o.qty_items_sold_prediction
+	 , case when o.order_timestamp_utc <  date_add('day',-42, current_date) then o.qty_items_sold else qty_items_sold_prediction end as qty_items_sold_anticipated
      , o.amt_nmv_at_rrp
      , o.amt_discount_plus_voucher
 	 --
@@ -194,6 +195,7 @@ and a.event_timestamp_utc between date_add('day', -28, o.order_timestamp_utc) an
 and o.product_id = a.product_id
 )
 
+
 , filter_split as (
 select a.*
 , case when LOWER(trim(SPLIT_PART(filter_group_seperated, ':', 1))) like '%color%' then 'color'
@@ -203,15 +205,21 @@ select a.*
     when LOWER(trim(SPLIT_PART(filter_group_seperated, ':', 1))) like '%relativesaving%' then 'relativesaving'
     when LOWER(trim(SPLIT_PART(filter_group_seperated, ':', 1))) like '%pattern%' then 'pattern'
     when LOWER(trim(SPLIT_PART(filter_group_seperated, ':', 1))) like '%collection%' then 'collection'
-    when active_filter is null or REGEXP_LIKE(active_filter, '(?i)undefined|object') then 'no_filter'
+    when active_filter is null or REGEXP_LIKE(active_filter, '(?i)undefined|object|no_filter') then 'no_filter'
     else LOWER(trim(SPLIT_PART(filter_group_seperated, ':', 1))) end as filter_group
  from base_w_attribution a,
-    UNNEST(SPLIT(a.active_filter, ',')) AS t(filter_group_seperated)
+    UNNEST(SPLIT(coalesce(a.active_filter,'no_filter'), ',')) AS t(filter_group_seperated)
 
 )
 
+select * from filter_split
+where order_code ='2137670261'
+and ordeR_date =date'2025-06-03'
+order by order_code, product_id, product_color_code , sap_style_id_with_cv_fallback
+
 -- final output -- add final measure calcualtions
-select *
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+	, *
 	 --
 	 -- nmv anticipated
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then amt_nmv_anticipated
@@ -220,7 +228,6 @@ select *
 	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (amt_nmv_anticipated/no_of_filters) end as amt_nmv_anticipated_attributed_last_touch
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then amt_nmv_anticipated
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (amt_nmv_anticipated/no_of_filters) end as amt_nmv_anticipated_attributed_first_touch_stories
-	 --case when touch_rk_asc = 1 and item_list_grp = 'stories list' then amt_anticipated_nmv end as amt_anticipated_nmv_attributed_first_touch_stories
 	 , case when filter_group ='no_filter' then 
 	 (case when coalesce(touch_cnt,0) <= 1 then amt_nmv_anticipated   					-- if only one, then everything attributed to this
             when touch_cnt = 2 then amt_nmv_anticipated * 0.5 							-- if 2 split 50/50
@@ -239,13 +246,10 @@ select *
 	 -- nmv before return
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then amt_nmv_before_return
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (amt_nmv_before_return/no_of_filters) end as amt_nmv_before_return_attributed_first_touch
-	 --, case when touch_rk_asc = 1 then amt_nmv_before_return end as amt_nmv_before_return_attributed_first_touch
-	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then amt_nmv_before_return
+	, case when touch_rk_desc = 1 and filter_group ='no_filter' then amt_nmv_before_return
 	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (amt_nmv_before_return/no_of_filters) end as amt_nmv_before_return_attributed_last_touch
-   	 --, case when touch_rk_desc = 1 then amt_nmv_before_return end as amt_nmv_before_return_attributed_last_touch
-	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then amt_nmv_before_return
+   	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then amt_nmv_before_return
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (amt_nmv_before_return/no_of_filters) end as amt_nmv_before_return_attributed_first_touch_stories
-   	 --, case when touch_rk_asc = 1 and item_list_grp = 'stories list' then amt_nmv_before_return end as amt_nmv_before_return_attributed_first_touch_stories
    	 , case when  filter_group ='no_filter' then 
 	 (case when coalesce(touch_cnt,0) <= 1 then amt_nmv_before_return   					-- if only one, then everything attributed to this
             when touch_cnt = 2 then amt_nmv_before_return * 0.5 							-- if 2 split 50/50
@@ -261,14 +265,13 @@ select *
             when touch_cnt >= 3 then (amt_nmv_before_return/no_of_filters) * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
        end) end  amt_nmv_before_return_attributed_u_shape
 	 --
-	 -- pc2 anticipated
+	 -- pc2 anticipated reported
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then amt_pc_2_reported_anticipated
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (amt_pc_2_reported_anticipated/no_of_filters) end as amt_pc_2_reported_anticipated_attributed_first_touch
 	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then amt_pc_2_reported_anticipated
 	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (amt_pc_2_reported_anticipated/no_of_filters) end as amt_pc_2_reported_anticipated_attributed_last_touch
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then amt_pc_2_reported_anticipated
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (amt_pc_2_reported_anticipated/no_of_filters) end as amt_pc_2_reported_anticipated_attributed_first_touch_stories
-	 --case when touch_rk_asc = 1 and item_list_grp = 'stories list' then amt_pc_2_reported_anticipated end as amt_anticipated_nmv_attributed_first_touch_stories
 	 , case when filter_group ='no_filter' then 
 	 (case when coalesce(touch_cnt,0) <= 1 then amt_pc_2_reported_anticipated   					-- if only one, then everything attributed to this
             when touch_cnt = 2 then amt_pc_2_reported_anticipated * 0.5 							-- if 2 split 50/50
@@ -284,10 +287,121 @@ select *
             when touch_cnt >= 3 then (amt_pc_2_reported_anticipated/no_of_filters) * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
        end) end  amt_pc_2_reported_anticipated_attributed_u_shape
 
-from filter_split
-where order_code = '2137670287'
+	   	 -- pc2 anticipated operative
+	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then amt_pc_2_operative_anticipated
+	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (amt_pc_2_operative_anticipated/no_of_filters) end as amt_pc_2_operative_anticipated_attributed_first_touch
+	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then amt_pc_2_operative_anticipated
+	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (amt_pc_2_operative_anticipated/no_of_filters) end as amt_pc_2_operative_anticipated_attributed_last_touch
+	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then amt_pc_2_operative_anticipated
+	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (amt_pc_2_operative_anticipated/no_of_filters) end as amt_pc_2_operative_anticipated_attributed_first_touch_stories
+	 , case when filter_group ='no_filter' then 
+	 (case when coalesce(touch_cnt,0) <= 1 then amt_pc_2_operative_anticipated   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then amt_pc_2_operative_anticipated * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then amt_pc_2_operative_anticipated  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then amt_pc_2_operative_anticipated  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then amt_pc_2_operative_anticipated * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end)
+	   when filter_group !='no_filter' then
+	   (case when coalesce(touch_cnt,0) <= 1 then (amt_pc_2_operative_anticipated/no_of_filters)   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then (amt_pc_2_operative_anticipated/no_of_filters) * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then (amt_pc_2_operative_anticipated/no_of_filters)  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then (amt_pc_2_operative_anticipated/no_of_filters)  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then (amt_pc_2_operative_anticipated/no_of_filters) * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end) end  amt_pc_2_operative_anticipated_attributed_u_shape
 
-order by order_code, product_id, product_color_code , sap_style_id_with_cv_fallback
+	   	 -- quantity of items sold (before return)
+	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then qty_items_sold
+	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (qty_items_sold/no_of_filters) end as qty_items_sold_attributed_first_touch
+	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then qty_items_sold
+	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (qty_items_sold/no_of_filters) end as qty_items_sold_attributed_last_touch
+	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then qty_items_sold
+	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (qty_items_sold/no_of_filters) end as qty_items_sold_attributed_first_touch_stories
+	 , case when filter_group ='no_filter' then 
+	 (case when coalesce(touch_cnt,0) <= 1 then qty_items_sold   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then qty_items_sold * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then qty_items_sold  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then qty_items_sold  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then qty_items_sold * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end)
+	   when filter_group !='no_filter' then
+	   (case when coalesce(touch_cnt,0) <= 1 then (qty_items_sold/no_of_filters)   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then (qty_items_sold/no_of_filters) * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then (qty_items_sold/no_of_filters)  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then (qty_items_sold/no_of_filters)  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then (qty_items_sold/no_of_filters) * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end) end  qty_items_sold_attributed_u_shape
+
+
+	   	 -- quantity of items sold anticipated
+	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then qty_items_sold_anticipated
+	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (qty_items_sold_anticipated/no_of_filters) end as qty_items_sold_anticipated_attributed_first_touch
+	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then qty_items_sold_anticipated
+	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (qty_items_sold_anticipated/no_of_filters) end as qty_items_sold_anticipated_attributed_last_touch
+	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then qty_items_sold_anticipated
+	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (qty_items_sold_anticipated/no_of_filters) end as qty_items_sold_anticipated_attributed_first_touch_stories
+	 , case when filter_group ='no_filter' then 
+	 (case when coalesce(touch_cnt,0) <= 1 then qty_items_sold_anticipated   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then qty_items_sold_anticipated * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then qty_items_sold_anticipated  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then qty_items_sold_anticipated  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then qty_items_sold_anticipated * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end)
+	   when filter_group !='no_filter' then
+	   (case when coalesce(touch_cnt,0) <= 1 then (qty_items_sold_anticipated/no_of_filters)   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then (qty_items_sold_anticipated/no_of_filters) * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then (qty_items_sold_anticipated/no_of_filters)  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then (qty_items_sold_anticipated/no_of_filters)  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then (qty_items_sold_anticipated/no_of_filters) * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end) end  qty_items_sold_anticipated_attributed_u_shape
+
+	   	 -- amt_discount_plus_voucher
+	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then amt_discount_plus_voucher
+	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (amt_discount_plus_voucher/no_of_filters) end as amt_discount_plus_voucher_attributed_first_touch
+	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then amt_discount_plus_voucher
+	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (amt_discount_plus_voucher/no_of_filters) end as amt_discount_plus_voucher_attributed_last_touch
+	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then amt_discount_plus_voucher
+	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (amt_discount_plus_voucher/no_of_filters) end as amt_discount_plus_voucher_attributed_first_touch_stories
+	 , case when filter_group ='no_filter' then 
+	 (case when coalesce(touch_cnt,0) <= 1 then amt_discount_plus_voucher   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then amt_discount_plus_voucher * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then amt_discount_plus_voucher  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then amt_discount_plus_voucher  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then amt_discount_plus_voucher * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end)
+	   when filter_group !='no_filter' then
+	   (case when coalesce(touch_cnt,0) <= 1 then (amt_discount_plus_voucher/no_of_filters)   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then (amt_discount_plus_voucher/no_of_filters) * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then (amt_discount_plus_voucher/no_of_filters)  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then (amt_discount_plus_voucher/no_of_filters)  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then (amt_discount_plus_voucher/no_of_filters) * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end) end  amt_discount_plus_voucher_attributed_u_shape
+
+	   	 -- amt_nmv_at_rrp
+	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then amt_nmv_at_rrp
+	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (amt_nmv_at_rrp/no_of_filters) end as amt_nmv_at_rrp_attributed_first_touch
+	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then amt_nmv_at_rrp
+	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (amt_nmv_at_rrp/no_of_filters) end as amt_nmv_at_rrp_attributed_last_touch
+	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then amt_nmv_at_rrp
+	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (amt_nmv_at_rrp/no_of_filters) end as amt_nmv_at_rrp_attributed_first_touch_stories
+	 , case when filter_group ='no_filter' then 
+	 (case when coalesce(touch_cnt,0) <= 1 then amt_nmv_at_rrp   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then amt_nmv_at_rrp * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then amt_nmv_at_rrp  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then amt_nmv_at_rrp  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then amt_nmv_at_rrp * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end)
+	   when filter_group !='no_filter' then
+	   (case when coalesce(touch_cnt,0) <= 1 then (amt_nmv_at_rrp/no_of_filters)   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then (amt_nmv_at_rrp/no_of_filters) * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then (amt_nmv_at_rrp/no_of_filters)  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then (amt_nmv_at_rrp/no_of_filters)  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then (amt_nmv_at_rrp/no_of_filters) * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end) end  amt_nmv_at_rrp_attributed_u_shape
+
+from filter_split
+----where order_code = '2137670287'
+
+--order by order_code, product_id, product_color_code , sap_style_id_with_cv_fallback
 
 /*
 --------------------------
