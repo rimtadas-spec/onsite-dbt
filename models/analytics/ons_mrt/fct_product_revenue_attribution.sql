@@ -2,7 +2,7 @@
     config(
       unique_key='order_date',
       properties={"partitioning": "ARRAY['order_date']"},
-      tags=["level3","many"],
+      tags=["starburst","level6","many"],
     )
 }}
 
@@ -11,31 +11,72 @@
     -- run date reference - usually today
 {% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
     -- start and end dates - final output
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set start_date = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
 
-
-{% set start_date = "'2025-06-03'" %}
-{% set end_date = "'2025-06-03'" %}
-{% set start_date_43 = "date_add('day', " ~ -43 ~ ", date(" ~ end_date ~ ") )" %}
 
 
      -- for attribution processing
 {% set start_date_attr = "date_add('day', " ~ -28 ~ ", date(" ~ start_date ~ ") )" %}
-{% set start_date_attr_43 = "date_add('day', " ~ -43 ~ ", date(" ~ start_date_43 ~ ") )" %}
 
---create table iceberg.ons_analytics_mrt.fct_product_revenue_attribution
---WITH (partitioning = ARRAY['order_date']) AS
+
 with 
+dim_ga_sessions as (
+select event_date
+     , session_id
+	 , max(user_id) as user_id
+	 , max(first_traffic_source) as first_traffic_source
+	 , max(first_traffic_medium) as first_traffic_medium
+	 , max(first_traffic_campaign) as first_traffic_campaign
+	 , max(first_traffic_content) as first_traffic_content
+     , max(case when regexp_like(application_environment,'app_i') then 'app_ios' else application_environment end) as application_environment
+     , max(device_category) as device_category
+	 , max(case when user_club = 'status_group_basic' then 'basic'
+	 			when user_club = 'status_group_10' then 'silver'
+				when user_club = 'status_group_20' then 'gold'
+				when user_club = 'status_group_30' then 'diamond'
+				else null
+	   	   end) as user_club
+from {{ ref('dim_ga_sessions') }}
+where event_date between date( {{ start_date_attr }} ) and date( {{ end_date }} )
+group by 1,2
+)
 
+
+-- get customer dimensions from backend data
+, dim_customer as (
+select ga_customer_id
+     , max(customer_gender) as customer_gender
+	 , max(customer_subchannel_mapped) as customer_registration_channel
+from {{ source('dat_core', 'dim_customer') }}
+group by 1
+)
+
+
+-- get customer vip status 
+, vip_status as (
+select *
+from {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} 
+where report_date between date( {{ start_date }} ) and date( {{ end_date }} )
+)
+
+
+-- get first order timestamp per customer
+, first_cohort as (
+select ga_customer_id
+     , cast( at_timezone( with_timezone( min(cohort_timestamp), 'Europe/Berlin'), 'UTC') as timestamp (6)) as cohort_timestamp_utc
+from {{ source('dat_core', 'fct_customer_first_cohort') }}
+where cohort_timestamp is not null
+and ga_customer_id is not null
+group by 1
+)
+,
 --Get all select/view item events last x days (x days order + 28 days attribution window)
 attribution_events as (
 select *
 from {{ ref('dt_session_item_clicks_w_homefeed_attribution') }}
 where user_id is not null
-and (event_date between date( {{ start_date_attr }} ) and date( {{ end_date }} )
-or event_date between date( {{ start_date_attr_43 }} ) and date( {{ start_date_43 }} )
-)
+and event_date between date( {{ start_date_attr }} ) and date( {{ end_date }} )
 ) 
 
 
@@ -44,9 +85,18 @@ or event_date between date( {{ start_date_attr_43 }} ) and date( {{ start_date_4
 select distinct
 	   o.hyb_customer_id
 	 , o.ga_customer_id 
-	 , o.country_code_backend
-	 , o.application_environment_backend as order_application_environment
-     , replace(o.device_backend,'phone','mobile') as order_device_category
+	 , o.country_code_backend as customer_country_code
+	 , cust.customer_gender
+	 , cust.customer_registration_channel
+
+     -- take tracking value if it exists and if not, take backend value
+     , coalesce(dim.application_environment, o.application_environment_backend) as order_application_environment
+     -- take tracking value if it exists and if not, take backend value
+     , coalesce(dim.device_category, replace(o.device_backend,'phone','mobile')) as order_device_category
+
+     -- take tracking value if it exists and if not, take backend value
+	 , coalesce(dim.user_club, club.status_group) as customer_club
+	 , fc.cohort_timestamp_utc
 	 , o.order_date 
 	 , o.order_code 
 	 , o.product_id
@@ -65,12 +115,14 @@ select distinct
 	 --
 	 , o.session_id as ga_order_session_id
 from  {{ ref('fct_order_item') }} o
-
+left join dim_ga_sessions dim on o.order_date = dim.event_date and o.session_id = dim.session_id
+left join dim_customer cust   on o.ga_customer_id = cust.ga_customer_id
+left join vip_status club 	  on o.order_date = club.report_date and o.hyb_customer_id = club.webshop_customer_id
+left join first_cohort fc	  on o.ga_customer_id = fc.ga_customer_id
 --
 where 
 -- adapt the date period depending on whether the load is incremental or not
-(o.order_date between date( {{ start_date }} ) and date( {{ end_date }} )
-or o.order_date = date( {{ start_date_43 }} ))
+o.order_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and not o.is_cancelled
 and not o.is_return_only
 )
@@ -85,11 +137,9 @@ select distinct
 	 , count(distinct b.session_id) as session_cnt
 from base a
 left join 
-     {{ ref('dim_ga_sessions') }} b
+     dim_ga_sessions b
 on a.ga_customer_id = b.user_id
 and b.event_date between date_add('day', -28, a.order_date) and a.order_date
-and (event_date between date( {{ start_date_attr }} ) and date( {{ end_date }} )
-or event_date between date( {{ start_date_attr_43 }} ) and date( {{ start_date_43 }} ))
 group by 1,2,3
 )
 
@@ -100,6 +150,7 @@ select a.*
      , b.session_cnt
 from base a
 left join order_tracked b on a.order_date = b.order_date and a.order_code = b.order_code
+
 )
 
 
@@ -118,7 +169,6 @@ select o.*
 , a.item_id
 , a.product_id as touch_product_id
 , a.product_color_code as touch_product_color_code
-, a.event_name
 --, a.item_list_name
 , a.item_list_id
 , a.item_list_index
@@ -137,14 +187,15 @@ select o.*
 , a.first_click_timestamp as first_hf_click_timestamp
 , a.is_feed_element as is_homefeed_element_click
 , a.homefeed_element
+, c.application_environment
+, c.device_category
 
+-- traffic campaign, medium and source are only relevant for view item touches, so only filled if there is no item_list_name
+, case when item_list_name is null or trim((item_list_name)) in ('','(not set)') then (c.first_traffic_campaign) end as first_traffic_campaign
+, case when item_list_name is null or trim((item_list_name)) in ('','(not set)') then coalesce((c.first_traffic_medium), 'direct') end as first_traffic_medium
+, case when item_list_name is null or trim((item_list_name)) in ('','(not set)') then coalesce((c.first_traffic_source), 'direct') end as first_traffic_source
 
-	 -- traffic campaign, medium and source are only relevant for view item touches, so only filled if there is no item_list_name
-	 --, case when item_list_name is null or trim(lower(item_list_name)) in ('','(not set)') then lower(s.first_traffic_campaign) end as first_traffic_campaign
-	 --, case when item_list_name is null or trim(lower(item_list_name)) in ('','(not set)') then coalesce(lower(s.first_traffic_medium), 'direct') end as first_traffic_medium
-	 --, case when item_list_name is null or trim(lower(item_list_name)) in ('','(not set)') then coalesce(lower(s.first_traffic_source), 'direct') end as first_traffic_source
-
-	 , case when item_list_name is null or trim(lower(item_list_name)) in ('','(not set)') then 'undefined'
+	 , case when item_list_name is null or trim((item_list_name)) in ('','(not set)') then 'undefined'
 			-- known PLPs
 			when item_list_name_2 = 'campaigns' then 'stories list'
 	 		when item_list_name_2 = 'designers' then 'designer list'
@@ -177,15 +228,16 @@ select o.*
 	       	-- other - lists and also the view_item events
 	       	else 'other'
 	   end as item_list_grp
+	 , date_diff('day',  cast(event_timestamp_utc as date), cast(order_timestamp_utc as date)) as days_before_transaction
 	 -- count of select_item
-  	 , sum(case when event_name = 'select_item' then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) as select_item_cnt
+  	 , sum(case when a.event_name = 'select_item' then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) as select_item_cnt
 	 -- with select_item flag
-	 , sum(case when event_name = 'select_item' then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) > 0 as with_select_item
+	 , sum(case when a.event_name = 'select_item' then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) > 0 as with_select_item
 	 --
 	 -- count of touches
-  	 , sum(case when event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) as touch_cnt
+  	 , sum(case when a.event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) as touch_cnt
 	 -- with attribution touch flag
-	 , sum(case when event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) > 0 as with_attribution_touch
+	 , sum(case when a.event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) > 0 as with_attribution_touch
 	 , row_number() over (partition by o.order_code, o.product_variant_id order by event_timestamp_utc desc) as touch_rk_desc
 	 , row_number() over (partition by o.order_code, o.product_variant_id order by event_timestamp_utc asc) as touch_rk_asc
 	 , case when active_filter_flag then CARDINALITY(SPLIT(active_filter, ', ')) else null end as no_of_filters
@@ -193,8 +245,11 @@ from base_w_tracking o
 left join 
      attribution_events a
 on o.ga_customer_id = a.user_id
-and a.event_timestamp_utc between date_add('day', -28, o.order_timestamp_utc) and o.order_timestamp_utc
+and a.event_timestamp_utc between date_add('day', -27, o.order_timestamp_utc) and o.order_timestamp_utc -- exclude all touchpoints outside the 0 to 27 days window, to the touchpoint timestamp
 and o.product_id = a.product_id
+left join
+dim_ga_sessions c
+on a.event_date = c.event_date and a.session_id = c.session_id
 )
 
 
@@ -214,14 +269,26 @@ select a.*
 
 )
 
---select * from filter_split
---where order_code ='2137670261'
---and ordeR_date =date'2025-06-03'
---order by order_code, product_id, product_color_code , sap_style_id_with_cv_fallback
-
 -- final output -- add final measure calcualtions & few more derived dimenions
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
 	, *
+-- create attribution level 1 grouping
+	 , case when item_list_grp !='undefined' then item_list_grp
+	 		when item_list_grp = 'undefined' then
+				case when first_traffic_medium in ('pdp_share', 'direct') then first_traffic_medium
+					 when first_traffic_medium in ('email', 'push-notification') then 'crm activities'
+					 when first_traffic_medium not in ('pdp_share', 'direct', 'email', 'push-notification') then 'other traffic mediums'
+					 else 'other'
+				end
+			else 'other'
+	   end as attribution_level_1
+	 -- create attribution grouping
+	 , case when item_list_grp in ('category list','search list','designer list','stories list', 'wishlist') then item_list_grp
+	 		when item_list_grp in ('you might also like', 'your recently viewed items', 'favourite designer',
+									 'standard designer', 'topseller', 'wl low stock', 'wl price drop', 'product ad') then 'slider'
+	 		else 'other'
+	   end as attribution_grouped
+
 	 -- list gender - only consider lists that start with a gender, otherwise set as 'undefined'
 	 , coalesce(regexp_extract(item_list_name,'^women|^men|^kids'),'undefined') as gender
 	 -- category - 1st level
@@ -231,7 +298,9 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 -- category - 3rd level
 	 , case when item_list_grp = 'category list' then split_part(item_list_name,'/',4)  end as category_level_3
 	 -- category - number of levels - count the '/' in the item list name - the gender is not considered as a category
-	 , case when item_list_grp = 'category list' then cast(regexp_count(item_list_name,'/') as varchar) end as category_levels
+	 , case when item_list_grp = 'category list' and item_list_name like '%7/8 jeans%' then cast(regexp_count(item_list_name,'/') -1  as varchar) 
+	 		when item_list_grp = 'category list' and item_list_name like '%kid%sweatshirts/hoodies%' then cast(regexp_count(item_list_name,'/') -1  as varchar) 
+	 		when item_list_grp = 'category list' then  cast(regexp_count(item_list_name,'/') as varchar) end as category_levels
 	 --
 	 -- extract story/campaign id
 	 , case when item_list_name_2 like '%supercategory%' then item_list_name_2
@@ -299,10 +368,13 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 -- pc2 anticipated reported
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then amt_pc_2_reported_anticipated
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (amt_pc_2_reported_anticipated/no_of_filters) end as amt_pc_2_reported_anticipated_attributed_first_touch
+
 	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then amt_pc_2_reported_anticipated
 	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (amt_pc_2_reported_anticipated/no_of_filters) end as amt_pc_2_reported_anticipated_attributed_last_touch
+
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then amt_pc_2_reported_anticipated
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (amt_pc_2_reported_anticipated/no_of_filters) end as amt_pc_2_reported_anticipated_attributed_first_touch_stories
+
 	 , case when filter_group ='no_filter' then 
 	 (case when coalesce(touch_cnt,0) <= 1 then amt_pc_2_reported_anticipated   					-- if only one, then everything attributed to this
             when touch_cnt = 2 then amt_pc_2_reported_anticipated * 0.5 							-- if 2 split 50/50
@@ -321,10 +393,13 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	   	 -- pc2 anticipated operative
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then amt_pc_2_operative_anticipated
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (amt_pc_2_operative_anticipated/no_of_filters) end as amt_pc_2_operative_anticipated_attributed_first_touch
+
 	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then amt_pc_2_operative_anticipated
 	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (amt_pc_2_operative_anticipated/no_of_filters) end as amt_pc_2_operative_anticipated_attributed_last_touch
+		
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then amt_pc_2_operative_anticipated
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (amt_pc_2_operative_anticipated/no_of_filters) end as amt_pc_2_operative_anticipated_attributed_first_touch_stories
+
 	 , case when filter_group ='no_filter' then 
 	 (case when coalesce(touch_cnt,0) <= 1 then amt_pc_2_operative_anticipated   					-- if only one, then everything attributed to this
             when touch_cnt = 2 then amt_pc_2_operative_anticipated * 0.5 							-- if 2 split 50/50
@@ -343,10 +418,13 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	   	 -- quantity of items sold (before return)
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then qty_items_sold
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (qty_items_sold/no_of_filters) end as qty_items_sold_attributed_first_touch
+
 	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then qty_items_sold
 	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (qty_items_sold/no_of_filters) end as qty_items_sold_attributed_last_touch
+
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then qty_items_sold
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (qty_items_sold/no_of_filters) end as qty_items_sold_attributed_first_touch_stories
+
 	 , case when filter_group ='no_filter' then 
 	 (case when coalesce(touch_cnt,0) <= 1 then qty_items_sold   					-- if only one, then everything attributed to this
             when touch_cnt = 2 then qty_items_sold * 0.5 							-- if 2 split 50/50
@@ -366,10 +444,13 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	   	 -- quantity of items sold anticipated
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then qty_items_sold_anticipated
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (qty_items_sold_anticipated/no_of_filters) end as qty_items_sold_anticipated_attributed_first_touch
+
 	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then qty_items_sold_anticipated
 	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (qty_items_sold_anticipated/no_of_filters) end as qty_items_sold_anticipated_attributed_last_touch
+
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then qty_items_sold_anticipated
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (qty_items_sold_anticipated/no_of_filters) end as qty_items_sold_anticipated_attributed_first_touch_stories
+
 	 , case when filter_group ='no_filter' then 
 	 (case when coalesce(touch_cnt,0) <= 1 then qty_items_sold_anticipated   					-- if only one, then everything attributed to this
             when touch_cnt = 2 then qty_items_sold_anticipated * 0.5 							-- if 2 split 50/50
@@ -388,10 +469,13 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	   	 -- amt_discount_plus_voucher
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then amt_discount_plus_voucher
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (amt_discount_plus_voucher/no_of_filters) end as amt_discount_plus_voucher_attributed_first_touch
+
 	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then amt_discount_plus_voucher
 	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (amt_discount_plus_voucher/no_of_filters) end as amt_discount_plus_voucher_attributed_last_touch
+
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then amt_discount_plus_voucher
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (amt_discount_plus_voucher/no_of_filters) end as amt_discount_plus_voucher_attributed_first_touch_stories
+
 	 , case when filter_group ='no_filter' then 
 	 (case when coalesce(touch_cnt,0) <= 1 then amt_discount_plus_voucher   					-- if only one, then everything attributed to this
             when touch_cnt = 2 then amt_discount_plus_voucher * 0.5 							-- if 2 split 50/50
@@ -410,10 +494,13 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	   	 -- amt_nmv_at_rrp
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then amt_nmv_at_rrp
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (amt_nmv_at_rrp/no_of_filters) end as amt_nmv_at_rrp_attributed_first_touch
+
 	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then amt_nmv_at_rrp
 	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (amt_nmv_at_rrp/no_of_filters) end as amt_nmv_at_rrp_attributed_last_touch
+
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then amt_nmv_at_rrp
 	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (amt_nmv_at_rrp/no_of_filters) end as amt_nmv_at_rrp_attributed_first_touch_stories
+
 	 , case when filter_group ='no_filter' then 
 	 (case when coalesce(touch_cnt,0) <= 1 then amt_nmv_at_rrp   					-- if only one, then everything attributed to this
             when touch_cnt = 2 then amt_nmv_at_rrp * 0.5 							-- if 2 split 50/50
@@ -430,127 +517,3 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
        end) end  amt_nmv_at_rrp_attributed_u_shape
 
 from filter_split
-where order_code = '2137670287'
-
-order by order_code, product_id, product_color_code , sap_style_id_with_cv_fallback
-
-/*
---------------------------
--- final base table - calculate dimensions necessary for the final metrics' calculations
-, base_final as (
-select customer_id
-	 , ga_customer_id
-	 , customer_country_code
-	 , user_club
-	 , order_date
-	 , order_code
-	 , product_variant_id
-	 , product_id
-	 , product_color_code
-	 , cast(order_timestamp as timestamp(3)) as order_timestamp
-	 , cast(order_timestamp_utc  as timestamp(3)) as order_timestamp_utc
-	 , amt_pc_2
-	 , amt_nmv
-	 , amt_nmv_before_return
-	 , qty_items_ordered
-	 , amt_anticipated_nmv
-	 , amt_pc_2_anticipated
-	 , cast(ga_order_timestamp as timestamp(3)) as ga_order_timestamp
-	 , ga_order_session_id
-	 , transaction_applicationenvironment
-	 , transaction_device_category
-	 --
-	 -- count of sessions
-	 , session_cnt
-	 -- with ga session flag
-	 , session_cnt > 0 as with_ga_session
-	 --
-	 , session_id
-	 , event_date
-	 , cast(event_timestamp as timestamp(3)) as event_timestamp
-	 , event_name
-	 , applicationenvironment
-	 , device_category
-	 , item_id
-	 , page_screen_cleaned
-	 , item_list_id
-	 , item_list_name
-	 , item_list_index
-	 , item_list_is_luxury
-	 , touch_product_id
-	 , touch_product_color_code
-	 , first_traffic_campaign
-	 , first_traffic_medium
-	 , first_traffic_source
-	 , cast(homefeed_campaign_firstevent_click as timestamp(6)) as homefeed_campaign_firstevent_click
-	 , cast(homefeed_cql_firstevent_click as timestamp(6)) as homefeed_cql_firstevent_click
-	 , homefeed_campaign_click
-	 , homefeed_cql_click
-	 , date_diff('day',  cast(event_timestamp as date), cast(order_date as date)) as days_before_transaction
-	 --
-	 -- count of select_item
-  	 , sum(case when event_name = 'select_item' then 1 else 0 end) over (partition by order_code, product_variant_id) as select_item_cnt
-	 -- with select_item flag
-	 , sum(case when event_name = 'select_item' then 1 else 0 end) over (partition by order_code, product_variant_id) > 0 as with_select_item
-	 --
-	 -- count of touches
-  	 , sum(case when event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by order_code, product_variant_id) as touch_cnt
-	 -- with attribution touch flag
-	 , sum(case when event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by order_code, product_variant_id) > 0 as with_attribution_touch
-	 --
-	 , row_number() over (partition by order_code, product_variant_id order by event_timestamp desc) as touch_rk_desc
-	 , row_number() over (partition by order_code, product_variant_id order by event_timestamp asc) as touch_rk_asc
-	 -- 
-	 , item_list_grp
-	 -- list gender - only consider lists that start with a gender, otherwise set as 'undefined'
-	 , coalesce(regexp_extract(item_list_name,'^women|^men|^kids'),'undefined') as gender
-	 -- category - 1st level
-	 , case when item_list_grp = 'category list' then split_part(item_list_name,'/',2) end as category_level_1
-	 -- category - 2nd level
-	 , case when item_list_grp = 'category list' then split_part(item_list_name,'/',3) end as category_level_2
-	 -- category - 3rd level
-	 , case when item_list_grp = 'category list' then split_part(item_list_name,'/',4) end as category_level_3
-	 -- category - number of levels - count the '/' in the item list name - the gender is not considered as a category
-	 , case when item_list_grp = 'category list' then cast(regexp_count(item_list_name,'/') as varchar) end as category_levels
-	 --
-	 -- extract story/campaign id
-	 , CASE 
-			WHEN REGEXP_LIKE(item_list_name, '(?i)campaign|^/campaign_|^campaignday_') 
-			THEN REGEXP_EXTRACT(item_list_name, '\d+')
-			ELSE NULL
-        END as story_id
-	 --
-	 -- extract designer_id
-	 , case when item_list_grp = 'designer list' then regexp_extract(item_list_name,'\d+') end as designer_id
-	 --
-	 -- has search results flag
-	 , item_list_grp = 'search list' and split_part(item_list_name,'/',2) = 'search results' as has_search_result
-	 -- extract search term
-	 , case when item_list_grp = 'search list' then trim(replace(split_part(item_list_name,'/',3),'+',' ')) end as search_term
-	 -- count the number of words in the search term
-	 , case when item_list_grp = 'search list'
-	 		then length(trim(replace(split_part(item_list_name,'/',3),'+',' '))) - length(trim(replace(replace(split_part(item_list_name,'/',3),'+',''),' ',''))) + 1 
-	   end as search_term_word_count
-	 --
-	 -- create attribution level 1 grouping
-	 , case when item_list_grp in ('category list','search list','designer list','stories list','wishlist','you might also like','your recently viewed items') then item_list_grp
-	 		when item_list_grp = 'undefined' then
-				case when first_traffic_medium in ('pdp_share', 'direct') then first_traffic_medium
-					 when first_traffic_medium in ('email', 'push-notification') then 'crm activities'
-					 when first_traffic_medium not in ('pdp_share', 'direct', 'email', 'push-notification') then 'other traffic mediums'
-					 else 'other'
-				end
-			else 'other'
-	   end as attribution_level_1
-	 -- create attribution level 2 grouping
-	 , case when item_list_grp in ('category list','search list','designer list','stories list') then item_list_name
-	 		when item_list_grp = 'undefined' then first_traffic_medium
-			else item_list_grp
-	   end as attribution_level_2
-	 -- create attribution grouping
-	 , case when item_list_grp in ('category list','search list','designer list','stories list') then item_list_grp
-	 		else 'other'
-	   end as attribution_grouped
-from base_w_attribution
-)
-
