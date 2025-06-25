@@ -60,6 +60,7 @@ select distinct
 	, o.product_id
      , o.product_color_code
 	, i.sap_style_id_with_cv_fallback
+     , o.product_variant_id
      , o.country_code as country_code_backend
      , case when o.is_app = true then
                 case when o.operating_system = 'ios' then 'app_ios'
@@ -126,7 +127,7 @@ where
 {% endif %}
 --
 and o.is_webshop
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 )
 
 
@@ -138,6 +139,7 @@ select o.order_date
      , o.product_id
      , o.product_color_code
      , o.sap_style_id_with_cv_fallback
+     , o.product_variant_id
      , o.country_code_backend
      , o.application_environment_backend
      , o.device_backend
