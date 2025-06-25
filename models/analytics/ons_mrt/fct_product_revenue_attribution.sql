@@ -52,6 +52,7 @@ select distinct
 	 , o.product_id
 	 , o.product_color_code 
      , o.sap_style_id_with_cv_fallback
+	 , o.product_variant_id
 	 , o.order_timestamp_utc
      , o.qty_items_sold
 	 , o.amt_nmv_before_return
@@ -117,6 +118,7 @@ select o.*
 , a.item_id
 , a.product_id as touch_product_id
 , a.product_color_code as touch_product_color_code
+, a.event_name
 --, a.item_list_name
 , a.item_list_id
 , a.item_list_index
@@ -147,7 +149,7 @@ select o.*
 			when item_list_name_2 = 'campaigns' then 'stories list'
 	 		when item_list_name_2 = 'designers' then 'designer list'
 	 		when item_list_name_2 = 'search results' then 'search list'
-			when item_list_name_2 = 'no search results' then 'no search list'
+			when item_list_name_2 = 'no search results' then 'no search result list'
 	       	-- category PLPs
 	       	when (coalesce(item_list_name_2, item_list_name_1)) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') then 'category list'
 	       	-- you might also like (with similar products)
@@ -176,16 +178,16 @@ select o.*
 	       	else 'other'
 	   end as item_list_grp
 	 -- count of select_item
-  	 , sum(case when event_name = 'select_item' then 1 else 0 end) over (partition by  o.order_code, o.product_id, o.product_color_code , o.sap_style_id_with_cv_fallback) as select_item_cnt
+  	 , sum(case when event_name = 'select_item' then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) as select_item_cnt
 	 -- with select_item flag
-	 , sum(case when event_name = 'select_item' then 1 else 0 end) over (partition by  o.order_code, o.product_id, o.product_color_code , o.sap_style_id_with_cv_fallback) > 0 as with_select_item
+	 , sum(case when event_name = 'select_item' then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) > 0 as with_select_item
 	 --
 	 -- count of touches
-  	 , sum(case when event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by  o.order_code, o.product_id, o.product_color_code , o.sap_style_id_with_cv_fallback) as touch_cnt
+  	 , sum(case when event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) as touch_cnt
 	 -- with attribution touch flag
-	 , sum(case when event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by  o.order_code, o.product_id, o.product_color_code , o.sap_style_id_with_cv_fallback) > 0 as with_attribution_touch
-	 , row_number() over (partition by o.order_code, o.product_id, o.product_color_code , o.sap_style_id_with_cv_fallback order by event_timestamp_utc desc) as touch_rk_desc
-	 , row_number() over (partition by o.order_code, o.product_id, o.product_color_code , o.sap_style_id_with_cv_fallback order by event_timestamp_utc asc) as touch_rk_asc
+	 , sum(case when event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) > 0 as with_attribution_touch
+	 , row_number() over (partition by o.order_code, o.product_variant_id order by event_timestamp_utc desc) as touch_rk_desc
+	 , row_number() over (partition by o.order_code, o.product_variant_id order by event_timestamp_utc asc) as touch_rk_asc
 	 , case when active_filter_flag then CARDINALITY(SPLIT(active_filter, ', ')) else null end as no_of_filters
 from base_w_tracking o
 left join 
@@ -212,14 +214,43 @@ select a.*
 
 )
 
-select * from filter_split
-where order_code ='2137670261'
-and ordeR_date =date'2025-06-03'
-order by order_code, product_id, product_color_code , sap_style_id_with_cv_fallback
+--select * from filter_split
+--where order_code ='2137670261'
+--and ordeR_date =date'2025-06-03'
+--order by order_code, product_id, product_color_code , sap_style_id_with_cv_fallback
 
--- final output -- add final measure calcualtions
+-- final output -- add final measure calcualtions & few more derived dimenions
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
 	, *
+	 -- list gender - only consider lists that start with a gender, otherwise set as 'undefined'
+	 , coalesce(regexp_extract(item_list_name,'^women|^men|^kids'),'undefined') as gender
+	 -- category - 1st level
+	 , case when item_list_grp = 'category list' then item_list_name_2 end as category_level_1
+	 -- category - 2nd level
+	 , case when item_list_grp = 'category list' then item_list_name_3 end as category_level_2
+	 -- category - 3rd level
+	 , case when item_list_grp = 'category list' then split_part(item_list_name,'/',4)  end as category_level_3
+	 -- category - number of levels - count the '/' in the item list name - the gender is not considered as a category
+	 , case when item_list_grp = 'category list' then cast(regexp_count(item_list_name,'/') as varchar) end as category_levels
+	 --
+	 -- extract story/campaign id
+	 , case when item_list_name_2 like '%supercategory%' then item_list_name_2
+			when REGEXP_LIKE(item_list_name, '(?i)campaign|^/campaign_|^campaignday_') 
+			then REGEXP_EXTRACT(item_list_name, '\d+')
+			else null
+        end as story_id
+	 --
+	 -- extract designer_id
+	 , case when item_list_grp = 'designer list' then regexp_extract(item_list_name,'\d+') end as designer_id
+	 --
+	 -- has search results flag
+	 , item_list_grp = 'search list' and item_list_name_2 = 'search results' as has_search_result
+	 -- extract search term
+	 , case when item_list_grp in ('search list', 'no search result list') then trim(replace(item_list_name_3,'+',' ')) end as search_term
+	 -- count the number of words in the search term
+	 , case when item_list_grp in ('search list', 'no search result list')
+	 		then length(trim(replace(item_list_name_3,'+',' '))) - length(trim(replace(replace(item_list_name_3,'+',''),' ',''))) + 1 
+	   end as search_term_word_count
 	 --
 	 -- nmv anticipated
 	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then amt_nmv_anticipated
@@ -399,9 +430,9 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
        end) end  amt_nmv_at_rrp_attributed_u_shape
 
 from filter_split
-----where order_code = '2137670287'
+where order_code = '2137670287'
 
---order by order_code, product_id, product_color_code , sap_style_id_with_cv_fallback
+order by order_code, product_id, product_color_code , sap_style_id_with_cv_fallback
 
 /*
 --------------------------
