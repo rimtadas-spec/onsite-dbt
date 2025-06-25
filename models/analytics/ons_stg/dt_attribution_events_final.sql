@@ -34,10 +34,12 @@ select *
      , case when not is_direct then event_timestamp_utc end as event_timestamp_utc_nondirect
      , case when not is_direct_or_exclusion_source then event_timestamp_utc end as event_timestamp_utc_nondirect_or_exclusion 
 from (
-      select coalesce(user_id, user_id_sessiondim) as user_id
+      select user_id
            , event_date
            , session_id
            , application_environment
+           , application_country
+           , user_club
            , event_timestamp_utc
            , event_name
            --
@@ -118,6 +120,8 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , event_date
      , session_id
      , application_environment
+     , application_country
+     , user_club
      , event_timestamp_utc
      , event_name
      --

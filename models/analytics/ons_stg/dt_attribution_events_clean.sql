@@ -84,7 +84,6 @@ select *
 from attributions0
 window w1 as (partition by user_id order by event_timestamp_utc, event_name asc)
      , w2 as (partition by event_date, session_id order by event_timestamp_utc)
-order by event_date, session_id, event_timestamp_utc
 )
 
 
@@ -95,6 +94,12 @@ select event_date
      , max(user_id) as user_id
      , max(application_environment) as application_environment
      , max(application_country) as application_country
+     , max(case when user_club = 'status_group_basic' then 'basic'
+	 		 when user_club = 'status_group_10' then 'silver'
+	 		 when user_club = 'status_group_20' then 'gold'
+	 		 when user_club = 'status_group_30' then 'diamond'
+	 		 else null
+	   	  end) as user_club
 from {{ ref('dim_ga_sessions') }}
 where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2
@@ -132,11 +137,11 @@ group by 1,2,3
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      , * 
 from (
-      select b.user_id as user_id_sessiondim
+      select coalesce(a.user_id, b.user_id) as user_id
            , b.application_environment
            , b.application_country
+           , b.user_club
            , a.event_date
-           , a.user_id
            , a.session_id
            , a.event_timestamp_utc
            , a.next_event_timestamp_utc
@@ -158,7 +163,7 @@ from (
       	   , coalesce(a.event_traffic_source   = a.prev_traffic_source   and 
                         a.event_traffic_campaign = a.prev_traffic_campaign and
                         a.event_traffic_medium   = a.prev_traffic_medium   and
-                        a.event_traffic_content  = a.prev_traffic_content  and
+                        coalesce(a.event_traffic_content,'na') = coalesce(a.prev_traffic_content,'na')  and --content has a lot of null values, so here we matched those, otherwise they are omitted
                         a.seconds_to_prev between 0 and 5
                        , false) as same_flag
            --
