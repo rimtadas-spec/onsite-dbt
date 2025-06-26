@@ -25,6 +25,7 @@ dim_ga_sessions as (
 select event_date
      , session_id
 	 , max(user_id) as user_id
+	 , max(application_language) as application_language
 	 , max(first_traffic_source) as first_traffic_source
 	 , max(first_traffic_medium) as first_traffic_medium
 	 , max(first_traffic_campaign) as first_traffic_campaign
@@ -189,6 +190,7 @@ select o.*
 , a.homefeed_element
 , c.application_environment
 , c.device_category
+, c.application_language
 
 -- traffic campaign, medium and source are only relevant for view item touches, so only filled if there is no item_list_name
 , case when item_list_name is null or trim((item_list_name)) in ('','(not set)') then (c.first_traffic_campaign) end as first_traffic_campaign
@@ -251,6 +253,10 @@ left join
 dim_ga_sessions c
 on a.event_date = c.event_date and a.session_id = c.session_id
 )
+select order_date, sum(amt_nmv_anticipated) as amt_nmv_anticipated
+from base_w_attribution
+where touch_rk_asc=1
+group by 1
 
 
 , filter_split as (
