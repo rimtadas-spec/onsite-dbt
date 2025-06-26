@@ -275,21 +275,25 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
        			case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
        			 	 else coalesce(event_traffic_source_attributed_w_excl, event_traffic_source)
        			end
-       	    else event_traffic_source
+       	    else event_traffic_source_w_excl
        end as event_traffic_source_attr_excl_7d
 	   --
 	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 7 then
        			case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
        			 	 else coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium)
        			end
-       	   	else event_traffic_medium
+       	   	else event_traffic_medium_w_excl
        end as event_traffic_medium_attr_excl_7d
 	   --
+       -- extra line of logic
+       -- for exclusion campaings that don't have content - needed because we recode exclusion journeys as direct in the events_final table
+       -- this only affects campaigns within 7 days from previous non direct, non exclusion and where the source is recoded to direct already but the campaign is not direct
 	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 7 then
        			case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
+					 when coalesce(event_traffic_content_attributed_w_excl, event_traffic_content) = 'direct' and coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign) != 'direct' then null
        			 	 else coalesce(event_traffic_content_attributed_w_excl, event_traffic_content)
        			end
-       	   	else event_traffic_content
+       	   	else event_traffic_content_w_excl
        end as event_traffic_content_attr_excl_7d
 	 --
 	 --
@@ -323,21 +327,25 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
        			case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
        			 	 else coalesce(event_traffic_source_attributed_w_excl, event_traffic_source)
        			end
-       	    else event_traffic_source
+       	    else event_traffic_source_w_excl
        end as event_traffic_source_attr_excl_1d
 	   --
 	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 1 then
        			case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
        			 	 else coalesce(event_traffic_medium_attributed_w_excl, event_traffic_medium)
        			end
-       	   	else event_traffic_medium
+       	   	else event_traffic_medium_w_excl
        end as event_traffic_medium_attr_excl_1d
 	   --
+       -- extra line of logic
+       -- for exclusion campaings that don't have content - needed because we recode exclusion journeys as direct in the events_final table
+       -- this only affects campaigns within 1 days from previous non direct, non exclusion and where the source is recoded to direct already but the campaign is not direct
 	 , case when is_direct_or_exclusion_source = true and days_since_previous_nondirect_or_excl < 1 then
        			case when regexp_like(coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign), (select excluded_journeys_list from excluded_journeys) ) then 'direct'
+					 when coalesce(event_traffic_content_attributed_w_excl, event_traffic_content) = 'direct' and coalesce(event_traffic_campaign_attributed_w_excl, event_traffic_campaign) != 'direct' then null
        			 	 else coalesce(event_traffic_content_attributed_w_excl, event_traffic_content)
        			end
-       	   	else event_traffic_content
+       	   	else event_traffic_content_w_excl
        end as event_traffic_content_attr_excl_1d
 	 --
 	 --
