@@ -175,7 +175,7 @@ select o.*
 , a.item_list_index
 , a.item_list_gender
 , a.item_list_is_luxury
-, a.active_filter
+, case when a.active_filter is null or REGEXP_LIKE(active_filter, '(?i)undefined|object') then 'no_filter' else a.active_filter end as active_filter
 , a.active_filter_flag
 , a.page_screen
 , a.search_source
@@ -242,7 +242,7 @@ select o.*
 	 , sum(case when a.event_name in ('select_item', 'view_item') then 1 else 0 end) over (partition by  o.order_code, o.product_variant_id) > 0 as with_attribution_touch
 	 , row_number() over (partition by o.order_code, o.product_variant_id order by event_timestamp_utc desc) as touch_rk_desc
 	 , row_number() over (partition by o.order_code, o.product_variant_id order by event_timestamp_utc asc) as touch_rk_asc
-	 , case when active_filter_flag then CARDINALITY(SPLIT(active_filter, ', ')) else null end as no_of_filters
+	 , CARDINALITY(SPLIT(case when a.active_filter is null or REGEXP_LIKE(active_filter, '(?i)undefined|object') then 'no_filter' else a.active_filter end , ', ')) as no_of_filters
 from base_w_tracking o
 left join 
      attribution_events a
@@ -268,8 +268,7 @@ select a.*
     when active_filter is null or REGEXP_LIKE(active_filter, '(?i)undefined|object|no_filter') then 'no_filter'
     else LOWER(trim(SPLIT_PART(filter_group_seperated, ':', 1))) end as filter_group
  from base_w_attribution a,
-    UNNEST(SPLIT(coalesce(a.active_filter,'no_filter'), ',')) AS t(filter_group_seperated)
-
+    UNNEST(SPLIT(a.active_filter, ',')) AS t(filter_group_seperated)
 )
 
 -- final output -- add final measure calcualtions & few more derived dimenions
@@ -306,7 +305,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 		when item_list_grp = 'category list' then  cast(regexp_count(item_list_name,'/') as varchar) end as category_levels
 	 --
 	 -- extract story/campaign id
-	 , case when item_list_name_2 like '%supercategory%' then item_list_name_2
+	 , case when item_list_name_3 like '%supercategory%' then item_list_name_3
 			when REGEXP_LIKE(item_list_name, '(?i)campaign|^/campaign_|^campaignday_') 
 			then REGEXP_EXTRACT(item_list_name, '\d+')
 			else null
