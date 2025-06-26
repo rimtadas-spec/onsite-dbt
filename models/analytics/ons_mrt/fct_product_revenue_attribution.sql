@@ -253,10 +253,7 @@ left join
 dim_ga_sessions c
 on a.event_date = c.event_date and a.session_id = c.session_id
 )
-select order_date, sum(amt_nmv_anticipated) as amt_nmv_anticipated
-from base_w_attribution
-where touch_rk_asc=1
-group by 1
+
 
 
 , filter_split as (
