@@ -68,7 +68,7 @@ as is_feed_element
         when lower(creative_name) in ('webshophomepagebanner','appimagebanner') then 'HomepageBanner'
         when lower(creative_name) like '%/topseller/%' then 'TopsellerProductSlider'
         when lower(creative_name) like 'favouritedesignerseeall' or lower(creative_name) like 'favourite designer new in' then 'FavoriteDesignerSlider - NewIn'
-        when lower(creative_name) like 'wl low stock' then 'Wishlist - LowStock'
+        when lower(creative_name) like 'wl low stock' or lower(creative_name) like 'wl price drop' then 'Wishlist - Hot Article'
         when lower(creative_name) like '%campaign%' or lower(promotion_id) like 'campaign_%' then 'Campaigns'
         else creative_name 
         end as homefeed_element

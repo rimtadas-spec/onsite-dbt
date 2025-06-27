@@ -149,7 +149,8 @@ on case when lower(a.promotion_id) like 'female/%'
                                  'your recently viewed items',
                                  'product ad',
                                  'favourite designer new in'
-                                 , 'wl low sock')
+                                 , 'wl low sock'
+                                 , 'wl price drop')
      or lower(a.item_list_name) in (select distinct lower(homefeed_elements) from {{ source('rd_playground', 'is_homefeed_element') }})
      or lower(a.item_list_name) like '%/topseller/%' 
      or lower(a.item_list_name) like '%home%slider%'
