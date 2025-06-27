@@ -98,16 +98,15 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , event_traffic_content
      --
      -- split the content parameter to it's individual parameters
-     , split_part(event_traffic_content,':',1) as content
-     , split_part(event_traffic_content,':',2) as section
-     , split_part(event_traffic_content,':',3) as element
-     , case when regexp_like(split_part(event_traffic_content,':',3), '(?i)^e-\d_banner') then 'e-banner'
-            when regexp_like(split_part(event_traffic_content,':',3), '\d') then substr(split_part(event_traffic_content,':',3),1,length(split_part(event_traffic_content,':',3))-2)
-            else split_part(event_traffic_content,':',3)
-       end as element_grouped
-     , cast(regexp_extract(split_part(event_traffic_content,':',3),'\d') as integer) as elemend_index
-     , split_part(event_traffic_content,':',4) as gender
-     , regexp_extract(split_part(event_traffic_content,':',5),'p-\d') as position -- the regex extract is to account for some known typos such as trailing '/'
+	 , split_part(event_traffic_content,':',1) as content
+	 , split_part(event_traffic_content,':',2) as section
+	 , split_part(event_traffic_content,':',3) as element
+	 , case when regexp_like(split_part(event_traffic_content,':',3), '(?i)^e-\d.+banner') then 'e-banner'
+	 	   else regexp_replace(split_part(event_traffic_content,':',3),'\d+_|\d_|_\d+|_\d|\d+|\d','')
+	   end as element_grouped
+	 , cast(regexp_extract(split_part(event_traffic_content,':',3),'\d+|\d') as integer) as elemend_index
+	 , split_part(event_traffic_content,':',4) as gender
+	 , regexp_extract(split_part(event_traffic_content,':',5),'p-\d+|p-\d') as position -- the regex extract is to account for some known typos such as trailing '/'
      --
      , cast(visit_events as integer) as visit_events
      , cast(visits_loggedin_events as integer) as visits_loggedin_events
