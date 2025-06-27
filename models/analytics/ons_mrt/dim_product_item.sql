@@ -10,16 +10,15 @@
 
 -- get luxury designers
 with luxury_designers as (
-select distinct
-       designer_id
+select designer_id
 from {{ source('dat_core', 'dim_designer') }}
 where is_luxury = true
+group by 1
 )
 
 -- get first online date per variation id
 , first_online_date as (
-select distinct
-       product_variant_id
+select product_variant_id
      , min(date(webshop_first_online_date)) as webshop_first_online_date
 from {{ source('dat_core', 'dim_product_lifecycle') }}
 group by 1
@@ -140,8 +139,7 @@ select * from sap_colour
 
 -- normalise product level data on product_id and product_colour_code level
 , dim_product_item as (
-select distinct
-       a.product_id
+select a.product_id
      , a.product_color_code
      , a.product_color_code_legacy
      , a.product_color
@@ -208,13 +206,13 @@ group by 1,2,3,4
 -- max -> the maximum discount date available in the data
 , discount_data as (
 select distinct
-	   product_id
-	 , product_color_code
-	 , min(report_date) over (partition by product_id, product_color_code) as first_discount_date
-	 , first_value(discount_rate) over (partition by product_id, product_color_code order by report_date) as first_discount_rate
-	 , max(discount_change_date) over (partition by product_id, product_color_code) as latest_discount_date
-	 , first_value(discount_rate) over (partition by product_id, product_color_code order by report_date desc) as latest_discount_rate
-	 , max(report_date) over (partition by product_id, product_color_code) as max_discount_date
+	  product_id
+	, product_color_code
+	, min(report_date) over (partition by product_id, product_color_code) as first_discount_date
+	, first_value(discount_rate) over (partition by product_id, product_color_code order by report_date) as first_discount_rate
+	, max(discount_change_date) over (partition by product_id, product_color_code) as latest_discount_date
+	, first_value(discount_rate) over (partition by product_id, product_color_code order by report_date desc) as latest_discount_rate
+	, max(report_date) over (partition by product_id, product_color_code) as max_discount_date
 from (
       select report_date
       	 , product_id
@@ -223,6 +221,20 @@ from (
       	 , case when lag(discount_rate, 1) over (partition by product_id, product_color_code order by report_date) != discount_rate then report_date end as discount_change_date
       from {{ ref('dim_product_item_discount') }}
      )
+)
+
+
+-- get fron end with vendor size item ids
+, fe_vendor_size_items as (
+select item_id
+	, try(split_part(item_id,'__',1)) as product_id
+	, try(split_part(item_id,'__',2)) as product_color_code
+from {{ ref('ga_events') }}
+where event_date >= date'2025-05-26'
+and event_name = 'view_item'
+and with_vendor_size = true
+and item_id is not null
+group by 1
 )
 
 
@@ -235,5 +247,7 @@ select 'starburst' as data_source_
      , date(b.latest_discount_date) as latest_discount_date
      , b.latest_discount_rate
      , date(b.max_discount_date) as max_discount_date
+     , c.product_id is not null as with_vendor_size
 from dim_product_item a
-left join discount_data b on a.product_id = b.product_id and a.product_color_code = b.product_color_code
+left join discount_data b        on a.product_id = b.product_id and a.product_color_code = b.product_color_code
+left join fe_vendor_size_items c on a.product_id = c.product_id and a.product_color_code = c.product_color_code

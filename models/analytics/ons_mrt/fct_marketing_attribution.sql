@@ -351,4 +351,3 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 --
 from base_w_attribution
 window w1 as (partition by order_code, order_row_rk)
-order by order_date, order_code, event_timestamp_utc
