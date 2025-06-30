@@ -29266,3 +29266,832 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
 [0m15:11:00.759555 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 159.32538, "process_user_time": 4.076831, "process_kernel_time": 0.616179, "process_mem_max_rss": "133660672", "process_in_blocks": "0", "process_out_blocks": "0"}
 [0m15:11:00.760039 [debug] [MainThread]: Command `dbt run` succeeded at 15:11:00.759976 after 159.33 seconds
 [0m15:11:00.760268 [debug] [MainThread]: Flushing usage events
+
+
+============================== 17:35:03.058426 | d4f817cb-bbc3-4447-8c7c-a05ad7a010dd ==============================
+[0m17:35:03.058426 [info ] [MainThread]: Running with dbt=1.8.0
+[0m17:35:03.064383 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'fail_fast': 'False', 'profiles_dir': '/Users/angel.aksentiev/.dbt', 'log_path': '/Users/angel.aksentiev/0_bs_repos/onsite-dbt/logs', 'version_check': 'True', 'debug': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'invocation_command': 'dbt run -s fct_item_list_metrics', 'introspect': 'True', 'static_parser': 'True', 'target_path': 'None', 'log_format': 'default', 'send_anonymous_usage_stats': 'False'}
+[0m17:35:03.344267 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m17:35:03.384754 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m17:35:03.447299 [info ] [MainThread]: Unable to do partial parsing because of a version mismatch
+[0m17:35:05.887343 [info ] [MainThread]: Found 96 models, 12 data tests, 48 sources, 445 macros
+[0m17:35:05.889236 [info ] [MainThread]: 
+[0m17:35:05.889582 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m17:35:05.890089 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m17:35:07.174068 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m17:35:07.174343 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m17:35:07.174491 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:35:10.706822 [debug] [ThreadPool]: SQL status: SUCCESS in 3.531 seconds
+[0m17:35:10.710952 [debug] [ThreadPool]: On list_iceberg: Close
+[0m17:35:10.717484 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_stg)
+[0m17:35:10.717832 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m17:35:10.718182 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m17:35:10.727138 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m17:35:10.727515 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m17:35:10.727816 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m17:35:10.730089 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m17:35:10.732872 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m17:35:10.733269 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m17:35:10.736585 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m17:35:10.740233 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m17:35:10.740534 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m17:35:10.740829 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m17:35:10.741079 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m17:35:10.741320 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m17:35:10.741583 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m17:35:10.741804 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:35:10.741992 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:35:10.742692 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:35:10.742987 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m17:35:11.506741 [debug] [ThreadPool]: SQL status: SUCCESS in 0.764 seconds
+[0m17:35:11.510763 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m17:35:11.511468 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m17:35:11.686121 [debug] [ThreadPool]: SQL status: SUCCESS in 0.945 seconds
+[0m17:35:11.690795 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m17:35:11.691356 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m17:35:11.696727 [debug] [ThreadPool]: SQL status: SUCCESS in 0.955 seconds
+[0m17:35:11.698395 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m17:35:11.698743 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m17:35:11.831579 [debug] [ThreadPool]: SQL status: SUCCESS in 1.088 seconds
+[0m17:35:11.837618 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m17:35:11.838137 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m17:35:12.147816 [debug] [ThreadPool]: SQL status: SUCCESS in 1.405 seconds
+[0m17:35:12.154507 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m17:35:12.155215 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m17:35:12.166457 [debug] [MainThread]: On master: COMMIT
+[0m17:35:12.166992 [info ] [MainThread]: Concurrency: 8 threads (target='onsite_dbt')
+[0m17:35:12.167343 [info ] [MainThread]: 
+[0m17:35:12.177601 [debug] [Thread-1 (]: Began running node model.onsite_dbt.fct_item_list_metrics
+[0m17:35:12.178315 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.fct_item_list_metrics ..... [RUN]
+[0m17:35:12.178815 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now model.onsite_dbt.fct_item_list_metrics)
+[0m17:35:12.179180 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.fct_item_list_metrics
+[0m17:35:12.186754 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.fct_item_list_metrics"
+[0m17:35:12.203996 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.fct_item_list_metrics
+[0m17:35:12.259306 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_item_list_metrics"
+[0m17:35:12.260232 [debug] [Thread-1 (]: On model.onsite_dbt.fct_item_list_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_item_list_metrics"} */
+select * from (
+        
+
+
+
+-- set date variables
+    -- run date reference - usually today
+
+    -- start and end dates - final output
+
+
+
+
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id_adj
+     , user_id
+     -- some list names have the item_id in their name (eg. casr success), hard code this to 'item_id' to save on rows
+     , regexp_replace(item_list_name,'\/\d+__\d+\/','\/item_id\/') as item_list_name
+     -- split the list levels
+     , split_part(item_list_name,'/',1) as item_list_name_1
+     , split_part(regexp_replace(item_list_name,'\/\d+__\d+\/','\/item_id\/'),'/',2) as item_list_name_2
+     , split_part(item_list_name,'/',3) as item_list_name_3
+     , split_part(item_list_name,'/',4) as item_list_name_4
+     --
+     -- calculate the number of item list levels
+     , cast(case when item_list_name like '%7/8 jeans%' then regexp_count(item_list_name,'/')-1
+                 when item_list_name like '%kid%sweatshirts/hoodies%' then regexp_count(item_list_name,'/')-1
+                 else regexp_count(item_list_name,'/')
+            end as integer) as item_list_levels
+     --
+     -- calculate the list_types
+     , case when item_list_name is null then 'undefined'
+            -- known PLPs
+            when split_part(item_list_name,'/',2) = 'campaigns' then 'stories list'
+            when split_part(item_list_name,'/',2) = 'designers' then 'designer list'
+            when split_part(item_list_name,'/',2) = 'search results' then 'search list'
+            when split_part(item_list_name,'/',2) = 'no search results' then 'no search result list'
+            -- category PLPs
+            when (coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1))) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') then 'category list'
+            -- you might also like (with similar products)
+            when regexp_like(item_list_name,'(?i)you might also like|similar') then 'you might also like'
+            -- your recently viewed items
+            when regexp_like(item_list_name,'(?i)your recently viewed items|last viewed products|lvp') then 'your recently viewed items'
+            -- matching products
+            when item_list_name = 'matching products' then item_list_name
+            -- favourite desinger
+            when regexp_like(item_list_name,'(?i)favourite designer') then 'favourite designer'
+            -- standard desinger
+            when regexp_like(item_list_name,'(?i)standard designer') then 'standard designer'
+            -- wishlist
+            when regexp_like(item_list_name,'(?i)wishlist') then 'wishlist'
+            -- top seller & topseller
+            when regexp_like(item_list_name,'(?i)top seller|topseller') then 'topseller'
+            --product ad
+            when item_list_name = 'product ad' then 'product ad'
+            --wl low stock - home pdp slider
+            when item_list_name = 'wl low stock' then 'wl low stock'
+            --wl price drop -home pdp slider
+            when item_list_name = 'wl price drop' then 'wl price drop'
+            -- magazine
+            when item_list_name like '%magazine%' then 'magazine'
+            -- other - lists and also the view_item events
+            else 'other'
+       end as item_list_type
+     --
+     -- calcualte search word count - only relevant for search lists
+     , cast(case when split_part(item_list_name,'/',2) in ('search results','no search results') then length(split_part(item_list_name,'/',3)) - length(replace(split_part(item_list_name,'/',3),' ','')) + 1 end as integer) as search_term_word_count
+     --
+     , is_luxury
+     , search_source
+    
+     -- overall measures
+     , cast(min(unique_item_impressions) as double) as unique_item_impressions
+     , cast(min(count_list_impressions) as double) as count_impressions
+
+     , cast(sum(case when first_click_timestamp_utc > first_impression_timestamp_utc then 1 else 0 end) as double) as count_clicks
+     , cast(sum(case when with_addtocart = true and first_addtocart_timestamp_utc > first_impression_timestamp_utc then 1 else 0 end) as double) as count_addtocarts
+     , cast(sum(case when with_addtowishlist = true and first_addtowishlist_timestamp_utc > first_impression_timestamp_utc then 1 else 0 end) as double) as count_addtowishlists
+     , cast(sum(case when with_transaction = true and first_transaction_timestamp_utc > first_impression_timestamp_utc then 1 else 0 end) as double) as count_transactions
+
+     -- measures with filter
+     , cast(min(unique_item_impressions_w_filter) as double) as unique_item_impressions_w_filter
+     , cast(min(count_list_impressions_w_filter) as double) as count_impressions_w_filter
+     , cast(sum(case when first_click_w_filter_timestamp_utc > first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_clicks_w_filter
+     , cast(sum(case when with_addtocart = true and first_addtocart_timestamp_utc > first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_addtocarts_w_filter
+     , cast(sum(case when with_addtowishlist = true and first_addtowishlist_timestamp_utc > first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_addtowishlists_w_filter
+     , cast(sum(case when with_transaction = true and first_transaction_timestamp_utc > first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_transactions_w_filter
+
+     -- discount rate
+     , cast(sum(amt_rrp_total) as double) as amt_rrp_total
+     , cast(sum(amt_sales_price_total) as double) as amt_sales_price_total
+     --     
+from "iceberg"."ons_analytics_stg"."dt_item_list_metrics"
+where event_date between date( date_add('day', -2, date('2025-06-30') ) ) and date( date_add('day', -1, date('2025-06-30') ) )
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14
+
+
+
+
+/*
+-- gest session dimensions
+with dim_user_session as (
+select event_date
+     , session_id_adj
+     , user_id
+     , case when regexp_like(application_environment,'app_i') then 'app_ios' else application_environment end as application_environment
+     , device_category as device_category
+     , application_country
+     , application_language
+     , case when user_club = 'status_group_basic' then 'basic'
+			      when user_club = 'status_group_10' then 'silver'
+			      when user_club = 'status_group_20' then 'gold'
+			      when user_club = 'status_group_30' then 'diamond'
+			      else null
+	     end as user_club
+    --  , cast(user_days_since_registration as integer) as user_days_since_registration
+     , case when cast(user_days_since_registration as integer) is null then 'n/a'
+            when cast(user_days_since_registration as integer) between 0 and 6 then '0 to 7 days'
+            when cast(user_days_since_registration as integer) between 7 and 28 then '8 to 28 days'
+            when cast(user_days_since_registration as integer) >28 then '>28 days'
+            else 'other'
+       end as user_days_since_registration
+     , case when lower(user_registration_source_acquisition) like '%fb_g%' then 'facebook'
+            when lower(user_Registration_Channel) like '%viral%' then 'viral'
+            else 'other'
+       end as user_registration_source
+from "iceberg"."ons_analytics_mrt"."dim_user_session"
+where event_date between date( date_add('day', -2, date('2025-06-30') ) ) and date( date_add('day', -1, date('2025-06-30') ) )
+)
+
+
+-- join session dimensions to summary data
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , a.event_date
+     -- some list names have the item_id in their name (eg. casr success), hard code this to 'item_id' to save on rows
+     , regexp_replace(a.item_list_name,'\/\d+__\d+\/','\/item_id\/') as item_list_name
+     -- split the list levels
+     , split_part(item_list_name,'/',1) as item_list_name_1
+     , split_part(regexp_replace(item_list_name,'\/\d+__\d+\/','\/item_id\/'),'/',2) as item_list_name_2
+     , split_part(item_list_name,'/',3) as item_list_name_3
+     , split_part(item_list_name,'/',4) as item_list_name_4
+     --
+     -- calculate the number of item list levels
+     , cast(case when item_list_name like '%7/8 jeans%' then regexp_count(item_list_name,'/')-1
+                 when item_list_name like '%kid%sweatshirts/hoodies%' then regexp_count(item_list_name,'/')-1
+                 else regexp_count(item_list_name,'/')
+            end as integer) as item_list_levels
+     --
+     -- calculate the list_types
+     , case when item_list_name is null then 'undefined'
+            -- known PLPs
+            when split_part(item_list_name,'/',2) = 'campaigns' then 'stories list'
+            when split_part(item_list_name,'/',2) = 'designers' then 'designer list'
+            when split_part(item_list_name,'/',2) = 'search results' then 'search list'
+            when split_part(item_list_name,'/',2) = 'no search results' then 'no search result list'
+            -- category PLPs
+            when (coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1))) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') then 'category list'
+            -- you might also like (with similar products)
+            when regexp_like(item_list_name,'(?i)you might also like|similar') then 'you might also like'
+            -- your recently viewed items
+            when regexp_like(item_list_name,'(?i)your recently viewed items|last viewed products|lvp') then 'your recently viewed items'
+            -- matching products
+            when item_list_name = 'matching products' then item_list_name
+            -- favourite desinger
+            when regexp_like(item_list_name,'(?i)favourite designer') then 'favourite designer'
+            -- standard desinger
+            when regexp_like(item_list_name,'(?i)standard designer') then 'standard designer'
+            -- wishlist
+            when regexp_like(item_list_name,'(?i)wishlist') then 'wishlist'
+            -- top seller & topseller
+            when regexp_like(item_list_name,'(?i)top seller|topseller') then 'topseller'
+            --product ad
+            when item_list_name = 'product ad' then 'product ad'
+            --wl low stock - home pdp slider
+            when item_list_name = 'wl low stock' then 'wl low stock'
+            --wl price drop -home pdp slider
+            when item_list_name = 'wl price drop' then 'wl price drop'
+            -- magazine
+            when item_list_name like '%magazine%' then 'magazine'
+            -- other - lists and also the view_item events
+            else 'other'
+       end as item_list_type
+     --
+     -- calcualte search word count - only relevant for search lists
+     , cast(case when split_part(item_list_name,'/',2) in ('search results','no search results') then length(split_part(item_list_name,'/',3)) - length(replace(split_part(item_list_name,'/',3),' ','')) + 1 end as integer) as search_term_word_count
+     --
+     , a.is_luxury
+     , a.search_source
+     , b.user_club
+     , b.application_environment
+     , b.device_category
+     , b.application_country
+     , b.application_language
+     , b.user_days_since_registration
+     , b.user_registration_source
+    
+     -- overall measures
+     , cast(count(distinct a.user_id) as double) as users_w_impression
+     , cast(count(distinct a.session_id_adj) as double) as sessions_w_impression
+     , cast(min(a.unique_item_impressions) as double) as unique_item_impressions
+     , cast(min(a.count_list_impressions) as double) as count_impressions
+
+     , cast(count(distinct case when a.first_click_timestamp_utc > a.first_impression_timestamp_utc then a.user_id end) as double) as users_w_click
+     , cast(count(distinct case when a.first_click_timestamp_utc > a.first_impression_timestamp_utc then a.session_id_adj end) as double) as sessions_w_click
+     , cast(sum(case when a.first_click_timestamp_utc > a.first_impression_timestamp_utc then 1 else 0 end) as double) as count_clicks
+
+     , cast(count(distinct case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_timestamp_utc then a.user_id end) as double) as users_w_addtocart
+     , cast(count(distinct case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_timestamp_utc then a.session_id_adj end) as double) as sessions_w_addtocart
+     , cast(sum(case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_timestamp_utc then 1 else 0 end) as double) as count_addtocarts
+
+     , cast(count(distinct case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_timestamp_utc then a.user_id end) as double) as users_w_addtowishlist
+     , cast(count(distinct case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_timestamp_utc then a.session_id_adj end) as double) as sessions_w_addtowishlist
+     , cast(sum(case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_timestamp_utc then 1 else 0 end) as double) as count_addtowishlists
+
+     , cast(count(distinct case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_timestamp_utc then a.user_id end) as double) as users_w_transaction
+     , cast(count(distinct case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_timestamp_utc then a.session_id_adj end) as double) as sessions_w_transaction
+     , cast(sum(case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_timestamp_utc then 1 else 0 end) as double) as count_transactions
+
+     -- measures with filter
+     , cast(count(distinct case when a.count_list_impressions_w_filter > 0 then a.user_id end ) as double) as users_w_impression_w_filter
+     , cast(count(distinct case when a.count_list_impressions_w_filter > 0 then a.session_id_adj end) as double) as sessions_w_impression_w_filter
+     , cast(min(a.unique_item_impressions_w_filter) as double) as unique_item_impressions_w_filter
+     , cast(min(a.count_list_impressions_w_filter) as double) as count_impressions_w_filter
+
+     , cast(count(distinct case when a.first_click_w_filter_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.user_id end) as double) as users_w_click_w_filter
+     , cast(count(distinct case when a.first_click_w_filter_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.session_id_adj end) as double) as sessions_w_click_w_filter
+     , cast(sum(case when a.first_click_w_filter_timestamp_utc > a.first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_clicks_w_filter
+
+     , cast(count(distinct case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.user_id end) as double) as users_w_addtocart_w_filter
+     , cast(count(distinct case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.session_id_adj end) as double) as sessions_w_addtocart_w_filter
+     , cast(sum(case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_addtocarts_w_filter
+
+     , cast(count(distinct case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.user_id end) as double) as users_w_addtowishlist_w_filter
+     , cast(count(distinct case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.session_id_adj end) as double) as sessions_w_addtowishlist_w_filter
+     , cast(sum(case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_addtowishlists_w_filter
+
+     , cast(count(distinct case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.user_id end) as double) as users_w_transaction_w_filter
+     , cast(count(distinct case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.session_id_adj end) as double) as sessions_w_transaction_w_filter
+     , cast(sum(case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_transactions_w_filter
+
+     -- discount rate
+     , cast(sum(a.amt_rrp_total) as double) as amt_rrp_total
+     , cast(sum(a.amt_sales_price_total) as double) as amt_sales_price_total
+     --     
+from "iceberg"."ons_analytics_stg"."dt_item_list_metrics" a
+left join dim_user_session b on a.event_date = b.event_date and a.session_id_adj = b.session_id_adj
+where a.event_date between date( date_add('day', -2, date('2025-06-30') ) ) and date( date_add('day', -1, date('2025-06-30') ) )
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
+*/
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m17:35:12.261096 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m17:35:12.831395 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.570 seconds
+[0m17:35:12.855443 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_item_list_metrics"
+[0m17:35:12.856049 [debug] [Thread-1 (]: On model.onsite_dbt.fct_item_list_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_item_list_metrics"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as session_id_adj, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as varchar)
+ as item_list_name, 
+      
+    cast(null as varchar)
+ as item_list_name_1, 
+      
+    cast(null as varchar)
+ as item_list_name_2, 
+      
+    cast(null as varchar)
+ as item_list_name_3, 
+      
+    cast(null as varchar)
+ as item_list_name_4, 
+      
+    cast(null as integer)
+ as item_list_levels, 
+      
+    cast(null as varchar)
+ as item_list_type, 
+      
+    cast(null as integer)
+ as search_term_word_count, 
+      
+    cast(null as boolean)
+ as is_luxury, 
+      
+    cast(null as varchar)
+ as search_source, 
+      
+    cast(null as double)
+ as unique_item_impressions, 
+      
+    cast(null as double)
+ as count_impressions, 
+      
+    cast(null as double)
+ as count_clicks, 
+      
+    cast(null as double)
+ as count_addtocarts, 
+      
+    cast(null as double)
+ as count_addtowishlists, 
+      
+    cast(null as double)
+ as count_transactions, 
+      
+    cast(null as double)
+ as unique_item_impressions_w_filter, 
+      
+    cast(null as double)
+ as count_impressions_w_filter, 
+      
+    cast(null as double)
+ as count_clicks_w_filter, 
+      
+    cast(null as double)
+ as count_addtocarts_w_filter, 
+      
+    cast(null as double)
+ as count_addtowishlists_w_filter, 
+      
+    cast(null as double)
+ as count_transactions_w_filter, 
+      
+    cast(null as double)
+ as amt_rrp_total, 
+      
+    cast(null as double)
+ as amt_sales_price_total
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m17:35:13.184563 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.328 seconds
+[0m17:35:13.205964 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.fct_item_list_metrics"
+[0m17:35:13.234112 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_item_list_metrics"
+[0m17:35:13.234522 [debug] [Thread-1 (]: On model.onsite_dbt.fct_item_list_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_item_list_metrics"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."fct_item_list_metrics"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    event_date date,
+    session_id_adj varchar,
+    user_id varchar,
+    item_list_name varchar,
+    item_list_name_1 varchar,
+    item_list_name_2 varchar,
+    item_list_name_3 varchar,
+    item_list_name_4 varchar,
+    item_list_levels integer,
+    item_list_type varchar,
+    search_term_word_count integer,
+    is_luxury boolean,
+    search_source varchar,
+    unique_item_impressions double,
+    count_impressions double,
+    count_clicks double,
+    count_addtocarts double,
+    count_addtowishlists double,
+    count_transactions double,
+    unique_item_impressions_w_filter double,
+    count_impressions_w_filter double,
+    count_clicks_w_filter double,
+    count_addtocarts_w_filter double,
+    count_addtowishlists_w_filter double,
+    count_transactions_w_filter double,
+    amt_rrp_total double,
+    amt_sales_price_total double
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m17:35:13.859547 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.624 seconds
+[0m17:35:13.862444 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_item_list_metrics"
+[0m17:35:13.864759 [debug] [Thread-1 (]: On model.onsite_dbt.fct_item_list_metrics: insert into "iceberg"."ons_analytics_mrt"."fct_item_list_metrics"
+    (
+      
+    select modified_at_timestamp_utc, event_date, session_id_adj, user_id, item_list_name, item_list_name_1, item_list_name_2, item_list_name_3, item_list_name_4, item_list_levels, item_list_type, search_term_word_count, is_luxury, search_source, unique_item_impressions, count_impressions, count_clicks, count_addtocarts, count_addtowishlists, count_transactions, unique_item_impressions_w_filter, count_impressions_w_filter, count_clicks_w_filter, count_addtocarts_w_filter, count_addtowishlists_w_filter, count_transactions_w_filter, amt_rrp_total, amt_sales_price_total
+    from (
+        
+
+
+
+-- set date variables
+    -- run date reference - usually today
+
+    -- start and end dates - final output
+
+
+
+
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , event_date
+     , session_id_adj
+     , user_id
+     -- some list names have the item_id in their name (eg. casr success), hard code this to 'item_id' to save on rows
+     , regexp_replace(item_list_name,'\/\d+__\d+\/','\/item_id\/') as item_list_name
+     -- split the list levels
+     , split_part(item_list_name,'/',1) as item_list_name_1
+     , split_part(regexp_replace(item_list_name,'\/\d+__\d+\/','\/item_id\/'),'/',2) as item_list_name_2
+     , split_part(item_list_name,'/',3) as item_list_name_3
+     , split_part(item_list_name,'/',4) as item_list_name_4
+     --
+     -- calculate the number of item list levels
+     , cast(case when item_list_name like '%7/8 jeans%' then regexp_count(item_list_name,'/')-1
+                 when item_list_name like '%kid%sweatshirts/hoodies%' then regexp_count(item_list_name,'/')-1
+                 else regexp_count(item_list_name,'/')
+            end as integer) as item_list_levels
+     --
+     -- calculate the list_types
+     , case when item_list_name is null then 'undefined'
+            -- known PLPs
+            when split_part(item_list_name,'/',2) = 'campaigns' then 'stories list'
+            when split_part(item_list_name,'/',2) = 'designers' then 'designer list'
+            when split_part(item_list_name,'/',2) = 'search results' then 'search list'
+            when split_part(item_list_name,'/',2) = 'no search results' then 'no search result list'
+            -- category PLPs
+            when (coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1))) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') then 'category list'
+            -- you might also like (with similar products)
+            when regexp_like(item_list_name,'(?i)you might also like|similar') then 'you might also like'
+            -- your recently viewed items
+            when regexp_like(item_list_name,'(?i)your recently viewed items|last viewed products|lvp') then 'your recently viewed items'
+            -- matching products
+            when item_list_name = 'matching products' then item_list_name
+            -- favourite desinger
+            when regexp_like(item_list_name,'(?i)favourite designer') then 'favourite designer'
+            -- standard desinger
+            when regexp_like(item_list_name,'(?i)standard designer') then 'standard designer'
+            -- wishlist
+            when regexp_like(item_list_name,'(?i)wishlist') then 'wishlist'
+            -- top seller & topseller
+            when regexp_like(item_list_name,'(?i)top seller|topseller') then 'topseller'
+            --product ad
+            when item_list_name = 'product ad' then 'product ad'
+            --wl low stock - home pdp slider
+            when item_list_name = 'wl low stock' then 'wl low stock'
+            --wl price drop -home pdp slider
+            when item_list_name = 'wl price drop' then 'wl price drop'
+            -- magazine
+            when item_list_name like '%magazine%' then 'magazine'
+            -- other - lists and also the view_item events
+            else 'other'
+       end as item_list_type
+     --
+     -- calcualte search word count - only relevant for search lists
+     , cast(case when split_part(item_list_name,'/',2) in ('search results','no search results') then length(split_part(item_list_name,'/',3)) - length(replace(split_part(item_list_name,'/',3),' ','')) + 1 end as integer) as search_term_word_count
+     --
+     , is_luxury
+     , search_source
+    
+     -- overall measures
+     , cast(min(unique_item_impressions) as double) as unique_item_impressions
+     , cast(min(count_list_impressions) as double) as count_impressions
+
+     , cast(sum(case when first_click_timestamp_utc > first_impression_timestamp_utc then 1 else 0 end) as double) as count_clicks
+     , cast(sum(case when with_addtocart = true and first_addtocart_timestamp_utc > first_impression_timestamp_utc then 1 else 0 end) as double) as count_addtocarts
+     , cast(sum(case when with_addtowishlist = true and first_addtowishlist_timestamp_utc > first_impression_timestamp_utc then 1 else 0 end) as double) as count_addtowishlists
+     , cast(sum(case when with_transaction = true and first_transaction_timestamp_utc > first_impression_timestamp_utc then 1 else 0 end) as double) as count_transactions
+
+     -- measures with filter
+     , cast(min(unique_item_impressions_w_filter) as double) as unique_item_impressions_w_filter
+     , cast(min(count_list_impressions_w_filter) as double) as count_impressions_w_filter
+     , cast(sum(case when first_click_w_filter_timestamp_utc > first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_clicks_w_filter
+     , cast(sum(case when with_addtocart = true and first_addtocart_timestamp_utc > first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_addtocarts_w_filter
+     , cast(sum(case when with_addtowishlist = true and first_addtowishlist_timestamp_utc > first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_addtowishlists_w_filter
+     , cast(sum(case when with_transaction = true and first_transaction_timestamp_utc > first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_transactions_w_filter
+
+     -- discount rate
+     , cast(sum(amt_rrp_total) as double) as amt_rrp_total
+     , cast(sum(amt_sales_price_total) as double) as amt_sales_price_total
+     --     
+from "iceberg"."ons_analytics_stg"."dt_item_list_metrics"
+where event_date between date( date_add('day', -2, date('2025-06-30') ) ) and date( date_add('day', -1, date('2025-06-30') ) )
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14
+
+
+
+
+/*
+-- gest session dimensions
+with dim_user_session as (
+select event_date
+     , session_id_adj
+     , user_id
+     , case when regexp_like(application_environment,'app_i') then 'app_ios' else application_environment end as application_environment
+     , device_category as device_category
+     , application_country
+     , application_language
+     , case when user_club = 'status_group_basic' then 'basic'
+			      when user_club = 'status_group_10' then 'silver'
+			      when user_club = 'status_group_20' then 'gold'
+			      when user_club = 'status_group_30' then 'diamond'
+			      else null
+	     end as user_club
+    --  , cast(user_days_since_registration as integer) as user_days_since_registration
+     , case when cast(user_days_since_registration as integer) is null then 'n/a'
+            when cast(user_days_since_registration as integer) between 0 and 6 then '0 to 7 days'
+            when cast(user_days_since_registration as integer) between 7 and 28 then '8 to 28 days'
+            when cast(user_days_since_registration as integer) >28 then '>28 days'
+            else 'other'
+       end as user_days_since_registration
+     , case when lower(user_registration_source_acquisition) like '%fb_g%' then 'facebook'
+            when lower(user_Registration_Channel) like '%viral%' then 'viral'
+            else 'other'
+       end as user_registration_source
+from "iceberg"."ons_analytics_mrt"."dim_user_session"
+where event_date between date( date_add('day', -2, date('2025-06-30') ) ) and date( date_add('day', -1, date('2025-06-30') ) )
+)
+
+
+-- join session dimensions to summary data
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , a.event_date
+     -- some list names have the item_id in their name (eg. casr success), hard code this to 'item_id' to save on rows
+     , regexp_replace(a.item_list_name,'\/\d+__\d+\/','\/item_id\/') as item_list_name
+     -- split the list levels
+     , split_part(item_list_name,'/',1) as item_list_name_1
+     , split_part(regexp_replace(item_list_name,'\/\d+__\d+\/','\/item_id\/'),'/',2) as item_list_name_2
+     , split_part(item_list_name,'/',3) as item_list_name_3
+     , split_part(item_list_name,'/',4) as item_list_name_4
+     --
+     -- calculate the number of item list levels
+     , cast(case when item_list_name like '%7/8 jeans%' then regexp_count(item_list_name,'/')-1
+                 when item_list_name like '%kid%sweatshirts/hoodies%' then regexp_count(item_list_name,'/')-1
+                 else regexp_count(item_list_name,'/')
+            end as integer) as item_list_levels
+     --
+     -- calculate the list_types
+     , case when item_list_name is null then 'undefined'
+            -- known PLPs
+            when split_part(item_list_name,'/',2) = 'campaigns' then 'stories list'
+            when split_part(item_list_name,'/',2) = 'designers' then 'designer list'
+            when split_part(item_list_name,'/',2) = 'search results' then 'search list'
+            when split_part(item_list_name,'/',2) = 'no search results' then 'no search result list'
+            -- category PLPs
+            when (coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1))) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') then 'category list'
+            -- you might also like (with similar products)
+            when regexp_like(item_list_name,'(?i)you might also like|similar') then 'you might also like'
+            -- your recently viewed items
+            when regexp_like(item_list_name,'(?i)your recently viewed items|last viewed products|lvp') then 'your recently viewed items'
+            -- matching products
+            when item_list_name = 'matching products' then item_list_name
+            -- favourite desinger
+            when regexp_like(item_list_name,'(?i)favourite designer') then 'favourite designer'
+            -- standard desinger
+            when regexp_like(item_list_name,'(?i)standard designer') then 'standard designer'
+            -- wishlist
+            when regexp_like(item_list_name,'(?i)wishlist') then 'wishlist'
+            -- top seller & topseller
+            when regexp_like(item_list_name,'(?i)top seller|topseller') then 'topseller'
+            --product ad
+            when item_list_name = 'product ad' then 'product ad'
+            --wl low stock - home pdp slider
+            when item_list_name = 'wl low stock' then 'wl low stock'
+            --wl price drop -home pdp slider
+            when item_list_name = 'wl price drop' then 'wl price drop'
+            -- magazine
+            when item_list_name like '%magazine%' then 'magazine'
+            -- other - lists and also the view_item events
+            else 'other'
+       end as item_list_type
+     --
+     -- calcualte search word count - only relevant for search lists
+     , cast(case when split_part(item_list_name,'/',2) in ('search results','no search results') then length(split_part(item_list_name,'/',3)) - length(replace(split_part(item_list_name,'/',3),' ','')) + 1 end as integer) as search_term_word_count
+     --
+     , a.is_luxury
+     , a.search_source
+     , b.user_club
+     , b.application_environment
+     , b.device_category
+     , b.application_country
+     , b.application_language
+     , b.user_days_since_registration
+     , b.user_registration_source
+    
+     -- overall measures
+     , cast(count(distinct a.user_id) as double) as users_w_impression
+     , cast(count(distinct a.session_id_adj) as double) as sessions_w_impression
+     , cast(min(a.unique_item_impressions) as double) as unique_item_impressions
+     , cast(min(a.count_list_impressions) as double) as count_impressions
+
+     , cast(count(distinct case when a.first_click_timestamp_utc > a.first_impression_timestamp_utc then a.user_id end) as double) as users_w_click
+     , cast(count(distinct case when a.first_click_timestamp_utc > a.first_impression_timestamp_utc then a.session_id_adj end) as double) as sessions_w_click
+     , cast(sum(case when a.first_click_timestamp_utc > a.first_impression_timestamp_utc then 1 else 0 end) as double) as count_clicks
+
+     , cast(count(distinct case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_timestamp_utc then a.user_id end) as double) as users_w_addtocart
+     , cast(count(distinct case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_timestamp_utc then a.session_id_adj end) as double) as sessions_w_addtocart
+     , cast(sum(case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_timestamp_utc then 1 else 0 end) as double) as count_addtocarts
+
+     , cast(count(distinct case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_timestamp_utc then a.user_id end) as double) as users_w_addtowishlist
+     , cast(count(distinct case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_timestamp_utc then a.session_id_adj end) as double) as sessions_w_addtowishlist
+     , cast(sum(case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_timestamp_utc then 1 else 0 end) as double) as count_addtowishlists
+
+     , cast(count(distinct case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_timestamp_utc then a.user_id end) as double) as users_w_transaction
+     , cast(count(distinct case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_timestamp_utc then a.session_id_adj end) as double) as sessions_w_transaction
+     , cast(sum(case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_timestamp_utc then 1 else 0 end) as double) as count_transactions
+
+     -- measures with filter
+     , cast(count(distinct case when a.count_list_impressions_w_filter > 0 then a.user_id end ) as double) as users_w_impression_w_filter
+     , cast(count(distinct case when a.count_list_impressions_w_filter > 0 then a.session_id_adj end) as double) as sessions_w_impression_w_filter
+     , cast(min(a.unique_item_impressions_w_filter) as double) as unique_item_impressions_w_filter
+     , cast(min(a.count_list_impressions_w_filter) as double) as count_impressions_w_filter
+
+     , cast(count(distinct case when a.first_click_w_filter_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.user_id end) as double) as users_w_click_w_filter
+     , cast(count(distinct case when a.first_click_w_filter_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.session_id_adj end) as double) as sessions_w_click_w_filter
+     , cast(sum(case when a.first_click_w_filter_timestamp_utc > a.first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_clicks_w_filter
+
+     , cast(count(distinct case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.user_id end) as double) as users_w_addtocart_w_filter
+     , cast(count(distinct case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.session_id_adj end) as double) as sessions_w_addtocart_w_filter
+     , cast(sum(case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_addtocarts_w_filter
+
+     , cast(count(distinct case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.user_id end) as double) as users_w_addtowishlist_w_filter
+     , cast(count(distinct case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.session_id_adj end) as double) as sessions_w_addtowishlist_w_filter
+     , cast(sum(case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_addtowishlists_w_filter
+
+     , cast(count(distinct case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.user_id end) as double) as users_w_transaction_w_filter
+     , cast(count(distinct case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.session_id_adj end) as double) as sessions_w_transaction_w_filter
+     , cast(sum(case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_transactions_w_filter
+
+     -- discount rate
+     , cast(sum(a.amt_rrp_total) as double) as amt_rrp_total
+     , cast(sum(a.amt_sales_price_total) as double) as amt_sales_price_total
+     --     
+from "iceberg"."ons_analytics_stg"."dt_item_list_metrics" a
+left join dim_user_session b on a.event_date = b.event_date and a.session_id_adj = b.session_id_adj
+where a.event_date between date( date_add('day', -2, date('2025-06-30') ) ) and date( date_add('day', -1, date('2025-06-30') ) )
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
+*/
+    ) as model_subq
+    )
+  
+[0m17:35:36.018994 [debug] [Thread-1 (]: SQL status: SUCCESS in 22.152 seconds
+[0m17:35:36.031816 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."fct_item_list_metrics__dbt_tmp"
+[0m17:35:36.034141 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_item_list_metrics"
+[0m17:35:36.034543 [debug] [Thread-1 (]: On model.onsite_dbt.fct_item_list_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_item_list_metrics"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."fct_item_list_metrics__dbt_tmp"
+[0m17:35:36.409648 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.373 seconds
+[0m17:35:36.429814 [debug] [Thread-1 (]: On model.onsite_dbt.fct_item_list_metrics: ROLLBACK
+[0m17:35:36.430252 [debug] [Thread-1 (]: On model.onsite_dbt.fct_item_list_metrics: Close
+[0m17:35:36.431911 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_mrt.fct_item_list_metrics  [[32mSUCCESS[0m in 24.25s]
+[0m17:35:36.432484 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.fct_item_list_metrics
+[0m17:35:36.433779 [debug] [MainThread]: On master: COMMIT
+[0m17:35:36.434102 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m17:35:36.434338 [debug] [MainThread]: Connection 'model.onsite_dbt.fct_item_list_metrics' was properly closed.
+[0m17:35:36.434559 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m17:35:36.434760 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m17:35:36.434952 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m17:35:36.435134 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m17:35:36.435375 [info ] [MainThread]: 
+[0m17:35:36.435636 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 30.55 seconds (30.55s).
+[0m17:35:36.436160 [debug] [MainThread]: Command end result
+[0m17:35:36.542902 [info ] [MainThread]: 
+[0m17:35:36.543204 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m17:35:36.543358 [info ] [MainThread]: 
+[0m17:35:36.543511 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m17:35:36.571701 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 33.695095, "process_user_time": 3.587584, "process_kernel_time": 0.626449, "process_mem_max_rss": "137543680", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m17:35:36.572084 [debug] [MainThread]: Command `dbt run` succeeded at 17:35:36.572032 after 33.70 seconds
+[0m17:35:36.572280 [debug] [MainThread]: Flushing usage events
