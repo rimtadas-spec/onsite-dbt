@@ -102,6 +102,11 @@ select a.*
      , b.event_traffic_source as event_traffic_source_attributed
      , b.event_traffic_medium as event_traffic_medium_attributed
      , b.event_traffic_content as event_traffic_content_attributed
+     , coalesce(b.event_traffic_campaign is null and 
+                b.event_traffic_source is null   and
+                b.event_traffic_medium is null   and 
+                b.event_traffic_content is null
+               ,false) as is_direct_attributed
      -- attributed with exclusion dimensions
      , c.event_traffic_campaign_w_excl as event_traffic_campaign_attributed_w_excl
      , c.event_traffic_source_w_excl as event_traffic_source_attributed_w_excl
@@ -138,10 +143,10 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , event_traffic_content_w_excl
      --
      -- attributed
-     , event_traffic_campaign_attributed
-     , event_traffic_source_attributed
-     , event_traffic_medium_attributed
-     , event_traffic_content_attributed
+     , case when is_direct_attributed = true then 'direct' else event_traffic_campaign_attributed end as event_traffic_campaign_attributed
+     , case when is_direct_attributed = true then 'direct' else event_traffic_source_attributed end as event_traffic_source_attributed
+     , case when is_direct_attributed = true then 'direct' else event_traffic_medium_attributed end as event_traffic_medium_attributed
+     , case when is_direct_attributed = true then 'direct' else event_traffic_content_attributed end as event_traffic_content_attributed
      --
      -- attributed - excluded journeys
      , event_traffic_campaign_attributed_w_excl
