@@ -46,7 +46,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	   , case when regexp_like(split_part(event_traffic_content_attr_excl_1d,':',3), '(?i)^e-\d.+banner') then 'e-banner'
 	   	      else regexp_replace(split_part(event_traffic_content_attr_excl_1d,':',3),'\d+_|\d_|_\d+|_\d|\d+|\d','')
 	     end as element_grouped
-	   , cast(regexp_extract(split_part(event_traffic_content_attr_excl_1d,':',3),'\d+|\d') as integer) as elemend_index
+	   , cast(regexp_extract(split_part(event_traffic_content_attr_excl_1d,':',3),'\d+|\d') as integer) as element_index
 	   , split_part(event_traffic_content_attr_excl_1d,':',4) as gender
 	   , regexp_extract(split_part(event_traffic_content_attr_excl_1d,':',5),'p-\d+|p-\d') as position -- the regex extract is to account for some known typos such as trailing '/'
      
