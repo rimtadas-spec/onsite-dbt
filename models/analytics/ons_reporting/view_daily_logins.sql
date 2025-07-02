@@ -1,7 +1,7 @@
 {{
     config(
       unique_key='login_year',
-      tags=["level0","many"],
+      tags=["starburst","level0","many"],
     )
 }}
 
