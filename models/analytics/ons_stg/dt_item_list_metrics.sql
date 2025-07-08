@@ -16,6 +16,35 @@
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
 
 
+{% set start_date = "'2025-06-03'" %}
+{% set end_date = "'2025-06-03'" %}
+
+
+
+-- select *
+-- from {{ ref('ga_events_view_item_list_index') }}
+-- where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+-- and session_id = '390172dcb9a2b67a45c7b4726e38195b1748943070'
+
+
+-- session_id = '390172dcb9a2b67a45c7b4726e38195b1748943070' // session_id_adj = '390172dcb9a2b67a45c7b4726e38195b1735813768'
+
+/*
+-- this shows ~ numbers in Looker
+select event_date
+     , count(event_timestamp_utc) as count_list_impressions
+     , count(distinct concat(session_id_adj,item_list_name,cast(is_luxury as varchar))) as sessions_w_impression
+     --
+     , count(case when active_filter_flag = true then event_timestamp_utc end) as count_impressions_w_filter
+     , count(distinct case when active_filter_flag = true then concat(session_id_adj,item_list_name,cast(is_luxury as varchar)) end) as sessions_w_impression_w_filter
+from {{ ref('ga_events_view_item_list_index') }}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+and item_list_name not like '%wishlist%'
+and user_id is not null
+group by 1
+*/
+
+
 
 -- get impressions per item
 with item_impressions as (
@@ -86,6 +115,8 @@ left join discount_rates b on a.event_date = b.report_date and a.product_id = b.
 group by 1,2,3,4,5,6
 )
 
+-- select * from impressions order by event_date, session_id_adj, first_impression_timestamp_utc
+-- select event_date, sum(count_list_impressions) as count_list_impressions, sum(count_list_impressions_w_filter) as count_list_impressions_w_filter from impressions group by 1
 
 -- get clicks
 , clicks as (
@@ -108,20 +139,47 @@ group by 1,2,3,4,5,6
 
 -- views and clicks base
 , views_and_clicks as (
-select a.*
-     , b.item_id
-     , b.first_click_timestamp_utc
-     , b.first_click_w_filter_timestamp_utc
-     , b.count_list_clicks
-     , b.count_list_clicks_w_filter
-from impressions a 
-left join 
-     clicks b
-on a.event_date = b.event_date
-and a.session_id_adj = b.session_id_adj
-and a.item_list_name = b.item_list_name
-and a.is_luxury = b.is_luxury
+select *
+     -- the impression counts and the discount are pre-calculated on a list level and the clicks are on product level
+     -- we calculate a rank, so that we can deduplicate the impression counts
+     , row_number() over (partition by event_date, session_id_adj, item_list_name, is_luxury order by first_impression_timestamp_utc, first_click_timestamp_utc) as rn
+from (
+      select a.*
+           , b.item_id
+           , b.first_click_timestamp_utc
+           , b.first_click_w_filter_timestamp_utc
+           , b.count_list_clicks
+           , b.count_list_clicks_w_filter
+      from impressions a 
+      left join 
+           clicks b
+      on a.event_date = b.event_date
+      and a.session_id_adj = b.session_id_adj
+      and a.item_list_name = b.item_list_name
+      and a.is_luxury = b.is_luxury
+     )
 )
+
+/*
+select event_date
+     -- , count(distinct session_id_adj) as sessions_w_impression
+     -- , count(distinct case when first_click_timestamp_utc > first_impression_timestamp_utc then session_id_adj end) as sessions_w_click
+     -- , count(distinct concat(session_id_adj,item_list_name)) as sessions_w_impression2
+     -- , count(distinct case when first_click_timestamp_utc > first_impression_timestamp_utc then concat(session_id_adj,item_list_name) end) as sessions_w_click2
+     , sum(case when rn = 1 then count_list_impressions end) as count_list_impressions
+     , sum(case when rn = 1 then count_list_impressions_w_filter end) as count_list_impressions_w_filter
+     , sum(case when rn = 1 then unique_item_impressions end) as unique_item_impressions
+     , sum(case when rn = 1 then unique_item_impressions_w_filter end) as unique_item_impressions_w_filter
+from views_and_clicks
+group by 1
+order by 1
+*/
+
+/*
+select *
+from views_and_clicks
+order by event_date, session_id_adj, first_impression_timestamp_utc, first_click_timestamp_utc
+*/
 
 
 -- get add to cart events
@@ -188,17 +246,17 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , tr.first_transaction_timestamp_utc is not null as with_transaction
      , tr.first_transaction_timestamp_utc
      --
-     -- impression and click metrics
-     , cast(a.count_list_impressions as double) as count_list_impressions
-     , cast(a.count_list_impressions_w_filter as double) as count_list_impressions_w_filter
-     , cast(a.unique_item_impressions as double) as unique_item_impressions
-     , cast(a.unique_item_impressions_w_filter as double) as unique_item_impressions_w_filter
-     , cast(a.count_list_clicks as double) as count_list_clicks
-     , cast(a.count_list_clicks_w_filter as double) as count_list_clicks_w_filter
+     -- impression and click metrics - dedup by rn
+     , cast(case when rn = 1 then a.count_list_impressions end as double) as count_list_impressions
+     , cast(case when rn = 1 then a.count_list_impressions_w_filter end as double) as count_list_impressions_w_filter
+     , cast(case when rn = 1 then a.unique_item_impressions end as double) as unique_item_impressions
+     , cast(case when rn = 1 then a.unique_item_impressions_w_filter end as double) as unique_item_impressions_w_filter
+     , cast(case when rn = 1 then a.count_list_clicks end as double) as count_list_clicks
+     , cast(case when rn = 1 then a.count_list_clicks_w_filter end as double) as count_list_clicks_w_filter
      --
-     -- discount rate metrics
-     , cast(a.amt_rrp_total as double) as amt_rrp_total
-     , cast(a.amt_sales_price_total as double) as amt_sales_price_total
+     -- discount rate metrics - dedup by rn
+     , cast(case when rn = 1 then a.amt_rrp_total end as double) as amt_rrp_total
+     , cast(case when rn = 1 then a.amt_sales_price_total end as double) as amt_sales_price_total
      --
 from views_and_clicks a 
 left join addtocart a2c     on a.event_date = a2c.event_date and a.session_id_adj = a2c.session_id_adj and a.item_id = a2c.item_id 
