@@ -22,9 +22,9 @@
 with dim_user_session as (
 select event_date
      , session_id_adj
-     , user_id
+     -- , user_id
      , case when regexp_like(application_environment,'app_i') then 'app_ios' else application_environment end as application_environment
-     , device_category as device_category
+     , device_category
      , application_country
      , application_language
      , case when user_club = 'status_group_basic' then 'basic'
@@ -69,28 +69,28 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , b.application_language
      , b.user_days_since_registration
      , b.user_registration_source
-    
+ /*   
      -- overall measures
      , cast(count(distinct a.user_id) as double) as users_w_impression
      , cast(count(distinct a.session_id_adj) as double) as sessions_w_impression
      , cast(sum(a.unique_item_impressions) as double) as unique_item_impressions
-     , cast(sum(a.count_list_impressions) as double) as count_impressions
+     , cast(sum(a.count_impressions) as double) as count_impressions
 
      , cast(count(distinct case when a.count_clicks > 0 then a.user_id end) as double) as users_w_click
      , cast(count(distinct case when a.count_clicks >0 then a.session_id_adj end) as double) as sessions_w_click
      , cast(sum(a.count_clicks) as double) as count_clicks
-/*
+
      , cast(count(distinct case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_timestamp_utc then a.user_id end) as double) as users_w_addtocart
      , cast(count(distinct case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_timestamp_utc then a.session_id_adj end) as double) as sessions_w_addtocart
-     , cast(sum(case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_timestamp_utc then 1 else 0 end) as double) as count_addtocarts
+     , cast(sum(a.count_addtocarts) as double) as count_addtocarts
 
      , cast(count(distinct case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_timestamp_utc then a.user_id end) as double) as users_w_addtowishlist
      , cast(count(distinct case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_timestamp_utc then a.session_id_adj end) as double) as sessions_w_addtowishlist
-     , cast(sum(case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_timestamp_utc then 1 else 0 end) as double) as count_addtowishlists
+     , cast(sum(a.count_addtowishlists) as double) as count_addtowishlists
 
      , cast(count(distinct case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_timestamp_utc then a.user_id end) as double) as users_w_transaction
      , cast(count(distinct case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_timestamp_utc then a.session_id_adj end) as double) as sessions_w_transaction
-     , cast(sum(case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_timestamp_utc then 1 else 0 end) as double) as count_transactions
+     , cast(sum(a.count_transactions) as double) as count_transactions
 
      -- measures with filter
      , cast(count(distinct case when a.count_list_impressions_w_filter > 0 then a.user_id end ) as double) as users_w_impression_w_filter
@@ -100,25 +100,70 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 
      , cast(count(distinct case when a.first_click_w_filter_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.user_id end) as double) as users_w_click_w_filter
      , cast(count(distinct case when a.first_click_w_filter_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.session_id_adj end) as double) as sessions_w_click_w_filter
-     , cast(sum(case when a.first_click_w_filter_timestamp_utc > a.first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_clicks_w_filter
+     , cast(sum(a.count_clicks_w_filter) as double) as count_clicks_w_filter
 
      , cast(count(distinct case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.user_id end) as double) as users_w_addtocart_w_filter
      , cast(count(distinct case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.session_id_adj end) as double) as sessions_w_addtocart_w_filter
-     , cast(sum(case when a.with_addtocart = true and a.first_addtocart_timestamp_utc > a.first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_addtocarts_w_filter
+     , cast(sum(a.count_addtocarts_w_filter) as double) as count_addtocarts_w_filter
 
      , cast(count(distinct case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.user_id end) as double) as users_w_addtowishlist_w_filter
      , cast(count(distinct case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.session_id_adj end) as double) as sessions_w_addtowishlist_w_filter
-     , cast(sum(case when a.with_addtowishlist = true and a.first_addtowishlist_timestamp_utc > a.first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_addtowishlists_w_filter
+     , cast(sum(a.count_addtowishlists_w_filter) as double) as count_addtowishlists_w_filter
 
      , cast(count(distinct case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.user_id end) as double) as users_w_transaction_w_filter
      , cast(count(distinct case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_w_filter_timestamp_utc then a.session_id_adj end) as double) as sessions_w_transaction_w_filter
-     , cast(sum(case when a.with_transaction = true and a.first_transaction_timestamp_utc > a.first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_transactions_w_filter
+     , cast(sum(a.count_transactions_w_filter) as double) as count_transactions_w_filter
+     
+*/
+     -- overall measures
+     , cast(count(distinct a.user_id) as double) as users_w_impression
+     , cast(count(distinct a.session_id_adj) as double) as sessions_w_impression
+     , cast(sum(a.unique_item_impressions) as double) as unique_item_impressions
+     , cast(sum(a.count_impressions) as double) as count_impressions
+
+     , cast(count(distinct case when a.count_clicks > 0 then a.user_id end) as double) as users_w_click
+     , cast(count(distinct case when a.count_clicks > 0 then a.session_id_adj end) as double) as sessions_w_click
+     , cast(sum(a.count_clicks) as double) as count_clicks
+
+     , cast(count(distinct case when a.count_addtocarts > 0 then a.user_id end) as double) as users_w_addtocart
+     , cast(count(distinct case when a.count_addtocarts > 0 then a.session_id_adj end) as double) as sessions_w_addtocart
+     , cast(sum(a.count_addtocarts) as double) as count_addtocarts
+
+     , cast(count(distinct case when a.count_addtowishlists > 0 then a.user_id end) as double) as users_w_addtowishlist
+     , cast(count(distinct case when a.count_addtowishlists > 0 then a.session_id_adj end) as double) as sessions_w_addtowishlist
+     , cast(sum(a.count_addtowishlists) as double) as count_addtowishlists
+
+     , cast(count(distinct case when a.count_transactions > 0 then a.user_id end) as double) as users_w_transaction
+     , cast(count(distinct case when a.count_transactions > 0 then a.session_id_adj end) as double) as sessions_w_transaction
+     , cast(sum(a.count_transactions) as double) as count_transactions
+
+     -- measures with filter
+     , cast(count(distinct case when a.count_impressions_w_filter > 0 then a.user_id end ) as double) as users_w_impression_w_filter
+     , cast(count(distinct case when a.count_impressions_w_filter > 0 then a.session_id_adj end) as double) as sessions_w_impression_w_filter
+     , cast(sum(a.unique_item_impressions_w_filter) as double) as unique_item_impressions_w_filter
+     , cast(sum(a.count_impressions_w_filter) as double) as count_impressions_w_filter
+
+     , cast(count(distinct case when a.count_clicks_w_filter > 0 then a.user_id end) as double) as users_w_click_w_filter
+     , cast(count(distinct case when a.count_clicks_w_filter > 0 then a.session_id_adj end) as double) as sessions_w_click_w_filter
+     , cast(sum(a.count_clicks_w_filter) as double) as count_clicks_w_filter
+
+     , cast(count(distinct case when a.count_addtocarts_w_filter > 0 then a.user_id end) as double) as users_w_addtocart_w_filter
+     , cast(count(distinct case when a.count_addtocarts_w_filter > 0 then a.session_id_adj end) as double) as sessions_w_addtocart_w_filter
+     , cast(sum(a.count_addtocarts_w_filter) as double) as count_addtocarts_w_filter
+
+     , cast(count(distinct case when a.count_addtowishlists_w_filter > 0 then a.user_id end) as double) as users_w_addtowishlist_w_filter
+     , cast(count(distinct case when a.count_addtowishlists_w_filter > 0 then a.session_id_adj end) as double) as sessions_w_addtowishlist_w_filter
+     , cast(sum(a.count_addtowishlists_w_filter) as double) as count_addtowishlists_w_filter
+
+     , cast(count(distinct case when a.count_transactions_w_filter > 0 then a.user_id end) as double) as users_w_transaction_w_filter
+     , cast(count(distinct case when a.count_transactions_w_filter > 0 then a.session_id_adj end) as double) as sessions_w_transaction_w_filter
+     , cast(sum(a.count_transactions_w_filter) as double) as count_transactions_w_filter
 
      -- discount rate
      , cast(sum(a.amt_rrp_total) as double) as amt_rrp_total
      , cast(sum(a.amt_sales_price_total) as double) as amt_sales_price_total
      -- 
-*/
+
 from {{ ref('fct_item_list_metrics') }} a
 left join dim_user_session b on a.event_date = b.event_date and a.session_id_adj = b.session_id_adj
 where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )

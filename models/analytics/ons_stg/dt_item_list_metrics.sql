@@ -2,7 +2,7 @@
     config(
       unique_key='event_date',
       properties={"partitioning": "ARRAY['event_date']"},
-      tags=["level3","once"],
+      tags=["starburst","level3","once"],
     )
 }}
 
@@ -14,35 +14,6 @@
     -- start and end dates - final output
 {% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-
-
-{% set start_date = "'2025-06-03'" %}
-{% set end_date = "'2025-06-03'" %}
-
-
-
--- select *
--- from {{ ref('ga_events_view_item_list_index') }}
--- where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
--- and session_id = '390172dcb9a2b67a45c7b4726e38195b1748943070'
-
-
--- session_id = '390172dcb9a2b67a45c7b4726e38195b1748943070' // session_id_adj = '390172dcb9a2b67a45c7b4726e38195b1735813768'
-
-/*
--- this shows ~ numbers in Looker
-select event_date
-     , count(event_timestamp_utc) as count_list_impressions
-     , count(distinct concat(session_id_adj,item_list_name,cast(is_luxury as varchar))) as sessions_w_impression
-     --
-     , count(case when active_filter_flag = true then event_timestamp_utc end) as count_impressions_w_filter
-     , count(distinct case when active_filter_flag = true then concat(session_id_adj,item_list_name,cast(is_luxury as varchar)) end) as sessions_w_impression_w_filter
-from {{ ref('ga_events_view_item_list_index') }}
-where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
-and item_list_name not like '%wishlist%'
-and user_id is not null
-group by 1
-*/
 
 
 
@@ -115,8 +86,6 @@ left join discount_rates b on a.event_date = b.report_date and a.product_id = b.
 group by 1,2,3,4,5,6
 )
 
--- select * from impressions order by event_date, session_id_adj, first_impression_timestamp_utc
--- select event_date, sum(count_list_impressions) as count_list_impressions, sum(count_list_impressions_w_filter) as count_list_impressions_w_filter from impressions group by 1
 
 -- get clicks
 , clicks as (
@@ -159,27 +128,6 @@ from (
       and a.is_luxury = b.is_luxury
      )
 )
-
-/*
-select event_date
-     -- , count(distinct session_id_adj) as sessions_w_impression
-     -- , count(distinct case when first_click_timestamp_utc > first_impression_timestamp_utc then session_id_adj end) as sessions_w_click
-     -- , count(distinct concat(session_id_adj,item_list_name)) as sessions_w_impression2
-     -- , count(distinct case when first_click_timestamp_utc > first_impression_timestamp_utc then concat(session_id_adj,item_list_name) end) as sessions_w_click2
-     , sum(case when rn = 1 then count_list_impressions end) as count_list_impressions
-     , sum(case when rn = 1 then count_list_impressions_w_filter end) as count_list_impressions_w_filter
-     , sum(case when rn = 1 then unique_item_impressions end) as unique_item_impressions
-     , sum(case when rn = 1 then unique_item_impressions_w_filter end) as unique_item_impressions_w_filter
-from views_and_clicks
-group by 1
-order by 1
-*/
-
-/*
-select *
-from views_and_clicks
-order by event_date, session_id_adj, first_impression_timestamp_utc, first_click_timestamp_utc
-*/
 
 
 -- get add to cart events

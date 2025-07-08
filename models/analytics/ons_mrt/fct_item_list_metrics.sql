@@ -2,7 +2,7 @@
     config(
       unique_key='event_date',
       properties={"partitioning": "ARRAY['event_date']"},
-      tags=["level4","once"],
+      tags=["starburst","level4","once"],
     )
 }}
 
@@ -14,7 +14,6 @@
     -- start and end dates - final output
 {% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-
 
 
 
@@ -78,8 +77,8 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , search_source
     
      -- overall measures
-     , cast(min(unique_item_impressions) as double) as unique_item_impressions
-     , cast(min(count_list_impressions) as double) as count_impressions
+     , cast(sum(unique_item_impressions) as double) as unique_item_impressions
+     , cast(sum(count_list_impressions) as double) as count_impressions
 
      , cast(sum(case when first_click_timestamp_utc > first_impression_timestamp_utc then 1 else 0 end) as double) as count_clicks
      , cast(sum(case when with_addtocart = true and first_addtocart_timestamp_utc > first_impression_timestamp_utc then 1 else 0 end) as double) as count_addtocarts
@@ -87,8 +86,8 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , cast(sum(case when with_transaction = true and first_transaction_timestamp_utc > first_impression_timestamp_utc then 1 else 0 end) as double) as count_transactions
 
      -- measures with filter
-     , cast(min(unique_item_impressions_w_filter) as double) as unique_item_impressions_w_filter
-     , cast(min(count_list_impressions_w_filter) as double) as count_impressions_w_filter
+     , cast(sum(unique_item_impressions_w_filter) as double) as unique_item_impressions_w_filter
+     , cast(sum(count_list_impressions_w_filter) as double) as count_impressions_w_filter
      , cast(sum(case when first_click_w_filter_timestamp_utc > first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_clicks_w_filter
      , cast(sum(case when with_addtocart = true and first_addtocart_timestamp_utc > first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_addtocarts_w_filter
      , cast(sum(case when with_addtowishlist = true and first_addtowishlist_timestamp_utc > first_impression_w_filter_timestamp_utc then 1 else 0 end) as double) as count_addtowishlists_w_filter
