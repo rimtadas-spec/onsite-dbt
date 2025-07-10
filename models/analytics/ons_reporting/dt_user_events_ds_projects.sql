@@ -2,7 +2,7 @@
     config(
       unique_key='event_date',
       properties={"partitioning": "ARRAY['event_date']"},
-      tags=["level4","once"],
+      tags=["starburst","level3","once"],
     )
 }}
 
@@ -53,15 +53,20 @@
 -- ######################################################################################################################
 
 
-{% set start_date = var("start_dt_2") %}
-{% set end_date = var("end_dt_1") %}
+-- set date variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates
+{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+
 
 
 -- extract session data
 with dim_ga_sessions as (
 select event_date
-	 , session_id
-	 , max(case when application_environment is null or regexp_like(application_environment,'(?i)app_no') then 'undefined'
+	, session_id
+	, max(case when application_environment is null or regexp_like(application_environment,'(?i)app_no') then 'undefined'
                 when regexp_like(application_environment,'(?i)web') then 'web_browser'
                 when regexp_like(application_environment,'(?i)app_i') then 'app_ios'
                 else 'app_android'
@@ -73,12 +78,10 @@ group by 1,2
 )
 
 
-
-
 -- a2* ,size selector click and filter apply data
 , engagement as (
 select a.user_id
-	 , b.application_country
+	, b.application_country
      , b.application_environment
      , a.event_date
      , a.event_timestamp_utc
@@ -99,11 +102,10 @@ and (
 )
 
 
-
 -- product click data
 , click as (
 select a.user_id
-	 , b.application_country
+	, b.application_country
      , b.application_environment
      , a.event_date
      , a.event_timestamp_utc
@@ -126,13 +128,13 @@ and (
 -- final table
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      , user_id
-	 , coalesce(application_country,'undefined') as application_country
-	 , coalesce(application_environment,'undefined') as application_environment
-	 , event_date
-	 , event_timestamp_utc
-	 , event_name
-	 , item_id
-	 , selected_size
+	, coalesce(application_country,'undefined') as application_country
+	, coalesce(application_environment,'undefined') as application_environment
+	, event_date
+	, event_timestamp_utc
+	, event_name
+	, item_id
+	, selected_size
 from (
       select * from engagement
       union all
