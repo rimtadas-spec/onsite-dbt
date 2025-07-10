@@ -93,6 +93,7 @@ from {{ ref("dt_extrapolation_factor_daily_country") }}
 where (login_date = date( {{ date_43 }} ) or login_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 )
 
+
 -- final table
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      --
@@ -121,12 +122,33 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 --
 	 , coalesce(o.qty_items_returned_anticipated,0) as count_items_returned_anticipated
 	 --
-     , coalesce(e.unique_impressions,0) / coalesce(i.share_tracked,0) as unique_impressions_extrapolated
-     , coalesce(e.unique_clicks,0) / coalesce(i.share_tracked,0) as unique_clicks_extrapolated
-     , coalesce(e.unique_item_view,0) / coalesce(i.share_tracked,0) as unique_item_view_extrapolated
-     , coalesce(e.unique_addtocarts,0) / coalesce(i.share_tracked,0) as unique_addtocarts_extrapolated
-     , coalesce(e.unique_addtowishlist,0) / coalesce(i.share_tracked,0) as unique_addtowishlist_extrapolated
-     , coalesce(e.unique_notify_me,0) / coalesce(i.share_tracked,0) as unique_notify_me_extrapolated
+	 -- calculate extrapolated metrics
+	 -- if the source metric or the share_tracked are 0, then make the extrapolated the same as the source, else calculate the extrapolation
+	 -- this avoids any NaN or infinity results in the final data
+	 	-- impressions
+     , case when coalesce(e.unique_impressions,0) = 0 or coalesce(i.share_tracked,0) = 0  then coalesce(e.unique_impressions,0)
+	 		else coalesce(e.unique_impressions,0) / coalesce(i.share_tracked,0) 
+	   end as unique_impressions_extrapolated
+	   	-- clicks
+     , case when coalesce(e.unique_clicks,0) = 0 or coalesce(i.share_tracked,0) = 0 then coalesce(e.unique_clicks,0)
+	 		else coalesce(e.unique_clicks,0) / coalesce(i.share_tracked,0) 
+	   end as unique_clicks_extrapolated
+	   	-- item_view
+     , case when coalesce(e.unique_item_view,0) = 0 or coalesce(i.share_tracked,0) = 0 then coalesce(e.unique_item_view,0)
+	 		else coalesce(e.unique_item_view,0) / coalesce(i.share_tracked,0) 
+	   end as unique_item_view_extrapolated
+	   	-- addtocart
+     , case when coalesce(e.unique_addtocarts,0) = 0 or coalesce(i.share_tracked,0) = 0 then coalesce(e.unique_addtocarts,0)
+	 		else coalesce(e.unique_addtocarts,0) / coalesce(i.share_tracked,0) 
+	   end as unique_addtocarts_extrapolated
+	   	-- addtowishlist
+     , case when coalesce(e.unique_addtowishlist,0) = 0 or coalesce(i.share_tracked,0) = 0 then coalesce(e.unique_addtowishlist,0)
+	 		else coalesce(e.unique_addtowishlist,0) / coalesce(i.share_tracked,0) 
+	   end as unique_addtowishlist_extrapolated
+	   	-- notify_me
+     , case when coalesce(e.unique_notify_me,0) = 0 or coalesce(i.share_tracked,0) = 0 then coalesce(e.unique_notify_me,0)
+	 		else coalesce(e.unique_notify_me,0) / coalesce(i.share_tracked,0) 
+	   end as unique_notify_me_extrapolated
 	 --
 from base a
 --

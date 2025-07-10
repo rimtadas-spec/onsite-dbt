@@ -24,10 +24,13 @@ select event_date
      , user_id
      , item_list_name
      , is_luxury
-     , search_source
      , item_id
+     --
      , try(split(item_id,'__')[1]) as product_id
      , try(split(item_id,'__')[2]) as product_color_code
+     --
+     -- first search source - per item
+     , array_agg(search_source order by event_timestamp_utc)[1] as search_source
      --
      -- first impression timestamps -- per item
      , min(event_timestamp_utc) as first_impression_timestamp_utc
@@ -41,7 +44,7 @@ from {{ ref('ga_events_view_item_list_index') }}
 where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and item_list_name not like '%wishlist%'
 and user_id is not null
-group by 1,2,3,4,5,6,7,8,9
+group by 1,2,3,4,5,6
 )
 
 
@@ -64,7 +67,9 @@ select a.event_date
      , a.user_id
      , a.item_list_name
      , a.is_luxury
-     , a.search_source
+     --
+     -- first search source - drop item granilarity
+     , array_agg(a.search_source order by a.first_impression_timestamp_utc)[1] as search_source
      --
      -- first timestamps -- drop item granularity
      , min(a.first_impression_timestamp_utc) as first_impression_timestamp_utc
@@ -83,7 +88,7 @@ select a.event_date
      , sum(amt_sales_price * count_list_impressions) as amt_sales_price_total
 from item_impressions a
 left join discount_rates b on a.event_date = b.report_date and a.product_id = b.product_id and a.product_color_code = b.product_color_code
-group by 1,2,3,4,5,6
+group by 1,2,3,4,5
 )
 
 
