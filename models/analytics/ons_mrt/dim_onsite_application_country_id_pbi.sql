@@ -9,7 +9,7 @@
 {% set start_date = "'2024-01-01'" %}
 
 select 
-    row_number() over (order by application_country) as application_country_id
+    cast(row_number() over (order by application_country) as int) as application_country_id
     , application_country
 from {{ ref('view_session_metrics') }}
 where 
