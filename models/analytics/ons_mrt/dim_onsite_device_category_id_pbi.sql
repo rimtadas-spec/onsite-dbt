@@ -1,7 +1,7 @@
 {{
     config(
       materialized='table',
-      unique_key=['application_country_id'],
+      unique_key=['device_category_id'],
       tags=["starburst","level10","many"],
     )
 }}
