@@ -12,7 +12,7 @@
 
 -- Get all transactions last 42 days in GA
 with ga_trans as (
-select distinct
+select 
 	   a.transaction_id
 	 , max(b.session_id) as session_id
 	 , max(cast(a.event_timestamp_utc as timestamp)) as transaction_timestamp
@@ -136,7 +136,7 @@ and not o.is_return_only
 
 -- Check if the user had any sessions at all in GA4
 , order_tracked as (
-select distinct 
+select  
 	   a.customer_id
 	 , a.order_date
 	 , a.order_code
