@@ -1,0 +1,126 @@
+{{
+    config(
+      materialized='table',
+      unique_key=['order_date','order_code','product_variant_id'],
+      tags=["starburst","level3"],
+    )
+}}
+
+
+-- Get all transactions last 42 days in GA
+with ga_trans as (
+select 
+	   a.transaction_id
+	 , max(b.session_id) as session_id
+	 , max(cast(a.event_timestamp_utc as timestamp)) as transaction_timestamp
+	 , max(b.application_environment) as applicationenvironment
+	 , max(lower(b.device_category)) as device_category
+from {{ ref('ga_transactions') }} a
+left join 
+     {{ ref('dim_ga_sessions') }} b
+on a.event_date = b.event_date and a.session_id = b.session_id
+-- if incremental, don't run the full ga4_sessions_dim table
+{% if is_incremental() %}
+	and b.event_date >= {{var("start_dt_43")}}
+{% else %}
+    and a.event_date >= date('2024-03-01')
+{% endif %}
+--
+where
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+    a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+{% else %}
+    a.event_date between date('2024-03-01') and {{var("end_dt_1")}}
+{% endif %}
+group by a.transaction_id
+)
+
+
+-- Get all orders (from backend), join on ga_transaction info  to flag if we have the data in GA
+, base as (
+select distinct
+	   o.customer_id
+	 , cust.ga_customer_id 
+	 , cust.customer_country_code
+	 , case when lower(cust.customer_vip_level) like 'basic' then '0_Basic'
+			when lower(cust.customer_vip_level) like 'silver' then '1_Silver'
+			when lower(cust.customer_vip_level) like 'gold' then '2_Gold'
+			when lower(cust.customer_vip_level) like 'diamond' then '3_Diamond'
+			else 'undefined' end as user_club
+	 , o.order_date 
+	 , o.order_code 
+	 , o.product_variant_id
+	 , o.product_id
+	 , o.product_color_code 
+	 , cast(o.order_timestamp as timestamp) as order_timestamp
+	 , cast ( at_timezone ( with_timezone (o.order_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))  as order_timestamp_utc
+	 , o.amt_pc_2_reported as amt_pc_2
+	 , o.amt_nmv
+	 , o.amt_nmv_before_return
+	 , o.qty_items_ordered
+     --
+	 -- For the anticipated values, we use prediction up until 40 days after order date - thereafter we take the real value
+	 , case when o.order_timestamp <  date_add('day',-{{var("anticipation_cut_over")}}, current_date) then o.amt_nmv
+     		else pr.amt_nmv_prediction
+       end as amt_anticipated_nmv
+     , case when o.order_timestamp <  date_add('day',-{{var("anticipation_cut_over")}}, current_date) then o.amt_pc_2_reported
+    	 	else pr.amt_pc_2_reported_prediction
+       end as amt_pc_2_anticipated
+	 --
+	 , ga.transaction_timestamp as ga_order_timestamp
+	 , ga.session_id as ga_order_session_id
+	 , ga.applicationenvironment as transaction_applicationenvironment
+	 , ga.device_category as transaction_device_category
+from {{ source('dat_core', 'fct_order_item') }} o
+left join 
+     {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }} pr
+on o.order_code = pr.order_code and o.product_variant_id =pr.product_variant_id
+left join 
+     ga_trans ga 
+on o.order_code = ga.transaction_id
+left join 
+     {{ source('dat_core', 'dim_customer') }} cust
+on o.customer_id = cust.customer_id
+--
+where 
+-- adapt the date period depending on whether the load is incremental or not
+{% if is_incremental() %}
+	o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
+{% else %}
+	o.order_date between date('2024-03-01') and {{var("end_dt_1")}} 
+{% endif %}
+and o.is_webshop
+and not o.is_cancelled
+and not o.is_return_only
+)
+
+
+-- Check if the user had any sessions at all in GA4
+, order_tracked as (
+select  
+	   a.customer_id
+	 , a.order_date
+	 , a.order_code
+	 , count(distinct b.session_id) as session_cnt
+from base a
+left join 
+     {{ ref('dim_ga_sessions') }} b
+on a.ga_customer_id = b.user_id
+and b.event_date between date_add('day', -28, a.order_date) and a.order_date
+{% if is_incremental() %}
+	-- this line just to not query the entire sessions_dim table, we actually only need 35 days back maximum (28 days plus 7 days order dates)
+	and b.event_date >= {{var("start_dt_43")}}
+{% endif %}
+group by 1,2,3
+)
+
+
+-- Add the tracking info to the base table
+, base_w_tracking as (
+select a.*
+     , b.session_cnt
+from base a
+left join order_tracked b on a.order_date = b.order_date and a.order_code = b.order_code
+)
+select * from base_w_tracking
