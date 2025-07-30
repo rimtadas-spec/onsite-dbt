@@ -38,17 +38,18 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , event_traffic_source_attr_excl_1d as event_traffic_source_attr_excl
      , event_traffic_medium_attr_excl_1d as event_traffic_medium_attr_excl
      , event_traffic_content_attr_excl_1d as event_traffic_content_attr_excl
+     , concat(coalesce(event_traffic_source_attr_excl_7d,''),'-',coalesce(event_traffic_medium_attr_excl_7d,''),'-',coalesce(event_traffic_campaign_attr_excl_7d,'') ) as fcms_id
      --
      -- split the content parameter to it's individual parameters
-	   , split_part(event_traffic_content_attr_excl_1d,':',1) as content
-	   , split_part(event_traffic_content_attr_excl_1d,':',2) as section
-	   , split_part(event_traffic_content_attr_excl_1d,':',3) as element
+	   , split_part(event_traffic_content_attr_excl_1d,':',1) as content_content
+	   , split_part(event_traffic_content_attr_excl_1d,':',2) as content_section
+	   , split_part(event_traffic_content_attr_excl_1d,':',3) as content_element
 	   , case when regexp_like(split_part(event_traffic_content_attr_excl_1d,':',3), '(?i)^e-\d.+banner') then 'e-banner'
 	   	      else regexp_replace(split_part(event_traffic_content_attr_excl_1d,':',3),'\d+_|\d_|_\d+|_\d|\d+|\d','')
-	     end as element_grouped
-	   , cast(regexp_extract(split_part(event_traffic_content_attr_excl_1d,':',3),'\d+|\d') as integer) as element_index
-	   , split_part(event_traffic_content_attr_excl_1d,':',4) as gender
-	   , regexp_extract(split_part(event_traffic_content_attr_excl_1d,':',5),'p-\d+|p-\d') as position -- the regex extract is to account for some known typos such as trailing '/'
+	     end as content_element_grouped
+	   , cast(regexp_extract(split_part(event_traffic_content_attr_excl_1d,':',3),'\d+|\d') as integer) as content_element_index
+	   , split_part(event_traffic_content_attr_excl_1d,':',4) as content_gender
+	   , regexp_extract(split_part(event_traffic_content_attr_excl_1d,':',5),'p-\d+|p-\d') as content_position -- the regex extract is to account for some known typos such as trailing '/'
      
      --
      -- define message send date and key for newsletters, journeys and special campaigns
@@ -74,4 +75,4 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      --
 from {{ ref('fct_marketing_attribution') }}
 where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26

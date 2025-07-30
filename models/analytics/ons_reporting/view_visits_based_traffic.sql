@@ -94,7 +94,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
 
 
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-     , concat(coalesce(event_traffic_source,''),'-',coalesce(event_traffic_medium,''),'-',coalesce(event_traffic_campaign,'') ) as composite_key
+     , concat(coalesce(event_traffic_source,''),'-',coalesce(event_traffic_medium,''),'-',coalesce(event_traffic_campaign,'') ) as fcms_id
      , traffic_parameter_type
      , event_date
      , application_environment 
@@ -109,15 +109,15 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , event_traffic_content
      --
      -- split the content parameter to it's individual parameters
-	 , split_part(event_traffic_content,':',1) as content
-	 , split_part(event_traffic_content,':',2) as section
-	 , split_part(event_traffic_content,':',3) as element
+	 , split_part(event_traffic_content,':',1) as content_content
+	 , split_part(event_traffic_content,':',2) as content_section
+	 , split_part(event_traffic_content,':',3) as content_element
 	 , case when regexp_like(split_part(event_traffic_content,':',3), '(?i)^e-\d.+banner') then 'e-banner'
 	 	   else regexp_replace(split_part(event_traffic_content,':',3),'\d+_|\d_|_\d+|_\d|\d+|\d','')
-	   end as element_grouped
-	 , cast(regexp_extract(split_part(event_traffic_content,':',3),'\d+|\d') as integer) as elemend_index
-	 , split_part(event_traffic_content,':',4) as gender
-	 , regexp_extract(split_part(event_traffic_content,':',5),'p-\d+|p-\d') as position -- the regex extract is to account for some known typos such as trailing '/'
+	   end as content_element_grouped
+	 , cast(regexp_extract(split_part(event_traffic_content,':',3),'\d+|\d') as integer) as content_element_index
+	 , split_part(event_traffic_content,':',4) as content_gender
+	 , regexp_extract(split_part(event_traffic_content,':',5),'p-\d+|p-\d') as content_position -- the regex extract is to account for some known typos such as trailing '/'
      --
      , cast(visit_events as integer) as visit_events
      , cast(visits_loggedin_events as integer) as visits_loggedin_events
