@@ -70,10 +70,16 @@ select a.event_date
      , a.event_traffic_medium
      , a.event_traffic_content
      --
+     /*
      , a.event_traffic_campaign_attributed
      , a.event_traffic_source_attributed
      , a.event_traffic_medium_attributed
      , a.event_traffic_content_attributed
+     */
+     , case when (days_since_previous_nondirect <=6) then a.event_traffic_campaign_attributed else a.event_traffic_campaign end as  event_traffic_campaign_attributed 
+     , case when (days_since_previous_nondirect <=6) then a.event_traffic_source_attributed else a.event_traffic_source end as event_traffic_source_attributed
+     , case when (days_since_previous_nondirect <=6) then a.event_traffic_medium_attributed else a.event_traffic_medium end as event_traffic_medium_attributed
+     , case when (days_since_previous_nondirect <=6) then a.event_traffic_content_attributed else a.event_traffic_content end as event_traffic_content_attributed
      --
      , count(*) as visit_events
      , sum(case when a.user_id is not null and a.session_id is not null then 1 else 0 end) as visits_loggedin_events
@@ -88,10 +94,15 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
 
 
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , concat(coalesce(event_traffic_source,''),'-',coalesce(event_traffic_medium,''),'-',coalesce(event_traffic_campaign,'') ) as composite_key
      , traffic_parameter_type
      , event_date
      , application_environment 
      , application_country
+     , customer_gender
+     , customer_registration_channel
+     , customer_club
+     , customer_type
      , event_traffic_campaign
      , event_traffic_source 
      , event_traffic_medium
@@ -115,6 +126,10 @@ from (
            , event_date
            , application_environment 
            , application_country
+           , customer_gender
+           , customer_registration_channel
+           , customer_club
+           , customer_type
            , event_traffic_campaign
            , event_traffic_source 
            , event_traffic_medium
@@ -122,7 +137,7 @@ from (
            , sum(visit_events) as visit_events
            , sum(visits_loggedin_events) as visits_loggedin_events
       from attribution_events
-      group by 1,2,3,4,5,6,7,8
+      group by 1,2,3,4,5,6,7,8,9,10,11,12
       
       union all
       
@@ -130,6 +145,10 @@ from (
            , event_date
            , application_environment 
            , application_country
+           , customer_gender
+           , customer_registration_channel
+           , customer_club
+           , customer_type
            , event_traffic_campaign_attributed as event_traffic_campaign
            , event_traffic_source_attributed as event_traffic_source
            , event_traffic_medium_attributed as event_traffic_medium
@@ -137,7 +156,7 @@ from (
            , sum(visit_events) as visit_events
            , sum(visits_loggedin_events) as visits_loggedin_events
       from attribution_events
-      group by 1,2,3,4,5,6,7,8
+      group by 1,2,3,4,5,6,7,8,9,10,11,12
      )
 
 
