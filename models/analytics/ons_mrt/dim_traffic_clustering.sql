@@ -271,6 +271,6 @@ from base4
 )
 
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-     , cast(traffic_source as varchar) || '-' || cast(traffic_medium as varchar) || '-' || cast(traffic_campaign as varchar) as fcms_id
+     , concat(coalesce(traffic_source,''),'-',coalesce(traffic_medium,''),'-',coalesce(traffic_campaign,'') ) as fcms_id
      , *
 from base5

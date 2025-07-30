@@ -18,7 +18,7 @@
       , search_terms as
         (
         SELECT
-        split_part(item_list_name, '/', 3) as search_term
+        trim(replace(item_list_name_3,'+',' ')) as search_term
         , count(*) as search_term_count
         from {{ ref('view_item_list_metrics') }} 
         where item_list_name like '%search result%'
