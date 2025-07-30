@@ -9,7 +9,7 @@
     )
 }}
 
-
+with filtered_rows as (
 select 
   distinct 
     cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
@@ -36,3 +36,6 @@ where
 {% else %}
     cast(a.campaign_start_date as date) between date('2022-01-01') and {{var("end_dt_1")}}
 {% endif %}
+)
+select * from filtered_rows
+where rk =1
