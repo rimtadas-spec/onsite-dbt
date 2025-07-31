@@ -9,6 +9,18 @@
     )
 }}
 
+-- set date variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates - final output
+{% set start_date = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+
+
+
+     -- for attribution processing
+{% set start_date_attr = "date_add('day', " ~ -28 ~ ", date(" ~ start_date ~ ") )" %}
+
 
 -- Get all transactions last 42 days in GA
 with 
@@ -40,11 +52,8 @@ select user_id
 from {{ source('ga4_staging', 'ga4_productattribution_events') }}
 where user_id is not null
 -- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    and event_date between {{var("start_dt_attr")}} and {{var("end_dt_1")}}
-{% else %}
-    and event_date between date('2024-02-02') and {{var("end_dt_1")}}
-{% endif %}
+    and event_date between date( {{ start_date_attr }} ) and date( {{ end_date }} )
+
 )
 
 
@@ -52,7 +61,8 @@ where user_id is not null
 , attribution_events_filtered as (
 select *
 from attribution_events
-where user_id in (select distinct ga_customer_id from {{ ref('ga4_product_revenue_attribution_interim1') }})
+where user_id in (select distinct ga_customer_id from {{ ref('ga4_product_revenue_attribution_interim1') }}
+where order_date between date( {{ start_date_attr }} ) and date( {{ end_date }} ))
 )
 
 
@@ -114,6 +124,7 @@ left join
 on o.ga_customer_id = s.user_id
 and s.event_timestamp between date_add('day', -28, o.order_timestamp_utc) and o.order_timestamp_utc
 and o.product_id = s.product_id
+where o.order_date between date( {{ start_date }} ) and date( {{ end_date }} ) 
 )
 
 

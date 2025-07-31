@@ -10,7 +10,7 @@
 
 select 
     cast(row_number() over (order by application_country) as int) as application_country_id
-    , application_country
+    , upper(application_country) as application_country
 from {{ ref('view_session_metrics') }}
 where 
     event_date >= date( {{ start_date }} )

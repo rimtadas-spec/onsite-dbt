@@ -1,10 +1,27 @@
 {{
     config(
-      materialized='table',
-      unique_key=['order_date','order_code','product_variant_id'],
-      tags=["starburst","level3"],
+	  materialized='incremental',
+      unique_key='order_date',
+	  incremental_strategy='delete+insert',
+      properties={"partitioning": "ARRAY['order_date']"},
+      tags=["starburst","level3","many"],
+	  on_schema_change='append_new_columns',
     )
 }}
+
+
+-- set date variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates - final output
+{% set start_date = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+
+
+
+     -- for attribution processing
+{% set start_date_attr = "date_add('day', " ~ -28 ~ ", date(" ~ start_date ~ ") )" %}
+
 
 
 -- Get all transactions last 42 days in GA
@@ -20,19 +37,13 @@ left join
      {{ ref('dim_ga_sessions') }} b
 on a.event_date = b.event_date and a.session_id = b.session_id
 -- if incremental, don't run the full ga4_sessions_dim table
-{% if is_incremental() %}
-	and b.event_date >= {{var("start_dt_43")}}
-{% else %}
-    and a.event_date >= date('2024-03-01')
-{% endif %}
+	and b.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+
 --
 where
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-    a.event_date between date('2024-03-01') and {{var("end_dt_1")}}
-{% endif %}
+
+    a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+
 group by a.transaction_id
 )
 
@@ -84,12 +95,9 @@ left join
 on o.customer_id = cust.customer_id
 --
 where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-	o.order_date between date('2024-03-01') and {{var("end_dt_1")}} 
-{% endif %}
+
+	o.order_date between date( {{ start_date }} ) and date( {{ end_date }} )
+
 and o.is_webshop
 and not o.is_cancelled
 and not o.is_return_only
@@ -108,10 +116,9 @@ left join
      {{ ref('dim_ga_sessions') }} b
 on a.ga_customer_id = b.user_id
 and b.event_date between date_add('day', -28, a.order_date) and a.order_date
-{% if is_incremental() %}
 	-- this line just to not query the entire sessions_dim table, we actually only need 35 days back maximum (28 days plus 7 days order dates)
-	and b.event_date >= {{var("start_dt_43")}}
-{% endif %}
+	and b.event_date between date( {{ start_date_attr }} ) and date( {{ end_date }} )
+
 group by 1,2,3
 )
 
