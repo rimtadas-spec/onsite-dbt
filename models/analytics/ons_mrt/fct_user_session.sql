@@ -174,37 +174,14 @@ group by 3
 , list_data as (
 select distinct
        event_date
-     , session_id
-     , case when item_list_name is null or trim(lower(item_list_name)) in ('','(not set)') then 'undefined'
-			      -- known PLPs
-			      when lower(split_part(item_list_name,'/',2)) = 'campaigns' then 'stories list'
-	 		      when lower(split_part(item_list_name,'/',2)) = 'designers' then 'designer list'
-	 		      when lower(split_part(item_list_name,'/',2)) in ('search results','no search results') then 'search list'
-	       	  -- category PLPs
-	       	  when lower(coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1))) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') then 'category list'
-	       	  -- you might also like (with similar products)
-			      when regexp_like(item_list_name,'(?i)you might also like|similar') then 'you might also like'
-			      -- your recently viewed items
-	          when regexp_like(item_list_name,'(?i)your recently viewed items|last viewed products|lvp') then 'your recently viewed items'
-	          -- matching products
-	          when lower(item_list_name) = 'matching products' then lower(item_list_name)
-	          -- favourite desinger
-	          when regexp_like(item_list_name,'(?i)favourite designer') then 'favourite designer'
-	          -- standard desinger
-	          when regexp_like(item_list_name,'(?i)standard designer') then 'standard designer'
-	          -- wishlist
-	          when regexp_like(item_list_name,'(?i)wishlist') then 'wishlist'
-	          -- top seller & topseller
-	          when regexp_like(item_list_name,'(?i)top seller|topseller') then 'topseller'
-	          -- other - lists such as 'magazine' or 'product ad'
-	          else 'other'
-	     end as item_list_grp
-     , count(distinct concat(item_list_name, is_luxury)) as unique_list_impressions
-     , count(distinct case when select_item_firsthit > list_firsthit then concat(item_list_name, is_luxury) end) as unique_list_clicks
-     , count(distinct case when with_addtocart >0 and addtocart_firsthit > list_firsthit then concat(item_list_name, is_luxury) end) as unique_list_addtocarts
-     , count(distinct case when with_addtowishlist >0 and addtowishlist_firsthit > list_firsthit then concat(item_list_name, is_luxury) end) as unique_list_addtowishlists
-     , count(distinct case when with_transaction >0 and transaction_firsthit > list_firsthit then concat(item_list_name, is_luxury) end) as unique_list_transactions
-from  {{ source('ga4_staging', 'ga4_productlist_metrics_raw') }}--bigquery.ga4_staging.ga4_productlist_metrics_raw
+     , session_id_adj
+     , item_list_type as item_list_grp
+     , count(distinct concat(item_list_name, cast(is_luxury as varchar))) as unique_list_impressions
+     , count(distinct case when count_clicks>0 then concat(item_list_name, cast(is_luxury as varchar)) end) as unique_list_clicks
+     , count(distinct case when count_addtocarts>0 then concat(item_list_name, cast(is_luxury as varchar)) end) as unique_list_addtocarts
+     , count(distinct case when count_addtowishlists >0  then concat(item_list_name, cast(is_luxury as varchar)) end) as unique_list_addtowishlists
+     , count(distinct case when count_transactions >0 then concat(item_list_name, cast(is_luxury as varchar)) end) as unique_list_transactions
+from  {{ ref('fct_item_list_metrics') }}--bigquery.ga4_staging.ga4_productlist_metrics_raw
 where event_date = date( {{ date_43 }} ) 
 or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3
@@ -214,7 +191,7 @@ group by 1,2,3
 , list_data_agg as (
 select distinct
        event_date
-     , session_id
+     , session_id_adj
      -- total view-to-* metrics
      , sum(unique_list_impressions) as unique_list_impressions_wo_wishlist
      , sum(unique_list_clicks) as unique_list_clicks
@@ -373,7 +350,7 @@ select distinct
 
 from base a 
 left join list_data_agg b 
-    on a.session_id_adj = b.session_id 
+    on a.session_id_adj = b.session_id_adj 
     and a.event_date=b.event_date
 left join search_data c  
     on a.session_id_adj = c.session_id_adj 

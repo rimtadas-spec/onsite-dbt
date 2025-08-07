@@ -45702,3 +45702,1708 @@ alter table "iceberg"."ons_analytics_mrt"."dim_onsite_user_club_id_pbi__dbt_tmp"
 [0m16:37:09.417929 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 13.193055, "process_in_blocks": "0", "process_kernel_time": 0.239637, "process_mem_max_rss": "136364032", "process_out_blocks": "0", "process_user_time": 1.284853}
 [0m16:37:09.418135 [debug] [MainThread]: Command `dbt run` succeeded at 16:37:09.418105 after 13.19 seconds
 [0m16:37:09.418320 [debug] [MainThread]: Flushing usage events
+
+
+============================== 07:12:23.964384 | e81fa79d-7876-406b-bb01-0f4c5f96e840 ==============================
+[0m07:12:23.964384 [info ] [MainThread]: Running with dbt=1.9.1
+[0m07:12:23.977013 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'debug': 'False', 'version_check': 'True', 'log_path': '/Users/rimtadas/Desktop/Git/onsite-dbt/logs', 'fail_fast': 'False', 'profiles_dir': '/Users/rimtadas/.dbt', 'use_colors': 'True', 'use_experimental_parser': 'False', 'empty': 'False', 'quiet': 'False', 'no_print': 'None', 'log_format': 'default', 'introspect': 'True', 'invocation_command': 'dbt run -s fct_user_session', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'target_path': 'None', 'static_parser': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m07:12:24.365987 [info ] [MainThread]: Registered adapter: trino=1.8.3
+[0m07:12:24.511464 [debug] [MainThread]: checksum: 5e8d1596cf4eae33c11286bbb248a722d21b9f00d8a7ced8137c642517055418, vars: {}, profile: , target: , version: 1.9.1
+[0m07:12:24.691714 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m07:12:24.691976 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m07:12:24.692517 [warn ] [MainThread]: [[33mWARNING[0m]: Found spaces in the name of `model.onsite_dbt.update tables
+script`
+[0m07:12:24.692721 [warn ] [MainThread]: [[33mWARNING[0m]: Spaces found in 1 resource name(s). This is deprecated, and
+may lead to errors when using dbt. Run again with `--debug` to see them all. For
+more information:
+https://docs.getdbt.com/reference/global-configs/legacy-behaviors
+[0m07:12:24.788145 [debug] [MainThread]: Wrote artifact WritableManifest to /Users/rimtadas/Desktop/Git/onsite-dbt/target/manifest.json
+[0m07:12:24.820784 [debug] [MainThread]: Wrote artifact SemanticManifest to /Users/rimtadas/Desktop/Git/onsite-dbt/target/semantic_manifest.json
+[0m07:12:24.952760 [info ] [MainThread]: Found 120 models, 12 data tests, 51 sources, 455 macros
+[0m07:12:24.954201 [info ] [MainThread]: 
+[0m07:12:24.954372 [info ] [MainThread]: Concurrency: 2 threads (target='onsite_dbt')
+[0m07:12:24.954486 [info ] [MainThread]: 
+[0m07:12:24.954708 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m07:12:24.955068 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m07:12:25.477544 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m07:12:25.477909 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m07:12:25.478108 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m07:12:31.233943 [debug] [ThreadPool]: SQL status: SUCCESS in 5.754 seconds
+[0m07:12:31.253965 [debug] [ThreadPool]: On list_iceberg: Close
+[0m07:12:31.267408 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_sandbox)
+[0m07:12:31.267768 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m07:12:31.280283 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m07:12:31.282915 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m07:12:31.283257 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m07:12:31.283530 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m07:12:31.283757 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m07:12:31.283922 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m07:12:33.194769 [debug] [ThreadPool]: SQL status: SUCCESS in 1.910 seconds
+[0m07:12:33.198559 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m07:12:33.199111 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m07:12:33.200375 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now list_iceberg_ons_analytics_raw)
+[0m07:12:33.209825 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m07:12:33.210034 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m07:12:33.210163 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m07:12:33.220443 [debug] [ThreadPool]: SQL status: SUCCESS in 1.937 seconds
+[0m07:12:33.222859 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m07:12:33.223199 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m07:12:33.223940 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_sandbox, now list_iceberg_ons_analytics_mrt)
+[0m07:12:33.235150 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m07:12:33.235427 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m07:12:33.235662 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m07:12:34.474538 [debug] [ThreadPool]: SQL status: SUCCESS in 1.264 seconds
+[0m07:12:34.476709 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m07:12:34.477074 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m07:12:34.478081 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now list_iceberg_ons_analytics_reporting)
+[0m07:12:34.487522 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m07:12:34.487996 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m07:12:34.488297 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m07:12:35.437827 [debug] [ThreadPool]: SQL status: SUCCESS in 2.202 seconds
+[0m07:12:35.441394 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m07:12:35.441805 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m07:12:35.993554 [debug] [ThreadPool]: SQL status: SUCCESS in 1.505 seconds
+[0m07:12:35.996601 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m07:12:35.997078 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m07:12:36.003336 [debug] [MainThread]: On master: COMMIT
+[0m07:12:36.005867 [debug] [Thread-1 (]: Began running node model.onsite_dbt.fct_user_session
+[0m07:12:36.006599 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.fct_user_session .......... [RUN]
+[0m07:12:36.007132 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_mrt, now model.onsite_dbt.fct_user_session)
+[0m07:12:36.007608 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.fct_user_session
+[0m07:12:36.023895 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.fct_user_session"
+[0m07:12:36.041789 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.fct_user_session
+[0m07:12:36.091950 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_user_session"
+[0m07:12:36.092807 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_user_session"} */
+select * from (
+        
+
+
+
+-- set date variables
+    -- run date reference - usually today
+
+    -- start and end dates
+
+
+
+
+
+
+with base_data as (
+select *  
+from "iceberg"."ons_analytics_stg"."fct_ga_sessions" --iceberg.ons_analytics_stg.fct_ga_sessions 
+where event_date = date( date_add('day', -43, date('2025-08-07') ) ) 
+or event_date between date( date_add('day', -2, date('2025-08-07') ) ) and date( date_add('day', -1, date('2025-08-07') ) )
+)
+
+
+
+-- aggregated infos on session level and count for specific events
+, base as (
+select distinct 
+  MAX(data_source_) AS data_source_
+, MIN(event_date) AS event_date
+
+, session_id_adj
+, MAX(user_id) AS user_id
+
+--, MIN(first_timestamp_session_start_utc) AS start_timestamp_utc
+--, MAX(last_timestamp_session_start_utc) AS last_timestamp_utc
+, SUM(count_session_start_events) AS count_session_start_events
+, SUM(count_registration_events) AS count_registration_events
+, SUM(count_registration_started_events) AS count_registration_started_events
+, SUM(count_registration_success_events) AS count_registration_success_events
+, SUM(count_registration_forbidden_referrer_events) AS count_registration_forbidden_referrer_events
+
+, SUM(count_entrance_views) AS count_entrance_views
+, SUM(count_forgot_password_views) AS count_forgot_password_views
+, SUM(count_click_login_events) AS count_click_login_events
+, SUM(count_successful_login_events) AS count_successful_login_events
+, SUM(count_campaignviews) AS count_campaignviews
+, SUM(count_campaignclicks) AS count_campaignclicks
+, SUM(count_luxurycampaignviews) AS count_luxurycampaignviews
+, SUM(count_luxurycampaignclicks) AS count_luxurycampaignclicks
+, SUM(count_categoryicon_views) AS count_categoryicon_views
+, SUM(count_categoryicon_clicks) AS count_categoryicon_clicks
+, SUM(count_luxurydesignerbanner_views) AS count_luxurydesignerbanner_views
+, SUM(count_luxurydesignerbanner_clicks) AS count_luxurydesignerbanner_clicks
+, SUM(count_designerslider_views) AS count_designerslider_views
+, SUM(count_designerslider_clicks) AS count_designerslider_clicks
+, MAX(with_home_to_stories_click) AS with_home_to_stories_click
+, MAX(with_home_to_category_click) AS with_home_to_category_click
+, MAX(with_home_to_search_click) AS with_home_to_search_click
+, MAX(with_home_to_designer_click) AS with_home_to_designer_click
+, MAX(with_home_to_search_screen_click) AS with_home_to_search_screen_click
+, MAX(with_home_to_luxurydesigner_screen_click) AS with_home_to_luxurydesigner_screen_click
+, MAX(with_home_to_luxurylanding_click) AS with_home_to_luxurylanding_click
+, MAX(with_homeonly) AS with_homeonly
+, SUM(count_add_favourite_designer_events) AS count_add_favourite_designer_events
+, SUM(count_remove_favourite_designer_events) AS count_remove_favourite_designer_events
+, SUM(count_recommendation_views) AS count_recommendation_views
+, SUM(count_invitations_sent) AS count_invitations_sent
+, SUM(count_addtocarts) AS count_addtocarts
+, SUM(count_addtocarts_cart) AS count_addtocarts_cart
+, SUM(count_addtocarts_wishlist) AS count_addtocarts_wishlist
+, SUM(count_addtocarts_pdp) AS count_addtocarts_pdp
+, SUM(count_removefromcarts) AS count_removefromcarts
+, SUM(count_addtowishlists) AS count_addtowishlists
+, SUM(count_addtowishlists_plp) AS count_addtowishlists_plp
+, SUM(count_addtowishlists_pdp) AS count_addtowishlists_pdp
+, SUM(count_addtowishlists_cart) AS count_addtowishlists_cart
+, SUM(count_impressions) AS count_impressions
+, SUM(count_impressions_home) AS count_impressions_home
+, SUM(count_impressions_stories) AS count_impressions_stories
+, SUM(count_impressions_category) AS count_impressions_category
+, SUM(count_impressions_search) AS count_impressions_search
+, SUM(count_impressions_designers) AS count_impressions_designers
+, SUM(count_productclicks) AS count_productclicks
+, SUM(count_productclicks_home) AS count_productclicks_home
+, SUM(count_productclicks_stories) AS count_productclicks_stories
+, SUM(count_productclicks_category) AS count_productclicks_category
+, SUM(count_productclicks_search) AS count_productclicks_search
+, SUM(count_productclicks_designer) AS count_productclicks_designer
+, SUM(count_apply_filters) AS count_apply_filters
+, SUM(unique_productclicks_w_active_filter) AS unique_productclicks_w_active_filter
+, SUM(unique_productclicks_wo_active_filter) AS unique_productclicks_wo_active_filter
+, SUM(count_productviews) AS count_productviews
+, SUM(unique_itemid_view) AS unique_itemid_view
+, SUM(count_screen_views) AS count_screen_views
+, SUM(count_page_views) AS count_page_views
+, SUM(count_home_views) AS count_home_views
+, SUM(count_stories_views) AS count_stories_views
+, SUM(count_category_views) AS count_category_views
+, SUM(count_search_views) AS count_search_views
+, SUM(count_designer_views) AS count_designer_views
+, SUM(count_pdp_views) AS count_pdp_views
+, SUM(count_wishlist_views) AS count_wishlist_views
+, SUM(count_cart_views) AS count_cart_views
+, SUM(count_checkout_views) AS count_checkout_views
+, MAX(with_exit_home) AS with_exit_home
+, MAX(with_exit_plp_campaign) AS with_exit_plp_campaign
+, MAX(with_exit_plp_category) AS with_exit_plp_category
+, MAX(with_exit_plp_search) AS with_exit_plp_search
+, MAX(with_exit_plp_designer) AS with_exit_plp_designer
+, MAX(with_exit_wishlist) AS with_exit_wishlist
+, MAX(with_exit_pdp) AS with_exit_pdp
+, MAX(with_exit_cart) AS with_exit_cart
+, SUM(count_view_cart_events) AS count_view_cart_events
+, SUM(count_view_shipping_events) AS count_view_shipping_events
+, SUM(count_view_billing_events) AS count_view_billing_events
+, SUM(count_view_payment_events) AS count_view_payment_events
+, SUM(count_view_summary_events) AS count_view_summary_events
+, SUM(count_click_purchase_events) AS count_click_purchase_events
+, SUM(count_purchase_events) AS count_purchase_events
+, SUM(count_transactions) AS count_transactions
+, SUM(amt_transaction_value) AS amt_transaction_value
+, SUM(count_empty_cart_views) AS count_empty_cart_views
+, MAX(with_checkout_express) AS with_checkout_express
+, MAX(with_checkout_coupon) AS with_checkout_coupon
+, MAX(with_purchase_w_coupon) AS with_purchase_w_coupon
+, SUM(count_redeem_voucher_errors) AS count_redeem_voucher_errors
+, SUM(unique_list_impressions) AS unique_list_impressions
+, SUM(unique_list_impressions_stories) AS unique_list_impressions_stories
+, SUM(unique_list_impressions_designers) AS unique_list_impressions_designers
+, SUM(unique_list_impressions_search) AS unique_list_impressions_search
+, SUM(unique_list_impressions_category) AS unique_list_impressions_category
+, SUM(unique_list_itemid_impressions) AS unique_list_itemid_impressions
+, SUM(unique_list_itemid_impressions_stories) AS unique_list_itemid_impressions_stories
+, SUM(unique_list_itemid_impressions_designers) AS unique_list_itemid_impressions_designers
+, SUM(unique_list_itemid_impressions_search) AS unique_list_itemid_impressions_search
+, SUM(unique_list_itemid_impressions_category) AS unique_list_itemid_impressions_category
+, SUM(unique_list_itemid_index_impressions) AS unique_list_itemid_index_impressions
+, SUM(unique_list_itemid_index_impressions_stories) AS unique_list_itemid_index_impressions_stories
+, SUM(unique_list_itemid_index_impressions_designers) AS unique_list_itemid_index_impressions_designers
+, SUM(unique_list_itemid_index_impressions_search) AS unique_list_itemid_index_impressions_search
+, SUM(unique_list_itemid_index_impressions_category) AS unique_list_itemid_index_impressions_category
+, MAX(with_entrance_and_home) AS with_entrance_and_home
+, SUM(unique_storiesclick) AS unique_storiesclick
+, sum(count_click_filter_group) as count_click_filter_group
+, sum(count_click_filter_size) as count_click_filter_size
+, sum(count_click_filter_designer) as count_click_filter_designer
+, sum(count_apply_filter_size) as count_apply_filter_size
+, sum(count_apply_filter_designer) as count_apply_filter_designer
+
+from BASE_DATA a
+group by 3
+) 
+, home_ctr as (
+    select 
+          session_id
+        , event_date
+        , sum(campaign_viewed) as count_homefeed_element_views
+        , sum(campaign_clicked) as count_homefeed_element_clicks
+        from "iceberg"."ons_analytics_mrt"."fct_homefeed_attribution_sessionlevel"-- iceberg.ons_analytics_mrt.fct_homefeed_attribution_sessionlevel
+        where is_feed_element
+        and (event_date = date( date_add('day', -43, date('2025-08-07') ) ) or event_date between date( date_add('day', -2, date('2025-08-07') ) ) and date( date_add('day', -1, date('2025-08-07') ) ))
+        group by 1,2
+)
+
+-- LIST DATA - GA4
+, list_data as (
+select distinct
+       event_date
+     , session_id_adj
+     , item_list_type as item_list_grp
+     , count(distinct concat(item_list_name, cast(is_luxury as varchar))) as unique_list_impressions
+     , count(distinct case when count_clicks>0 then concat(item_list_name, cast(is_luxury as varchar)) end) as unique_list_clicks
+     , count(distinct case when count_addtocarts>0 then concat(item_list_name, cast(is_luxury as varchar)) end) as unique_list_addtocarts
+     , count(distinct case when count_addtowishlists >0  then concat(item_list_name, cast(is_luxury as varchar)) end) as unique_list_addtowishlists
+     , count(distinct case when count_transactions >0 then concat(item_list_name, cast(is_luxury as varchar)) end) as unique_list_transactions
+from  "iceberg"."ons_analytics_mrt"."fct_item_list_metrics"--bigquery.ga4_staging.ga4_productlist_metrics_raw
+where event_date = date( date_add('day', -43, date('2025-08-07') ) ) 
+or event_date between date( date_add('day', -2, date('2025-08-07') ) ) and date( date_add('day', -1, date('2025-08-07') ) )
+group by 1,2,3
+)
+
+-- aggregate the list data to session level
+, list_data_agg as (
+select distinct
+       event_date
+     , session_id_adj
+     -- total view-to-* metrics
+     , sum(unique_list_impressions) as unique_list_impressions_wo_wishlist
+     , sum(unique_list_clicks) as unique_list_clicks
+     , sum(unique_list_addtocarts) as unique_list_addtocarts
+     , sum(unique_list_addtowishlists) as unique_list_addtowishlists
+     , sum(unique_list_transactions) as unique_list_transactions
+     -- stories view-to-* metrics
+     , sum(case when item_list_grp = 'stories list' then unique_list_impressions end) as unique_list_impressions_stories_wo_wishlist
+     , sum(case when item_list_grp = 'stories list' then unique_list_clicks end) as unique_list_clicks_stories
+     , sum(case when item_list_grp = 'stories list' then unique_list_addtocarts end) as unique_list_addtocarts_stories
+     , sum(case when item_list_grp = 'stories list' then unique_list_addtowishlists end) as unique_list_addtowishlists_stories
+     , sum(case when item_list_grp = 'stories list' then unique_list_transactions end) as unique_list_transactions_stories
+     -- category view-to-* metrics
+     , sum(case when item_list_grp = 'category list' then unique_list_impressions end) as unique_list_impressions_category_wo_wishlist
+     , sum(case when item_list_grp = 'category list' then unique_list_clicks end) as unique_list_clicks_category
+     , sum(case when item_list_grp = 'category list' then unique_list_addtocarts end) as unique_list_addtocarts_category
+     , sum(case when item_list_grp = 'category list' then unique_list_addtowishlists end) as unique_list_addtowishlists_category
+     , sum(case when item_list_grp = 'category list' then unique_list_transactions end) as unique_list_transactions_category
+     -- designer view-to-* metrics
+     , sum(case when item_list_grp = 'designer list' then unique_list_impressions end) as unique_list_impressions_designer_wo_wishlist
+     , sum(case when item_list_grp = 'designer list' then unique_list_clicks end) as unique_list_clicks_designer
+     , sum(case when item_list_grp = 'designer list' then unique_list_addtocarts end) as unique_list_addtocarts_designer
+     , sum(case when item_list_grp = 'designer list' then unique_list_addtowishlists end) as unique_list_addtowishlists_designer
+     , sum(case when item_list_grp = 'designer list' then unique_list_transactions end) as unique_list_transactions_designer
+     -- search view-to-* metrics - also including 'no search results'
+     , sum(case when item_list_grp = 'search list' then unique_list_impressions end) as unique_list_impressions_search_wo_wishlist
+     , sum(case when item_list_grp = 'search list' then unique_list_clicks end) as unique_list_clicks_search
+     , sum(case when item_list_grp = 'search list' then unique_list_addtocarts end) as unique_list_addtocarts_search
+     , sum(case when item_list_grp = 'search list' then unique_list_addtowishlists end) as unique_list_addtowishlists_search
+     , sum(case when item_list_grp = 'search list' then unique_list_transactions end) as unique_list_transactions_search
+from list_data
+where item_list_grp in ('stories list', 'category list', 'designer list', 'search list')
+group by 1,2
+)
+-- SEARCH DATA 
+, search_data as (
+select distinct
+	   min(event_date) as event_date
+	 , session_id_adj
+     , count(distinct case when regexp_like(search_results,'(?i)^0') then concat(search_results, search_term, search_source) end) as unique_searches
+     , count(distinct case when not regexp_like(search_results,'(?i)^0') then concat(search_results, search_term, search_source) end) as unique_searches_no_result
+from "iceberg"."ons_analytics_raw"."ga_events_search" --iceberg.ons_analytics_raw.ga_events_search
+where event_date = date( date_add('day', -43, date('2025-08-07') ) ) 
+or event_date between date( date_add('day', -2, date('2025-08-07') ) ) and date( date_add('day', -1, date('2025-08-07') ) )
+group by 2
+)
+ -- SIZE SELECTOR DATA
+,size_selector_data as (
+select distinct
+       event_date
+     , session_id
+     , sum(qty_open_sizeselector) as count_open_sizeselector
+     , sum(qty_select_sizeselector) as count_select_sizeselector
+from "bigquery"."ga4"."ga4_product_fact" --bigquery.ga4.ga4_product_fact
+where (event_date = date( date_add('day', -43, date('2025-08-07') ) ) or event_date between date( date_add('day', -2, date('2025-08-07') ) ) and date( date_add('day', -1, date('2025-08-07') ) ))
+and qty_open_sizeselector > 0
+group by 1,2
+)
+, order_data as (
+    select 
+          session_id_adj
+        , event_date
+        , user_id
+        , start_timestamp_utc
+        , last_timestamp_utc
+        , sum(amt_nmv_before_return) as amt_nmv_before_return
+        , sum(amt_pc_2_reported_anticipated) as amt_pc_2_reported_anticipated
+        , sum(amt_pc_1_reported_anticipated) as amt_pc_1_reported_anticipated
+        , sum(qty_items_sold) as qty_items_sold
+        , sum(amt_nmv_anticipated) as amt_nmv_anticipated
+        , sum(amt_discount) as amt_discount
+        , sum(amt_gmv_at_rrp) as amt_gmv_at_rrp
+        , sum(amt_purchasing_costs_net_before_return) as amt_purchasing_costs_net_before_return
+        , count(distinct order_code) as count_orders
+        , sum(amt_gmv_before_return) as amt_gmv_before_return
+        , sum(amt_gmv) as amt_gmv
+        , sum(amt_nmv) as amt_nmv
+        , sum(amt_pc_2_operative_anticipated) as amt_pc_2_operative_anticipated
+        , sum(amt_pc_1_operative_anticipated) as amt_pc_1_operative_anticipated
+from "iceberg"."ons_analytics_mrt"."dim_user_session" a
+left join "iceberg"."ons_analytics_mrt"."fct_order" o
+on a.user_id = o.ga_customer_id 
+and o.order_timestamp_utc between a.start_timestamp_utc and a.last_timestamp_utc
+and (order_date = date( date_add('day', -43, date('2025-08-07') ) ) or order_date between date( date_add('day', -2, date('2025-08-07') ) ) and date( date_add('day', -1, date('2025-08-07') ) ))
+group by 1,2,3,4,5
+)
+select distinct 
+  cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+, a.*
+, cast(b.unique_list_impressions_wo_wishlist as double) as unique_list_impressions_wo_wishlist
+, cast(b.unique_list_clicks as double) as unique_list_clicks
+, cast(b.unique_list_addtocarts as double) as unique_list_addtocarts
+, cast(b.unique_list_addtowishlists as double) as unique_list_addtowishlists
+, cast(b.unique_list_transactions as double) as unique_list_transactions
+, cast(b.unique_list_impressions_stories_wo_wishlist as double) as unique_list_impressions_stories_wo_wishlist
+, cast(b.unique_list_clicks_stories as double) as unique_list_clicks_stories
+, cast(b.unique_list_addtocarts_stories as double) as unique_list_addtocarts_stories
+, cast(b.unique_list_addtowishlists_stories as double) as unique_list_addtowishlists_stories
+, cast(b.unique_list_transactions_stories as double) as unique_list_transactions_stories
+, cast(b.unique_list_impressions_category_wo_wishlist as double) as unique_list_impressions_category_wo_wishlist
+, cast(b.unique_list_clicks_category as double) as unique_list_clicks_category
+, cast(b.unique_list_addtocarts_category as double) as unique_list_addtocarts_category
+, cast(b.unique_list_addtowishlists_category as double) as unique_list_addtowishlists_category
+, cast(b.unique_list_transactions_category as double) as unique_list_transactions_category
+, cast(b.unique_list_impressions_designer_wo_wishlist as double) as unique_list_impressions_designer_wo_wishlist
+, cast(b.unique_list_clicks_designer as double) as unique_list_clicks_designer
+, cast(b.unique_list_addtocarts_designer as double) as unique_list_addtocarts_designer
+, cast(b.unique_list_addtowishlists_designer as double) as unique_list_addtowishlists_designer
+, cast(b.unique_list_transactions_designer as double) as unique_list_transactions_designer
+, cast(b.unique_list_impressions_search_wo_wishlist as double) as unique_list_impressions_search_wo_wishlist
+, cast(b.unique_list_clicks_search as double) as unique_list_clicks_search
+, cast(b.unique_list_addtocarts_search as double) as unique_list_addtocarts_search
+, cast(b.unique_list_addtowishlists_search as double) as unique_list_addtowishlists_search
+, cast(b.unique_list_transactions_search as double) as unique_list_transactions_search
+, cast(c.unique_searches as double) as unique_searches
+, cast(c.unique_searches_no_result as double) as unique_searches_no_result
+, cast(d.count_open_sizeselector as double) as count_open_sizeselector
+, cast(d.count_select_sizeselector as double) as count_select_sizeselector
+, cast(h.count_homefeed_element_views as double) as count_homefeed_element_views
+, cast(h.count_homefeed_element_clicks as double) as count_homefeed_element_clicks
+, cast(o.amt_nmv_before_return as double) as amt_nmv_before_return
+, cast(o.amt_pc_2_reported_anticipated as double) as amt_pc_2_reported_anticipated
+, cast(o.amt_pc_1_reported_anticipated as double) as amt_pc_1_reported_anticipated
+, cast(o.qty_items_sold as double) as qty_items_sold
+, cast(o.amt_nmv_anticipated as double) as amt_nmv_anticipated
+, cast(o.amt_discount as double) as amt_discount
+, cast(o.amt_gmv_at_rrp as double) as amt_gmv_at_rrp
+, cast(o.amt_purchasing_costs_net_before_return as double) as amt_purchasing_costs_net_before_return
+
+, count_apply_filters>0 and count_productclicks >0 as with_apply_filter_productclick
+, count_apply_filters>0 and count_addtocarts >0 as with_apply_filter_a2c
+, count_apply_filters>0 and count_addtowishlists>0 as with_apply_filter_a2w
+, count_apply_filters>0 and count_purchase_events >0 as with_apply_filter_purchase
+
+, (count_apply_filters=0 or count_apply_filters is null) and count_productclicks >0 as wo_apply_filter_productclick
+, (count_apply_filters=0 or count_apply_filters is null) and count_addtocarts >0 as wo_apply_filter_a2c
+, (count_apply_filters=0 or count_apply_filters is null) and count_addtowishlists>0 as wo_apply_filter_a2w
+, (count_apply_filters=0 or count_apply_filters is null) and count_purchase_events >0 as wo_apply_filter_purchase
+
+, case when a.user_id is not null then true ELSE false end as is_loggedin
+
+, cast( null as double) as  total_sales_price_top20positions_viewitemlist --top_20.total_sales_price
+, cast( null as double) as unique_list_itemid_impessions_top20--top_20.unique_list_itemid_impessions_top20
+
+, cast(a2c.total_sales_price as double) as  total_sales_price_addtocarts
+, cast(a2c.count_addtocarts_w_sp as double) as count_addtocarts_w_sp
+
+, cast(o.count_orders as double) as count_orders
+, start_timestamp_utc
+, last_timestamp_utc
+, cast(o.amt_nmv as double) as amt_nmv
+, cast(o.amt_gmv as double) as amt_gmv
+, cast(o.amt_gmv_before_return as double) as amt_gmv_before_return
+, cast(o.amt_pc_2_operative_anticipated as double) as amt_pc_2_operative_anticipated
+, cast(o.amt_pc_1_operative_anticipated as double) as amt_pc_1_operative_anticipated
+
+from base a 
+left join list_data_agg b 
+    on a.session_id_adj = b.session_id_adj 
+    and a.event_date=b.event_date
+left join search_data c  
+    on a.session_id_adj = c.session_id_adj 
+    and a.event_date=c.event_date
+left join size_selector_data d 
+    on a.session_id_adj = d.session_id 
+    and a.event_date=d.event_date 
+left join home_ctr h 
+    on a.session_id_adj = h.session_id 
+    and a.event_date=h.event_date
+left join order_data o
+    on a.session_id_adj = o.session_id_adj
+    --and a.user_id = o.user_id
+    and a.event_date = o.event_date
+--left join "iceberg"."ons_analytics_mrt"."dt_top20positions_viewitemlist_sellingprice" top_20
+--    on a.session_id_adj = top_20.session_id
+--    and a.event_date = top_20.event_date
+left join "iceberg"."ons_analytics_stg"."dt_addtocarts_sellingprice" a2c
+    on a.session_id_adj = a2c.session_id
+    and a.event_date = a2c.event_date
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m07:12:36.094781 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m07:12:39.248312 [debug] [Thread-1 (]: SQL status: SUCCESS in 3.152 seconds
+[0m07:12:39.293299 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_user_session"
+[0m07:12:39.294033 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_user_session"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp(6))
+ as modified_at_timestamp_utc, 
+      
+    cast(null as varchar)
+ as data_source_, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as session_id_adj, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as timestamp(6))
+ as start_timestamp_utc, 
+      
+    cast(null as timestamp(6))
+ as last_timestamp_utc, 
+      
+    cast(null as double)
+ as count_session_start_events, 
+      
+    cast(null as double)
+ as count_registration_events, 
+      
+    cast(null as double)
+ as count_registration_started_events, 
+      
+    cast(null as double)
+ as count_registration_success_events, 
+      
+    cast(null as double)
+ as count_registration_forbidden_referrer_events, 
+      
+    cast(null as double)
+ as count_entrance_views, 
+      
+    cast(null as double)
+ as count_forgot_password_views, 
+      
+    cast(null as double)
+ as count_click_login_events, 
+      
+    cast(null as double)
+ as count_successful_login_events, 
+      
+    cast(null as double)
+ as count_campaignviews, 
+      
+    cast(null as double)
+ as count_campaignclicks, 
+      
+    cast(null as double)
+ as count_luxurycampaignviews, 
+      
+    cast(null as double)
+ as count_luxurycampaignclicks, 
+      
+    cast(null as double)
+ as count_categoryicon_views, 
+      
+    cast(null as double)
+ as count_categoryicon_clicks, 
+      
+    cast(null as double)
+ as count_luxurydesignerbanner_views, 
+      
+    cast(null as double)
+ as count_luxurydesignerbanner_clicks, 
+      
+    cast(null as double)
+ as count_designerslider_views, 
+      
+    cast(null as double)
+ as count_designerslider_clicks, 
+      
+    cast(null as boolean)
+ as with_home_to_stories_click, 
+      
+    cast(null as boolean)
+ as with_home_to_category_click, 
+      
+    cast(null as boolean)
+ as with_home_to_search_click, 
+      
+    cast(null as boolean)
+ as with_home_to_designer_click, 
+      
+    cast(null as boolean)
+ as with_home_to_search_screen_click, 
+      
+    cast(null as boolean)
+ as with_home_to_luxurydesigner_screen_click, 
+      
+    cast(null as boolean)
+ as with_home_to_luxurylanding_click, 
+      
+    cast(null as boolean)
+ as with_homeonly, 
+      
+    cast(null as double)
+ as count_add_favourite_designer_events, 
+      
+    cast(null as double)
+ as count_remove_favourite_designer_events, 
+      
+    cast(null as double)
+ as count_recommendation_views, 
+      
+    cast(null as double)
+ as count_invitations_sent, 
+      
+    cast(null as double)
+ as count_addtocarts, 
+      
+    cast(null as double)
+ as count_addtocarts_cart, 
+      
+    cast(null as double)
+ as count_addtocarts_wishlist, 
+      
+    cast(null as double)
+ as count_addtocarts_pdp, 
+      
+    cast(null as double)
+ as count_removefromcarts, 
+      
+    cast(null as double)
+ as count_addtowishlists, 
+      
+    cast(null as double)
+ as count_addtowishlists_plp, 
+      
+    cast(null as double)
+ as count_addtowishlists_pdp, 
+      
+    cast(null as double)
+ as count_addtowishlists_cart, 
+      
+    cast(null as double)
+ as count_impressions, 
+      
+    cast(null as double)
+ as count_impressions_home, 
+      
+    cast(null as double)
+ as count_impressions_stories, 
+      
+    cast(null as double)
+ as count_impressions_category, 
+      
+    cast(null as double)
+ as count_impressions_search, 
+      
+    cast(null as double)
+ as count_impressions_designers, 
+      
+    cast(null as double)
+ as count_productclicks, 
+      
+    cast(null as double)
+ as count_productclicks_home, 
+      
+    cast(null as double)
+ as count_productclicks_stories, 
+      
+    cast(null as double)
+ as count_productclicks_category, 
+      
+    cast(null as double)
+ as count_productclicks_search, 
+      
+    cast(null as double)
+ as count_productclicks_designer, 
+      
+    cast(null as double)
+ as count_apply_filters, 
+      
+    cast(null as double)
+ as unique_productclicks_w_active_filter, 
+      
+    cast(null as double)
+ as unique_productclicks_wo_active_filter, 
+      
+    cast(null as double)
+ as count_productviews, 
+      
+    cast(null as double)
+ as unique_itemid_view, 
+      
+    cast(null as double)
+ as count_screen_views, 
+      
+    cast(null as double)
+ as count_page_views, 
+      
+    cast(null as double)
+ as count_home_views, 
+      
+    cast(null as double)
+ as count_stories_views, 
+      
+    cast(null as double)
+ as count_category_views, 
+      
+    cast(null as double)
+ as count_search_views, 
+      
+    cast(null as double)
+ as count_designer_views, 
+      
+    cast(null as double)
+ as count_pdp_views, 
+      
+    cast(null as double)
+ as count_wishlist_views, 
+      
+    cast(null as double)
+ as count_cart_views, 
+      
+    cast(null as double)
+ as count_checkout_views, 
+      
+    cast(null as boolean)
+ as with_exit_home, 
+      
+    cast(null as boolean)
+ as with_exit_plp_campaign, 
+      
+    cast(null as boolean)
+ as with_exit_plp_category, 
+      
+    cast(null as boolean)
+ as with_exit_plp_search, 
+      
+    cast(null as boolean)
+ as with_exit_plp_designer, 
+      
+    cast(null as boolean)
+ as with_exit_wishlist, 
+      
+    cast(null as boolean)
+ as with_exit_pdp, 
+      
+    cast(null as boolean)
+ as with_exit_cart, 
+      
+    cast(null as double)
+ as count_view_cart_events, 
+      
+    cast(null as double)
+ as count_view_shipping_events, 
+      
+    cast(null as double)
+ as count_view_billing_events, 
+      
+    cast(null as double)
+ as count_view_payment_events, 
+      
+    cast(null as double)
+ as count_view_summary_events, 
+      
+    cast(null as double)
+ as count_click_purchase_events, 
+      
+    cast(null as double)
+ as count_purchase_events, 
+      
+    cast(null as double)
+ as count_transactions, 
+      
+    cast(null as double)
+ as amt_transaction_value, 
+      
+    cast(null as double)
+ as count_empty_cart_views, 
+      
+    cast(null as boolean)
+ as with_checkout_express, 
+      
+    cast(null as boolean)
+ as with_checkout_coupon, 
+      
+    cast(null as boolean)
+ as with_purchase_w_coupon, 
+      
+    cast(null as double)
+ as count_redeem_voucher_errors, 
+      
+    cast(null as double)
+ as unique_list_impressions, 
+      
+    cast(null as double)
+ as unique_list_impressions_stories, 
+      
+    cast(null as double)
+ as unique_list_impressions_designers, 
+      
+    cast(null as double)
+ as unique_list_impressions_search, 
+      
+    cast(null as double)
+ as unique_list_impressions_category, 
+      
+    cast(null as double)
+ as unique_list_itemid_impressions, 
+      
+    cast(null as double)
+ as unique_list_itemid_impressions_stories, 
+      
+    cast(null as double)
+ as unique_list_itemid_impressions_designers, 
+      
+    cast(null as double)
+ as unique_list_itemid_impressions_search, 
+      
+    cast(null as double)
+ as unique_list_itemid_impressions_category, 
+      
+    cast(null as double)
+ as unique_list_itemid_index_impressions, 
+      
+    cast(null as double)
+ as unique_list_itemid_index_impressions_stories, 
+      
+    cast(null as double)
+ as unique_list_itemid_index_impressions_designers, 
+      
+    cast(null as double)
+ as unique_list_itemid_index_impressions_search, 
+      
+    cast(null as double)
+ as unique_list_itemid_index_impressions_category, 
+      
+    cast(null as double)
+ as unique_list_impressions_wo_wishlist, 
+      
+    cast(null as double)
+ as unique_list_clicks, 
+      
+    cast(null as double)
+ as unique_list_addtocarts, 
+      
+    cast(null as double)
+ as unique_list_addtowishlists, 
+      
+    cast(null as double)
+ as unique_list_transactions, 
+      
+    cast(null as double)
+ as unique_list_impressions_stories_wo_wishlist, 
+      
+    cast(null as double)
+ as unique_list_clicks_stories, 
+      
+    cast(null as double)
+ as unique_list_addtocarts_stories, 
+      
+    cast(null as double)
+ as unique_list_addtowishlists_stories, 
+      
+    cast(null as double)
+ as unique_list_transactions_stories, 
+      
+    cast(null as double)
+ as unique_list_impressions_category_wo_wishlist, 
+      
+    cast(null as double)
+ as unique_list_clicks_category, 
+      
+    cast(null as double)
+ as unique_list_addtocarts_category, 
+      
+    cast(null as double)
+ as unique_list_addtowishlists_category, 
+      
+    cast(null as double)
+ as unique_list_transactions_category, 
+      
+    cast(null as double)
+ as unique_list_impressions_designer_wo_wishlist, 
+      
+    cast(null as double)
+ as unique_list_clicks_designer, 
+      
+    cast(null as double)
+ as unique_list_addtocarts_designer, 
+      
+    cast(null as double)
+ as unique_list_addtowishlists_designer, 
+      
+    cast(null as double)
+ as unique_list_transactions_designer, 
+      
+    cast(null as double)
+ as unique_list_impressions_search_wo_wishlist, 
+      
+    cast(null as double)
+ as unique_list_clicks_search, 
+      
+    cast(null as double)
+ as unique_list_addtocarts_search, 
+      
+    cast(null as double)
+ as unique_list_addtowishlists_search, 
+      
+    cast(null as double)
+ as unique_list_transactions_search, 
+      
+    cast(null as double)
+ as unique_searches, 
+      
+    cast(null as double)
+ as unique_searches_no_result, 
+      
+    cast(null as double)
+ as count_open_sizeselector, 
+      
+    cast(null as double)
+ as count_select_sizeselector, 
+      
+    cast(null as double)
+ as count_homefeed_element_views, 
+      
+    cast(null as double)
+ as count_homefeed_element_clicks, 
+      
+    cast(null as double)
+ as amt_nmv_before_return, 
+      
+    cast(null as double)
+ as amt_pc_2_reported_anticipated, 
+      
+    cast(null as double)
+ as amt_pc_1_reported_anticipated, 
+      
+    cast(null as double)
+ as qty_items_sold, 
+      
+    cast(null as double)
+ as amt_nmv_anticipated, 
+      
+    cast(null as double)
+ as amt_discount, 
+      
+    cast(null as double)
+ as amt_gmv_at_rrp, 
+      
+    cast(null as double)
+ as amt_purchasing_costs_net_before_return, 
+      
+    cast(null as boolean)
+ as with_apply_filter_productclick, 
+      
+    cast(null as boolean)
+ as with_apply_filter_a2c, 
+      
+    cast(null as boolean)
+ as with_apply_filter_a2w, 
+      
+    cast(null as boolean)
+ as with_apply_filter_purchase, 
+      
+    cast(null as boolean)
+ as wo_apply_filter_productclick, 
+      
+    cast(null as boolean)
+ as wo_apply_filter_a2c, 
+      
+    cast(null as boolean)
+ as wo_apply_filter_a2w, 
+      
+    cast(null as boolean)
+ as wo_apply_filter_purchase, 
+      
+    cast(null as boolean)
+ as is_loggedin, 
+      
+    cast(null as double)
+ as total_sales_price_top20positions_viewitemlist, 
+      
+    cast(null as double)
+ as unique_list_itemid_impessions_top20, 
+      
+    cast(null as double)
+ as total_sales_price_addtocarts, 
+      
+    cast(null as double)
+ as count_addtocarts_w_sp, 
+      
+    cast(null as double)
+ as count_orders, 
+      
+    cast(null as double)
+ as amt_nmv, 
+      
+    cast(null as double)
+ as amt_gmv, 
+      
+    cast(null as double)
+ as amt_gmv_before_return, 
+      
+    cast(null as boolean)
+ as with_entrance_and_home, 
+      
+    cast(null as double)
+ as unique_storiesclick, 
+      
+    cast(null as double)
+ as amt_pc_2_operative_anticipated, 
+      
+    cast(null as double)
+ as amt_pc_1_operative_anticipated, 
+      
+    cast(null as double)
+ as count_click_filter_group, 
+      
+    cast(null as double)
+ as count_click_filter_size, 
+      
+    cast(null as double)
+ as count_click_filter_designer, 
+      
+    cast(null as double)
+ as count_apply_filter_size, 
+      
+    cast(null as double)
+ as count_apply_filter_designer
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m07:12:40.056961 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.762 seconds
+[0m07:12:40.112523 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_user_session"
+[0m07:12:40.113035 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_user_session"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."fct_user_session__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp(6),
+    data_source_ varchar,
+    event_date date,
+    session_id_adj varchar,
+    user_id varchar,
+    start_timestamp_utc timestamp(6),
+    last_timestamp_utc timestamp(6),
+    count_session_start_events double,
+    count_registration_events double,
+    count_registration_started_events double,
+    count_registration_success_events double,
+    count_registration_forbidden_referrer_events double,
+    count_entrance_views double,
+    count_forgot_password_views double,
+    count_click_login_events double,
+    count_successful_login_events double,
+    count_campaignviews double,
+    count_campaignclicks double,
+    count_luxurycampaignviews double,
+    count_luxurycampaignclicks double,
+    count_categoryicon_views double,
+    count_categoryicon_clicks double,
+    count_luxurydesignerbanner_views double,
+    count_luxurydesignerbanner_clicks double,
+    count_designerslider_views double,
+    count_designerslider_clicks double,
+    with_home_to_stories_click boolean,
+    with_home_to_category_click boolean,
+    with_home_to_search_click boolean,
+    with_home_to_designer_click boolean,
+    with_home_to_search_screen_click boolean,
+    with_home_to_luxurydesigner_screen_click boolean,
+    with_home_to_luxurylanding_click boolean,
+    with_homeonly boolean,
+    count_add_favourite_designer_events double,
+    count_remove_favourite_designer_events double,
+    count_recommendation_views double,
+    count_invitations_sent double,
+    count_addtocarts double,
+    count_addtocarts_cart double,
+    count_addtocarts_wishlist double,
+    count_addtocarts_pdp double,
+    count_removefromcarts double,
+    count_addtowishlists double,
+    count_addtowishlists_plp double,
+    count_addtowishlists_pdp double,
+    count_addtowishlists_cart double,
+    count_impressions double,
+    count_impressions_home double,
+    count_impressions_stories double,
+    count_impressions_category double,
+    count_impressions_search double,
+    count_impressions_designers double,
+    count_productclicks double,
+    count_productclicks_home double,
+    count_productclicks_stories double,
+    count_productclicks_category double,
+    count_productclicks_search double,
+    count_productclicks_designer double,
+    count_apply_filters double,
+    unique_productclicks_w_active_filter double,
+    unique_productclicks_wo_active_filter double,
+    count_productviews double,
+    unique_itemid_view double,
+    count_screen_views double,
+    count_page_views double,
+    count_home_views double,
+    count_stories_views double,
+    count_category_views double,
+    count_search_views double,
+    count_designer_views double,
+    count_pdp_views double,
+    count_wishlist_views double,
+    count_cart_views double,
+    count_checkout_views double,
+    with_exit_home boolean,
+    with_exit_plp_campaign boolean,
+    with_exit_plp_category boolean,
+    with_exit_plp_search boolean,
+    with_exit_plp_designer boolean,
+    with_exit_wishlist boolean,
+    with_exit_pdp boolean,
+    with_exit_cart boolean,
+    count_view_cart_events double,
+    count_view_shipping_events double,
+    count_view_billing_events double,
+    count_view_payment_events double,
+    count_view_summary_events double,
+    count_click_purchase_events double,
+    count_purchase_events double,
+    count_transactions double,
+    amt_transaction_value double,
+    count_empty_cart_views double,
+    with_checkout_express boolean,
+    with_checkout_coupon boolean,
+    with_purchase_w_coupon boolean,
+    count_redeem_voucher_errors double,
+    unique_list_impressions double,
+    unique_list_impressions_stories double,
+    unique_list_impressions_designers double,
+    unique_list_impressions_search double,
+    unique_list_impressions_category double,
+    unique_list_itemid_impressions double,
+    unique_list_itemid_impressions_stories double,
+    unique_list_itemid_impressions_designers double,
+    unique_list_itemid_impressions_search double,
+    unique_list_itemid_impressions_category double,
+    unique_list_itemid_index_impressions double,
+    unique_list_itemid_index_impressions_stories double,
+    unique_list_itemid_index_impressions_designers double,
+    unique_list_itemid_index_impressions_search double,
+    unique_list_itemid_index_impressions_category double,
+    unique_list_impressions_wo_wishlist double,
+    unique_list_clicks double,
+    unique_list_addtocarts double,
+    unique_list_addtowishlists double,
+    unique_list_transactions double,
+    unique_list_impressions_stories_wo_wishlist double,
+    unique_list_clicks_stories double,
+    unique_list_addtocarts_stories double,
+    unique_list_addtowishlists_stories double,
+    unique_list_transactions_stories double,
+    unique_list_impressions_category_wo_wishlist double,
+    unique_list_clicks_category double,
+    unique_list_addtocarts_category double,
+    unique_list_addtowishlists_category double,
+    unique_list_transactions_category double,
+    unique_list_impressions_designer_wo_wishlist double,
+    unique_list_clicks_designer double,
+    unique_list_addtocarts_designer double,
+    unique_list_addtowishlists_designer double,
+    unique_list_transactions_designer double,
+    unique_list_impressions_search_wo_wishlist double,
+    unique_list_clicks_search double,
+    unique_list_addtocarts_search double,
+    unique_list_addtowishlists_search double,
+    unique_list_transactions_search double,
+    unique_searches double,
+    unique_searches_no_result double,
+    count_open_sizeselector double,
+    count_select_sizeselector double,
+    count_homefeed_element_views double,
+    count_homefeed_element_clicks double,
+    amt_nmv_before_return double,
+    amt_pc_2_reported_anticipated double,
+    amt_pc_1_reported_anticipated double,
+    qty_items_sold double,
+    amt_nmv_anticipated double,
+    amt_discount double,
+    amt_gmv_at_rrp double,
+    amt_purchasing_costs_net_before_return double,
+    with_apply_filter_productclick boolean,
+    with_apply_filter_a2c boolean,
+    with_apply_filter_a2w boolean,
+    with_apply_filter_purchase boolean,
+    wo_apply_filter_productclick boolean,
+    wo_apply_filter_a2c boolean,
+    wo_apply_filter_a2w boolean,
+    wo_apply_filter_purchase boolean,
+    is_loggedin boolean,
+    total_sales_price_top20positions_viewitemlist double,
+    unique_list_itemid_impessions_top20 double,
+    total_sales_price_addtocarts double,
+    count_addtocarts_w_sp double,
+    count_orders double,
+    amt_nmv double,
+    amt_gmv double,
+    amt_gmv_before_return double,
+    with_entrance_and_home boolean,
+    unique_storiesclick double,
+    amt_pc_2_operative_anticipated double,
+    amt_pc_1_operative_anticipated double,
+    count_click_filter_group double,
+    count_click_filter_size double,
+    count_click_filter_designer double,
+    count_apply_filter_size double,
+    count_apply_filter_designer double
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m07:12:43.890329 [debug] [Thread-1 (]: SQL status: CREATE TABLE in 3.776 seconds
+[0m07:12:43.892723 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_user_session"
+[0m07:12:43.894632 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: insert into "iceberg"."ons_analytics_mrt"."fct_user_session__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, data_source_, event_date, session_id_adj, user_id, start_timestamp_utc, last_timestamp_utc, count_session_start_events, count_registration_events, count_registration_started_events, count_registration_success_events, count_registration_forbidden_referrer_events, count_entrance_views, count_forgot_password_views, count_click_login_events, count_successful_login_events, count_campaignviews, count_campaignclicks, count_luxurycampaignviews, count_luxurycampaignclicks, count_categoryicon_views, count_categoryicon_clicks, count_luxurydesignerbanner_views, count_luxurydesignerbanner_clicks, count_designerslider_views, count_designerslider_clicks, with_home_to_stories_click, with_home_to_category_click, with_home_to_search_click, with_home_to_designer_click, with_home_to_search_screen_click, with_home_to_luxurydesigner_screen_click, with_home_to_luxurylanding_click, with_homeonly, count_add_favourite_designer_events, count_remove_favourite_designer_events, count_recommendation_views, count_invitations_sent, count_addtocarts, count_addtocarts_cart, count_addtocarts_wishlist, count_addtocarts_pdp, count_removefromcarts, count_addtowishlists, count_addtowishlists_plp, count_addtowishlists_pdp, count_addtowishlists_cart, count_impressions, count_impressions_home, count_impressions_stories, count_impressions_category, count_impressions_search, count_impressions_designers, count_productclicks, count_productclicks_home, count_productclicks_stories, count_productclicks_category, count_productclicks_search, count_productclicks_designer, count_apply_filters, unique_productclicks_w_active_filter, unique_productclicks_wo_active_filter, count_productviews, unique_itemid_view, count_screen_views, count_page_views, count_home_views, count_stories_views, count_category_views, count_search_views, count_designer_views, count_pdp_views, count_wishlist_views, count_cart_views, count_checkout_views, with_exit_home, with_exit_plp_campaign, with_exit_plp_category, with_exit_plp_search, with_exit_plp_designer, with_exit_wishlist, with_exit_pdp, with_exit_cart, count_view_cart_events, count_view_shipping_events, count_view_billing_events, count_view_payment_events, count_view_summary_events, count_click_purchase_events, count_purchase_events, count_transactions, amt_transaction_value, count_empty_cart_views, with_checkout_express, with_checkout_coupon, with_purchase_w_coupon, count_redeem_voucher_errors, unique_list_impressions, unique_list_impressions_stories, unique_list_impressions_designers, unique_list_impressions_search, unique_list_impressions_category, unique_list_itemid_impressions, unique_list_itemid_impressions_stories, unique_list_itemid_impressions_designers, unique_list_itemid_impressions_search, unique_list_itemid_impressions_category, unique_list_itemid_index_impressions, unique_list_itemid_index_impressions_stories, unique_list_itemid_index_impressions_designers, unique_list_itemid_index_impressions_search, unique_list_itemid_index_impressions_category, unique_list_impressions_wo_wishlist, unique_list_clicks, unique_list_addtocarts, unique_list_addtowishlists, unique_list_transactions, unique_list_impressions_stories_wo_wishlist, unique_list_clicks_stories, unique_list_addtocarts_stories, unique_list_addtowishlists_stories, unique_list_transactions_stories, unique_list_impressions_category_wo_wishlist, unique_list_clicks_category, unique_list_addtocarts_category, unique_list_addtowishlists_category, unique_list_transactions_category, unique_list_impressions_designer_wo_wishlist, unique_list_clicks_designer, unique_list_addtocarts_designer, unique_list_addtowishlists_designer, unique_list_transactions_designer, unique_list_impressions_search_wo_wishlist, unique_list_clicks_search, unique_list_addtocarts_search, unique_list_addtowishlists_search, unique_list_transactions_search, unique_searches, unique_searches_no_result, count_open_sizeselector, count_select_sizeselector, count_homefeed_element_views, count_homefeed_element_clicks, amt_nmv_before_return, amt_pc_2_reported_anticipated, amt_pc_1_reported_anticipated, qty_items_sold, amt_nmv_anticipated, amt_discount, amt_gmv_at_rrp, amt_purchasing_costs_net_before_return, with_apply_filter_productclick, with_apply_filter_a2c, with_apply_filter_a2w, with_apply_filter_purchase, wo_apply_filter_productclick, wo_apply_filter_a2c, wo_apply_filter_a2w, wo_apply_filter_purchase, is_loggedin, total_sales_price_top20positions_viewitemlist, unique_list_itemid_impessions_top20, total_sales_price_addtocarts, count_addtocarts_w_sp, count_orders, amt_nmv, amt_gmv, amt_gmv_before_return, with_entrance_and_home, unique_storiesclick, amt_pc_2_operative_anticipated, amt_pc_1_operative_anticipated, count_click_filter_group, count_click_filter_size, count_click_filter_designer, count_apply_filter_size, count_apply_filter_designer
+    from (
+        
+
+
+
+-- set date variables
+    -- run date reference - usually today
+
+    -- start and end dates
+
+
+
+
+
+
+with base_data as (
+select *  
+from "iceberg"."ons_analytics_stg"."fct_ga_sessions" --iceberg.ons_analytics_stg.fct_ga_sessions 
+where event_date = date( date_add('day', -43, date('2025-08-07') ) ) 
+or event_date between date( date_add('day', -2, date('2025-08-07') ) ) and date( date_add('day', -1, date('2025-08-07') ) )
+)
+
+
+
+-- aggregated infos on session level and count for specific events
+, base as (
+select distinct 
+  MAX(data_source_) AS data_source_
+, MIN(event_date) AS event_date
+
+, session_id_adj
+, MAX(user_id) AS user_id
+
+--, MIN(first_timestamp_session_start_utc) AS start_timestamp_utc
+--, MAX(last_timestamp_session_start_utc) AS last_timestamp_utc
+, SUM(count_session_start_events) AS count_session_start_events
+, SUM(count_registration_events) AS count_registration_events
+, SUM(count_registration_started_events) AS count_registration_started_events
+, SUM(count_registration_success_events) AS count_registration_success_events
+, SUM(count_registration_forbidden_referrer_events) AS count_registration_forbidden_referrer_events
+
+, SUM(count_entrance_views) AS count_entrance_views
+, SUM(count_forgot_password_views) AS count_forgot_password_views
+, SUM(count_click_login_events) AS count_click_login_events
+, SUM(count_successful_login_events) AS count_successful_login_events
+, SUM(count_campaignviews) AS count_campaignviews
+, SUM(count_campaignclicks) AS count_campaignclicks
+, SUM(count_luxurycampaignviews) AS count_luxurycampaignviews
+, SUM(count_luxurycampaignclicks) AS count_luxurycampaignclicks
+, SUM(count_categoryicon_views) AS count_categoryicon_views
+, SUM(count_categoryicon_clicks) AS count_categoryicon_clicks
+, SUM(count_luxurydesignerbanner_views) AS count_luxurydesignerbanner_views
+, SUM(count_luxurydesignerbanner_clicks) AS count_luxurydesignerbanner_clicks
+, SUM(count_designerslider_views) AS count_designerslider_views
+, SUM(count_designerslider_clicks) AS count_designerslider_clicks
+, MAX(with_home_to_stories_click) AS with_home_to_stories_click
+, MAX(with_home_to_category_click) AS with_home_to_category_click
+, MAX(with_home_to_search_click) AS with_home_to_search_click
+, MAX(with_home_to_designer_click) AS with_home_to_designer_click
+, MAX(with_home_to_search_screen_click) AS with_home_to_search_screen_click
+, MAX(with_home_to_luxurydesigner_screen_click) AS with_home_to_luxurydesigner_screen_click
+, MAX(with_home_to_luxurylanding_click) AS with_home_to_luxurylanding_click
+, MAX(with_homeonly) AS with_homeonly
+, SUM(count_add_favourite_designer_events) AS count_add_favourite_designer_events
+, SUM(count_remove_favourite_designer_events) AS count_remove_favourite_designer_events
+, SUM(count_recommendation_views) AS count_recommendation_views
+, SUM(count_invitations_sent) AS count_invitations_sent
+, SUM(count_addtocarts) AS count_addtocarts
+, SUM(count_addtocarts_cart) AS count_addtocarts_cart
+, SUM(count_addtocarts_wishlist) AS count_addtocarts_wishlist
+, SUM(count_addtocarts_pdp) AS count_addtocarts_pdp
+, SUM(count_removefromcarts) AS count_removefromcarts
+, SUM(count_addtowishlists) AS count_addtowishlists
+, SUM(count_addtowishlists_plp) AS count_addtowishlists_plp
+, SUM(count_addtowishlists_pdp) AS count_addtowishlists_pdp
+, SUM(count_addtowishlists_cart) AS count_addtowishlists_cart
+, SUM(count_impressions) AS count_impressions
+, SUM(count_impressions_home) AS count_impressions_home
+, SUM(count_impressions_stories) AS count_impressions_stories
+, SUM(count_impressions_category) AS count_impressions_category
+, SUM(count_impressions_search) AS count_impressions_search
+, SUM(count_impressions_designers) AS count_impressions_designers
+, SUM(count_productclicks) AS count_productclicks
+, SUM(count_productclicks_home) AS count_productclicks_home
+, SUM(count_productclicks_stories) AS count_productclicks_stories
+, SUM(count_productclicks_category) AS count_productclicks_category
+, SUM(count_productclicks_search) AS count_productclicks_search
+, SUM(count_productclicks_designer) AS count_productclicks_designer
+, SUM(count_apply_filters) AS count_apply_filters
+, SUM(unique_productclicks_w_active_filter) AS unique_productclicks_w_active_filter
+, SUM(unique_productclicks_wo_active_filter) AS unique_productclicks_wo_active_filter
+, SUM(count_productviews) AS count_productviews
+, SUM(unique_itemid_view) AS unique_itemid_view
+, SUM(count_screen_views) AS count_screen_views
+, SUM(count_page_views) AS count_page_views
+, SUM(count_home_views) AS count_home_views
+, SUM(count_stories_views) AS count_stories_views
+, SUM(count_category_views) AS count_category_views
+, SUM(count_search_views) AS count_search_views
+, SUM(count_designer_views) AS count_designer_views
+, SUM(count_pdp_views) AS count_pdp_views
+, SUM(count_wishlist_views) AS count_wishlist_views
+, SUM(count_cart_views) AS count_cart_views
+, SUM(count_checkout_views) AS count_checkout_views
+, MAX(with_exit_home) AS with_exit_home
+, MAX(with_exit_plp_campaign) AS with_exit_plp_campaign
+, MAX(with_exit_plp_category) AS with_exit_plp_category
+, MAX(with_exit_plp_search) AS with_exit_plp_search
+, MAX(with_exit_plp_designer) AS with_exit_plp_designer
+, MAX(with_exit_wishlist) AS with_exit_wishlist
+, MAX(with_exit_pdp) AS with_exit_pdp
+, MAX(with_exit_cart) AS with_exit_cart
+, SUM(count_view_cart_events) AS count_view_cart_events
+, SUM(count_view_shipping_events) AS count_view_shipping_events
+, SUM(count_view_billing_events) AS count_view_billing_events
+, SUM(count_view_payment_events) AS count_view_payment_events
+, SUM(count_view_summary_events) AS count_view_summary_events
+, SUM(count_click_purchase_events) AS count_click_purchase_events
+, SUM(count_purchase_events) AS count_purchase_events
+, SUM(count_transactions) AS count_transactions
+, SUM(amt_transaction_value) AS amt_transaction_value
+, SUM(count_empty_cart_views) AS count_empty_cart_views
+, MAX(with_checkout_express) AS with_checkout_express
+, MAX(with_checkout_coupon) AS with_checkout_coupon
+, MAX(with_purchase_w_coupon) AS with_purchase_w_coupon
+, SUM(count_redeem_voucher_errors) AS count_redeem_voucher_errors
+, SUM(unique_list_impressions) AS unique_list_impressions
+, SUM(unique_list_impressions_stories) AS unique_list_impressions_stories
+, SUM(unique_list_impressions_designers) AS unique_list_impressions_designers
+, SUM(unique_list_impressions_search) AS unique_list_impressions_search
+, SUM(unique_list_impressions_category) AS unique_list_impressions_category
+, SUM(unique_list_itemid_impressions) AS unique_list_itemid_impressions
+, SUM(unique_list_itemid_impressions_stories) AS unique_list_itemid_impressions_stories
+, SUM(unique_list_itemid_impressions_designers) AS unique_list_itemid_impressions_designers
+, SUM(unique_list_itemid_impressions_search) AS unique_list_itemid_impressions_search
+, SUM(unique_list_itemid_impressions_category) AS unique_list_itemid_impressions_category
+, SUM(unique_list_itemid_index_impressions) AS unique_list_itemid_index_impressions
+, SUM(unique_list_itemid_index_impressions_stories) AS unique_list_itemid_index_impressions_stories
+, SUM(unique_list_itemid_index_impressions_designers) AS unique_list_itemid_index_impressions_designers
+, SUM(unique_list_itemid_index_impressions_search) AS unique_list_itemid_index_impressions_search
+, SUM(unique_list_itemid_index_impressions_category) AS unique_list_itemid_index_impressions_category
+, MAX(with_entrance_and_home) AS with_entrance_and_home
+, SUM(unique_storiesclick) AS unique_storiesclick
+, sum(count_click_filter_group) as count_click_filter_group
+, sum(count_click_filter_size) as count_click_filter_size
+, sum(count_click_filter_designer) as count_click_filter_designer
+, sum(count_apply_filter_size) as count_apply_filter_size
+, sum(count_apply_filter_designer) as count_apply_filter_designer
+
+from BASE_DATA a
+group by 3
+) 
+, home_ctr as (
+    select 
+          session_id
+        , event_date
+        , sum(campaign_viewed) as count_homefeed_element_views
+        , sum(campaign_clicked) as count_homefeed_element_clicks
+        from "iceberg"."ons_analytics_mrt"."fct_homefeed_attribution_sessionlevel"-- iceberg.ons_analytics_mrt.fct_homefeed_attribution_sessionlevel
+        where is_feed_element
+        and (event_date = date( date_add('day', -43, date('2025-08-07') ) ) or event_date between date( date_add('day', -2, date('2025-08-07') ) ) and date( date_add('day', -1, date('2025-08-07') ) ))
+        group by 1,2
+)
+
+-- LIST DATA - GA4
+, list_data as (
+select distinct
+       event_date
+     , session_id_adj
+     , item_list_type as item_list_grp
+     , count(distinct concat(item_list_name, cast(is_luxury as varchar))) as unique_list_impressions
+     , count(distinct case when count_clicks>0 then concat(item_list_name, cast(is_luxury as varchar)) end) as unique_list_clicks
+     , count(distinct case when count_addtocarts>0 then concat(item_list_name, cast(is_luxury as varchar)) end) as unique_list_addtocarts
+     , count(distinct case when count_addtowishlists >0  then concat(item_list_name, cast(is_luxury as varchar)) end) as unique_list_addtowishlists
+     , count(distinct case when count_transactions >0 then concat(item_list_name, cast(is_luxury as varchar)) end) as unique_list_transactions
+from  "iceberg"."ons_analytics_mrt"."fct_item_list_metrics"--bigquery.ga4_staging.ga4_productlist_metrics_raw
+where event_date = date( date_add('day', -43, date('2025-08-07') ) ) 
+or event_date between date( date_add('day', -2, date('2025-08-07') ) ) and date( date_add('day', -1, date('2025-08-07') ) )
+group by 1,2,3
+)
+
+-- aggregate the list data to session level
+, list_data_agg as (
+select distinct
+       event_date
+     , session_id_adj
+     -- total view-to-* metrics
+     , sum(unique_list_impressions) as unique_list_impressions_wo_wishlist
+     , sum(unique_list_clicks) as unique_list_clicks
+     , sum(unique_list_addtocarts) as unique_list_addtocarts
+     , sum(unique_list_addtowishlists) as unique_list_addtowishlists
+     , sum(unique_list_transactions) as unique_list_transactions
+     -- stories view-to-* metrics
+     , sum(case when item_list_grp = 'stories list' then unique_list_impressions end) as unique_list_impressions_stories_wo_wishlist
+     , sum(case when item_list_grp = 'stories list' then unique_list_clicks end) as unique_list_clicks_stories
+     , sum(case when item_list_grp = 'stories list' then unique_list_addtocarts end) as unique_list_addtocarts_stories
+     , sum(case when item_list_grp = 'stories list' then unique_list_addtowishlists end) as unique_list_addtowishlists_stories
+     , sum(case when item_list_grp = 'stories list' then unique_list_transactions end) as unique_list_transactions_stories
+     -- category view-to-* metrics
+     , sum(case when item_list_grp = 'category list' then unique_list_impressions end) as unique_list_impressions_category_wo_wishlist
+     , sum(case when item_list_grp = 'category list' then unique_list_clicks end) as unique_list_clicks_category
+     , sum(case when item_list_grp = 'category list' then unique_list_addtocarts end) as unique_list_addtocarts_category
+     , sum(case when item_list_grp = 'category list' then unique_list_addtowishlists end) as unique_list_addtowishlists_category
+     , sum(case when item_list_grp = 'category list' then unique_list_transactions end) as unique_list_transactions_category
+     -- designer view-to-* metrics
+     , sum(case when item_list_grp = 'designer list' then unique_list_impressions end) as unique_list_impressions_designer_wo_wishlist
+     , sum(case when item_list_grp = 'designer list' then unique_list_clicks end) as unique_list_clicks_designer
+     , sum(case when item_list_grp = 'designer list' then unique_list_addtocarts end) as unique_list_addtocarts_designer
+     , sum(case when item_list_grp = 'designer list' then unique_list_addtowishlists end) as unique_list_addtowishlists_designer
+     , sum(case when item_list_grp = 'designer list' then unique_list_transactions end) as unique_list_transactions_designer
+     -- search view-to-* metrics - also including 'no search results'
+     , sum(case when item_list_grp = 'search list' then unique_list_impressions end) as unique_list_impressions_search_wo_wishlist
+     , sum(case when item_list_grp = 'search list' then unique_list_clicks end) as unique_list_clicks_search
+     , sum(case when item_list_grp = 'search list' then unique_list_addtocarts end) as unique_list_addtocarts_search
+     , sum(case when item_list_grp = 'search list' then unique_list_addtowishlists end) as unique_list_addtowishlists_search
+     , sum(case when item_list_grp = 'search list' then unique_list_transactions end) as unique_list_transactions_search
+from list_data
+where item_list_grp in ('stories list', 'category list', 'designer list', 'search list')
+group by 1,2
+)
+-- SEARCH DATA 
+, search_data as (
+select distinct
+	   min(event_date) as event_date
+	 , session_id_adj
+     , count(distinct case when regexp_like(search_results,'(?i)^0') then concat(search_results, search_term, search_source) end) as unique_searches
+     , count(distinct case when not regexp_like(search_results,'(?i)^0') then concat(search_results, search_term, search_source) end) as unique_searches_no_result
+from "iceberg"."ons_analytics_raw"."ga_events_search" --iceberg.ons_analytics_raw.ga_events_search
+where event_date = date( date_add('day', -43, date('2025-08-07') ) ) 
+or event_date between date( date_add('day', -2, date('2025-08-07') ) ) and date( date_add('day', -1, date('2025-08-07') ) )
+group by 2
+)
+ -- SIZE SELECTOR DATA
+,size_selector_data as (
+select distinct
+       event_date
+     , session_id
+     , sum(qty_open_sizeselector) as count_open_sizeselector
+     , sum(qty_select_sizeselector) as count_select_sizeselector
+from "bigquery"."ga4"."ga4_product_fact" --bigquery.ga4.ga4_product_fact
+where (event_date = date( date_add('day', -43, date('2025-08-07') ) ) or event_date between date( date_add('day', -2, date('2025-08-07') ) ) and date( date_add('day', -1, date('2025-08-07') ) ))
+and qty_open_sizeselector > 0
+group by 1,2
+)
+, order_data as (
+    select 
+          session_id_adj
+        , event_date
+        , user_id
+        , start_timestamp_utc
+        , last_timestamp_utc
+        , sum(amt_nmv_before_return) as amt_nmv_before_return
+        , sum(amt_pc_2_reported_anticipated) as amt_pc_2_reported_anticipated
+        , sum(amt_pc_1_reported_anticipated) as amt_pc_1_reported_anticipated
+        , sum(qty_items_sold) as qty_items_sold
+        , sum(amt_nmv_anticipated) as amt_nmv_anticipated
+        , sum(amt_discount) as amt_discount
+        , sum(amt_gmv_at_rrp) as amt_gmv_at_rrp
+        , sum(amt_purchasing_costs_net_before_return) as amt_purchasing_costs_net_before_return
+        , count(distinct order_code) as count_orders
+        , sum(amt_gmv_before_return) as amt_gmv_before_return
+        , sum(amt_gmv) as amt_gmv
+        , sum(amt_nmv) as amt_nmv
+        , sum(amt_pc_2_operative_anticipated) as amt_pc_2_operative_anticipated
+        , sum(amt_pc_1_operative_anticipated) as amt_pc_1_operative_anticipated
+from "iceberg"."ons_analytics_mrt"."dim_user_session" a
+left join "iceberg"."ons_analytics_mrt"."fct_order" o
+on a.user_id = o.ga_customer_id 
+and o.order_timestamp_utc between a.start_timestamp_utc and a.last_timestamp_utc
+and (order_date = date( date_add('day', -43, date('2025-08-07') ) ) or order_date between date( date_add('day', -2, date('2025-08-07') ) ) and date( date_add('day', -1, date('2025-08-07') ) ))
+group by 1,2,3,4,5
+)
+select distinct 
+  cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+, a.*
+, cast(b.unique_list_impressions_wo_wishlist as double) as unique_list_impressions_wo_wishlist
+, cast(b.unique_list_clicks as double) as unique_list_clicks
+, cast(b.unique_list_addtocarts as double) as unique_list_addtocarts
+, cast(b.unique_list_addtowishlists as double) as unique_list_addtowishlists
+, cast(b.unique_list_transactions as double) as unique_list_transactions
+, cast(b.unique_list_impressions_stories_wo_wishlist as double) as unique_list_impressions_stories_wo_wishlist
+, cast(b.unique_list_clicks_stories as double) as unique_list_clicks_stories
+, cast(b.unique_list_addtocarts_stories as double) as unique_list_addtocarts_stories
+, cast(b.unique_list_addtowishlists_stories as double) as unique_list_addtowishlists_stories
+, cast(b.unique_list_transactions_stories as double) as unique_list_transactions_stories
+, cast(b.unique_list_impressions_category_wo_wishlist as double) as unique_list_impressions_category_wo_wishlist
+, cast(b.unique_list_clicks_category as double) as unique_list_clicks_category
+, cast(b.unique_list_addtocarts_category as double) as unique_list_addtocarts_category
+, cast(b.unique_list_addtowishlists_category as double) as unique_list_addtowishlists_category
+, cast(b.unique_list_transactions_category as double) as unique_list_transactions_category
+, cast(b.unique_list_impressions_designer_wo_wishlist as double) as unique_list_impressions_designer_wo_wishlist
+, cast(b.unique_list_clicks_designer as double) as unique_list_clicks_designer
+, cast(b.unique_list_addtocarts_designer as double) as unique_list_addtocarts_designer
+, cast(b.unique_list_addtowishlists_designer as double) as unique_list_addtowishlists_designer
+, cast(b.unique_list_transactions_designer as double) as unique_list_transactions_designer
+, cast(b.unique_list_impressions_search_wo_wishlist as double) as unique_list_impressions_search_wo_wishlist
+, cast(b.unique_list_clicks_search as double) as unique_list_clicks_search
+, cast(b.unique_list_addtocarts_search as double) as unique_list_addtocarts_search
+, cast(b.unique_list_addtowishlists_search as double) as unique_list_addtowishlists_search
+, cast(b.unique_list_transactions_search as double) as unique_list_transactions_search
+, cast(c.unique_searches as double) as unique_searches
+, cast(c.unique_searches_no_result as double) as unique_searches_no_result
+, cast(d.count_open_sizeselector as double) as count_open_sizeselector
+, cast(d.count_select_sizeselector as double) as count_select_sizeselector
+, cast(h.count_homefeed_element_views as double) as count_homefeed_element_views
+, cast(h.count_homefeed_element_clicks as double) as count_homefeed_element_clicks
+, cast(o.amt_nmv_before_return as double) as amt_nmv_before_return
+, cast(o.amt_pc_2_reported_anticipated as double) as amt_pc_2_reported_anticipated
+, cast(o.amt_pc_1_reported_anticipated as double) as amt_pc_1_reported_anticipated
+, cast(o.qty_items_sold as double) as qty_items_sold
+, cast(o.amt_nmv_anticipated as double) as amt_nmv_anticipated
+, cast(o.amt_discount as double) as amt_discount
+, cast(o.amt_gmv_at_rrp as double) as amt_gmv_at_rrp
+, cast(o.amt_purchasing_costs_net_before_return as double) as amt_purchasing_costs_net_before_return
+
+, count_apply_filters>0 and count_productclicks >0 as with_apply_filter_productclick
+, count_apply_filters>0 and count_addtocarts >0 as with_apply_filter_a2c
+, count_apply_filters>0 and count_addtowishlists>0 as with_apply_filter_a2w
+, count_apply_filters>0 and count_purchase_events >0 as with_apply_filter_purchase
+
+, (count_apply_filters=0 or count_apply_filters is null) and count_productclicks >0 as wo_apply_filter_productclick
+, (count_apply_filters=0 or count_apply_filters is null) and count_addtocarts >0 as wo_apply_filter_a2c
+, (count_apply_filters=0 or count_apply_filters is null) and count_addtowishlists>0 as wo_apply_filter_a2w
+, (count_apply_filters=0 or count_apply_filters is null) and count_purchase_events >0 as wo_apply_filter_purchase
+
+, case when a.user_id is not null then true ELSE false end as is_loggedin
+
+, cast( null as double) as  total_sales_price_top20positions_viewitemlist --top_20.total_sales_price
+, cast( null as double) as unique_list_itemid_impessions_top20--top_20.unique_list_itemid_impessions_top20
+
+, cast(a2c.total_sales_price as double) as  total_sales_price_addtocarts
+, cast(a2c.count_addtocarts_w_sp as double) as count_addtocarts_w_sp
+
+, cast(o.count_orders as double) as count_orders
+, start_timestamp_utc
+, last_timestamp_utc
+, cast(o.amt_nmv as double) as amt_nmv
+, cast(o.amt_gmv as double) as amt_gmv
+, cast(o.amt_gmv_before_return as double) as amt_gmv_before_return
+, cast(o.amt_pc_2_operative_anticipated as double) as amt_pc_2_operative_anticipated
+, cast(o.amt_pc_1_operative_anticipated as double) as amt_pc_1_operative_anticipated
+
+from base a 
+left join list_data_agg b 
+    on a.session_id_adj = b.session_id_adj 
+    and a.event_date=b.event_date
+left join search_data c  
+    on a.session_id_adj = c.session_id_adj 
+    and a.event_date=c.event_date
+left join size_selector_data d 
+    on a.session_id_adj = d.session_id 
+    and a.event_date=d.event_date 
+left join home_ctr h 
+    on a.session_id_adj = h.session_id 
+    and a.event_date=h.event_date
+left join order_data o
+    on a.session_id_adj = o.session_id_adj
+    --and a.user_id = o.user_id
+    and a.event_date = o.event_date
+--left join "iceberg"."ons_analytics_mrt"."dt_top20positions_viewitemlist_sellingprice" top_20
+--    on a.session_id_adj = top_20.session_id
+--    and a.event_date = top_20.event_date
+left join "iceberg"."ons_analytics_stg"."dt_addtocarts_sellingprice" a2c
+    on a.session_id_adj = a2c.session_id
+    and a.event_date = a2c.event_date
+    ) as model_subq
+    )
+  
+[0m07:14:39.448164 [debug] [Thread-1 (]: SQL status: INSERT (2_367_857 rows) in 115.550 seconds
+[0m07:14:39.481753 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_user_session"
+[0m07:14:39.482258 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_user_session"} */
+
+    describe "iceberg"."ons_analytics_mrt"."fct_user_session__dbt_tmp"
+[0m07:14:40.519946 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.037 seconds
+[0m07:14:40.531053 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_user_session"
+[0m07:14:40.531814 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_user_session"} */
+
+    describe "iceberg"."ons_analytics_mrt"."fct_user_session"
+[0m07:14:41.955487 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.423 seconds
+[0m07:14:41.975609 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_user_session"
+[0m07:14:41.976086 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_user_session"} */
+
+    describe "iceberg"."ons_analytics_mrt"."fct_user_session__dbt_tmp"
+[0m07:14:42.926593 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.950 seconds
+[0m07:14:42.939392 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_user_session"
+[0m07:14:42.940105 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_user_session"} */
+
+    describe "iceberg"."ons_analytics_mrt"."fct_user_session"
+[0m07:14:44.031972 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.091 seconds
+[0m07:14:44.095900 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_mrt"."fct_user_session":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m07:14:44.102047 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.fct_user_session"
+[0m07:14:44.120047 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_user_session"
+[0m07:14:44.120241 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_user_session"} */
+
+        
+            delete from "iceberg"."ons_analytics_mrt"."fct_user_session"
+            where (
+                event_date) in (
+                select event_date
+                from "iceberg"."ons_analytics_mrt"."fct_user_session__dbt_tmp"
+            )
+[0m07:14:50.349836 [debug] [Thread-1 (]: SQL status: DELETE (2_357_273 rows) in 6.229 seconds
+[0m07:14:50.352303 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_user_session"
+[0m07:14:50.353666 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: insert into "iceberg"."ons_analytics_mrt"."fct_user_session" ("modified_at_timestamp_utc", "data_source_", "event_date", "session_id_adj", "user_id", "start_timestamp_utc", "last_timestamp_utc", "count_session_start_events", "count_registration_events", "count_registration_started_events", "count_registration_success_events", "count_registration_forbidden_referrer_events", "count_entrance_views", "count_forgot_password_views", "count_click_login_events", "count_successful_login_events", "count_campaignviews", "count_campaignclicks", "count_luxurycampaignviews", "count_luxurycampaignclicks", "count_categoryicon_views", "count_categoryicon_clicks", "count_luxurydesignerbanner_views", "count_luxurydesignerbanner_clicks", "count_designerslider_views", "count_designerslider_clicks", "with_home_to_stories_click", "with_home_to_category_click", "with_home_to_search_click", "with_home_to_designer_click", "with_home_to_search_screen_click", "with_home_to_luxurydesigner_screen_click", "with_home_to_luxurylanding_click", "with_homeonly", "count_add_favourite_designer_events", "count_remove_favourite_designer_events", "count_recommendation_views", "count_invitations_sent", "count_addtocarts", "count_addtocarts_cart", "count_addtocarts_wishlist", "count_addtocarts_pdp", "count_removefromcarts", "count_addtowishlists", "count_addtowishlists_plp", "count_addtowishlists_pdp", "count_addtowishlists_cart", "count_impressions", "count_impressions_home", "count_impressions_stories", "count_impressions_category", "count_impressions_search", "count_impressions_designers", "count_productclicks", "count_productclicks_home", "count_productclicks_stories", "count_productclicks_category", "count_productclicks_search", "count_productclicks_designer", "count_apply_filters", "unique_productclicks_w_active_filter", "unique_productclicks_wo_active_filter", "count_productviews", "unique_itemid_view", "count_screen_views", "count_page_views", "count_home_views", "count_stories_views", "count_category_views", "count_search_views", "count_designer_views", "count_pdp_views", "count_wishlist_views", "count_cart_views", "count_checkout_views", "with_exit_home", "with_exit_plp_campaign", "with_exit_plp_category", "with_exit_plp_search", "with_exit_plp_designer", "with_exit_wishlist", "with_exit_pdp", "with_exit_cart", "count_view_cart_events", "count_view_shipping_events", "count_view_billing_events", "count_view_payment_events", "count_view_summary_events", "count_click_purchase_events", "count_purchase_events", "count_transactions", "amt_transaction_value", "count_empty_cart_views", "with_checkout_express", "with_checkout_coupon", "with_purchase_w_coupon", "count_redeem_voucher_errors", "unique_list_impressions", "unique_list_impressions_stories", "unique_list_impressions_designers", "unique_list_impressions_search", "unique_list_impressions_category", "unique_list_itemid_impressions", "unique_list_itemid_impressions_stories", "unique_list_itemid_impressions_designers", "unique_list_itemid_impressions_search", "unique_list_itemid_impressions_category", "unique_list_itemid_index_impressions", "unique_list_itemid_index_impressions_stories", "unique_list_itemid_index_impressions_designers", "unique_list_itemid_index_impressions_search", "unique_list_itemid_index_impressions_category", "unique_list_impressions_wo_wishlist", "unique_list_clicks", "unique_list_addtocarts", "unique_list_addtowishlists", "unique_list_transactions", "unique_list_impressions_stories_wo_wishlist", "unique_list_clicks_stories", "unique_list_addtocarts_stories", "unique_list_addtowishlists_stories", "unique_list_transactions_stories", "unique_list_impressions_category_wo_wishlist", "unique_list_clicks_category", "unique_list_addtocarts_category", "unique_list_addtowishlists_category", "unique_list_transactions_category", "unique_list_impressions_designer_wo_wishlist", "unique_list_clicks_designer", "unique_list_addtocarts_designer", "unique_list_addtowishlists_designer", "unique_list_transactions_designer", "unique_list_impressions_search_wo_wishlist", "unique_list_clicks_search", "unique_list_addtocarts_search", "unique_list_addtowishlists_search", "unique_list_transactions_search", "unique_searches", "unique_searches_no_result", "count_open_sizeselector", "count_select_sizeselector", "count_homefeed_element_views", "count_homefeed_element_clicks", "amt_nmv_before_return", "amt_pc_2_reported_anticipated", "amt_pc_1_reported_anticipated", "qty_items_sold", "amt_nmv_anticipated", "amt_discount", "amt_gmv_at_rrp", "amt_purchasing_costs_net_before_return", "with_apply_filter_productclick", "with_apply_filter_a2c", "with_apply_filter_a2w", "with_apply_filter_purchase", "wo_apply_filter_productclick", "wo_apply_filter_a2c", "wo_apply_filter_a2w", "wo_apply_filter_purchase", "is_loggedin", "total_sales_price_top20positions_viewitemlist", "unique_list_itemid_impessions_top20", "total_sales_price_addtocarts", "count_addtocarts_w_sp", "count_orders", "amt_nmv", "amt_gmv", "amt_gmv_before_return", "with_entrance_and_home", "unique_storiesclick", "amt_pc_2_operative_anticipated", "amt_pc_1_operative_anticipated", "count_click_filter_group", "count_click_filter_size", "count_click_filter_designer", "count_apply_filter_size", "count_apply_filter_designer")
+    (
+        select "modified_at_timestamp_utc", "data_source_", "event_date", "session_id_adj", "user_id", "start_timestamp_utc", "last_timestamp_utc", "count_session_start_events", "count_registration_events", "count_registration_started_events", "count_registration_success_events", "count_registration_forbidden_referrer_events", "count_entrance_views", "count_forgot_password_views", "count_click_login_events", "count_successful_login_events", "count_campaignviews", "count_campaignclicks", "count_luxurycampaignviews", "count_luxurycampaignclicks", "count_categoryicon_views", "count_categoryicon_clicks", "count_luxurydesignerbanner_views", "count_luxurydesignerbanner_clicks", "count_designerslider_views", "count_designerslider_clicks", "with_home_to_stories_click", "with_home_to_category_click", "with_home_to_search_click", "with_home_to_designer_click", "with_home_to_search_screen_click", "with_home_to_luxurydesigner_screen_click", "with_home_to_luxurylanding_click", "with_homeonly", "count_add_favourite_designer_events", "count_remove_favourite_designer_events", "count_recommendation_views", "count_invitations_sent", "count_addtocarts", "count_addtocarts_cart", "count_addtocarts_wishlist", "count_addtocarts_pdp", "count_removefromcarts", "count_addtowishlists", "count_addtowishlists_plp", "count_addtowishlists_pdp", "count_addtowishlists_cart", "count_impressions", "count_impressions_home", "count_impressions_stories", "count_impressions_category", "count_impressions_search", "count_impressions_designers", "count_productclicks", "count_productclicks_home", "count_productclicks_stories", "count_productclicks_category", "count_productclicks_search", "count_productclicks_designer", "count_apply_filters", "unique_productclicks_w_active_filter", "unique_productclicks_wo_active_filter", "count_productviews", "unique_itemid_view", "count_screen_views", "count_page_views", "count_home_views", "count_stories_views", "count_category_views", "count_search_views", "count_designer_views", "count_pdp_views", "count_wishlist_views", "count_cart_views", "count_checkout_views", "with_exit_home", "with_exit_plp_campaign", "with_exit_plp_category", "with_exit_plp_search", "with_exit_plp_designer", "with_exit_wishlist", "with_exit_pdp", "with_exit_cart", "count_view_cart_events", "count_view_shipping_events", "count_view_billing_events", "count_view_payment_events", "count_view_summary_events", "count_click_purchase_events", "count_purchase_events", "count_transactions", "amt_transaction_value", "count_empty_cart_views", "with_checkout_express", "with_checkout_coupon", "with_purchase_w_coupon", "count_redeem_voucher_errors", "unique_list_impressions", "unique_list_impressions_stories", "unique_list_impressions_designers", "unique_list_impressions_search", "unique_list_impressions_category", "unique_list_itemid_impressions", "unique_list_itemid_impressions_stories", "unique_list_itemid_impressions_designers", "unique_list_itemid_impressions_search", "unique_list_itemid_impressions_category", "unique_list_itemid_index_impressions", "unique_list_itemid_index_impressions_stories", "unique_list_itemid_index_impressions_designers", "unique_list_itemid_index_impressions_search", "unique_list_itemid_index_impressions_category", "unique_list_impressions_wo_wishlist", "unique_list_clicks", "unique_list_addtocarts", "unique_list_addtowishlists", "unique_list_transactions", "unique_list_impressions_stories_wo_wishlist", "unique_list_clicks_stories", "unique_list_addtocarts_stories", "unique_list_addtowishlists_stories", "unique_list_transactions_stories", "unique_list_impressions_category_wo_wishlist", "unique_list_clicks_category", "unique_list_addtocarts_category", "unique_list_addtowishlists_category", "unique_list_transactions_category", "unique_list_impressions_designer_wo_wishlist", "unique_list_clicks_designer", "unique_list_addtocarts_designer", "unique_list_addtowishlists_designer", "unique_list_transactions_designer", "unique_list_impressions_search_wo_wishlist", "unique_list_clicks_search", "unique_list_addtocarts_search", "unique_list_addtowishlists_search", "unique_list_transactions_search", "unique_searches", "unique_searches_no_result", "count_open_sizeselector", "count_select_sizeselector", "count_homefeed_element_views", "count_homefeed_element_clicks", "amt_nmv_before_return", "amt_pc_2_reported_anticipated", "amt_pc_1_reported_anticipated", "qty_items_sold", "amt_nmv_anticipated", "amt_discount", "amt_gmv_at_rrp", "amt_purchasing_costs_net_before_return", "with_apply_filter_productclick", "with_apply_filter_a2c", "with_apply_filter_a2w", "with_apply_filter_purchase", "wo_apply_filter_productclick", "wo_apply_filter_a2c", "wo_apply_filter_a2w", "wo_apply_filter_purchase", "is_loggedin", "total_sales_price_top20positions_viewitemlist", "unique_list_itemid_impessions_top20", "total_sales_price_addtocarts", "count_addtocarts_w_sp", "count_orders", "amt_nmv", "amt_gmv", "amt_gmv_before_return", "with_entrance_and_home", "unique_storiesclick", "amt_pc_2_operative_anticipated", "amt_pc_1_operative_anticipated", "count_click_filter_group", "count_click_filter_size", "count_click_filter_designer", "count_apply_filter_size", "count_apply_filter_designer"
+        from "iceberg"."ons_analytics_mrt"."fct_user_session__dbt_tmp"
+    )
+[0m07:15:04.124888 [debug] [Thread-1 (]: SQL status: INSERT (2_367_857 rows) in 13.769 seconds
+[0m07:15:04.136085 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."fct_user_session__dbt_tmp"
+[0m07:15:04.138138 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_user_session"
+[0m07:15:04.138461 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: /* {"app": "dbt", "dbt_version": "1.9.1", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_user_session"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."fct_user_session__dbt_tmp"
+[0m07:15:06.272769 [debug] [Thread-1 (]: SQL status: DROP TABLE in 2.134 seconds
+[0m07:15:06.297236 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: ROLLBACK
+[0m07:15:06.297628 [debug] [Thread-1 (]: On model.onsite_dbt.fct_user_session: Close
+[0m07:15:06.311284 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_mrt.fct_user_session ..... [[32mINSERT (2_367_857 rows)[0m in 150.29s]
+[0m07:15:06.312403 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.fct_user_session
+[0m07:15:06.318508 [debug] [MainThread]: On master: COMMIT
+[0m07:15:06.318875 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m07:15:06.319091 [debug] [MainThread]: Connection 'model.onsite_dbt.fct_user_session' was properly closed.
+[0m07:15:06.319268 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m07:15:06.319503 [info ] [MainThread]: 
+[0m07:15:06.319729 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 2 minutes and 41.36 seconds (161.36s).
+[0m07:15:06.320218 [debug] [MainThread]: Command end result
+[0m07:15:06.433785 [debug] [MainThread]: Wrote artifact WritableManifest to /Users/rimtadas/Desktop/Git/onsite-dbt/target/manifest.json
+[0m07:15:06.437786 [debug] [MainThread]: Wrote artifact SemanticManifest to /Users/rimtadas/Desktop/Git/onsite-dbt/target/semantic_manifest.json
+[0m07:15:06.451948 [debug] [MainThread]: Wrote artifact RunExecutionResult to /Users/rimtadas/Desktop/Git/onsite-dbt/target/run_results.json
+[0m07:15:06.452088 [info ] [MainThread]: 
+[0m07:15:06.452253 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m07:15:06.452377 [info ] [MainThread]: 
+[0m07:15:06.452521 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m07:15:06.483747 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 162.70827, "process_in_blocks": "0", "process_kernel_time": 1.17832, "process_mem_max_rss": "130383872", "process_out_blocks": "0", "process_user_time": 3.038994}
+[0m07:15:06.483987 [debug] [MainThread]: Command `dbt run` succeeded at 07:15:06.483946 after 162.71 seconds
+[0m07:15:06.484153 [debug] [MainThread]: Flushing usage events
