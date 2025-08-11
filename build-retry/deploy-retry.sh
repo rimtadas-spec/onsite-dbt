@@ -1,0 +1,8 @@
+###helm show values oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron > helm/values.cron.yaml
+az login
+az acr login --name bestsecretdockerregistry
+
+helm upgrade dbt-osa-daily-retry oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
+    --install \
+    --namespace osa-prod \
+    --values build-retry/values.cron.retry.yaml

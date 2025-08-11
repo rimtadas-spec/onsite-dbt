@@ -1,0 +1,28 @@
+# FROM python:3.11
+FROM bestsecretdockerregistry.azurecr.io/dockerhub/library/python:3.11
+
+ARG DBT_ENV_SECRET_TRINO_PASSWORD=$DBT_ENV_STARBURST_OSA_PASSWORD
+
+# Install BS Certificate Authority
+RUN curl -ks 'http://crl.intern.schubo.com/Certificates/64base-BestSecret-RootCA.cer' -o '/usr/local/share/ca-certificates/BestSecret-RootCA.crt'
+RUN curl -ks 'http://crl.intern.schubo.com/Certificates/BestSecret-SUBCA-03.cer' -o '/usr/local/share/ca-certificates/BestSecret-SUBCA-03.cer'
+RUN /usr/sbin/update-ca-certificates
+
+WORKDIR /dbt
+
+ENV DBT_PROFILES_DIR=/dbt/profile
+ENV DBT_LOG_PATH=/var/tmp
+
+COPY build-retry/requirements.txt requirements.txt
+
+RUN /usr/local/bin/python -m pip install --upgrade pip wheel setuptools
+
+RUN pip install -r requirements.txt
+
+COPY . /dbt/
+
+RUN dbt deps
+
+RUN dbt ls -t prod --profiles-dir profile
+
+CMD ["python", "build-retry/run_dbt.py"]
