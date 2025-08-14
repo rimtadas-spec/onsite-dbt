@@ -1,4 +1,4 @@
-ARG BASE_IMAGE=3.11.13-slim-bookworm
+ARG BASE_IMAGE=python:3.11.13-slim-bookworm
 
 FROM ${BASE_IMAGE}
 
