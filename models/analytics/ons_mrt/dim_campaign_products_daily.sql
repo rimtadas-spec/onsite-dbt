@@ -34,7 +34,6 @@ from (
            , a.campaign_working_title like '%(new)%' as campaign_is_new
            , a.campaign_working_title like '%(inspo)%' as campaign_is_inspo
            , a.campaign_working_title like 'bb%' as campaign_is_blockbuster
-           , concat(cast(b.report_date as varchar), a.product_id) as product_event_date_key
       from {{ source('dat_core', 'dim_campaign_product_item') }} a
       left join 
            dates b 
