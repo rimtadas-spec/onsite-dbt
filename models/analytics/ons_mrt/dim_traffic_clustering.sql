@@ -9,9 +9,9 @@
 
 
 with base1 as (
-select event_traffic_source
-     , event_traffic_medium
-     , event_traffic_campaign
+select lower(event_traffic_source) as event_traffic_source
+     , lower(event_traffic_medium) as event_traffic_medium
+     , lower(event_traffic_campaign) as event_traffic_campaign
 from {{ ref('dt_attribution_events_clean') }}
 group by 1,2,3
 )
