@@ -39,7 +39,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , event_traffic_source_attr_excl_7d as event_traffic_source_attr_excl
      , event_traffic_medium_attr_excl_7d as event_traffic_medium_attr_excl
      , event_traffic_content_attr_excl_7d as event_traffic_content_attr_excl
-     , concat(coalesce(event_traffic_source_attr_excl_7d,''),'-',coalesce(event_traffic_medium_attr_excl_7d,''),'-',coalesce(event_traffic_campaign_attr_excl_7d,'') ) as fcms_id
+     , concat(coalesce(lower(event_traffic_source_attr_excl_7d),''),'-',coalesce(lower(event_traffic_medium_attr_excl_7d),''),'-',coalesce(lower(event_traffic_campaign_attr_excl_7d),'') ) as fcms_id
      --
      -- split the content parameter to it's individual parameters
 	   , split_part(event_traffic_content_attr_excl_7d,':',1) as content_content
