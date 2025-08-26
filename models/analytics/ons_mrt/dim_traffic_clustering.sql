@@ -9,9 +9,9 @@
 
 
 with base1 as (
-select lower(event_traffic_source) as event_traffic_source
+select lower(trim(event_traffic_source)) as event_traffic_source
      , lower(event_traffic_medium) as event_traffic_medium
-     , lower(event_traffic_campaign) as event_traffic_campaign
+     , lower(trim(event_traffic_campaign)) as event_traffic_campaign
 from {{ ref('dt_attribution_events_clean') }}
 group by 1,2,3
 )
@@ -271,6 +271,6 @@ from base4
 )
 
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-     , concat(coalesce(lower(traffic_source),''),'-',coalesce(lower(traffic_medium),''),'-',coalesce(lower(traffic_campaign),'') ) as fcms_id
+     , trim(concat(coalesce(lower(trim(traffic_source)),''),'-',coalesce(lower(traffic_medium),''),'-',coalesce(lower(traffic_campaign),'') )) as fcms_id
      , *
 from base5

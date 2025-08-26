@@ -94,7 +94,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
 
 
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
-     , concat(coalesce(lower(event_traffic_source),''),'-',coalesce(lower(event_traffic_medium),''),'-',coalesce(lower(event_traffic_campaign),'') ) as fcms_id
+     , trim(concat(coalesce(lower(trim(event_traffic_source)),''),'-',coalesce(lower(event_traffic_medium),''),'-',coalesce(lower(trim(event_traffic_campaign)),'') )) as fcms_id
      , traffic_parameter_type
      , event_date
      , application_environment 
