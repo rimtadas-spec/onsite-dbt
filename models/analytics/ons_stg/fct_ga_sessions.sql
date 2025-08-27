@@ -231,7 +231,7 @@ select f.data_source_
      , cast(f.count_designerslider_clicks as double) as count_designerslider_clicks
      --
      -- HOME CTRs
-     , coalesce(regexp_like(fl.page_navigation,'home\|campaign product list|home\.htm\|\/new_category\.htm'), false ) as with_home_to_stories_click
+     , coalesce(regexp_like(fl.page_navigation,'home\|campaign product list|home\|home - section stories\|campaign product list|home\.htm\|\/new_category\.htm'), false ) as with_home_to_stories_click
      , coalesce(regexp_like(fl.page_navigation,'home\|category product list|home\.htm\|\/category\.htm'), false) as with_home_to_category_click
      , coalesce(regexp_like(fl.page_navigation,'home\|search results product list|home\.htm\|\/search\.htm'), false) as with_home_to_search_click
      , coalesce(regexp_like(fl.page_navigation,'home\|designer product list|home\.htm\|\/designer\.htm'), false) as with_home_to_designer_click
