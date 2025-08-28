@@ -72,8 +72,8 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 a.* ,
 -- here we flag if the type is a feed element (relevant for home feed calculations) 
 lower(creative_name) in (select distinct lower(homefeed_elements) from {{ source('rd_playground', 'is_homefeed_element') }})
-or lower(creative_name) like '%campaign carousel%'
-or lower(promotion_id) like 'campaign_%' 
+--or lower(creative_name) like '%campaign carousel%'
+--or lower(promotion_id) like 'campaign_%' 
 or lower(promotion_id) like '%product slider%' 
 or lower(promotion_id) in (select distinct lower(homefeed_elements) from {{ source('rd_playground', 'is_homefeed_element') }})
 or lower(creative_name) like '%/topseller/%'
