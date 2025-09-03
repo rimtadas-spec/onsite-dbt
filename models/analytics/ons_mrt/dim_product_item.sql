@@ -19,7 +19,8 @@ group by 1
 -- get first online date per variation id
 , first_online_date as (
 select product_variant_id
-     , min(date(webshop_first_online_date)) as webshop_first_online_date
+     , min(date(webshop_first_online_date)) as webshop_first_online_date--previously used
+     , min(date(first_listed_date)) as first_listed_date
 from {{ source('dat_core', 'dim_product_lifecycle') }}
 group by 1
 )
@@ -145,6 +146,7 @@ select a.product_id
      , a.product_color
      --
      , min(c.webshop_first_online_date) as first_online_date
+     , min(c.first_listed_date) as first_listed_date
      --
      , max(is_sap_color) as is_sap_color
      , max(a.is_marketplace_fbbs) as is_marketplace_fbbs
