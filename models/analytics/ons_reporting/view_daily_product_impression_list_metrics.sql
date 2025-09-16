@@ -110,29 +110,27 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , a.product_id
      , a.product_color_code
      , a.application_country
-     , a.first_item_impression_list_type
-	 --
+     , a.first_item_impression_list_type as first_product_impression_list_type
+	 /*
      , coalesce(a.unique_impressions,0) as unique_impressions
      , coalesce(a.unique_clicks,0) as unique_clicks
      , coalesce(a.unique_item_view,0) as unique_item_view
      , coalesce(a.unique_addtocarts,0) as unique_addtocarts
      , coalesce(a.unique_addtowishlist,0) as unique_addtowishlist
      , coalesce(a.unique_notify_me,0) as unique_notify_me
-	 --
-     /*
+	
 	 , coalesce(o.qty_items_ordered,0) as count_items_ordered
 	 , coalesce(o.qty_items_returned,0) as count_items_returned
 	 , coalesce(o.qty_items_sold,0) as count_items_sold
-	 --
+	 
 	 , coalesce(o.qty_items_ordered_tracked,0) as count_items_ordered_tracked
 	 , coalesce(o.qty_items_returned_tracked,0) as count_items_returned_tracked
 	 , coalesce(o.qty_items_sold_tracked,0) as count_items_sold_tracked
-	 --
+	 
 	 , coalesce(o.qty_items_sold_prediction,0) as count_items_sold_prediction
 	 , coalesce(o.qty_items_returned_prediction,0) as count_items_returned_prediction
-	 --
+	 
 	 , coalesce(o.qty_items_returned_anticipated,0) as count_items_returned_anticipated
-	 --
      */
 	 -- calculate extrapolated metrics
 	 -- if the source metric or the share_tracked are 0, then make the extrapolated the same as the source, else calculate the extrapolation
@@ -140,27 +138,29 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 	-- impressions
      , case when coalesce(a.unique_impressions,0) = 0 or coalesce(i.share_tracked,0) = 0  then coalesce(a.unique_impressions,0)
 	 		else coalesce(a.unique_impressions,0) / coalesce(i.share_tracked,0) 
-	   end as unique_impressions_extrapolated
+	   end as unique_product_impressions_extrapolated
+	   /*
 	   	-- clicks
      , case when coalesce(a.unique_clicks,0) = 0 or coalesce(i.share_tracked,0) = 0 then coalesce(a.unique_clicks,0)
 	 		else coalesce(a.unique_clicks,0) / coalesce(i.share_tracked,0) 
 	   end as unique_clicks_extrapolated
+	   */
 	   	-- item_view
      , case when coalesce(a.unique_item_view,0) = 0 or coalesce(i.share_tracked,0) = 0 then coalesce(a.unique_item_view,0)
 	 		else coalesce(a.unique_item_view,0) / coalesce(i.share_tracked,0) 
-	   end as unique_item_view_extrapolated
+	   end as unique_product_views_extrapolated
 	   	-- addtocart
      , case when coalesce(a.unique_addtocarts,0) = 0 or coalesce(i.share_tracked,0) = 0 then coalesce(a.unique_addtocarts,0)
 	 		else coalesce(a.unique_addtocarts,0) / coalesce(i.share_tracked,0) 
-	   end as unique_addtocarts_extrapolated
+	   end as unique_cart_additions_extrapolated
 	   	-- addtowishlist
      , case when coalesce(a.unique_addtowishlist,0) = 0 or coalesce(i.share_tracked,0) = 0 then coalesce(a.unique_addtowishlist,0)
 	 		else coalesce(a.unique_addtowishlist,0) / coalesce(i.share_tracked,0) 
-	   end as unique_addtowishlist_extrapolated
+	   end as unique_wishlist_additions_extrapolated
 	   	-- notify_me
      , case when coalesce(a.unique_notify_me,0) = 0 or coalesce(i.share_tracked,0) = 0 then coalesce(a.unique_notify_me,0)
 	 		else coalesce(a.unique_notify_me,0) / coalesce(i.share_tracked,0) 
-	   end as unique_notify_me_extrapolated
+	   end as unique_notify_me_requests_extrapolated
 	 --
 from 
 	 engagement_agg a
