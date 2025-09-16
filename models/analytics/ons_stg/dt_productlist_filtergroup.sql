@@ -176,7 +176,7 @@ case when LOWER(trim(SPLIT_PART(filter_group_seperated, ':', 1))) like '%color%'
     when LOWER(trim(SPLIT_PART(filter_group_seperated, ':', 1))) like '%pattern%' then 'pattern'
     when LOWER(trim(SPLIT_PART(filter_group_seperated, ':', 1))) like '%collection%' then 'collection'
     when LOWER(trim(SPLIT_PART(filter_group_seperated, ':', 1))) like '%material%' then 'material'
-    when active_filter is null or REGEXP_LIKE(active_filter, '(?i)undefined|object') then 'no_filter'
+    when active_filter is null or REGEXP_LIKE(active_filter, '(?i)undefined|object') or LOWER(trim(SPLIT_PART(filter_group_seperated, ':', 1))) ='' then 'no_filter'
     else LOWER(trim(SPLIT_PART(filter_group_seperated, ':', 1))) end as filter_group,
 item_id, 
 cast(select_item_firsthit as timestamp(6)) as select_item_first_timestamp_utc, 
