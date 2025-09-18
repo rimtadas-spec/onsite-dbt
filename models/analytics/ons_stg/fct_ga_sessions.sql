@@ -89,6 +89,7 @@ select distinct
      			  and coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1)) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys')
      			  then event_timestamp_utc 
      		 end) as count_productclicks_category
+     , count(case when event_name = 'select_item' and split_part(item_list_name,'/',2) like '%diamond%' then event_timestamp_utc end) as count_productclicks_diamond
      --
      -- PRODUCT VIEWS 
      , count(case when event_name = 'view_item' and item_id is not null then event_timestamp_utc end) as count_productviews
@@ -137,7 +138,7 @@ select distinct
      , count(case when page_screen in ('new', 'home','/new.htm','/home.htm') then event_timestamp_utc end) as count_home_views
      --
      , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('campaign product list','/new_category.htm') then event_timestamp_utc end) as count_stories_views
-     , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('category product list','/category.htm') then event_timestamp_utc end) as count_category_views
+     , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('category product list', 'diamond article product list', 'diamond articles product list','/category.htm') then event_timestamp_utc end) as count_category_views
      , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('search results product list','/search.htm') then event_timestamp_utc end) as count_search_views
      , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('designer product list','/designer_shop_category.htm') then event_timestamp_utc end) as count_designer_views
      , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('product detail','/product.htm') then event_timestamp_utc end) as count_pdp_views
@@ -146,6 +147,7 @@ select distinct
      , count(case when event_name in ('screen_view', 'page_view') 
      			  and page_screen in ('/choose_delivery_address.htm', '/edit_payment_address.htm', '/new_payment.htm', '/order.htm', '/orderstatus.htm')
      		 then event_timestamp_utc end) as count_checkout_views
+     , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('diamond article product list', 'diamond articles product list') or lower(page_full) like '%diamond%' then event_timestamp_utc end) as count_diamond_views
      --
      -- INVITATION FLOW 
      , count(case when page_screen in ('/recommendation.htm','recommendations') then event_timestamp_utc end) as count_recommendation_views
@@ -265,6 +267,7 @@ select f.data_source_
      , cast(imp.count_impressions_category as double) as count_impressions_category
      , cast(imp.count_impressions_search as double) as count_impressions_search
      , cast(imp.count_impressions_designers as double) as count_impressions_designers
+     , cast(imp.count_impressions_diamond as double) as count_impressions_diamond
      --
      -- PRODUCT LIST CLICKS
      , cast(f.count_productclicks as double) as count_productclicks
@@ -273,6 +276,7 @@ select f.data_source_
      , cast(f.count_productclicks_category as double) as count_productclicks_category
      , cast(f.count_productclicks_search as double) as count_productclicks_search
      , cast(f.count_productclicks_designer as double) as count_productclicks_designer
+     , cast(f.count_productclicks_diamond as double) as count_productclicks_diamond
     --  , f.count_productclicks > 0 as with_productclick
      --
      -- PRODUCT LIST CTRs
@@ -284,6 +288,7 @@ select f.data_source_
      , coalesce(imp.count_impressions_category > 0  and f.count_productclicks_category > 0, false)  as with_category_to_pdp_click
      , coalesce(imp.count_impressions_search > 0    and f.count_productclicks_search > 0, false) as with_search_to_pdp_click
      , coalesce(imp.count_impressions_designers > 0 and f.count_productclicks_designer > 0, false)  as with_designer_to_pdp_click
+     , coalesce(imp.count_impressions_diamond > 0 and f.count_productclicks_diamond > 0, false)  as with_diamond_to_pdp_click
      --
      -- FILTER
      , cast(f.count_apply_filters as double) as count_apply_filters
@@ -307,11 +312,12 @@ select f.data_source_
      , cast(f.count_wishlist_views as double) as count_wishlist_views
      , cast(f.count_cart_views as double) as count_cart_views
      , cast(f.count_checkout_views as double) as count_checkout_views
+     , cast(f.count_diamond_views as double) as count_diamond_views
 
      -- Exit Pages/Screens
      , coalesce(session_exit_page in ('home', '/home.htm') , false)  as with_exit_home
      , coalesce(session_exit_page in ('campaign product list', '/new_category.htm'), false) as with_exit_plp_campaign
-     , coalesce(session_exit_page in ('category product list', '/category.htm'), false) as with_exit_plp_category
+     , coalesce(session_exit_page in ('category product list','diamond article product list', 'diamond articles product list', '/category.htm'), false) as with_exit_plp_category
      , coalesce(session_exit_page in ('search results product list', '/search.htm'), false) as with_exit_plp_search
      , coalesce(session_exit_page in ('designer product list', '/designer_shop_category.htm'), false) as with_exit_plp_designer
      , coalesce(session_exit_page in ('wishlist', '/personal_wish_list.htm'), false) as with_exit_wishlist
@@ -344,6 +350,7 @@ select f.data_source_
      , cast(imp.unique_list_impressions_designers as double) as unique_list_impressions_designers
      , cast(imp.unique_list_impressions_search as double) as unique_list_impressions_search
      , cast(imp.unique_list_impressions_category as double) as unique_list_impressions_category
+     , cast(imp.unique_list_impressions_diamond as double) as unique_list_impressions_diamond
 
      --UNIQUE PRODUCTLIST ITEMID IMPRESSIONS
      , cast(imp.unique_list_itemid_impressions as double) as unique_list_itemid_impressions
@@ -351,6 +358,7 @@ select f.data_source_
      , cast(imp.unique_list_itemid_impressions_designers as double) as unique_list_itemid_impressions_designers
      , cast(imp.unique_list_itemid_impressions_search as double) as unique_list_itemid_impressions_search
      , cast(imp.unique_list_itemid_impressions_category as double) as unique_list_itemid_impressions_category
+     , cast(imp.unique_list_itemid_impressions_diamond as double) as unique_list_itemid_impressions_diamond
 
      --UNIQUE PRODUCTLIST ITEMID & INDEX IMPRESSIONS
      , cast(imp.unique_list_itemid_index_impressions as double) as unique_list_itemid_index_impressions
@@ -358,6 +366,7 @@ select f.data_source_
      , cast(imp.unique_list_itemid_index_impressions_designers as double) as unique_list_itemid_index_impressions_designers
      , cast(imp.unique_list_itemid_index_impressions_search as double) as unique_list_itemid_index_impressions_search
      , cast(imp.unique_list_itemid_index_impressions_category as double) as unique_list_itemid_index_impressions_category
+     , cast(imp.unique_list_itemid_index_impressions_diamond as double) as unique_list_itemid_index_impressions_diamond
 
      , cast(f.count_addtocarts_pdp as double) as count_addtocarts_pdp
      , lower(fl.page_navigation) like '%entrance/index.htm%' and (lower(fl.page_navigation) like '%home%' or lower(fl.page_navigation) like '%new_category%') as with_entrance_and_home

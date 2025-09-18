@@ -81,15 +81,18 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
      , cast(count(distinct case when count_designer_views>0 then dim.session_id_adj end)as double) as sessions_w_designerlist_pageview--sessions_PL_Design
      , cast(count(distinct case when count_wishlist_views>0 then dim.session_id_adj end)as double) as sessions_w_wishlist_pageview--sessions_PL_Wishlist
      , cast(count(distinct case when count_cart_views>0 or count_view_cart_events>0 then dim.session_id_adj end)as double) as sessions_w_cart_pageview--sessions_cart
+     , cast(count(distinct case when count_diamond_views>0 then dim.session_id_adj end)as double) as sessions_w_diamondlist_pageview     
      , cast(sum(count_stories_views)as double) as count_storieslist_pageviews--views_PL_Campaign
      , cast(sum(count_category_views)as double) as count_categorylist_pageviews--views_PL_Category
      , cast(sum(count_search_views)as double) as count_searchlist_pageviews--views_PL_Search
      , cast(sum(count_designer_views)as double) as count_designerlist_pageviews--views_PL_Design
      , cast(sum(count_wishlist_views)as double) as count_wishlist_pageviews--views_PL_Wishlist
+     , cast(sum(count_diamond_views)as double) as count_diamondlist_pageviews
      , cast(count(distinct case when count_productclicks_stories>0 and count_impressions_stories>0 then dim.session_id_adj end)as double) as sessions_w_storieslist_to_pdp--sessions_PL_Campaign_to_PDP
      , cast(count(distinct case when count_productclicks_search>0 and count_impressions_search>0 then dim.session_id_adj end) as double) as sessions_w_searchlist_to_pdp--sessions_PL_Search_to_PDP
      , cast(count(distinct case when count_productclicks_category>0 and count_impressions_category>0 then dim.session_id_adj end)as double) as sessions_w_categorylist_to_pdp--sessions_PL_Category_to_PDP
      , cast(count(distinct case when count_productclicks_designer>0 and count_impressions_designers>0 then dim.session_id_adj end)as double) as sessions_w_designerlist_to_pdp--sessions_PL_Design_to_PDP
+     , cast(count(distinct case when count_productclicks_diamond>0 and count_impressions_diamond>0 then dim.session_id_adj end)as double) as sessions_w_diamondlist_to_pdp
      , cast(count(distinct case when with_purchase_w_coupon then dim.session_id_adj end)as double) as sessions_w_purchase_coupon
      , cast(count(distinct case when count_recommendation_views>0 then dim.session_id_adj end)as double) as sessions_w_invitation_page
      , cast(count(distinct case when count_invitations_sent>0 then dim.session_id_adj end)as double) as sessions_w_invitation_sent

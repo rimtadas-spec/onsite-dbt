@@ -88,12 +88,14 @@ select distinct
 , SUM(count_impressions_category) AS count_impressions_category
 , SUM(count_impressions_search) AS count_impressions_search
 , SUM(count_impressions_designers) AS count_impressions_designers
+, SUM(count_impressions_diamond) AS count_impressions_diamond
 , SUM(count_productclicks) AS count_productclicks
 , SUM(count_productclicks_home) AS count_productclicks_home
 , SUM(count_productclicks_stories) AS count_productclicks_stories
 , SUM(count_productclicks_category) AS count_productclicks_category
 , SUM(count_productclicks_search) AS count_productclicks_search
 , SUM(count_productclicks_designer) AS count_productclicks_designer
+, SUM(count_productclicks_diamond) AS count_productclicks_diamond
 , SUM(count_apply_filters) AS count_apply_filters
 , SUM(unique_productclicks_w_active_filter) AS unique_productclicks_w_active_filter
 , SUM(unique_productclicks_wo_active_filter) AS unique_productclicks_wo_active_filter
@@ -110,6 +112,7 @@ select distinct
 , SUM(count_wishlist_views) AS count_wishlist_views
 , SUM(count_cart_views) AS count_cart_views
 , SUM(count_checkout_views) AS count_checkout_views
+, SUM(count_diamond_views) AS count_diamond_views
 , MAX(with_exit_home) AS with_exit_home
 , MAX(with_exit_plp_campaign) AS with_exit_plp_campaign
 , MAX(with_exit_plp_category) AS with_exit_plp_category
@@ -137,16 +140,19 @@ select distinct
 , SUM(unique_list_impressions_designers) AS unique_list_impressions_designers
 , SUM(unique_list_impressions_search) AS unique_list_impressions_search
 , SUM(unique_list_impressions_category) AS unique_list_impressions_category
+, SUM(unique_list_impressions_diamond) AS unique_list_impressions_diamond
 , SUM(unique_list_itemid_impressions) AS unique_list_itemid_impressions
 , SUM(unique_list_itemid_impressions_stories) AS unique_list_itemid_impressions_stories
 , SUM(unique_list_itemid_impressions_designers) AS unique_list_itemid_impressions_designers
 , SUM(unique_list_itemid_impressions_search) AS unique_list_itemid_impressions_search
 , SUM(unique_list_itemid_impressions_category) AS unique_list_itemid_impressions_category
+, SUM(unique_list_itemid_impressions_diamond) AS unique_list_itemid_impressions_diamond
 , SUM(unique_list_itemid_index_impressions) AS unique_list_itemid_index_impressions
 , SUM(unique_list_itemid_index_impressions_stories) AS unique_list_itemid_index_impressions_stories
 , SUM(unique_list_itemid_index_impressions_designers) AS unique_list_itemid_index_impressions_designers
 , SUM(unique_list_itemid_index_impressions_search) AS unique_list_itemid_index_impressions_search
 , SUM(unique_list_itemid_index_impressions_category) AS unique_list_itemid_index_impressions_category
+, SUM(unique_list_itemid_index_impressions_diamond) AS unique_list_itemid_index_impressions_diamond
 , MAX(with_entrance_and_home) AS with_entrance_and_home
 , SUM(unique_storiesclick) AS unique_storiesclick
 , sum(count_click_filter_group) as count_click_filter_group
@@ -222,8 +228,16 @@ select distinct
      , sum(case when item_list_grp = 'search list' then unique_list_addtocarts end) as unique_list_addtocarts_search
      , sum(case when item_list_grp = 'search list' then unique_list_addtowishlists end) as unique_list_addtowishlists_search
      , sum(case when item_list_grp = 'search list' then unique_list_transactions end) as unique_list_transactions_search
+
+     -- diamond view-to-* metrics 
+     , sum(case when item_list_grp = 'diamond article list' then unique_list_impressions end) as unique_list_impressions_diamond_wo_wishlist
+     , sum(case when item_list_grp = 'sdiamond article list' then unique_list_clicks end) as unique_list_clicks_diamond
+     , sum(case when item_list_grp = 'diamond article list' then unique_list_addtocarts end) as unique_list_addtocarts_diamond
+     , sum(case when item_list_grp = 'diamond article list' then unique_list_addtowishlists end) as unique_list_addtowishlists_diamond
+     , sum(case when item_list_grp = 'diamond article list' then unique_list_transactions end) as unique_list_transactions_diamond
+
 from list_data
-where item_list_grp in ('stories list', 'category list', 'designer list', 'search list')
+where item_list_grp in ('stories list', 'category list', 'designer list', 'search list', 'diamond article list')
 group by 1,2
 )
 -- SEARCH DATA 
@@ -306,6 +320,11 @@ select distinct
 , cast(b.unique_list_addtocarts_search as double) as unique_list_addtocarts_search
 , cast(b.unique_list_addtowishlists_search as double) as unique_list_addtowishlists_search
 , cast(b.unique_list_transactions_search as double) as unique_list_transactions_search
+, cast(b.unique_list_impressions_diamond_wo_wishlist as double) as unique_list_impressions_diamond_wo_wishlist
+, cast(b.unique_list_clicks_diamond as double) as unique_list_clicks_diamond
+, cast(b.unique_list_addtocarts_diamond as double) as unique_list_addtocarts_diamond
+, cast(b.unique_list_addtowishlists_diamond as double) as unique_list_addtowishlists_diamond
+, cast(b.unique_list_transactions_diamond as double) as unique_list_transactions_diamond
 , cast(c.unique_searches as double) as unique_searches
 , cast(c.unique_searches_no_result as double) as unique_searches_no_result
 , cast(d.count_open_sizeselector as double) as count_open_sizeselector

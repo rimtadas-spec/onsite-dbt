@@ -34,6 +34,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
      , count(case when coalesce(item_list_name_2, item_list_name_1) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys')
                   then event_timestamp_utc 
              end) as count_impressions_category
+     , count(case when item_list_name_2 like '%diamond%' then event_timestamp_utc end) as count_impressions_diamond
     -- count of unique list impressions
      , count(distinct list) as unique_list_impressions
      , count(distinct case when item_list_name_2 = 'campaigns' then list end) as unique_list_impressions_stories
@@ -42,7 +43,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
      , count(distinct case when coalesce(item_list_name_2, item_list_name_1) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys')
                   then list
              end) as unique_list_impressions_category
-
+    , count(distinct case when item_list_name_2 like '%diamond%' then list end) as unique_list_impressions_diamond
     -- count of unique list & itemid impressions
      , count(distinct list_itemid) as unique_list_itemid_impressions
      , count(distinct case when item_list_name_2 = 'campaigns' then list_itemid end) as unique_list_itemid_impressions_stories
@@ -51,6 +52,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
      , count(distinct case when coalesce(item_list_name_2, item_list_name_1) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys')
                   then list_itemid
              end) as unique_list_itemid_impressions_category
+    , count(distinct case when item_list_name_2 like '%diamond%' then list_itemid end) as unique_list_itemid_impressions_diamond
     
     -- count od unique list, itemid, index impressions
 
@@ -60,7 +62,8 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
      , count(distinct case when item_list_name_2 in ('search results','no search results') then list_itemid_index end) as unique_list_itemid_index_impressions_search
      , count(distinct case when coalesce(item_list_name_2, item_list_name_1) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys')
                   then list_itemid_index
-             end) as unique_list_itemid_index_impressions_category   
+             end) as unique_list_itemid_index_impressions_category
+    , count(distinct case when item_list_name_2 like '%diamond%' then list_itemid_index end) as unique_list_itemid_index_impressions_diamond   
 from view_item_list_index
 
 group by 2,3
