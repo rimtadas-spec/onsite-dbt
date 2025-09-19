@@ -1,0 +1,103 @@
+{{
+    config(
+      unique_key='reporting_week',
+      properties={"partitioning": "ARRAY['reporting_week']"},
+	    on_schema_change='append_new_columns',
+      tags=["level6", "starburst"],
+    )
+}}
+
+-- set script variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates
+{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+
+
+
+with 
+base as ( 
+    select date_trunc('week', event_date) as reporting_week, 
+    a.* 
+    from {{ ref('fct_user') }} a 
+    where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+)
+,base2 as 
+(select a.*
+,last_value(customer_segment) over (partition by user_id, reporting_week order by event_date asc) as last_customer_segment
+,last_value(user_club) over (partition by user_id, reporting_week order by event_date asc) as last_user_club
+from base a 
+)
+
+select 
+max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
+, cast(date_trunc('week', event_date) as timestamp) as reporting_week
+,user_id
+,customer_country_code
+,application_environment
+,customer_marketing_channel
+,is_activated_account
+,cohort_timestamp_utc
+,max(user_days_since_registration) as user_days_since_registration
+,max(user_days_since_first_purchase) as user_days_since_first_purchase
+,max(user_days_since_activation) as user_days_since_activation
+,max(last_customer_segment) as customer_segment
+,max(last_user_club) as user_club
+,max(with_app) as with_app
+,max(with_web) as with_web
+,count(distinct event_date) as visit_days_per_week
+
+, SUM(unique_stories_click_per_session)                 AS unique_stories_click_per_session
+, SUM(sessions_w_addtocart)                             AS sessions_w_addtocart
+, SUM(count_addtocarts)                                 AS count_addtocarts
+, SUM(sessions_w_view_cart)                             AS sessions_w_view_cart
+, SUM(sessions_w_home_pageview)                         AS sessions_w_home_pageview
+, SUM(unique_itemid_view_per_session)                   AS unique_itemid_view_per_session
+, SUM(sessions_w_recommendation_views)                  AS sessions_w_recommendation_views
+, SUM(sessions_w_invitations_sent)                      AS sessions_w_invitations_sent
+, SUM(count_storieslist_pageviews)                      AS count_storieslist_pageviews
+, SUM(count_categorylist_pageviews)                     AS count_categorylist_pageviews
+, SUM(count_searchlist_pageviews)                       AS count_searchlist_pageviews
+, SUM(count_designerlist_pageviews)                     AS count_designerlist_pageviews
+, SUM(count_wishlist_pageviews)                         AS count_wishlist_pageviews
+, SUM(count_diamondlist_pageviews)                      AS count_diamondlist_pageviews
+, SUM(sessions_w_storieslist_to_pdp)                    AS sessions_w_storieslist_to_pdp
+, SUM(sessions_w_categorylist_to_pdp)                   AS sessions_w_categorylist_to_pdp
+, SUM(sessions_w_searchlist_to_pdp)                     AS sessions_w_searchlist_to_pdp
+, SUM(sessions_w_designerlist_to_pdp)                   AS sessions_w_designerlist_to_pdp
+, SUM(sessions_w_diamondlist_to_pdp)                    AS sessions_w_diamondlist_to_pdp
+, SUM(sessions_w_addtowishlist)                         AS sessions_w_addtowishlist
+, SUM(count_addtowishlists)                             AS count_addtowishlists
+, SUM(sessions_w_view_shipping)                         AS sessions_w_view_shipping
+, SUM(sessions_w_view_summary)                          AS sessions_w_view_summary
+, SUM(sessions_w_click_purchase)                        AS sessions_w_click_purchase
+, SUM(sessions_w_purchase)                              AS sessions_w_purchase
+, SUM(count_transactions)                               AS count_transactions
+, SUM(count_pagescreen_views)                           AS count_pagescreen_views
+, SUM(count_productclicks)                              AS count_productclicks
+, SUM(count_productclicks_stories)                      AS count_productclicks_stories
+, SUM(count_productclicks_designer)                     AS count_productclicks_designer
+, SUM(count_productclicks_search)                       AS count_productclicks_search
+, SUM(count_productclicks_category)                     AS count_productclicks_category
+, SUM(count_productclicks_diamond)                      AS count_productclicks_diamond
+, SUM(sessions_w_add_favourite_designer)                AS sessions_w_add_favourite_designer
+, SUM(sessions_w_remove_favourite_designer)             AS sessions_w_remove_favourite_designer
+, SUM(unique_product_impressions_per_session)           AS unique_product_impressions_per_session
+, SUM(unique_product_impressions_stories_per_session)   AS unique_product_impressions_stories_per_session
+, SUM(unique_product_impressions_designers_per_session) AS unique_product_impressions_designers_per_session
+, SUM(unique_product_impressions_search_per_session)    AS unique_product_impressions_search_per_session
+, SUM(unique_product_impressions_category_per_session)  AS unique_product_impressions_category_per_session
+, SUM(unique_product_impressions_diamond_per_session)   AS unique_product_impressions_diamond_per_session
+, SUM(count_sessions)                                   AS count_sessions
+
+from 
+base2
+group by 
+cast(date_trunc('week', event_date) as timestamp)
+,user_id
+,customer_country_code
+,application_environment
+,customer_marketing_channel
+,is_activated_account
+,cohort_timestamp_utc

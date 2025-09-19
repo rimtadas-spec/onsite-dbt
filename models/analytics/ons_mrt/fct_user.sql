@@ -1,10 +1,12 @@
 
 {{
     config(
+      materialized='incremental',
       unique_key='event_date',
       properties={"partitioning": "ARRAY['event_date']"},
+      incremental_strategy='delete+insert',
+      tags=["starburst","level5"],
 	    on_schema_change='append_new_columns',
-      tags=["level5","starburst"],
     )
 }}
 
@@ -93,8 +95,8 @@ daily_base as
     , count(distinct case when count_add_favourite_designer_events>0 then b.session_id_adj end) as sessions_w_add_favourite_designer
     , count(distinct case when count_remove_favourite_designer_events>0 then b.session_id_adj end) as sessions_w_remove_favourite_designer
 
-    FROM  "iceberg"."ons_analytics_stg"."dim_ga_sessions"  a
-    left join "iceberg"."ons_analytics_stg"."fct_ga_sessions" b 
+    FROM {{ ref('dim_ga_sessions') }}  a
+    left join {{ ref('fct_ga_sessions') }} b 
     on a.event_date = b.event_date
     and a.session_id = b.session_id
     and a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
@@ -116,7 +118,7 @@ daily_base as
     , sum(unique_product_impressions_search) as unique_product_impressions_search_per_session
     , sum(unique_product_impressions_category) as unique_product_impressions_category_per_session
     , sum(unique_product_impressions_diamond) as unique_product_impressions_diamond_per_session
-    from  iceberg.ons_analytics_stg.dt_product_impressions a 
+    from {{ ref('dt_product_impressions') }}  a 
     where 1=1 
     and a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
     group by user_id , event_date 
@@ -138,11 +140,11 @@ daily_base as
     end as customer_marketing_channel
     , is_activated_account
     , b.cohort_timestamp_utc
-    from "iceberg"."dat_core"."dim_customer" a 
+    from {{ source('dat_core', 'dim_customer') }} a 
     left join 
     (select ga_customer_id
     , cast(min(( cast ( at_timezone ( with_timezone (cohort_timestamp, 'Europe/Berlin'), 'UTC')as timestamp (6))))as timestamp(6)) as cohort_timestamp_utc
-    from "iceberg"."dat_core"."fct_customer_first_cohort"
+    from  {{ source('dat_core', 'fct_customer_first_cohort') }}
     where 1=1 
     and cohort_timestamp is not null
     group by 1
@@ -239,7 +241,7 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
 from daily_base a 
 left join product_impressions imp on a.user_id = imp.user_id and a.event_date = imp.event_date 
 left join dat_core_accounts acc on a.user_id = acc.ga_customer_id
-left join iceberg.dat_demand_mrt.fct_customer_segmentation_snapshot segm on acc.hyb_customer_id = segm.hyb_customer_id
+left join {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} segm on acc.hyb_customer_id = segm.hyb_customer_id
 and a.event_date between date(dbt_valid_from) and date(coalesce(dbt_valid_to, date'2030-12-31'))
-left join "iceberg"."dat_core"."dim_customer_vip_status_hist" vip on acc.customer_id = vip.customer_id 
+left join {{ source('dat_core', 'dim_customer_vip_status_hist') }} vip on acc.customer_id = vip.customer_id 
 and a.event_date between date(vip.valid_from) and date(coalesce(vip.valid_to, date'2030-12-31'))
