@@ -95,8 +95,8 @@ select event_date
      , cast(sum(case when count_apply_filter_size > 0 then 1 end) over (partition by session_id_adj) as double) as count_apply_filter_size
      --
 from {{ ref("fct_user_session") }}
-where event_date = date( {{ date_43 }} )
-or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where /*event_date = date( {{ date_43 }} )
+or*/ event_date between date( {{ date_43 }} ) and date( {{ end_date }} )
 )
 
 , dim_user_session as (
@@ -116,8 +116,8 @@ select event_date
      , date_diff('day', date(customer_activation_timestamp_utc), date(cohort_timestamp_utc)) as days_between_activation_to_cohort
      --
 from {{ ref("dim_user_session") }}
-where event_date = date( {{ date_43 }} )
-or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where /*event_date = date( {{ date_43 }} )
+or*/ event_date between date( {{ date_43 }} ) and date( {{ end_date }} )
 )
 
 

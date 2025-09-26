@@ -86,6 +86,12 @@ window w1 as (partition by user_id order by event_timestamp_utc, event_name asc)
      , w2 as (partition by event_date, session_id order by event_timestamp_utc)
 )
 
+, cust_data as (
+select a.*, ga_customer_id 
+from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a
+inner join
+ {{ source('dat_core', 'dim_customer') }} b
+on a.customer_id = b.customer_id)
 
 -- get session dimesions data
 , dim_ga_sessions as (
@@ -140,7 +146,9 @@ from (
       select coalesce(a.user_id, b.user_id) as user_id
            , b.application_environment
            , b.application_country
-           , b.user_club
+           , case when lower(e.vip_status) is null then 'NA'
+                         when lower(e.vip_status) !='nostatus' then e.vip_status
+                         else 'NA' end as user_club
            , a.event_date
            , a.session_id
            , a.event_timestamp_utc
@@ -177,6 +185,9 @@ from (
       left join dim_ga_sessions b on a.session_id = b.session_id and a.event_date = b.event_date
       left join landing_page    c on a.session_id = c.session_id and a.event_date = c.event_date
       left join engagement      d on a.session_id = d.session_id and a.event_date = d.event_date and d.event_timestamp_utc between a.event_timestamp_utc and coalesce(a.next_event_timestamp_utc, date('2099-01-01'))
+      left join cust_data e on b.user_id = e.ga_customer_id 
+      and a.event_date between date(e.valid_from) and date(coalesce(e.valid_to, date'9999-12-31')) 
+      where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
       group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20
      )
 where not same_flag

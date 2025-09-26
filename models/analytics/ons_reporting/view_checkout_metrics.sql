@@ -14,10 +14,15 @@
     -- start and end dates - final output
 {% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-with 
+with  cust_data as (
+select a.*, ga_customer_id 
+from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a
+inner join
+ {{ source('dat_core', 'dim_customer') }} b
+on a.customer_id = b.customer_id)
 
 -- Extract the relevant checkout events 
-base as (
+, base as (
     select 
         event_date
         , session_id_adj
@@ -37,11 +42,9 @@ select a.event_date
      , case when regexp_like(application_environment,'app_i') then 'app_ios' else application_environment end as application_environment
      , device_category
      , application_country
-     , case when user_club = 'status_group_basic' then 'basic'
-			      when user_club = 'status_group_10' then 'silver'
-			      when user_club = 'status_group_20' then 'gold'
-			      when user_club = 'status_group_30' then 'diamond'
-			      else null
+     , case when cust_data.vip_status is null then 'NA'
+            when cust_data.vip_status !='nostatus' then cust_data.vip_status
+            else 'NA'
 	     end as user_club
      , case when cast(user_days_since_registration as integer) is null then 'z) n/a'
             when cast(user_days_since_registration as integer) between 0 and 7 then '1) 0-7'
@@ -62,6 +65,9 @@ on a.event_date = b.event_date
 and a.session_id_adj = b.session_id_adj
 and a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and b.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+left join cust_data
+on a.user_id = cust_data.ga_customer_id
+and a.event_date between date(cust_data.valid_from) and date(coalesce(cust_data.valid_to, date'9999-12-31'))
 )
 ,
 -- Aggregate on the events

@@ -9,7 +9,15 @@
     )
 }}
 
-with aggr_level as (
+with cust_data as (
+select a.*, ga_customer_id 
+from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a
+inner join
+iceberg.dat_core.dim_customer b
+on a.customer_id = b.customer_id)
+
+
+, aggr_level as (
 --item list index group level (containing both impression & list group level metrics for 1-100)
     SELECT 
         a.event_date, 
@@ -26,7 +34,15 @@ with aggr_level as (
         application_country,
         applicationEnvironment, 
         device_category,
-        MIN(REPLACE(user_club, 'basic', '00')) AS user_club,
+        MIN(
+            case when event_date<date'2025-09-23' then
+                REPLACE(user_club, 'basic', '00')
+            else
+            case when lower(b.vip_status) is null then 'NA'
+			when lower(b.vip_status) !='nostatus' then b.vip_status
+			else 'NA'
+            end
+        end ) AS user_club,
         COUNT(DISTINCT session_id) AS unique_list_views,
         COUNT(DISTINCT CASE WHEN first_click_timestamp IS NOT NULL 
                             AND first_click_timestamp > first_impression_timestamp 
@@ -55,13 +71,16 @@ with aggr_level as (
                             THEN concat(session_id, item_list_name,cast( item_list_index as varchar), item_id) END) AS unique_product_impression_transactions
     FROM 
        {{ source('ga4_staging', 'productlist_position_metrics_raw') }} a 
+       left join cust_data b
+       on a.user_id = b.ga_customer_id
+       and a.event_date between date(b.valid_from) and date(coalesce(b.valid_to, date'9999-12-31'))
        where item_list_grp in ('campaigns','category','designers','search results')
        and item_list_index between 0 and 100
        -- Conditional for incremental or full refresh
        {% if is_incremental() %}
-           and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+           and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
        {% else %}
-           and event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+           and a.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
        {% endif %}
     GROUP BY 
         1, 2, 3, 4, 5, 6, 7, 8
@@ -77,7 +96,15 @@ with aggr_level as (
         application_country,
         applicationEnvironment, 
         device_category,
-        MIN(REPLACE(user_club, 'basic', '00')) AS user_club,
+        MIN(
+            case when event_date<date'2025-09-23' then
+                REPLACE(user_club, 'basic', '00')
+            else
+            case when lower(b.vip_status) is null then 'NA'
+			when lower(b.vip_status) !='nostatus' then b.vip_status
+			else 'NA'
+            end
+        end ) AS user_club,
         COUNT(DISTINCT session_id) AS unique_list_views,
         COUNT(DISTINCT CASE WHEN first_click_timestamp IS NOT NULL 
                             AND first_click_timestamp > first_impression_timestamp 
@@ -106,6 +133,9 @@ with aggr_level as (
                             THEN concat(session_id, item_list_name,cast( item_list_index as varchar), item_id) END) AS unique_product_impression_transactions
     FROM 
        {{ source('ga4_staging', 'productlist_position_metrics_raw') }} a 
+       left join cust_data b
+       on a.user_id = b.ga_customer_id
+       and a.event_date between date(b.valid_from) and date(coalesce(b.valid_to, date'9999-12-31')) 
        where item_list_grp in ('campaigns','category','designers','search results')
        -- Conditional for incremental or full refresh
        {% if is_incremental() %}

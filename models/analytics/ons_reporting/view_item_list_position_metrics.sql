@@ -27,12 +27,7 @@ select event_date
      , device_category
      , application_country
      , application_language
-     , case when user_club = 'status_group_basic' then 'basic'
-			      when user_club = 'status_group_10' then 'silver'
-			      when user_club = 'status_group_20' then 'gold'
-			      when user_club = 'status_group_30' then 'diamond'
-			      else null
-	     end as user_club
+     , user_club
     --  , cast(user_days_since_registration as integer) as user_days_since_registration
      , case when cast(user_days_since_registration as integer) is null then 'n/a'
             when cast(user_days_since_registration as integer) between 0 and 6 then '0 to 7 days'

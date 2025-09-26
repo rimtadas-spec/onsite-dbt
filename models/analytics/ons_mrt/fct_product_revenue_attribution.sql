@@ -96,7 +96,9 @@ select distinct
      , coalesce(dim.device_category, replace(o.device_backend,'phone','mobile')) as order_device_category
 
      -- take tracking value if it exists and if not, take backend value
-	 , coalesce(dim.user_club, club.status_group) as customer_club
+	 , coalesce(case when club.vip_status is null then 'NA'
+	 					when club.vip_status!='nostatus' then club.vip_status
+						else 'NA' end, 'NA') as customer_club
 	 , fc.cohort_timestamp_utc
 	 , o.order_date 
 	 , o.order_code 
@@ -118,7 +120,7 @@ select distinct
 from  {{ ref('fct_order_item') }} o
 left join dim_ga_sessions dim on o.order_date = dim.event_date and o.session_id = dim.session_id
 left join dim_customer cust   on o.ga_customer_id = cust.ga_customer_id
-left join vip_status club 	  on o.order_date = club.report_date and o.hyb_customer_id = club.webshop_customer_id
+left join {{ source('dat_core', 'dim_customer_vip_status_hist') }}  club on o.hyb_customer_id = club.hyb_customer_id and o.order_date between date(club.valid_from) and date(coalesce(club.valid_to, date'9999-12-31'))
 left join first_cohort fc	  on o.ga_customer_id = fc.ga_customer_id
 --
 where 

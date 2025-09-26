@@ -10,14 +10,19 @@
 with dim_sessions as (
 select event_date
      , session_id
+     , user_id
      , application_environment
      , device_category
      , application_country
-     , user_club
 from {{ ref('dim_ga_sessions') }}
 where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 )
-
+, cust_data as (
+select a.*, ga_customer_id 
+from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a
+inner join
+ {{ source('dat_core', 'dim_customer') }} b
+on a.customer_id = b.customer_id)
 , base as (
 select distinct
        a.event_date
@@ -33,7 +38,9 @@ select distinct
      , b.application_environment
      , b.device_category
      , b.application_country
-     , b.user_club
+     , coalesce(case when c.vip_status is null then 'NA'
+            when c.vip_status !='nostatus' then c.vip_status
+            else 'NA' end, 'NA') as user_club
      --
      , cast(count(distinct a.session_id) as double) as unique_item_views
      , cast(count(distinct case when a.count_open_sizeselector > 0 then a.session_id end) as double) as unique_sizeselector_opens
@@ -45,6 +52,8 @@ select distinct
     --  , cast(sum(a.count_addtocarts) as double) as count_addtocarts
 from {{ ref('fct_osf') }} a
 left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+left join cust_data c on b.user_id = c.ga_customer_id
+and a.event_date between  date(c.valid_from) and date(coalesce(c.valid_to, date'9999-12-31')) 
 where a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 )

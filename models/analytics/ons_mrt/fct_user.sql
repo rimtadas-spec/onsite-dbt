@@ -171,14 +171,9 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
 
 , coalesce(case when customer_segment in ('SUPER_F', 'Super F') then 'Super F' else customer_segment end, 'undefined') as customer_segment
 
-, coalesce(vip.vip_status, 
-    case 
-        when a.user_club = 'status_group_basic' then 'basic'
-        when a.user_club = 'status_group_10' then 'silver'
-        when a.user_club = 'status_group_20' then 'gold'
-        when a.user_club = 'status_group_30' then 'diamond'
-        else 'other'
-        end) 
+, coalesce(case when vip.vip_status is null then 'NA'
+            when vip.vip_status !='nostatus' then vip.vip_status
+            else 'NA' end, 'NA') 
         as user_club
 
 , a.with_app

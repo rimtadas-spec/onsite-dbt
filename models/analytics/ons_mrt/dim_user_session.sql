@@ -30,7 +30,12 @@ and ga_customer_id is not null
 --and is_webshop
 group by 1
 )
-
+, cust_data as (
+select a.*, ga_customer_id 
+from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a
+inner join
+{{ source('dat_core', 'dim_customer') }} b
+on a.customer_id = b.customer_id)
 
 , new_account as (
 select ga_customer_id
@@ -63,13 +68,7 @@ select distinct
      , first_value(event_traffic_medium_attributed_w_excl)   over (partition by event_date, session_id, user_id order by event_timestamp_utc asc) as traffic_medium_attributed_w_excl
      --
 from {{ ref('dt_attribution_events_final') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-09-16') and {{var("end_dt_1")}}
-{% endif %}
+where (event_date = date( {{ date_43 }} ) or  event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 --
 and (days_since_previous_nondirect <=6 or days_since_previous_nondirect_or_excl <=6) -- we only use nondirect attributions if the last previous was up to 6 days before 
 and user_id is not null
@@ -95,9 +94,9 @@ select distinct
      , max(adj.application_version_minor) as application_version_minor
      , max(adj.application_version_patch) as application_version_patch
      -- user dimensions
-     , max(lower(case when adj.user_club is null or adj.user_club = 'undefined' then 'undefined'
-                when adj.user_club is not null then a.user_club
-                else new_account.customer_vip_level end)) as user_club
+     , max(case when cust_data.vip_status is null then 'NA'
+                when cust_data.vip_status!='nostatus' then cust_data.vip_status
+                else 'NA' end) as user_club
      , max(lower(adj.user_registration_channel)) as user_registration_channel
      , max(lower(adj.user_registration_source_acquisition)) as user_registration_source_acquisition
      , try(cast(max(case when customer_registration_initiation_timestamp_utc is not null
@@ -164,6 +163,11 @@ on a.user_id = new_customer.ga_customer_id
 left join 
  new_account
 on a.user_id = new_account.ga_customer_id
+
+left join 
+ cust_data
+on a.user_id = cust_data.ga_customer_id
+and a.event_date between date(cust_data.valid_from) and date(coalesce(cust_data.valid_to, date'9999-12-31'))
 
 where a.event_date = date( {{ date_43 }} ) 
 or a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )

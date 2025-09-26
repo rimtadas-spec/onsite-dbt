@@ -49,7 +49,12 @@ and ga_customer_id is not null
 group by 1
 )
 
-
+, cust_data as (
+select a.*, ga_customer_id 
+from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a
+inner join
+ {{ source('dat_core', 'dim_customer') }} b
+on a.customer_id = b.customer_id)
 , new_account as (
 select ga_customer_id
      , customer_vip_level
@@ -78,12 +83,9 @@ or lower(promotion_id) like '%product slider%'
 or lower(promotion_id) in (select distinct lower(homefeed_elements) from {{ source('rd_playground', 'is_homefeed_element') }})
 or lower(creative_name) like '%/topseller/%'
 as is_feed_element,
-case when customer_vip_level like '%basic%' then '0_BASIC'
-when customer_vip_level like '%silver%' then '1_SILVER'
-when customer_vip_level like '%gold%' then '2_GOLD'
-when customer_vip_level like '%diamond%' then '3_DIAMOND'
-else 'undefined' end
-user_club,
+case when cust_data.vip_status is null then 'NA'
+      when cust_data.vip_status !='nostatus' then cust_data.vip_status
+      else 'NA' end as  user_club,
 b.application_country, 
 b.application_environment, 
 b.device_category, 
@@ -113,3 +115,6 @@ on a.user_id = new_customer.ga_customer_id
 left join
 new_account
 on a.user_id = new_account.ga_customer_id
+left join cust_data
+on a.user_id = cust_data.ga_customer_id
+and a.event_date between date(cust_data.valid_from) and date(coalesce(cust_data.valid_to, date'9999-12-31'))

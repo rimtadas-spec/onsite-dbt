@@ -13,7 +13,7 @@
     -- run date reference - usually today
 {% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
     -- start and end dates - final output
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %} -- the earliest, this can be set to the min event_date from dt_attribution_events_clean + 7 days
+{% set start_date = "date_add('day', " ~ -3 ~ ", date(" ~ run_date ~ ") )" %} -- the earliest, this can be set to the min event_date from dt_attribution_events_clean + 7 days
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
 
 
@@ -34,9 +34,8 @@ group by 1,2
 , vip_status as (
 select a.*
      , b.ga_customer_id
-from {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} a
-left join dim_customer b on a.webshop_customer_id = b.hyb_customer_id
-where report_date between date( {{ start_date }} ) and date( {{ end_date }} )
+from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a
+left join dim_customer b on a.hyb_customer_id = b.hyb_customer_id
 )
 
 
@@ -61,7 +60,9 @@ select a.event_date
      , cust.customer_gender
 	, cust.customer_registration_channel
      -- take tracking value if it exists and if not, take backend value
-	, coalesce(a.user_club, club.status_group) as customer_club
+	, coalesce(case when club.vip_status is null then 'NA'
+                     when club.vip_status!='nostatus' then club.vip_status
+                     else 'NA' end, 'NA') as customer_club
 	-- identify the buyer type based on the first cohort timestamp
 	, case when a.event_timestamp_utc > fc.cohort_timestamp_utc then 'buyer' else 'non_buyer' end as customer_type
      --
@@ -86,7 +87,7 @@ select a.event_date
      --
 from {{ ref('dt_attribution_events_final') }} a
 left join dim_customer cust   on a.user_id = cust.ga_customer_id
-left join vip_status club 	on a.event_date = club.report_date and a.user_id = club.ga_customer_id
+left join vip_status club 	on a.user_id = club.ga_customer_id and a.event_date between date(club.valid_from) and date(coalesce(club.valid_to, date'9999-12-31'))
 left join first_cohort fc	on a.user_id = fc.ga_customer_id
 where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
