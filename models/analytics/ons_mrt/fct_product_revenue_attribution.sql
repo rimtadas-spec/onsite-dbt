@@ -205,6 +205,7 @@ select o.*
 	 		when item_list_name_2 = 'designers' then 'designer list'
 	 		when item_list_name_2 = 'search results' then 'search list'
 			when item_list_name_2 = 'no search results' then 'no search result list'
+			when item_list_name_2 like '%diamond%' then 'diamond article list'
 	       	-- category PLPs
 	       	when (coalesce(item_list_name_2, item_list_name_1)) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') then 'category list'
 	       	-- you might also like (with similar products)
