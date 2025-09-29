@@ -288,7 +288,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 			else 'other'
 	   end as attribution_level_1
 	 -- create attribution grouping
-	 , case when item_list_grp in ('category list','search list','designer list','stories list', 'wishlist') then item_list_grp
+	 , case when item_list_grp in ('category list','search list','designer list','stories list', 'wishlist', 'diamond article list') then item_list_grp
 	 		when item_list_grp in ('you might also like', 'your recently viewed items', 'favourite designer',
 									 'standard designer', 'topseller', 'wl low stock', 'wl price drop', 'product ad') then 'slider'
 	 		else 'other'
