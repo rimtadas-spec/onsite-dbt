@@ -60,9 +60,7 @@ select a.event_date
      , cust.customer_gender
 	, cust.customer_registration_channel
      -- take tracking value if it exists and if not, take backend value
-	, coalesce(case when club.vip_status is null then 'NA'
-                     when club.vip_status!='nostatus' then club.vip_status
-                     else 'NA' end, 'NA') as customer_club
+	, coalesce(user_club, 'na') as customer_club
 	-- identify the buyer type based on the first cohort timestamp
 	, case when a.event_timestamp_utc > fc.cohort_timestamp_utc then 'buyer' else 'non_buyer' end as customer_type
      --
