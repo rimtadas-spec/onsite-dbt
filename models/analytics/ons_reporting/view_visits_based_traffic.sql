@@ -13,7 +13,7 @@
     -- run date reference - usually today
 {% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
     -- start and end dates - final output
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %} -- the earliest, this can be set to the min event_date from dt_attribution_events_clean + 7 days
+{% set start_date = "date_add('day', " ~ -8 ~ ", date(" ~ run_date ~ ") )" %} -- the earliest, this can be set to the min event_date from dt_attribution_events_clean + 7 days
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
 
 
@@ -29,14 +29,6 @@ from {{ source('dat_core', 'dim_customer') }}
 group by 1,2
 )
 
-
--- get customer vip status 
-, vip_status as (
-select a.*
-     , b.ga_customer_id
-from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a
-left join dim_customer b on a.hyb_customer_id = b.hyb_customer_id
-)
 
 
 -- get first order timestamp per customer
@@ -85,7 +77,6 @@ select a.event_date
      --
 from {{ ref('dt_attribution_events_final') }} a
 left join dim_customer cust   on a.user_id = cust.ga_customer_id
-left join vip_status club 	on a.user_id = club.ga_customer_id and a.event_date between date(club.valid_from) and date(coalesce(club.valid_to, date'9999-12-31'))
 left join first_cohort fc	on a.user_id = fc.ga_customer_id
 where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
