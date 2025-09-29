@@ -45,7 +45,7 @@ application_country_id as customer_country_code_id
 	    when regexp_like(order_application_environment,'(?i)app_android') then 3
 	    else 999 end as order_application_environment_id
 , e.device_category_id as order_device_category_id
-, coalesce(user_club_id, 999) as customer_club_id
+, coalesce(user_club_id, 8) as customer_club_id
 --, cohort_timestamp_utc
 , a.order_date
 , cast(a.order_date as timestamp) as _timestamp
