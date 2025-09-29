@@ -42,10 +42,7 @@ select a.event_date
      , case when regexp_like(application_environment,'app_i') then 'app_ios' else application_environment end as application_environment
      , device_category
      , application_country
-     , case when cust_data.vip_status is null then 'NA'
-            when cust_data.vip_status !='nostatus' then cust_data.vip_status
-            else 'NA'
-	     end as user_club
+     , user_club
      , case when cast(user_days_since_registration as integer) is null then 'z) n/a'
             when cast(user_days_since_registration as integer) between 0 and 7 then '1) 0-7'
             when cast(user_days_since_registration as integer) between 8 and 30 then '2) 8-30'
@@ -65,9 +62,6 @@ on a.event_date = b.event_date
 and a.session_id_adj = b.session_id_adj
 and a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and b.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
-left join cust_data
-on a.user_id = cust_data.ga_customer_id
-and a.event_date between date(cust_data.valid_from) and date(coalesce(cust_data.valid_to, date'9999-12-31'))
 )
 ,
 -- Aggregate on the events

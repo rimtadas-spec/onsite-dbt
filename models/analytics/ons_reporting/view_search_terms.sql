@@ -30,11 +30,13 @@ where ga_customer_id is not null
 group by 1,2,3,4,5
 ) 
 , cust_data as (
-select a.*, ga_customer_id 
-from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a
-inner join
- {{ source('dat_core', 'dim_customer') }} b
-on a.customer_id = b.customer_id)
+	select a.*, ga_customer_id
+	from {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} a
+	left join
+	 {{ source('dat_core', 'dim_customer') }} b
+	on a.webshop_customer_id = b.hyb_customer_id
+	and report_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+)
 , dim_ga_session as (
 select 
 event_date
@@ -70,9 +72,9 @@ end as search_results
 , b.application_country
 , b.device_category
 , b.application_environment
-, coalesce(case when club.vip_status is null then 'NA'
-                when club.vip_status!='nostatus' then club.vip_status
-                else 'NA' end, 'NA') as user_club
+, coalesce(case when club.status_group is null then 'na'
+                when club.status_group!='nostatus' then club.status_group
+                else 'na' end, 'na') as user_club
 , case 
     when (try(cast(case when customer_registration_initiation_timestamp_utc is not null
     then DATE_DIFF('day', customer_registration_initiation_timestamp_utc, b.start_timestamp_utc)
@@ -119,7 +121,7 @@ on a.user_id = c.ga_customer_id
 left join
 cust_data club
 on a.user_id = club.ga_customer_id
-and a.event_date between date(club.valid_from) and date(coalesce(club.valid_to, date'9999-12-31'))  
+and a.event_date = club.report_date
 where 
 a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 2,3,4,5,6,7,8,9,10,11,12
