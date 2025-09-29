@@ -46,7 +46,14 @@ where
 
 group by a.transaction_id
 )
-
+, vip_status as (
+	select a.*, customer_id
+	from {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} a
+	left join
+	 {{ source('dat_core', 'dim_customer') }} b
+	on a.webshop_customer_id = b.hyb_customer_id
+	and report_date between date( {{ start_date }} ) and date( {{ end_date }} )
+)
 
 -- Get all orders (from backend), join on ga_transaction info  to flag if we have the data in GA
 , base as (
@@ -54,9 +61,9 @@ select distinct
 	   o.customer_id
 	 , cust.ga_customer_id 
 	 , cust.customer_country_code
-	 , case when lower(vip.vip_status) is null then 'NA'
-			when lower(vip.vip_status) !='nostatus' then vip.vip_status
-			else 'NA' end as user_club
+	 , case when lower(vip.status_group) is null then 'na'
+			when lower(vip.status_group) !='nostatus' then vip.status_group
+			else 'na' end as user_club
 	 , o.order_date 
 	 , o.order_code 
 	 , o.product_variant_id
@@ -92,10 +99,10 @@ left join
      {{ source('dat_core', 'dim_customer') }} cust
 on o.customer_id = cust.customer_id
 
-left join {{ source('dat_core', 'dim_customer_vip_status_hist') }} vip 
+left join vip_status vip 
 
 on o.customer_id = vip.customer_id 
-and o.order_date between date(vip.valid_from) and date(coalesce(vip.valid_to, date'9999-12-31'))
+and o.order_date = vip.report_date
 --
 where 
 

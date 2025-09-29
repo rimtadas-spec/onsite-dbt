@@ -65,7 +65,12 @@ select array_join( array_agg( lower(campaign_id) order by campaign_id), '|') as 
 from {{ source('dmd_mrt_marketing', 'dim_journeys') }}
 where exclude_from_revenue_attribution = true
 )
-
+, cust_data as (
+	select a.*
+	from {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} a
+	where report_date between date( {{ start_date }} ) and date( {{ end_date }} )
+  
+  )
 
 -- get order data
 , base as (
@@ -77,9 +82,9 @@ select o.order_date
      , cust.customer_gender
 	 , cust.customer_registration_channel
      -- take tracking value if it exists and if not, take backend value
-	 , coalesce(case when club.vip_status is null then 'NA'
-	 					when club.vip_status!='nostatus' then club.vip_status
-						else 'NA' end, 'NA') as customer_club
+	 , coalesce(case when club.status_group is null then 'na'
+	 					when club.status_group!='nostatus' then club.status_group
+						else 'na' end, 'na') as customer_club
 	--  , fc.cohort_timestamp_utc
 	 -- identify the buyer type based on the first cohort timestamp
 	 , case when o.order_timestamp_utc > fc.cohort_timestamp_utc then 'existing' else 'new' end as buyer_type
@@ -101,7 +106,7 @@ from {{ ref('fct_order') }} o
 --
 left join dim_ga_sessions dim on o.order_date = dim.event_date and o.session_id = dim.session_id
 left join dim_customer cust   on o.ga_customer_id = cust.ga_customer_id
-left join {{ source('dat_core', 'dim_customer_vip_status_hist') }}  club on o.hyb_customer_id = club.hyb_customer_id and o.order_date between date(club.valid_from) and date(coalesce(club.valid_to, date'9999-12-31'))
+left join cust_data  club on o.hyb_customer_id = club.webshop_customer_id and o.order_date = club.report_date
 left join first_cohort fc	  on o.ga_customer_id = fc.ga_customer_id
 --
 where o.order_date between date( {{ start_date }} ) and date( {{ end_date }} )

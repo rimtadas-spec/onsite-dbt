@@ -11,10 +11,11 @@
 
 with cust_data as (
 select a.*, ga_customer_id 
-from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a
+from {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} a
 inner join
 iceberg.dat_core.dim_customer b
-on a.customer_id = b.customer_id)
+on a.webshop_customer_id = b.hyb_customer_id
+and report_date between {{var("start_dt_2")}} AND {{var("end_dt_1")}})
 
 
 , aggr_level as (
@@ -38,9 +39,9 @@ on a.customer_id = b.customer_id)
             case when event_date<date'2025-09-23' then
                 REPLACE(user_club, 'basic', '00')
             else
-            case when lower(b.vip_status) is null then 'NA'
-			when lower(b.vip_status) !='nostatus' then b.vip_status
-			else 'NA'
+            case when lower(b.status_group) is null then 'na'
+			when lower(b.status_group) !='nostatus' then b.status_group
+			else 'na'
             end
         end ) AS user_club,
         COUNT(DISTINCT session_id) AS unique_list_views,
@@ -73,7 +74,7 @@ on a.customer_id = b.customer_id)
        {{ source('ga4_staging', 'productlist_position_metrics_raw') }} a 
        left join cust_data b
        on a.user_id = b.ga_customer_id
-       and a.event_date between date(b.valid_from) and date(coalesce(b.valid_to, date'9999-12-31'))
+       and a.event_date = b.report_date
        where item_list_grp in ('campaigns','category','designers','search results')
        and item_list_index between 0 and 100
        -- Conditional for incremental or full refresh
@@ -100,8 +101,8 @@ on a.customer_id = b.customer_id)
             case when event_date<date'2025-09-23' then
                 REPLACE(user_club, 'basic', '00')
             else
-            case when lower(b.vip_status) is null then 'NA'
-			when lower(b.vip_status) !='nostatus' then b.vip_status
+            case when lower(b.status_group) is null then 'NA'
+			when lower(b.status_group) !='nostatus' then b.status_group
 			else 'NA'
             end
         end ) AS user_club,
@@ -135,7 +136,7 @@ on a.customer_id = b.customer_id)
        {{ source('ga4_staging', 'productlist_position_metrics_raw') }} a 
        left join cust_data b
        on a.user_id = b.ga_customer_id
-       and a.event_date between date(b.valid_from) and date(coalesce(b.valid_to, date'9999-12-31')) 
+       and a.event_date = b.report_date
        where item_list_grp in ('campaigns','category','designers','search results')
        -- Conditional for incremental or full refresh
        {% if is_incremental() %}

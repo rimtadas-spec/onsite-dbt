@@ -150,7 +150,14 @@ daily_base as
     group by 1
     ) b on a.ga_customer_id = b.ga_customer_id
 )
-
+, cust_data as (
+	select a.*, ga_customer_id
+	from {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} a
+	left join
+	 {{ source('dat_core', 'dim_customer') }} b
+	on a.webshop_customer_id = b.hyb_customer_id
+	and (report_date between date( {{ start_date }} ) and date( {{ end_date }}))
+)
 
 select 
 cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
@@ -171,9 +178,9 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
 
 , coalesce(case when customer_segment in ('SUPER_F', 'Super F') then 'Super F' else customer_segment end, 'undefined') as customer_segment
 
-, coalesce(case when vip.vip_status is null then 'NA'
-            when vip.vip_status !='nostatus' then vip.vip_status
-            else 'NA' end, 'NA') 
+, coalesce(case when vip.status_group is null then 'na'
+            when vip.status_group !='nostatus' then vip.status_group
+            else 'na' end, 'na') 
         as user_club
 
 , a.with_app
@@ -238,5 +245,5 @@ left join product_impressions imp on a.user_id = imp.user_id and a.event_date = 
 left join dat_core_accounts acc on a.user_id = acc.ga_customer_id
 left join {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} segm on acc.hyb_customer_id = segm.hyb_customer_id
 and a.event_date between date(dbt_valid_from) and date(coalesce(dbt_valid_to, date'2030-12-31'))
-left join {{ source('dat_core', 'dim_customer_vip_status_hist') }} vip on acc.customer_id = vip.customer_id 
-and a.event_date between date(vip.valid_from) and date(coalesce(vip.valid_to, date'2030-12-31'))
+left join cust_data vip on a.user_id = vip.ga_customer_id 
+and a.event_date = vip.report_date

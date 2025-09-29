@@ -50,11 +50,14 @@ group by 1
 )
 
 , cust_data as (
-select a.*, ga_customer_id 
-from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a
-inner join
- {{ source('dat_core', 'dim_customer') }} b
-on a.customer_id = b.customer_id)
+	select a.*, ga_customer_id
+	from {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} a
+	left join
+	 {{ source('dat_core', 'dim_customer') }} b
+	on a.webshop_customer_id = b.hyb_customer_id
+	and report_date between {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+  
+  )
 , new_account as (
 select ga_customer_id
      , customer_vip_level
@@ -83,9 +86,9 @@ or lower(promotion_id) like '%product slider%'
 or lower(promotion_id) in (select distinct lower(homefeed_elements) from {{ source('rd_playground', 'is_homefeed_element') }})
 or lower(creative_name) like '%/topseller/%'
 as is_feed_element,
-case when cust_data.vip_status is null then 'NA'
-      when cust_data.vip_status !='nostatus' then cust_data.vip_status
-      else 'NA' end as  user_club,
+case when cust_data.status_group is null then 'na'
+      when cust_data.status_group !='nostatus' then cust_data.status_group
+      else 'na' end as  user_club,
 b.application_country, 
 b.application_environment, 
 b.device_category, 
@@ -117,4 +120,4 @@ new_account
 on a.user_id = new_account.ga_customer_id
 left join cust_data
 on a.user_id = cust_data.ga_customer_id
-and a.event_date between date(cust_data.valid_from) and date(coalesce(cust_data.valid_to, date'9999-12-31'))
+and a.event_date = cust_data.report_date

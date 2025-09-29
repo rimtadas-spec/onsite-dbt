@@ -260,7 +260,7 @@ select distinct
      , sum(qty_open_sizeselector) as count_open_sizeselector
      , sum(qty_select_sizeselector) as count_select_sizeselector
 from {{ source('ga4', 'ga4_product_fact') }} --bigquery.ga4.ga4_product_fact
-where (event_date = date( {{ date_43 }} ) or event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
+where (/*event_date = date( {{ date_43 }} ) or*/ event_date between date( {{ date_43 }} ) and date( {{ end_date }} ))
 and qty_open_sizeselector > 0
 group by 1,2
 )

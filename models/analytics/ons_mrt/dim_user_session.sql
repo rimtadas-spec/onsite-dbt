@@ -31,11 +31,13 @@ and ga_customer_id is not null
 group by 1
 )
 , cust_data as (
-select a.*, ga_customer_id 
-from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a
-inner join
-{{ source('dat_core', 'dim_customer') }} b
-on a.customer_id = b.customer_id)
+	select a.*, ga_customer_id
+	from {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} a
+	left join
+	 {{ source('dat_core', 'dim_customer') }} b
+	on a.webshop_customer_id = b.hyb_customer_id
+	and (report_date between date( {{ start_date }} ) and date( {{ end_date }}) or report_date = date( {{ date_43 }} ))
+)
 
 , new_account as (
 select ga_customer_id
@@ -94,9 +96,9 @@ select distinct
      , max(adj.application_version_minor) as application_version_minor
      , max(adj.application_version_patch) as application_version_patch
      -- user dimensions
-     , max(case when cust_data.vip_status is null then 'NA'
-                when cust_data.vip_status!='nostatus' then cust_data.vip_status
-                else 'NA' end) as user_club
+     , max(case when cust_data.status_group is null then 'na'
+                when cust_data.status_group!='nostatus' then cust_data.status_group
+                else 'na' end) as user_club
      , max(lower(adj.user_registration_channel)) as user_registration_channel
      , max(lower(adj.user_registration_source_acquisition)) as user_registration_source_acquisition
      , try(cast(max(case when customer_registration_initiation_timestamp_utc is not null
@@ -138,22 +140,22 @@ from {{ ref('dim_ga_sessions') }} a --"bigquery"."ga4"."ga4_sessions_dim" a
 left join {{ ref('dim_ga_sessions') }} adj 
 on a.event_date = adj.event_date 
 and a.session_id_adj = adj.session_id
-and (adj.event_date = date( {{ date_43 }} ) or adj.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
-and (a.event_date = date( {{ date_43 }} ) or a.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
+and (adj.event_date = date( {{ date_43 }} ) or  adj.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
+and (a.event_date = date( {{ date_43 }} ) or  a.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 
 left join 
      traffic_attribution  tr --"bigquery"."ga4"."ga4_sessions_traffic_attribution"
 on a.event_date = tr.event_date 
 and a.session_id = tr.session_id 
 and a.user_id = tr.user_id
-and (tr.event_date = date( {{ date_43 }} ) or tr.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
+and (tr.event_date = date( {{ date_43 }} ) or  tr.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
     
 -- page details
 left join 
     {{ ref('dim_session_page_screen') }} views
 on a.event_date = views.event_date 
 and a.session_id_adj = views.session_id_adj
-and (views.event_date = date( {{ date_43 }} ) or views.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
+and (views.event_date = date( {{ date_43 }} ) or  views.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 
 -- user details
 left join
@@ -167,7 +169,7 @@ on a.user_id = new_account.ga_customer_id
 left join 
  cust_data
 on a.user_id = cust_data.ga_customer_id
-and a.event_date between date(cust_data.valid_from) and date(coalesce(cust_data.valid_to, date'9999-12-31'))
+and a.event_date =cust_data.report_date
 
 where a.event_date = date( {{ date_43 }} ) 
 or a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
