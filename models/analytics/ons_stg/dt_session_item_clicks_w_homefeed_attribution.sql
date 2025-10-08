@@ -52,7 +52,16 @@ or lower(promotion_id) like '%product slider%'
 or lower(promotion_id) in (select distinct lower(homefeed_elements) from bigquery.rd_playground.is_homefeed_element)
 or lower(creative_name) like '%/topseller/%'
 as is_feed_element
-, case 
+,case 
+        when lower(creative_name) like '%herocampaignssub%' then 'HeroCampaignsSub'
+        when lower(creative_name) like '%promotioncampaignssub%' then 'PromotionCampaignsSub'
+        when lower(creative_name) like '%seasonaldiscountscampaignssub%' then 'SeasonalDiscountsCampaignsSub'
+        when lower(creative_name) like '%designercampaignssub%' then 'DesignerCampaignsSub'
+        when lower(creative_name) like '%topsellercampaignssub%' then 'TopsellerCampaignsSub'
+        when lower(creative_name) like '%inspocampaignssub%' then 'InspoCampaignsSub'
+        when lower(creative_name) like '%pricedropcampaignssub%' or lower(creative_name) like '%pricedropscampaignssub%' then 'PriceDropCampaignsSub'
+        when lower(creative_name) like '%newcampaignssub%' then 'NewCampaignsSub'
+        when lower(creative_name) like '%categorycampaignssub%' then 'CategoryCampaignsSub'
         when lower(creative_name) like '%luxurycampaign%' then 'LuxuryCampaigns'
         when lower(creative_name) like '%herocampaign%' then 'HeroCampaigns'
         when lower(creative_name) like '%promotioncampaign%' then 'PromotionCampaigns'
@@ -63,11 +72,13 @@ as is_feed_element
         when lower(creative_name) like '%pricedropcampaign%' or lower(creative_name) like '%pricedropscampaign%' then 'PriceDropCampaigns'
         when lower(creative_name) like '%newcampaign%' then 'NewCampaigns'
         when lower(creative_name) like '%categorycampaign%' then 'CategoryCampaigns'
+        when lower(creative_name) like '%toppickscampaign%' then 'TopPicksCampaigns'
         when lower(creative_name) like '%designericon%' then 'DesignerQuickLinks'
         when lower(creative_name) like '%categoryicon%' then 'CategoryIcons'
         when lower(creative_name) in ('webshophomepagebanner','appimagebanner') then 'HomepageBanner'
+        when lower(creative_name) in ('diamond article seeall','diamond article slider') then 'DiamondArticleSlider'
         when lower(creative_name) like '%/topseller/%' then 'TopsellerProductSlider'
-        when lower(creative_name) like 'favouritedesignerseeall' or lower(creative_name) like 'favourite designer new in' then 'FavoriteDesignerSlider - NewIn'
+        when lower(creative_name) like 'favouritedesignerseeall' or lower(creative_name) like 'favourite%designer%new%in' then 'FavoriteDesignerSlider - NewIn'
         when lower(creative_name) like 'wl low stock' or lower(creative_name) like 'wl price drop' then 'Wishlist - Hot Article'
         when lower(creative_name) like '%campaign%' or lower(promotion_id) like 'campaign_%' then 'Campaigns'
         else creative_name 
