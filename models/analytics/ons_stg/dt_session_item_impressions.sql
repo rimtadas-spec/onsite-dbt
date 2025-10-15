@@ -7,6 +7,13 @@
 }}
 
 
+-- set date variables
+    -- run date reference - usually today
+{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
+    -- start and end dates - final output
+{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+
 
 with base as (
 select event_date
@@ -19,6 +26,10 @@ select event_date
      -- identify the story id from the list
      , case when item_list_name_2 = 'campaigns' then item_list_name_3 end as story_id
      , item_list_index
+
+     -- identify the index with filter 
+         --size - including mysize
+     , case when active_filter like '%size%' then item_list_index  end as item_list_index_size_filter
 
      -- calculate first list and story timestamps
      , min(event_timestamp_utc) as first_list_impression_timestamp_utc
@@ -52,17 +63,10 @@ select event_date
      , count(case when active_filter like '%length%' then event_timestamp_utc end) as count_item_impressions_w_ai_filter
 
 from {{ ref('ga_events_view_item_list_index') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2025-04-01') and date('2025-04-02')
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and item_id is not null
 and session_id is not null
-group by 1,2,3,4,5,6,7,8,9
+group by 1,2,3,4,5,6,7,8,9,10
 )
 
 
@@ -77,7 +81,10 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , cast(sum(count_item_impressions) as double) as count_item_impressions
 
      -- calculate the positions weights for the impression events - this will be used to calculate the average impression position
+         -- overall
      , cast(sum(item_list_index * count_item_impressions) as double) as sum_list_impression_position
+         -- size - including mysize
+     , cast(sum(item_list_index_size_filter * count_item_impressions_w_size_filter) as double) as sum_list_impression_position_size_filter
 
      , cast(sum(count_item_impressions_w_any_filter) as double) as count_item_impressions_w_any_filter
      , cast(sum(count_item_impressions_w_valid_filter) as double) as count_item_impressions_w_valid_filter
