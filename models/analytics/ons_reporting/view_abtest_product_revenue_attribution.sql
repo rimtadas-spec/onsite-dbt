@@ -2,7 +2,7 @@
     config(
       unique_key='_timestamp',
       properties={"partitioning": "ARRAY['_timestamp']"},
-      tags=["level7","many"],
+      tags=["starburst","level7","many"],
     )
 }}
 
@@ -63,7 +63,7 @@ max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_a
 , cast(variation_id as integer) as variation_id
 , double_assignment
 --, 
-application_country_id as customer_country_code_id
+, application_country_id as customer_country_code_id
 , case when customer_gender like 'male' or customer_gender like 'men' then 1
     when customer_gender like 'female' or  customer_gender like 'women'  then 2
     when customer_gender like 'kids' then 3
