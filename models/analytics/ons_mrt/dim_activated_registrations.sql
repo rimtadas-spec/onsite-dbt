@@ -2,7 +2,7 @@
     config(
       unique_key='activation_date',
       properties={"partitioning": "ARRAY['activation_date']"},
-      tags=["starburst", "level2"],
+      tags=["level2"],
     )
 }}
 
