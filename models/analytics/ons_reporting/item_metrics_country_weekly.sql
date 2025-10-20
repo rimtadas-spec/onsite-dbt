@@ -2,7 +2,7 @@
     config(
       unique_key='report_week',
       properties={"partitioning": "ARRAY['report_week']"},
-      tags=["level6","many"],
+      tags=["starburst","level6","many"],
     )
 }}
 
