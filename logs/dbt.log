@@ -78445,3 +78445,1428 @@ min(tr.transaction_firsthit) as transaction_firsthit
 [0m09:09:59.934282 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 92.60104, "process_user_time": 3.740186, "process_kernel_time": 1.010794, "process_mem_max_rss": "134938624", "process_in_blocks": "0", "process_out_blocks": "0"}
 [0m09:09:59.934679 [debug] [MainThread]: Command `dbt run` succeeded at 09:09:59.934629 after 92.60 seconds
 [0m09:09:59.934867 [debug] [MainThread]: Flushing usage events
+
+
+============================== 12:22:50.757410 | 767540eb-7541-4ae9-bdf5-3ad700897e7d ==============================
+[0m12:22:50.757410 [info ] [MainThread]: Running with dbt=1.8.0
+[0m12:22:50.765430 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'debug': 'False', 'profiles_dir': '/Users/rimtadas/.dbt', 'log_path': '/Users/rimtadas/Desktop/Git/onsite-dbt/logs', 'version_check': 'True', 'fail_fast': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'static_parser': 'True', 'log_format': 'default', 'invocation_command': 'dbt run -s fct_homefeed_attribution_sessionlevel', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m12:22:51.071476 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m12:22:51.113241 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m12:22:51.676165 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m12:22:51.676749 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m12:22:51.895170 [info ] [MainThread]: Found 127 models, 12 data tests, 54 sources, 440 macros
+[0m12:22:51.896748 [info ] [MainThread]: 
+[0m12:22:51.897011 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m12:22:51.897389 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m12:22:52.943183 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m12:22:52.943700 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m12:22:52.944012 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:22:56.731182 [debug] [ThreadPool]: SQL status: SUCCESS in 3.784 seconds
+[0m12:22:56.735848 [debug] [ThreadPool]: On list_iceberg: Close
+[0m12:22:56.750432 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_stg)
+[0m12:22:56.751581 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m12:22:56.752085 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m12:22:56.757962 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m12:22:56.762816 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m12:22:56.766128 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m12:22:56.767724 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m12:22:56.769154 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m12:22:56.769323 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m12:22:56.769502 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m12:22:56.769675 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m12:22:56.769853 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m12:22:56.770033 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m12:22:56.770149 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:22:56.770269 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:22:56.770374 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:22:57.762109 [debug] [ThreadPool]: SQL status: SUCCESS in 0.991 seconds
+[0m12:22:57.764950 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m12:22:57.767007 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m12:22:57.768503 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now list_iceberg_ons_analytics_mrt)
+[0m12:22:57.774241 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m12:22:57.776330 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m12:22:57.776768 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m12:22:57.855987 [debug] [ThreadPool]: SQL status: SUCCESS in 1.086 seconds
+[0m12:22:57.859583 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m12:22:57.860107 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m12:22:57.887135 [debug] [ThreadPool]: SQL status: SUCCESS in 1.117 seconds
+[0m12:22:57.891070 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m12:22:57.891476 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m12:22:58.358383 [debug] [ThreadPool]: SQL status: SUCCESS in 1.588 seconds
+[0m12:22:58.361947 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m12:22:58.362495 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m12:22:59.381762 [debug] [ThreadPool]: SQL status: SUCCESS in 1.605 seconds
+[0m12:22:59.386134 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m12:22:59.386634 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m12:22:59.398926 [debug] [MainThread]: On master: COMMIT
+[0m12:22:59.399582 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m12:22:59.399987 [info ] [MainThread]: 
+[0m12:22:59.412751 [debug] [Thread-1 (]: Began running node model.onsite_dbt.fct_homefeed_attribution_sessionlevel
+[0m12:22:59.413549 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.fct_homefeed_attribution_sessionlevel  [RUN]
+[0m12:22:59.413871 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now model.onsite_dbt.fct_homefeed_attribution_sessionlevel)
+[0m12:22:59.414139 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.fct_homefeed_attribution_sessionlevel
+[0m12:22:59.429500 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.fct_homefeed_attribution_sessionlevel"
+[0m12:22:59.437888 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.fct_homefeed_attribution_sessionlevel
+[0m12:22:59.475583 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_homefeed_attribution_sessionlevel"
+[0m12:22:59.476038 [debug] [Thread-1 (]: On model.onsite_dbt.fct_homefeed_attribution_sessionlevel: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_homefeed_attribution_sessionlevel"} */
+select * from (
+        
+
+with 
+sessions_Aggr as
+(select 
+a.user_id, 
+a.session_id, 
+a.event_date, 
+creative_name, 
+promotion_id,
+location_id,
+  count(distinct case when campaign_viewed >0 then a.session_id end) as campaign_viewed,
+  count(distinct case when campaign_clicked >0 then a.session_id end) as campaign_clicked,
+
+  count(distinct case when with_addtocart >0 and cast(addtocart_firsthit as timestamp) > cast(first_view_timestamp  as timestamp) then a.session_id end) as  campaignproduct_with_addtocart,
+  sum(case when cast(addtocart_firsthit as timestamp) > cast(first_view_timestamp  as timestamp) then with_addtocart end) as campaignproduct_total_addtocart,
+
+  count(distinct case when with_addtowishlist >0 and cast(addtowishlist_firsthit  as timestamp) > cast(first_view_timestamp  as timestamp) then a.session_id end) as  campaignproduct_with_addtowishlist,
+  sum(case when cast(addtowishlist_firsthit as timestamp) > cast(first_view_timestamp as timestamp) then with_addtowishlist end) as campaignproduct_total_addtowishlist,
+
+  count(distinct case when with_transaction >0 and cast(transaction_firsthit as timestamp) > cast(first_view_timestamp  as timestamp) then a.session_id end) as campaignproduct_withtransaction,
+  sum(case when cast(transaction_firsthit as timestamp) > cast(first_view_timestamp as timestamp) then with_transaction end) as campaignproduct_total_withtransaction,
+
+  count(distinct case when cast(productclick_firstevent as timestamp) > cast(first_view_timestamp as timestamp) then a.session_id end) as  campaignproduct_with_productclick,
+  sum(case when cast(productclick_firstevent as timestamp) > cast(first_view_timestamp as timestamp) then 1 end) as campaignproduct_total_productclicks
+
+  from "iceberg"."ons_analytics_stg"."dt_homefeed_events_attribution" a 
+    
+        where a.event_date BETWEEN date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+    
+  group by 1,2 ,3,4,5,6
+)
+
+, new_customer as (
+select ga_customer_id
+     , cast(min(date( cast ( at_timezone ( with_timezone (cohort_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))))as timestamp(6)) as cohort_timestamp_utc
+from "iceberg"."dat_core"."fct_customer_first_cohort"
+where cohort_timestamp is not null
+and ga_customer_id is not null
+--and is_webshop
+group by 1
+)
+
+, cust_data as (
+	select a.*, ga_customer_id
+	from "iceberg"."dmd_marketing_mrt"."fct_vip_status_history" a
+	left join
+	 "iceberg"."dat_core"."dim_customer" b
+	on a.webshop_customer_id = b.hyb_customer_id
+	and report_date between date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+  
+  )
+, new_account as (
+select ga_customer_id
+     , customer_vip_level
+     , cast ( at_timezone ( with_timezone (customer_registration_initiation_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6)) as customer_registration_initiation_timestamp_utc
+     , cast ( at_timezone ( with_timezone (customer_activation_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6)) as customer_activation_timestamp_utc
+     , is_activated_account
+     , case when customer_subchannel_mapped = 'viral' then 'viral'
+            when customer_subchannel_mapped in ('influencer', 'podcast')  then 'influencer'
+            when customer_subchannel_mapped in ('facebook', 'instagram', 'snapchat', 'tiktok', 'pinterest') then 'paid_social'
+            when customer_subchannel_mapped in ('affiliate', 'newsletter', 'print', 'parcelinserts') then 'partnership'
+            else 'other'
+       end as customer_marketing_channel
+from "iceberg"."dat_core"."dim_customer"
+
+where ga_customer_id is not null
+group by 1,2,3,4,5,6
+) 
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+a.* ,
+-- here we flag if the type is a feed element (relevant for home feed calculations) 
+lower(creative_name) in (select distinct lower(homefeed_elements) from "bigquery"."rd_playground"."is_homefeed_element")
+--or lower(creative_name) like '%campaign carousel%'
+--or lower(promotion_id) like 'campaign_%' 
+or lower(promotion_id) like '%product slider%' 
+or lower(promotion_id) in (select distinct lower(homefeed_elements) from "bigquery"."rd_playground"."is_homefeed_element")
+or lower(creative_name) like '%/topseller/%'
+as is_feed_element,
+case when cust_data.status_group is null then 'na'
+      when cust_data.status_group !='nostatus' then cust_data.status_group
+      else 'na' end as  user_club,
+b.application_country, 
+b.application_environment, 
+b.device_category, 
+try(cast((case when customer_registration_initiation_timestamp_utc is not null
+                            then DATE_DIFF('day', customer_registration_initiation_timestamp_utc, start_timestamp_utc)
+                         when customer_registration_initiation_timestamp_utc is null and user_days_since_registration != 'undefined'
+                            then cast(user_days_since_registration as bigint)
+                         else null end) as bigint)) as user_days_since_registration,
+cohort_timestamp_utc,
+is_activated_account,
+customer_activation_timestamp_utc,
+customer_marketing_channel,
+customer_registration_initiation_timestamp_utc
+
+
+from sessions_Aggr a 
+left join "iceberg"."ons_analytics_stg"."dim_ga_sessions"  b 
+on a.event_date=b.event_date and a.session_id=b.session_id 
+
+    and b.event_date BETWEEN date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+
+left join
+new_customer
+on a.user_id = new_customer.ga_customer_id
+left join
+new_account
+on a.user_id = new_account.ga_customer_id
+left join cust_data
+on a.user_id = cust_data.ga_customer_id
+and a.event_date = cust_data.report_date
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m12:22:59.476417 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m12:23:00.953630 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.477 seconds
+[0m12:23:00.973366 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_homefeed_attribution_sessionlevel"
+[0m12:23:00.973835 [debug] [Thread-1 (]: On model.onsite_dbt.fct_homefeed_attribution_sessionlevel: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_homefeed_attribution_sessionlevel"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as varchar)
+ as session_id, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as creative_name, 
+      
+    cast(null as varchar)
+ as promotion_id, 
+      
+    cast(null as varchar)
+ as location_id, 
+      
+    cast(null as bigint)
+ as campaign_viewed, 
+      
+    cast(null as bigint)
+ as campaign_clicked, 
+      
+    cast(null as bigint)
+ as campaignproduct_with_addtocart, 
+      
+    cast(null as bigint)
+ as campaignproduct_total_addtocart, 
+      
+    cast(null as bigint)
+ as campaignproduct_with_addtowishlist, 
+      
+    cast(null as bigint)
+ as campaignproduct_total_addtowishlist, 
+      
+    cast(null as bigint)
+ as campaignproduct_withtransaction, 
+      
+    cast(null as bigint)
+ as campaignproduct_total_withtransaction, 
+      
+    cast(null as bigint)
+ as campaignproduct_with_productclick, 
+      
+    cast(null as bigint)
+ as campaignproduct_total_productclicks, 
+      
+    cast(null as boolean)
+ as is_feed_element, 
+      
+    cast(null as varchar)
+ as user_club, 
+      
+    cast(null as varchar)
+ as application_country, 
+      
+    cast(null as varchar)
+ as application_environment, 
+      
+    cast(null as varchar)
+ as device_category, 
+      
+    cast(null as bigint)
+ as user_days_since_registration, 
+      
+    cast(null as timestamp(6))
+ as cohort_timestamp_utc, 
+      
+    cast(null as boolean)
+ as is_activated_account, 
+      
+    cast(null as timestamp(6))
+ as customer_activation_timestamp_utc, 
+      
+    cast(null as varchar)
+ as customer_marketing_channel, 
+      
+    cast(null as timestamp(6))
+ as customer_registration_initiation_timestamp_utc
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m12:23:01.302172 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.328 seconds
+[0m12:23:01.334758 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_homefeed_attribution_sessionlevel"
+[0m12:23:01.335225 [debug] [Thread-1 (]: On model.onsite_dbt.fct_homefeed_attribution_sessionlevel: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_homefeed_attribution_sessionlevel"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."fct_homefeed_attribution_sessionlevel__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    user_id varchar,
+    session_id varchar,
+    event_date date,
+    creative_name varchar,
+    promotion_id varchar,
+    location_id varchar,
+    campaign_viewed bigint,
+    campaign_clicked bigint,
+    campaignproduct_with_addtocart bigint,
+    campaignproduct_total_addtocart bigint,
+    campaignproduct_with_addtowishlist bigint,
+    campaignproduct_total_addtowishlist bigint,
+    campaignproduct_withtransaction bigint,
+    campaignproduct_total_withtransaction bigint,
+    campaignproduct_with_productclick bigint,
+    campaignproduct_total_productclicks bigint,
+    is_feed_element boolean,
+    user_club varchar,
+    application_country varchar,
+    application_environment varchar,
+    device_category varchar,
+    user_days_since_registration bigint,
+    cohort_timestamp_utc timestamp(6),
+    is_activated_account boolean,
+    customer_activation_timestamp_utc timestamp(6),
+    customer_marketing_channel varchar,
+    customer_registration_initiation_timestamp_utc timestamp(6)
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m12:23:03.291695 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.956 seconds
+[0m12:23:03.293135 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_homefeed_attribution_sessionlevel"
+[0m12:23:03.294277 [debug] [Thread-1 (]: On model.onsite_dbt.fct_homefeed_attribution_sessionlevel: insert into "iceberg"."ons_analytics_mrt"."fct_homefeed_attribution_sessionlevel__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, user_id, session_id, event_date, creative_name, promotion_id, location_id, campaign_viewed, campaign_clicked, campaignproduct_with_addtocart, campaignproduct_total_addtocart, campaignproduct_with_addtowishlist, campaignproduct_total_addtowishlist, campaignproduct_withtransaction, campaignproduct_total_withtransaction, campaignproduct_with_productclick, campaignproduct_total_productclicks, is_feed_element, user_club, application_country, application_environment, device_category, user_days_since_registration, cohort_timestamp_utc, is_activated_account, customer_activation_timestamp_utc, customer_marketing_channel, customer_registration_initiation_timestamp_utc
+    from (
+        
+
+with 
+sessions_Aggr as
+(select 
+a.user_id, 
+a.session_id, 
+a.event_date, 
+creative_name, 
+promotion_id,
+location_id,
+  count(distinct case when campaign_viewed >0 then a.session_id end) as campaign_viewed,
+  count(distinct case when campaign_clicked >0 then a.session_id end) as campaign_clicked,
+
+  count(distinct case when with_addtocart >0 and cast(addtocart_firsthit as timestamp) > cast(first_view_timestamp  as timestamp) then a.session_id end) as  campaignproduct_with_addtocart,
+  sum(case when cast(addtocart_firsthit as timestamp) > cast(first_view_timestamp  as timestamp) then with_addtocart end) as campaignproduct_total_addtocart,
+
+  count(distinct case when with_addtowishlist >0 and cast(addtowishlist_firsthit  as timestamp) > cast(first_view_timestamp  as timestamp) then a.session_id end) as  campaignproduct_with_addtowishlist,
+  sum(case when cast(addtowishlist_firsthit as timestamp) > cast(first_view_timestamp as timestamp) then with_addtowishlist end) as campaignproduct_total_addtowishlist,
+
+  count(distinct case when with_transaction >0 and cast(transaction_firsthit as timestamp) > cast(first_view_timestamp  as timestamp) then a.session_id end) as campaignproduct_withtransaction,
+  sum(case when cast(transaction_firsthit as timestamp) > cast(first_view_timestamp as timestamp) then with_transaction end) as campaignproduct_total_withtransaction,
+
+  count(distinct case when cast(productclick_firstevent as timestamp) > cast(first_view_timestamp as timestamp) then a.session_id end) as  campaignproduct_with_productclick,
+  sum(case when cast(productclick_firstevent as timestamp) > cast(first_view_timestamp as timestamp) then 1 end) as campaignproduct_total_productclicks
+
+  from "iceberg"."ons_analytics_stg"."dt_homefeed_events_attribution" a 
+    
+        where a.event_date BETWEEN date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+    
+  group by 1,2 ,3,4,5,6
+)
+
+, new_customer as (
+select ga_customer_id
+     , cast(min(date( cast ( at_timezone ( with_timezone (cohort_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6))))as timestamp(6)) as cohort_timestamp_utc
+from "iceberg"."dat_core"."fct_customer_first_cohort"
+where cohort_timestamp is not null
+and ga_customer_id is not null
+--and is_webshop
+group by 1
+)
+
+, cust_data as (
+	select a.*, ga_customer_id
+	from "iceberg"."dmd_marketing_mrt"."fct_vip_status_history" a
+	left join
+	 "iceberg"."dat_core"."dim_customer" b
+	on a.webshop_customer_id = b.hyb_customer_id
+	and report_date between date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+  
+  )
+, new_account as (
+select ga_customer_id
+     , customer_vip_level
+     , cast ( at_timezone ( with_timezone (customer_registration_initiation_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6)) as customer_registration_initiation_timestamp_utc
+     , cast ( at_timezone ( with_timezone (customer_activation_timestamp, 'Europe/Berlin'),  'UTC')as timestamp (6)) as customer_activation_timestamp_utc
+     , is_activated_account
+     , case when customer_subchannel_mapped = 'viral' then 'viral'
+            when customer_subchannel_mapped in ('influencer', 'podcast')  then 'influencer'
+            when customer_subchannel_mapped in ('facebook', 'instagram', 'snapchat', 'tiktok', 'pinterest') then 'paid_social'
+            when customer_subchannel_mapped in ('affiliate', 'newsletter', 'print', 'parcelinserts') then 'partnership'
+            else 'other'
+       end as customer_marketing_channel
+from "iceberg"."dat_core"."dim_customer"
+
+where ga_customer_id is not null
+group by 1,2,3,4,5,6
+) 
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+a.* ,
+-- here we flag if the type is a feed element (relevant for home feed calculations) 
+lower(creative_name) in (select distinct lower(homefeed_elements) from "bigquery"."rd_playground"."is_homefeed_element")
+--or lower(creative_name) like '%campaign carousel%'
+--or lower(promotion_id) like 'campaign_%' 
+or lower(promotion_id) like '%product slider%' 
+or lower(promotion_id) in (select distinct lower(homefeed_elements) from "bigquery"."rd_playground"."is_homefeed_element")
+or lower(creative_name) like '%/topseller/%'
+as is_feed_element,
+case when cust_data.status_group is null then 'na'
+      when cust_data.status_group !='nostatus' then cust_data.status_group
+      else 'na' end as  user_club,
+b.application_country, 
+b.application_environment, 
+b.device_category, 
+try(cast((case when customer_registration_initiation_timestamp_utc is not null
+                            then DATE_DIFF('day', customer_registration_initiation_timestamp_utc, start_timestamp_utc)
+                         when customer_registration_initiation_timestamp_utc is null and user_days_since_registration != 'undefined'
+                            then cast(user_days_since_registration as bigint)
+                         else null end) as bigint)) as user_days_since_registration,
+cohort_timestamp_utc,
+is_activated_account,
+customer_activation_timestamp_utc,
+customer_marketing_channel,
+customer_registration_initiation_timestamp_utc
+
+
+from sessions_Aggr a 
+left join "iceberg"."ons_analytics_stg"."dim_ga_sessions"  b 
+on a.event_date=b.event_date and a.session_id=b.session_id 
+
+    and b.event_date BETWEEN date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+
+left join
+new_customer
+on a.user_id = new_customer.ga_customer_id
+left join
+new_account
+on a.user_id = new_account.ga_customer_id
+left join cust_data
+on a.user_id = cust_data.ga_customer_id
+and a.event_date = cust_data.report_date
+    ) as model_subq
+    )
+  
+[0m12:23:14.255090 [debug] [Thread-1 (]: Trino adapter: Trino query id: 20251021_102302_03734_y6aib
+[0m12:23:14.257015 [debug] [Thread-1 (]: Trino adapter: Trino error: TrinoUserError(type=USER_ERROR, name=ADMINISTRATIVELY_KILLED, message="Query killed. Message: Killed via web UI", query_id=20251021_102302_03734_y6aib)
+[0m12:23:14.258485 [debug] [Thread-1 (]: On model.onsite_dbt.fct_homefeed_attribution_sessionlevel: ROLLBACK
+[0m12:23:14.259163 [debug] [Thread-1 (]: On model.onsite_dbt.fct_homefeed_attribution_sessionlevel: Close
+[0m12:23:14.393034 [debug] [Thread-1 (]: Database Error in model fct_homefeed_attribution_sessionlevel (models/analytics/ons_mrt/fct_homefeed_attribution_sessionlevel.sql)
+  TrinoUserError(type=USER_ERROR, name=ADMINISTRATIVELY_KILLED, message="Query killed. Message: Killed via web UI", query_id=20251021_102302_03734_y6aib)
+[0m12:23:14.397008 [error] [Thread-1 (]: 1 of 1 ERROR creating sql incremental model ons_analytics_mrt.fct_homefeed_attribution_sessionlevel  [[31mERROR[0m in 14.98s]
+[0m12:23:14.397970 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.fct_homefeed_attribution_sessionlevel
+[0m12:23:14.401840 [debug] [MainThread]: On master: COMMIT
+[0m12:23:14.402325 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m12:23:14.402580 [debug] [MainThread]: Connection 'model.onsite_dbt.fct_homefeed_attribution_sessionlevel' was properly closed.
+[0m12:23:14.402814 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m12:23:14.403034 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m12:23:14.403252 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m12:23:14.403583 [info ] [MainThread]: 
+[0m12:23:14.403903 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 22.51 seconds (22.51s).
+[0m12:23:14.404863 [debug] [MainThread]: Command end result
+[0m12:23:14.523368 [info ] [MainThread]: 
+[0m12:23:14.523668 [info ] [MainThread]: [31mCompleted with 1 error and 0 warnings:[0m
+[0m12:23:14.523800 [info ] [MainThread]: 
+[0m12:23:14.523967 [error] [MainThread]:   Database Error in model fct_homefeed_attribution_sessionlevel (models/analytics/ons_mrt/fct_homefeed_attribution_sessionlevel.sql)
+  TrinoUserError(type=USER_ERROR, name=ADMINISTRATIVELY_KILLED, message="Query killed. Message: Killed via web UI", query_id=20251021_102302_03734_y6aib)
+[0m12:23:14.524085 [info ] [MainThread]: 
+[0m12:23:14.524537 [info ] [MainThread]: Done. PASS=0 WARN=0 ERROR=1 SKIP=0 TOTAL=1
+[0m12:23:14.597340 [debug] [MainThread]: Resource report: {"command_name": "run", "command_wall_clock_time": 23.933414, "process_user_time": 2.205053, "process_kernel_time": 0.970494, "process_mem_max_rss": "124272640", "command_success": false, "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m12:23:14.597742 [debug] [MainThread]: Command `dbt run` failed at 12:23:14.597690 after 23.93 seconds
+[0m12:23:14.597941 [debug] [MainThread]: Flushing usage events
+
+
+============================== 12:42:06.931942 | 20079145-ba29-48f4-b96b-08857e2e07b9 ==============================
+[0m12:42:06.931942 [info ] [MainThread]: Running with dbt=1.8.0
+[0m12:42:06.934592 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'debug': 'False', 'profiles_dir': '/Users/rimtadas/.dbt', 'log_path': '/Users/rimtadas/Desktop/Git/onsite-dbt/logs', 'fail_fast': 'False', 'version_check': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'static_parser': 'True', 'invocation_command': 'dbt run -s view_homefeed_user_metrics', 'introspect': 'True', 'target_path': 'None', 'log_format': 'default', 'send_anonymous_usage_stats': 'False'}
+[0m12:42:07.057519 [info ] [MainThread]: Registered adapter: trino=1.8.1
+[0m12:42:07.067967 [debug] [MainThread]: checksum: dbb12d416fdb55e3665e4828703bbedf40c5c90ed7ca6ff39bbbfb29b12b0a92, vars: {}, profile: , target: , version: 1.8.0
+[0m12:42:07.121703 [info ] [MainThread]: Unable to do partial parsing because of a version mismatch
+[0m12:42:08.576836 [info ] [MainThread]: Found 127 models, 12 data tests, 54 sources, 440 macros
+[0m12:42:08.578239 [info ] [MainThread]: 
+[0m12:42:08.578481 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m12:42:08.578840 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m12:42:08.661242 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m12:42:08.661444 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m12:42:08.661556 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:42:12.125279 [debug] [ThreadPool]: SQL status: SUCCESS in 3.460 seconds
+[0m12:42:12.135458 [debug] [ThreadPool]: On list_iceberg: Close
+[0m12:42:12.155230 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg, now list_iceberg_ons_analytics_reporting)
+[0m12:42:12.155637 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m12:42:12.162279 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m12:42:12.168468 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m12:42:12.168750 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m12:42:12.170654 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m12:42:12.172534 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m12:42:12.172749 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m12:42:12.175225 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m12:42:12.175420 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m12:42:12.175623 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m12:42:12.175811 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m12:42:12.175975 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m12:42:12.176131 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:42:12.176264 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:42:12.176849 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:42:13.236811 [debug] [ThreadPool]: SQL status: SUCCESS in 1.060 seconds
+[0m12:42:13.241977 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m12:42:13.243506 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m12:42:13.245085 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now list_iceberg_ons_analytics_sandbox)
+[0m12:42:13.251581 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m12:42:13.251865 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m12:42:13.252035 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m12:42:13.289866 [debug] [ThreadPool]: SQL status: SUCCESS in 1.113 seconds
+[0m12:42:13.292742 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m12:42:13.293238 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m12:42:13.364352 [debug] [ThreadPool]: SQL status: SUCCESS in 1.188 seconds
+[0m12:42:13.367810 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m12:42:13.368467 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m12:42:13.726293 [debug] [ThreadPool]: SQL status: SUCCESS in 1.550 seconds
+[0m12:42:13.732126 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m12:42:13.732665 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m12:42:14.660803 [debug] [ThreadPool]: SQL status: SUCCESS in 1.409 seconds
+[0m12:42:14.662383 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m12:42:14.662548 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m12:42:14.668033 [debug] [MainThread]: On master: COMMIT
+[0m12:42:14.668374 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m12:42:14.668607 [info ] [MainThread]: 
+[0m12:42:14.670647 [debug] [Thread-1 (]: Began running node model.onsite_dbt.view_homefeed_user_metrics
+[0m12:42:14.670964 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_reporting.view_homefeed_user_metrics  [RUN]
+[0m12:42:14.671203 [debug] [Thread-1 (]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now model.onsite_dbt.view_homefeed_user_metrics)
+[0m12:42:14.671391 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.view_homefeed_user_metrics
+[0m12:42:14.685118 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:42:14.721278 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.view_homefeed_user_metrics
+[0m12:42:14.766311 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:42:14.767039 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_homefeed_user_metrics"} */
+select * from (
+        
+
+with 
+
+--# Three different aggregation layers; position, element and entire feed
+
+position_aggr as (
+select event_date,
+        user_id,
+        user_club, 
+        application_country, 
+        application_environment, 
+        device_category,
+        user_days_since_registration,
+        cohort_timestamp_utc,
+        is_activated_account,
+        customer_activation_timestamp_utc,
+        customer_marketing_channel,
+        customer_registration_initiation_timestamp_utc,
+        'position' as level, 
+        case 
+        when lower(creative_name) like '%herocampaignssub%' then 'HeroCampaignsSub'
+        when lower(creative_name) like '%promotioncampaignssub%' then 'PromotionCampaignsSub'
+        when lower(creative_name) like '%seasonaldiscountscampaignssub%' then 'SeasonalDiscountsCampaignsSub'
+        when lower(creative_name) like '%designercampaignssub%' then 'DesignerCampaignsSub'
+        when lower(creative_name) like '%topsellercampaignssub%' then 'TopsellerCampaignsSub'
+        when lower(creative_name) like '%inspocampaignssub%' then 'InspoCampaignsSub'
+        when lower(creative_name) like '%pricedropcampaignssub%' or lower(creative_name) like '%pricedropscampaignssub%' then 'PriceDropCampaignsSub'
+        when lower(creative_name) like '%newcampaignssub%' then 'NewCampaignsSub'
+        when lower(creative_name) like '%categorycampaignssub%' then 'CategoryCampaignsSub'
+        when lower(creative_name) like '%luxurycampaign%' then 'LuxuryCampaigns'
+        when lower(creative_name) like '%herocampaign%' then 'HeroCampaigns'
+        when lower(creative_name) like '%promotioncampaign%' then 'PromotionCampaigns'
+        when lower(creative_name) like '%seasonaldiscountscampaign%' then 'SeasonalDiscountsCampaigns'
+        when lower(creative_name) like '%designercampaign%' then 'DesignerCampaigns'
+        when lower(creative_name) like '%topsellercampaign%' then 'TopsellerCampaigns'
+        when lower(creative_name) like '%inspocampaign%' then 'InspoCampaigns'
+        when lower(creative_name) like '%pricedropcampaign%' or lower(creative_name) like '%pricedropscampaign%' then 'PriceDropCampaigns'
+        when lower(creative_name) like '%newcampaign%' then 'NewCampaigns'
+        when lower(creative_name) like '%categorycampaign%' then 'CategoryCampaigns'
+        when lower(creative_name) like '%toppickscampaign%' then 'TopPicksCampaigns'
+        when lower(creative_name) like '%designericon%' then 'DesignerQuickLinks'
+        when lower(creative_name) like '%categoryicon%' then 'CategoryIcons'
+        when lower(creative_name) in ('webshophomepagebanner','appimagebanner') then 'HomepageBanner'
+        when lower(creative_name) in ('diamond article seeall','diamond article slider') then 'DiamondArticleSlider'
+        when lower(creative_name) like '%/topseller/%' then 'TopsellerProductSlider'
+        when lower(creative_name) like 'favouritedesignerseeall' or lower(creative_name) like 'favourite designer new in' then 'FavoriteDesignerSlider - NewIn'
+        when lower(creative_name) like 'wl low stock' or lower(creative_name) like 'wl price drop' then 'Wishlist - Hot Article'
+        when lower(creative_name) like '%campaign%' or lower(promotion_id) like 'campaign_%' then 'Campaigns'
+        else creative_name 
+        end as homefeed_element,
+        is_feed_element,
+        creative_name, 
+        promotion_id,
+        location_id,
+
+        count(distinct case when campaign_viewed >0 then session_id end) as sessions_viewed,
+        count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
+        -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0)
+                            then session_id end) as sessions_addtocart,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            then session_id end) as sessions_transactions,
+
+        sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
+        sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
+
+        count(distinct case when campaign_viewed >0 and campaign_clicked >0 and campaignproduct_with_productclick >0 then session_id end) as sessions_product_clicked,
+        sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
+
+from "iceberg"."ons_analytics_mrt"."fct_homefeed_attribution_sessionlevel"
+    
+        where event_date BETWEEN date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+    
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
+)
+
+
+,element_aggr as (
+select event_date,
+        user_id,
+        user_club, 
+        application_country, 
+        application_environment, 
+        device_category,
+        user_days_since_registration,
+        cohort_timestamp_utc,
+        is_activated_account,
+        customer_activation_timestamp_utc,
+        customer_marketing_channel,
+        customer_registration_initiation_timestamp_utc,
+        'element' as level, 
+        case 
+        when lower(creative_name) like '%herocampaignssub%' then 'HeroCampaignsSub'
+        when lower(creative_name) like '%promotioncampaignssub%' then 'PromotionCampaignsSub'
+        when lower(creative_name) like '%seasonaldiscountscampaignssub%' then 'SeasonalDiscountsCampaignsSub'
+        when lower(creative_name) like '%designercampaignssub%' then 'DesignerCampaignsSub'
+        when lower(creative_name) like '%topsellercampaignssub%' then 'TopsellerCampaignsSub'
+        when lower(creative_name) like '%inspocampaignssub%' then 'InspoCampaignsSub'
+        when lower(creative_name) like '%pricedropcampaignssub%' or lower(creative_name) like '%pricedropscampaignssub%' then 'PriceDropCampaignsSub'
+        when lower(creative_name) like '%newcampaignssub%' then 'NewCampaignsSub'
+        when lower(creative_name) like '%categorycampaignssub%' then 'CategoryCampaignsSub'
+        when lower(creative_name) like '%luxurycampaign%' then 'LuxuryCampaigns'
+        when lower(creative_name) like '%herocampaign%' then 'HeroCampaigns'
+        when lower(creative_name) like '%promotioncampaign%' then 'PromotionCampaigns'
+        when lower(creative_name) like '%seasonaldiscountscampaign%' then 'SeasonalDiscountsCampaigns'
+        when lower(creative_name) like '%designercampaign%' then 'DesignerCampaigns'
+        when lower(creative_name) like '%topsellercampaign%' then 'TopsellerCampaigns'
+        when lower(creative_name) like '%inspocampaign%' then 'InspoCampaigns'
+        when lower(creative_name) like '%pricedropcampaign%' or lower(creative_name) like '%pricedropscampaign%' then 'PriceDropCampaigns'
+        when lower(creative_name) like '%newcampaign%' then 'NewCampaigns'
+        when lower(creative_name) like '%categorycampaign%' then 'CategoryCampaigns'
+        when lower(creative_name) like '%toppickscampaign%' then 'TopPicksCampaigns'
+        when lower(creative_name) like '%designericon%' then 'DesignerQuickLinks'
+        when lower(creative_name) like '%categoryicon%' then 'CategoryIcons'
+        when lower(creative_name) in ('webshophomepagebanner','appimagebanner') then 'HomepageBanner'
+        when lower(creative_name) in ('diamond article seeall','diamond article slider') then 'DiamondArticleSlider'
+        when lower(creative_name) like '%/topseller/%' then 'TopsellerProductSlider'
+        when lower(creative_name) like 'favouritedesignerseeall' or lower(creative_name) like 'favourite%designer%new%in' then 'FavoriteDesignerSlider - NewIn'
+        when lower(creative_name) like 'wl low stock' or lower(creative_name) like 'wl price drop' then 'Wishlist - Hot Article'
+        when lower(creative_name) like '%campaign%' or lower(promotion_id) like 'campaign_%' then 'Campaigns'
+        else creative_name 
+        end as homefeed_element,
+        is_feed_element,
+        '' creative_name, 
+        '' promotion_id,
+        '' location_id,
+
+
+        count(distinct case when campaign_viewed >0 then session_id end) as sessions_viewed,
+        count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
+        -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0)
+                            then session_id end) as sessions_addtocart,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            then session_id end) as sessions_transactions,
+        sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
+        sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
+
+        count(distinct case when campaign_viewed >0 and campaign_clicked >0 and campaignproduct_with_productclick >0 then session_id end) as sessions_product_clicked,
+        sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
+
+from "iceberg"."ons_analytics_mrt"."fct_homefeed_attribution_sessionlevel"
+    
+        where event_date BETWEEN date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+    
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
+)
+
+,feed_aggr as (
+select event_date,
+        user_id,
+        user_club, 
+        application_country, 
+        application_environment, 
+        device_category,
+        user_days_since_registration,
+        cohort_timestamp_utc,
+        is_activated_account,
+        customer_activation_timestamp_utc,
+        customer_marketing_channel,
+        customer_registration_initiation_timestamp_utc,
+        'feed' as level,
+        '' as  homefeed_element,
+        is_feed_element,
+        '' as creative_name, 
+        '' as promotion_id,
+        '' as location_id,
+
+        count(distinct case when campaign_viewed >0 then session_id end) as sessions_viewed,
+        count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
+        -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0)
+                            then session_id end) as sessions_addtocart,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            then session_id end) as sessions_transactions,
+        sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
+        sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
+        count(distinct case when campaign_viewed >0 and campaign_clicked >0 and campaignproduct_with_productclick >0 then session_id end) as sessions_product_clicked,
+        sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
+
+from "iceberg"."ons_analytics_mrt"."fct_homefeed_attribution_sessionlevel"
+    
+        where event_date BETWEEN date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+    
+and is_feed_element
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
+)
+,subsection_aggr as (
+select event_date,
+        user_id,
+        user_club, 
+        application_country, 
+        application_environment, 
+        device_category,
+        user_days_since_registration,
+        cohort_timestamp_utc,
+        is_activated_account,
+        customer_activation_timestamp_utc,
+        customer_marketing_channel,
+        customer_registration_initiation_timestamp_utc,
+        'sub section' as level,
+        '' as  homefeed_element,
+        is_feed_element,
+        '' as creative_name, 
+        '' as promotion_id,
+        '' as location_id,
+
+        count(distinct case when campaign_viewed >0 then session_id end) as sessions_viewed,
+        count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
+        -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0)
+                            then session_id end) as sessions_addtocart,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            then session_id end) as sessions_transactions,
+        sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
+        sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
+        count(distinct case when campaign_viewed >0 and campaign_clicked >0 and campaignproduct_with_productclick >0 then session_id end) as sessions_product_clicked,
+        sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
+
+from "iceberg"."ons_analytics_mrt"."fct_homefeed_attribution_sessionlevel"
+    
+        where event_date BETWEEN date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+    
+and creative_name like '%campaignssub%'
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
+)
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+* from position_Aggr 
+union distinct 
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+* from element_aggr
+union distinct 
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+* from feed_aggr
+union distinct 
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+* from subsection_aggr
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m12:42:14.767840 [debug] [Thread-1 (]: Opening a new connection, currently in state closed
+[0m12:42:15.413264 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.645 seconds
+[0m12:42:15.436030 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:42:15.436478 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_homefeed_user_metrics"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as user_id, 
+      
+    cast(null as varchar)
+ as user_club, 
+      
+    cast(null as varchar)
+ as application_country, 
+      
+    cast(null as varchar)
+ as application_environment, 
+      
+    cast(null as varchar)
+ as device_category, 
+      
+    cast(null as bigint)
+ as user_days_since_registration, 
+      
+    cast(null as timestamp(6))
+ as cohort_timestamp_utc, 
+      
+    cast(null as boolean)
+ as is_activated_account, 
+      
+    cast(null as timestamp(6))
+ as customer_activation_timestamp_utc, 
+      
+    cast(null as varchar)
+ as customer_marketing_channel, 
+      
+    cast(null as varchar)
+ as level, 
+      
+    cast(null as varchar)
+ as homefeed_element, 
+      
+    cast(null as boolean)
+ as is_feed_element, 
+      
+    cast(null as varchar)
+ as creative_name, 
+      
+    cast(null as varchar)
+ as promotion_id, 
+      
+    cast(null as varchar)
+ as location_id, 
+      
+    cast(null as bigint)
+ as sessions_viewed, 
+      
+    cast(null as bigint)
+ as sessions_clicked, 
+      
+    cast(null as bigint)
+ as sessions_addtocart, 
+      
+    cast(null as bigint)
+ as sessions_addtowishlist, 
+      
+    cast(null as bigint)
+ as sessions_transactions, 
+      
+    cast(null as bigint)
+ as campaignproduct_total_addtocart, 
+      
+    cast(null as bigint)
+ as campaignproduct_total_withtransaction, 
+      
+    cast(null as bigint)
+ as sessions_product_clicked, 
+      
+    cast(null as bigint)
+ as campaignproduct_total_productclicks, 
+      
+    cast(null as timestamp(6))
+ as customer_registration_initiation_timestamp_utc
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m12:42:15.806565 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.369 seconds
+[0m12:42:15.851251 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:42:15.851693 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_homefeed_user_metrics"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    event_date date,
+    user_id varchar,
+    user_club varchar,
+    application_country varchar,
+    application_environment varchar,
+    device_category varchar,
+    user_days_since_registration bigint,
+    cohort_timestamp_utc timestamp(6),
+    is_activated_account boolean,
+    customer_activation_timestamp_utc timestamp(6),
+    customer_marketing_channel varchar,
+    level varchar,
+    homefeed_element varchar,
+    is_feed_element boolean,
+    creative_name varchar,
+    promotion_id varchar,
+    location_id varchar,
+    sessions_viewed bigint,
+    sessions_clicked bigint,
+    sessions_addtocart bigint,
+    sessions_addtowishlist bigint,
+    sessions_transactions bigint,
+    campaignproduct_total_addtocart bigint,
+    campaignproduct_total_withtransaction bigint,
+    sessions_product_clicked bigint,
+    campaignproduct_total_productclicks bigint,
+    customer_registration_initiation_timestamp_utc timestamp(6)
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['event_date'])
+  
+[0m12:42:16.715447 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.863 seconds
+[0m12:42:16.717634 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:42:16.719479 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: insert into "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, event_date, user_id, user_club, application_country, application_environment, device_category, user_days_since_registration, cohort_timestamp_utc, is_activated_account, customer_activation_timestamp_utc, customer_marketing_channel, level, homefeed_element, is_feed_element, creative_name, promotion_id, location_id, sessions_viewed, sessions_clicked, sessions_addtocart, sessions_addtowishlist, sessions_transactions, campaignproduct_total_addtocart, campaignproduct_total_withtransaction, sessions_product_clicked, campaignproduct_total_productclicks, customer_registration_initiation_timestamp_utc
+    from (
+        
+
+with 
+
+--# Three different aggregation layers; position, element and entire feed
+
+position_aggr as (
+select event_date,
+        user_id,
+        user_club, 
+        application_country, 
+        application_environment, 
+        device_category,
+        user_days_since_registration,
+        cohort_timestamp_utc,
+        is_activated_account,
+        customer_activation_timestamp_utc,
+        customer_marketing_channel,
+        customer_registration_initiation_timestamp_utc,
+        'position' as level, 
+        case 
+        when lower(creative_name) like '%herocampaignssub%' then 'HeroCampaignsSub'
+        when lower(creative_name) like '%promotioncampaignssub%' then 'PromotionCampaignsSub'
+        when lower(creative_name) like '%seasonaldiscountscampaignssub%' then 'SeasonalDiscountsCampaignsSub'
+        when lower(creative_name) like '%designercampaignssub%' then 'DesignerCampaignsSub'
+        when lower(creative_name) like '%topsellercampaignssub%' then 'TopsellerCampaignsSub'
+        when lower(creative_name) like '%inspocampaignssub%' then 'InspoCampaignsSub'
+        when lower(creative_name) like '%pricedropcampaignssub%' or lower(creative_name) like '%pricedropscampaignssub%' then 'PriceDropCampaignsSub'
+        when lower(creative_name) like '%newcampaignssub%' then 'NewCampaignsSub'
+        when lower(creative_name) like '%categorycampaignssub%' then 'CategoryCampaignsSub'
+        when lower(creative_name) like '%luxurycampaign%' then 'LuxuryCampaigns'
+        when lower(creative_name) like '%herocampaign%' then 'HeroCampaigns'
+        when lower(creative_name) like '%promotioncampaign%' then 'PromotionCampaigns'
+        when lower(creative_name) like '%seasonaldiscountscampaign%' then 'SeasonalDiscountsCampaigns'
+        when lower(creative_name) like '%designercampaign%' then 'DesignerCampaigns'
+        when lower(creative_name) like '%topsellercampaign%' then 'TopsellerCampaigns'
+        when lower(creative_name) like '%inspocampaign%' then 'InspoCampaigns'
+        when lower(creative_name) like '%pricedropcampaign%' or lower(creative_name) like '%pricedropscampaign%' then 'PriceDropCampaigns'
+        when lower(creative_name) like '%newcampaign%' then 'NewCampaigns'
+        when lower(creative_name) like '%categorycampaign%' then 'CategoryCampaigns'
+        when lower(creative_name) like '%toppickscampaign%' then 'TopPicksCampaigns'
+        when lower(creative_name) like '%designericon%' then 'DesignerQuickLinks'
+        when lower(creative_name) like '%categoryicon%' then 'CategoryIcons'
+        when lower(creative_name) in ('webshophomepagebanner','appimagebanner') then 'HomepageBanner'
+        when lower(creative_name) in ('diamond article seeall','diamond article slider') then 'DiamondArticleSlider'
+        when lower(creative_name) like '%/topseller/%' then 'TopsellerProductSlider'
+        when lower(creative_name) like 'favouritedesignerseeall' or lower(creative_name) like 'favourite designer new in' then 'FavoriteDesignerSlider - NewIn'
+        when lower(creative_name) like 'wl low stock' or lower(creative_name) like 'wl price drop' then 'Wishlist - Hot Article'
+        when lower(creative_name) like '%campaign%' or lower(promotion_id) like 'campaign_%' then 'Campaigns'
+        else creative_name 
+        end as homefeed_element,
+        is_feed_element,
+        creative_name, 
+        promotion_id,
+        location_id,
+
+        count(distinct case when campaign_viewed >0 then session_id end) as sessions_viewed,
+        count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
+        -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0)
+                            then session_id end) as sessions_addtocart,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            then session_id end) as sessions_transactions,
+
+        sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
+        sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
+
+        count(distinct case when campaign_viewed >0 and campaign_clicked >0 and campaignproduct_with_productclick >0 then session_id end) as sessions_product_clicked,
+        sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
+
+from "iceberg"."ons_analytics_mrt"."fct_homefeed_attribution_sessionlevel"
+    
+        where event_date BETWEEN date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+    
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
+)
+
+
+,element_aggr as (
+select event_date,
+        user_id,
+        user_club, 
+        application_country, 
+        application_environment, 
+        device_category,
+        user_days_since_registration,
+        cohort_timestamp_utc,
+        is_activated_account,
+        customer_activation_timestamp_utc,
+        customer_marketing_channel,
+        customer_registration_initiation_timestamp_utc,
+        'element' as level, 
+        case 
+        when lower(creative_name) like '%herocampaignssub%' then 'HeroCampaignsSub'
+        when lower(creative_name) like '%promotioncampaignssub%' then 'PromotionCampaignsSub'
+        when lower(creative_name) like '%seasonaldiscountscampaignssub%' then 'SeasonalDiscountsCampaignsSub'
+        when lower(creative_name) like '%designercampaignssub%' then 'DesignerCampaignsSub'
+        when lower(creative_name) like '%topsellercampaignssub%' then 'TopsellerCampaignsSub'
+        when lower(creative_name) like '%inspocampaignssub%' then 'InspoCampaignsSub'
+        when lower(creative_name) like '%pricedropcampaignssub%' or lower(creative_name) like '%pricedropscampaignssub%' then 'PriceDropCampaignsSub'
+        when lower(creative_name) like '%newcampaignssub%' then 'NewCampaignsSub'
+        when lower(creative_name) like '%categorycampaignssub%' then 'CategoryCampaignsSub'
+        when lower(creative_name) like '%luxurycampaign%' then 'LuxuryCampaigns'
+        when lower(creative_name) like '%herocampaign%' then 'HeroCampaigns'
+        when lower(creative_name) like '%promotioncampaign%' then 'PromotionCampaigns'
+        when lower(creative_name) like '%seasonaldiscountscampaign%' then 'SeasonalDiscountsCampaigns'
+        when lower(creative_name) like '%designercampaign%' then 'DesignerCampaigns'
+        when lower(creative_name) like '%topsellercampaign%' then 'TopsellerCampaigns'
+        when lower(creative_name) like '%inspocampaign%' then 'InspoCampaigns'
+        when lower(creative_name) like '%pricedropcampaign%' or lower(creative_name) like '%pricedropscampaign%' then 'PriceDropCampaigns'
+        when lower(creative_name) like '%newcampaign%' then 'NewCampaigns'
+        when lower(creative_name) like '%categorycampaign%' then 'CategoryCampaigns'
+        when lower(creative_name) like '%toppickscampaign%' then 'TopPicksCampaigns'
+        when lower(creative_name) like '%designericon%' then 'DesignerQuickLinks'
+        when lower(creative_name) like '%categoryicon%' then 'CategoryIcons'
+        when lower(creative_name) in ('webshophomepagebanner','appimagebanner') then 'HomepageBanner'
+        when lower(creative_name) in ('diamond article seeall','diamond article slider') then 'DiamondArticleSlider'
+        when lower(creative_name) like '%/topseller/%' then 'TopsellerProductSlider'
+        when lower(creative_name) like 'favouritedesignerseeall' or lower(creative_name) like 'favourite%designer%new%in' then 'FavoriteDesignerSlider - NewIn'
+        when lower(creative_name) like 'wl low stock' or lower(creative_name) like 'wl price drop' then 'Wishlist - Hot Article'
+        when lower(creative_name) like '%campaign%' or lower(promotion_id) like 'campaign_%' then 'Campaigns'
+        else creative_name 
+        end as homefeed_element,
+        is_feed_element,
+        '' creative_name, 
+        '' promotion_id,
+        '' location_id,
+
+
+        count(distinct case when campaign_viewed >0 then session_id end) as sessions_viewed,
+        count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
+        -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0)
+                            then session_id end) as sessions_addtocart,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            then session_id end) as sessions_transactions,
+        sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
+        sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
+
+        count(distinct case when campaign_viewed >0 and campaign_clicked >0 and campaignproduct_with_productclick >0 then session_id end) as sessions_product_clicked,
+        sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
+
+from "iceberg"."ons_analytics_mrt"."fct_homefeed_attribution_sessionlevel"
+    
+        where event_date BETWEEN date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+    
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
+)
+
+,feed_aggr as (
+select event_date,
+        user_id,
+        user_club, 
+        application_country, 
+        application_environment, 
+        device_category,
+        user_days_since_registration,
+        cohort_timestamp_utc,
+        is_activated_account,
+        customer_activation_timestamp_utc,
+        customer_marketing_channel,
+        customer_registration_initiation_timestamp_utc,
+        'feed' as level,
+        '' as  homefeed_element,
+        is_feed_element,
+        '' as creative_name, 
+        '' as promotion_id,
+        '' as location_id,
+
+        count(distinct case when campaign_viewed >0 then session_id end) as sessions_viewed,
+        count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
+        -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0)
+                            then session_id end) as sessions_addtocart,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            then session_id end) as sessions_transactions,
+        sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
+        sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
+        count(distinct case when campaign_viewed >0 and campaign_clicked >0 and campaignproduct_with_productclick >0 then session_id end) as sessions_product_clicked,
+        sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
+
+from "iceberg"."ons_analytics_mrt"."fct_homefeed_attribution_sessionlevel"
+    
+        where event_date BETWEEN date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+    
+and is_feed_element
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
+)
+,subsection_aggr as (
+select event_date,
+        user_id,
+        user_club, 
+        application_country, 
+        application_environment, 
+        device_category,
+        user_days_since_registration,
+        cohort_timestamp_utc,
+        is_activated_account,
+        customer_activation_timestamp_utc,
+        customer_marketing_channel,
+        customer_registration_initiation_timestamp_utc,
+        'sub section' as level,
+        '' as  homefeed_element,
+        is_feed_element,
+        '' as creative_name, 
+        '' as promotion_id,
+        '' as location_id,
+
+        count(distinct case when campaign_viewed >0 then session_id end) as sessions_viewed,
+        count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
+        -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0)
+                            then session_id end) as sessions_addtocart,
+        count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
+        count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            then session_id end) as sessions_transactions,
+        sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
+        sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
+        count(distinct case when campaign_viewed >0 and campaign_clicked >0 and campaignproduct_with_productclick >0 then session_id end) as sessions_product_clicked,
+        sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
+
+from "iceberg"."ons_analytics_mrt"."fct_homefeed_attribution_sessionlevel"
+    
+        where event_date BETWEEN date_add('day', -2, date( '2025-10-21' ) ) AND date_add('day', -1, date( '2025-10-21' ) )
+    
+and creative_name like '%campaignssub%'
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
+)
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+* from position_Aggr 
+union distinct 
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+* from element_aggr
+union distinct 
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+* from feed_aggr
+union distinct 
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+* from subsection_aggr
+    ) as model_subq
+    )
+  
+[0m12:42:49.347460 [debug] [Thread-1 (]: SQL status: SUCCESS in 32.621 seconds
+[0m12:42:49.370873 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:42:49.371296 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_homefeed_user_metrics"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics__dbt_tmp"
+[0m12:42:50.001174 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.630 seconds
+[0m12:42:50.008527 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:42:50.009061 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_homefeed_user_metrics"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics"
+[0m12:42:50.961299 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.952 seconds
+[0m12:42:50.980370 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:42:50.981014 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_homefeed_user_metrics"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics__dbt_tmp"
+[0m12:42:51.591213 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.610 seconds
+[0m12:42:51.597284 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:42:51.597808 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_homefeed_user_metrics"} */
+
+    describe "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics"
+[0m12:42:52.264960 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.666 seconds
+[0m12:42:52.280241 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m12:42:52.289665 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:42:52.302344 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:42:52.302555 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_homefeed_user_metrics"} */
+
+        
+            delete from "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics"
+            where (
+                event_date) in (
+                select event_date
+                from "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics__dbt_tmp"
+            )
+[0m12:42:59.909312 [debug] [Thread-1 (]: SQL status: SUCCESS in 7.606 seconds
+[0m12:42:59.910518 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:42:59.910985 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: insert into "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics" ("modified_at_timestamp_utc", "event_date", "user_id", "user_club", "application_country", "application_environment", "device_category", "user_days_since_registration", "cohort_timestamp_utc", "is_activated_account", "customer_activation_timestamp_utc", "customer_marketing_channel", "level", "homefeed_element", "is_feed_element", "creative_name", "promotion_id", "location_id", "sessions_viewed", "sessions_clicked", "sessions_addtocart", "sessions_addtowishlist", "sessions_transactions", "campaignproduct_total_addtocart", "campaignproduct_total_withtransaction", "sessions_product_clicked", "campaignproduct_total_productclicks", "customer_registration_initiation_timestamp_utc")
+    (
+        select "modified_at_timestamp_utc", "event_date", "user_id", "user_club", "application_country", "application_environment", "device_category", "user_days_since_registration", "cohort_timestamp_utc", "is_activated_account", "customer_activation_timestamp_utc", "customer_marketing_channel", "level", "homefeed_element", "is_feed_element", "creative_name", "promotion_id", "location_id", "sessions_viewed", "sessions_clicked", "sessions_addtocart", "sessions_addtowishlist", "sessions_transactions", "campaignproduct_total_addtocart", "campaignproduct_total_withtransaction", "sessions_product_clicked", "campaignproduct_total_productclicks", "customer_registration_initiation_timestamp_utc"
+        from "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics__dbt_tmp"
+    )
+[0m12:43:17.183609 [debug] [Thread-1 (]: SQL status: SUCCESS in 17.270 seconds
+[0m12:43:17.202968 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics__dbt_tmp"
+[0m12:43:17.205052 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_homefeed_user_metrics"
+[0m12:43:17.205424 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: /* {"app": "dbt", "dbt_version": "1.8.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_homefeed_user_metrics"} */
+
+    drop table if exists "iceberg"."ons_analytics_reporting"."view_homefeed_user_metrics__dbt_tmp"
+[0m12:43:20.715166 [debug] [Thread-1 (]: SQL status: SUCCESS in 3.509 seconds
+[0m12:43:20.736467 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: ROLLBACK
+[0m12:43:20.736812 [debug] [Thread-1 (]: On model.onsite_dbt.view_homefeed_user_metrics: Close
+[0m12:43:20.744642 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_reporting.view_homefeed_user_metrics  [[32mSUCCESS[0m in 66.07s]
+[0m12:43:20.745206 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.view_homefeed_user_metrics
+[0m12:43:20.747908 [debug] [MainThread]: On master: COMMIT
+[0m12:43:20.748182 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m12:43:20.748334 [debug] [MainThread]: Connection 'model.onsite_dbt.view_homefeed_user_metrics' was properly closed.
+[0m12:43:20.748455 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m12:43:20.748570 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m12:43:20.748719 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m12:43:20.748982 [info ] [MainThread]: 
+[0m12:43:20.749205 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 1 minutes and 12.17 seconds (72.17s).
+[0m12:43:20.749714 [debug] [MainThread]: Command end result
+[0m12:43:20.907076 [info ] [MainThread]: 
+[0m12:43:20.907351 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m12:43:20.907490 [info ] [MainThread]: 
+[0m12:43:20.908074 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m12:43:20.929024 [debug] [MainThread]: Resource report: {"command_name": "run", "command_success": true, "command_wall_clock_time": 74.02848, "process_user_time": 2.738706, "process_kernel_time": 0.361788, "process_mem_max_rss": "132268032", "process_in_blocks": "0", "process_out_blocks": "0"}
+[0m12:43:20.929836 [debug] [MainThread]: Command `dbt run` succeeded at 12:43:20.929766 after 74.03 seconds
+[0m12:43:20.930027 [debug] [MainThread]: Flushing usage events
