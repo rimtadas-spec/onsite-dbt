@@ -93,6 +93,7 @@ case when a.campaign_clicked >0 then a.first_click_timestamp else null end as pr
 from {{ ref('dt_homefeed_views_clicks') }} a
 where element_type = 'sliders'
 and (a.promotion_id not like '%supercategory%' or a.promotion_id is null)
+and a.creative_name not in ('wl low stock', 'wl price drop')
 {% if is_incremental() %}
     and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
 {% else %}
@@ -139,7 +140,30 @@ and a.promotion_id like '%supercategory%'
 
 )
 
-
+, sliders_w_a2c_button as (
+select a.element_type,
+a.event_date,
+a.session_id,
+a.user_id,
+a.creative_name,
+lower(a.promotion_id) as promotion_id,
+a.location_id,
+a.campaign_viewed,
+a.campaign_clicked,
+a.first_view_timestamp,
+a.first_click_timestamp,
+lower(case when a.campaign_clicked >0 then a.creative_name else null end) as item_list_name,
+case when a.campaign_clicked >0 then a.promotion_id else null end as item_id,
+case when a.campaign_clicked >0 then a.first_click_timestamp else null end as productclick_firstevent
+from {{ ref('dt_homefeed_views_clicks') }} a
+where element_type = 'sliders'
+and a.creative_name in ('wl low stock', 'wl price drop')
+{% if is_incremental() %}
+    and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+{% else %}
+    and a.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+{% endif %}    
+)
 
 
 --################### For the items, get a2 events ##########################
@@ -156,6 +180,21 @@ where event_name='add_to_cart'
     and a.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
 {% endif %}
 group by 1,2,3,4
+)
+
+, addtocart_button as
+(
+select a.user_id, session_id, a.event_date, item_list_name,
+item_id,
+min(event_timestamp_utc) as addtocart_firsthit
+from {{ ref('ga_events') }} a
+where event_name='add_to_cart'
+{% if is_incremental() %}
+    and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
+{% else %}
+    and a.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
+{% endif %}
+group by 1,2,3,4,5
 )
 
 , addtowishlist as
@@ -225,3 +264,36 @@ tr.transaction_firsthit
   left join addtocart a2 on a.session_id=a2.session_id and a.event_date=a2.event_date and a.item_id = a2.item_id
   left join addtowishlist a2w on a.session_id=a2w.session_id and a.event_date=a2w.event_date and a.item_id = a2w.item_id
   left join transactions tr on a.session_id=tr.session_id and a.event_date=tr.event_date and a.item_id = tr.item_id
+
+  union all
+
+select 
+cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc,
+a.element_type,
+a.event_date,
+a.session_id,
+a.user_id,
+a.creative_name,
+a.promotion_id,
+a.location_id,
+a.campaign_viewed,
+a.campaign_clicked,
+a.first_view_timestamp,
+a.first_click_timestamp,
+a.item_list_name,
+a.item_id,
+a.productclick_firstevent,
+max(case when a2.addtocart_firsthit is not null then 1 end) as with_addtocart,
+min(a2.addtocart_firsthit) as addtocart_firsthit,
+max(case when a2w.addtowishlist_firsthit is not null then 1 end) as with_addtowishlist, 
+min(a2w.addtowishlist_firsthit) as addtowishlist_firsthit,
+max(case when tr.transaction_firsthit is not null then 1 end) as with_transaction, 
+min(tr.transaction_firsthit) as transaction_firsthit
+
+  from sliders_w_a2c_button a 
+  left join addtocart_button a2 on a.session_id=a2.session_id and a.event_date=a2.event_date 
+  and (a.item_id = a2.item_id or (a.promotion_id=a2.item_id and a.creative_name =a2.item_list_name))
+  left join addtowishlist a2w on a.session_id=a2w.session_id and a.event_date=a2w.event_date and a.item_id = a2w.item_id
+  left join transactions tr on a.session_id=tr.session_id and a.event_date=tr.event_date 
+  and (a.item_id = tr.item_id  or (a.promotion_id=tr.item_id and a2.item_id is not null))
+  group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15
