@@ -154,7 +154,7 @@ select distinct
      , count(case when event_name = 'send_invitation' then event_timestamp_utc end) as count_invitations_sent
      --
      -- LOGIN EVENTS 
-     , count(case when page_screen like '%entrance/index.htm%' then event_timestamp_utc end) as count_entrance_views
+     , count(case when page_screen like '%entrance/index.htm%' or page_screen like '%/acquisiton/entrance%' then event_timestamp_utc end) as count_entrance_views
      , count(case when page_screen like '%forgotpassword.htm%' then event_timestamp_utc end) as count_forgot_password_views
      --
      , count(case when event_name = 'click_login' then event_timestamp_utc end) as count_click_login_events
@@ -369,7 +369,7 @@ select f.data_source_
      , cast(imp.unique_list_itemid_index_impressions_diamond as double) as unique_list_itemid_index_impressions_diamond
 
      , cast(f.count_addtocarts_pdp as double) as count_addtocarts_pdp
-     , lower(fl.page_navigation) like '%entrance/index.htm%' and (lower(fl.page_navigation) like '%home%' or lower(fl.page_navigation) like '%new_category%') as with_entrance_and_home
+     , (lower(fl.page_navigation) like '%entrance/index.htm%' or  lower(fl.page_navigation) like '%/acquisiton/entrance%') and (lower(fl.page_navigation) like '%home%' or lower(fl.page_navigation) like '%new_category%') as with_entrance_and_home
 
      , cast(f.unique_storiesclick as double) as unique_storiesclick
 
