@@ -174,6 +174,8 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
      , cast(sum(unique_itemid_view)as double) as unique_itemid_view
      , cast(sum(amt_pc_2_reported_anticipated)as double) as amt_pc_2_anticipated
      , cast(sum(unique_storiesclick) as double) as unique_storiesclick
+     , cast(count(distinct case when count_diamond_article_seeall_clicks>0 or count_diamond_article_slider_productclicks>0 then dim.session_id_adj end) as double) as sessions_w_diamond_article_slider_click
+     , cast(count(distinct case when count_diamond_article_seeall_clicks>0 or count_diamond_article_slider_productclicks>0 or count_diamond_views>0 then dim.session_id_adj end) as double) as sessions_w_diamond_article_interation
 
 from {{ ref('dim_user_session') }} dim
 

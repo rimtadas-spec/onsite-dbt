@@ -12,7 +12,7 @@
 {% set current_monday = modules.datetime.date.today() - modules.datetime.timedelta(days=modules.datetime.date.today().weekday()) %}  -- Determine the Monday of the current week
 
 -- Set start_date to two weeks ago from Monday of this week
-{% set start_date = current_monday - modules.datetime.timedelta(weeks=2) %}
+{% set start_date = current_monday - modules.datetime.timedelta(weeks=10) %}
 
 -- Set end_date to be the start of the current week, i.e., this Monday
 {% set end_date = current_monday %}
@@ -147,6 +147,13 @@ as user_days_since_first_activation_group
 
 , COUNT(DISTINCT CASE WHEN sessions_w_add_favourite_designer > 0 THEN user_id END)     AS users_w_add_favourite_designer
 , COUNT(DISTINCT CASE WHEN sessions_w_remove_favourite_designer > 0 THEN user_id END)  AS users_w_remove_favourite_designer
+
+--diamond article users metrics
+, COUNT(DISTINCT CASE WHEN count_diamondlist_pageviews > 0 then user_id end) AS users_w_PL_diamond
+, COUNT(DISTINCT CASE WHEN count_diamond_article_seeall_clicks>0 
+                            OR count_diamond_article_slider_productclicks>0 
+                            OR count_diamondlist_pageviews>0 
+                      THEN user_id END ) AS users_w_diamond_article_interaction
 
 from  {{ ref('dt_user_fct_weekly') }}
 where reporting_week between date( '{{ start_date }}' ) and date( '{{ end_date }}' )

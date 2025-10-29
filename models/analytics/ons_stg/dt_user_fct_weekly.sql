@@ -92,6 +92,8 @@ max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_a
 , SUM(unique_product_impressions_category_per_session)  AS unique_product_impressions_category_per_session
 , SUM(unique_product_impressions_diamond_per_session)   AS unique_product_impressions_diamond_per_session
 , SUM(count_sessions)                                   AS count_sessions
+, sum(count_diamond_article_seeall_clicks)              AS count_diamond_article_seeall_clicks
+, sum(count_diamond_article_slider_productclicks)       AS count_diamond_article_slider_productclicks
 
 from 
 base2

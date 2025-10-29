@@ -160,6 +160,8 @@ select distinct
 , sum(count_click_filter_designer) as count_click_filter_designer
 , sum(count_apply_filter_size) as count_apply_filter_size
 , sum(count_apply_filter_designer) as count_apply_filter_designer
+, sum(count_diamond_article_seeall_clicks) as count_diamond_article_seeall_clicks
+, sum(count_diamond_article_slider_productclicks) as count_diamond_article_slider_productclicks
 
 from BASE_DATA a
 group by 3
@@ -260,7 +262,7 @@ select distinct
      , sum(qty_open_sizeselector) as count_open_sizeselector
      , sum(qty_select_sizeselector) as count_select_sizeselector
 from {{ source('ga4', 'ga4_product_fact') }} --bigquery.ga4.ga4_product_fact
-where (/*event_date = date( {{ date_43 }} ) or*/ event_date between date( {{ date_43 }} ) and date( {{ end_date }} ))
+where (event_date = date( {{ date_43 }} ) or event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 and qty_open_sizeselector > 0
 group by 1,2
 )

@@ -16,7 +16,7 @@
     -- run date reference - usually today
 {% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
     -- start and end dates
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set start_date = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
 {% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
 
 
@@ -94,6 +94,8 @@ daily_base as
 
     , count(distinct case when count_add_favourite_designer_events>0 then b.session_id_adj end) as sessions_w_add_favourite_designer
     , count(distinct case when count_remove_favourite_designer_events>0 then b.session_id_adj end) as sessions_w_remove_favourite_designer
+    , sum(count_diamond_article_seeall_clicks) as count_diamond_article_seeall_clicks
+    , sum(count_diamond_article_slider_productclicks) as count_diamond_article_slider_productclicks
 
     FROM {{ ref('dim_ga_sessions') }}  a
     left join {{ ref('fct_ga_sessions') }} b 
@@ -239,6 +241,9 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
 , imp.unique_product_impressions_diamond_per_session 
 
 , a.count_sessions
+
+, a.count_diamond_article_seeall_clicks
+, a.count_diamond_article_slider_productclicks
 
 from daily_base a 
 left join product_impressions imp on a.user_id = imp.user_id and a.event_date = imp.event_date 

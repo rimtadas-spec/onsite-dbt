@@ -183,6 +183,10 @@ select distinct
      -- calculate size filter (excluding my size) and designer filter apply events
      , count(case when event_name = 'apply_filter' and filter_group like '%size%' and filter_group not like '%my%' then event_timestamp_utc end) as count_apply_filter_size
      , count(case when event_name = 'apply_filter' and filter_group like '%designer%' then event_timestamp_utc end) as count_apply_filter_designer
+     , count(case when event_name ='select_promotion' and creative_name ='diamond article seeall' then event_timestamp_utc end) as count_diamond_article_seeall_clicks
+     , count(case when event_name = 'select_item' and item_list_name ='diamond article slider' then event_timestamp_utc end ) as count_diamond_article_slider_productclicks
+-----loyalty program related metrics
+     , count(case when )
 from base_data
 group by 1,2,3,5
 )
@@ -378,6 +382,9 @@ select f.data_source_
      , cast(f.count_click_filter_designer as double) as count_click_filter_designer
      , cast(f.count_apply_filter_size as double) as count_apply_filter_size
      , cast(f.count_apply_filter_designer as double) as count_apply_filter_designer
+
+     , cast(f.count_diamond_article_seeall_clicks as double) as count_diamond_article_seeall_clicks
+     , cast(f.count_diamond_article_slider_productclicks as double) as count_diamond_article_slider_productclicks
 
 from base f
 left join {{ ref('dim_session_page_screen') }} fl on f.session_id_adj = fl.session_id_adj   and f.event_date = fl.event_date
