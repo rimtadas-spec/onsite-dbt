@@ -185,8 +185,7 @@ select distinct
      , count(case when event_name = 'apply_filter' and filter_group like '%designer%' then event_timestamp_utc end) as count_apply_filter_designer
      , count(case when event_name ='select_promotion' and creative_name ='diamond article seeall' then event_timestamp_utc end) as count_diamond_article_seeall_clicks
      , count(case when event_name = 'select_item' and item_list_name ='diamond article slider' then event_timestamp_utc end ) as count_diamond_article_slider_productclicks
------loyalty program related metrics
-     , count(case when )
+
 from base_data
 group by 1,2,3,5
 )
