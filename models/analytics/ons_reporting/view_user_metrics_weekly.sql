@@ -12,7 +12,7 @@
 {% set current_monday = modules.datetime.date.today() - modules.datetime.timedelta(days=modules.datetime.date.today().weekday()) %}  -- Determine the Monday of the current week
 
 -- Set start_date to two weeks ago from Monday of this week
-{% set start_date = current_monday - modules.datetime.timedelta(weeks=10) %}
+{% set start_date = current_monday - modules.datetime.timedelta(weeks=2) %}
 
 -- Set end_date to be the start of the current week, i.e., this Monday
 {% set end_date = current_monday %}
