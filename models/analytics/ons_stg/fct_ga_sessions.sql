@@ -148,6 +148,7 @@ select distinct
      			  and page_screen in ('/choose_delivery_address.htm', '/edit_payment_address.htm', '/new_payment.htm', '/order.htm', '/orderstatus.htm')
      		 then event_timestamp_utc end) as count_checkout_views
      , count(case when event_name in ('screen_view', 'page_view') and page_screen in ('diamond article product list', 'diamond articles product list') or lower(page_full) like '%diamond%' then event_timestamp_utc end) as count_diamond_views
+     , count(case when event_name in ('screen_view', 'page_view') and page_screen = '/cart.htm' and cart_qty = 0 then event_timestamp_utc end) as count_empty_cart_views
      --
      -- INVITATION FLOW 
      , count(case when page_screen in ('/recommendation.htm','recommendations') then event_timestamp_utc end) as count_recommendation_views

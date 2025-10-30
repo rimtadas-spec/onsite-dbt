@@ -13,12 +13,12 @@
     -- run date reference - usually today
 {% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
     -- start and end dates
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
+{% set start_date = "date_add('day', " ~ -720 ~ ", date(" ~ run_date ~ ") )" %}
 {% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
 
 select 
 max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
-, event_date
+, cast(event_date as timestamp) as event_date
 , customer_country_code
 , application_environment
 , customer_marketing_channel
