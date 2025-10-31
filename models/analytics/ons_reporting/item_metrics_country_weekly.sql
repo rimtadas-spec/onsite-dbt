@@ -2,7 +2,7 @@
     config(
       unique_key='report_week',
       properties={"partitioning": "ARRAY['report_week']"},
-      tags=["starburst","level6","many"],
+      tags=["level6","many"],
     )
 }}
 
@@ -82,11 +82,11 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , sum(count_clicks) as count_clicks
      , sum(sum_list_click_position) as sum_list_click_position
 
-     , sum(discount_rate*unique_impressions) as sum_list_impression_discount_rate
-     , sum(discount_rate*unique_view_item) as sum_list_view_item_discount_rate
+     , sum(discount_rate * unique_impressions) as sum_list_impression_discount_rate
+     , sum(discount_rate * unique_view_item) as sum_list_view_item_discount_rate
      
-     , sum(size_availability_rate*unique_impressions) as sum_list_impression_availability_rate
-     , sum(size_availability_rate*unique_view_item) as sum_list_view_item_availability_rate
+     , sum(size_availability_rate * unique_impressions) as sum_list_impression_availability_rate
+     , sum(size_availability_rate * unique_view_item) as sum_list_view_item_availability_rate
      
      , sum(relative_first_list_date * unique_impressions) as sum_list_impressions_days_online
      , sum(relative_first_list_date * unique_clicks) as sum_clicks_days_online
