@@ -94,9 +94,17 @@ select event_date
      , cast(sum(case when count_click_filter_size > 0 then 1 end) over (partition by session_id_adj) as double) as count_click_filter_size
      , cast(sum(case when count_apply_filter_size > 0 then 1 end) over (partition by session_id_adj) as double) as count_apply_filter_size
      --
+     , unique_list_impressions_search_wo_wishlist
+     , unique_list_clicks_search
+     , unique_list_addtocarts_search
+     , unique_list_addtowishlists_search
+     , unique_list_transactions_search
+
+     , count_productviews
+     , unique_itemid_view
 from {{ ref("fct_user_session") }}
-where /*event_date = date( {{ date_43 }} )
-or*/ event_date between date( {{ date_43 }} ) and date( {{ end_date }} )
+where event_date = date( {{ date_43 }} )
+or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 , dim_user_session as (
@@ -116,8 +124,8 @@ select event_date
      , date_diff('day', date(customer_activation_timestamp_utc), date(cohort_timestamp_utc)) as days_between_activation_to_cohort
      --
 from {{ ref("dim_user_session") }}
-where /*event_date = date( {{ date_43 }} )
-or*/ event_date between date( {{ date_43 }} ) and date( {{ end_date }} )
+where event_date = date( {{ date_43 }} )
+or event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
@@ -149,6 +157,7 @@ select fct.event_date
      , fct.unique_list_addtocarts_designer
      , fct.unique_list_addtowishlists_designer
      , fct.unique_list_transactions_designer
+
      , fct.count_open_sizeselector
      , fct.count_select_sizeselector
      --
@@ -192,6 +201,15 @@ select fct.event_date
      -- filters
      , fct.count_click_filter_size
      , fct.count_apply_filter_size
+--search metrics
+     , unique_list_impressions_search_wo_wishlist
+     , unique_list_clicks_search
+     , unique_list_addtocarts_search
+     , unique_list_addtowishlists_search
+     , unique_list_transactions_search
+--PDP view metrics
+     , count_productviews
+     , unique_itemid_view
      
 from fct_user_session fct
 inner join dim_user_session dim on fct.event_date = dim.event_date and fct.session_id_adj = dim.session_id_adj
