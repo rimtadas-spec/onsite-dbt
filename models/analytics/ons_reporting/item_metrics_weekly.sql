@@ -2,38 +2,20 @@
     config(
       unique_key='report_week',
       properties={"partitioning": "ARRAY['report_week']"},
-      tags=["level6","many"],
+      tags=["starburst","level6","many"],
     )
 }}
 
 
 
 -- set date variables
-    -- run date reference - today and 'today' 43 days ago
+    -- run date reference - today
 {% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-{% set run_date = "'2025-10-27'" %}
-{% set run_date_43 = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
     -- start and end dates
-    -- start date is calculated as the beginning of the week as of run_date - 2. On Mon and Tue this will resolve to the beginning of the prebvious week.
-{% set start_date = "date_trunc('week', date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") ))" %}
+    -- start date is calculated as the beginning of the week as of run_date - 43 and then as the beginning of the respective week.
+{% set start_date = "date_trunc('week', date_trunc('week', date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )) )" %}
 {% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-    -- start and end dates as of 43 days ago
-    -- start date is calculated as the beginning of the week as of run_date_43.
-    -- end date always is the end of that respective week
-{% set start_date_43 = "date_trunc('week', date(" ~ run_date_43 ~ "))" %}
-{% set end_date_43   = "date_add('day', " ~ 6 ~ ", date(" ~ start_date_43 ~ ") )" %}
 
-
-/*
--- test dates - good eg -2025-10-26; 2025-10-27; 2025-10-28;
-select date( {{ run_date }} ) as run_date
-     , date( {{ start_date }} ) as start_date
-     , date( {{ end_date }} ) as end_date
-     --
-     , date( {{ run_date_43 }} ) as run_date_43
-     , date( {{ start_date_43 }} ) as start_date_43
-     , date( {{ end_date_43 }} ) as end_date_43
-*/
 
 
 -- get the data from view_item_metrics
@@ -49,9 +31,7 @@ select a.*
        end as first_item_click_list_grp
      , concat(a.product_id, a.product_color_code) as product_key
 from {{ ref("view_item_metrics") }} a
-where (a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
-       or
-       a.event_date between date( {{ start_date_43 }} ) and date( {{ end_date_43 }} ))
+where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
