@@ -180,7 +180,7 @@ select *
 	 , cast(row_number() over w2 as bigint) as touch_rk_desc
 	 --
 	 -- sesssion value sum for the full period of the attribution
-	 , sum(session_value) over w1 as session_value_total
+	 , sum(coalesce(session_value,0)) over w1 as session_value_total
 	 --
 	 -- rank the order attribution rows - needed for the grouping in the next step to help with deduplication of the measures
 	 , cast(row_number() over w3 as bigint) as order_row_rk
