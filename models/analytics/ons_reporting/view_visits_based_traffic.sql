@@ -141,7 +141,7 @@ from (
                       else cast(( coalesce(visit_events,0) / coalesce(ex.share_tracked,0) ) as integer)
                  end)  as visit_events_extrapolated
            , sum(case when coalesce(visits_loggedin_events,0) =0 or coalesce(ex.share_tracked,0) = 0 then visits_loggedin_events
-                      else cast(( coalesce(visits_loggedin_events,0) =0 / coalesce(ex.share_tracked,0) ) as integer)
+                      else cast(( coalesce(visits_loggedin_events,0) / coalesce(ex.share_tracked,0) ) as integer)
                  end) as visits_loggedin_events_extrapolated
       from attribution_events a
       left join extrapolation_data ex on a.event_date = ex.login_date
@@ -168,7 +168,7 @@ from (
                       else cast(( coalesce(visit_events,0) / coalesce(ex.share_tracked,0) ) as integer)
                  end)  as visit_events_extrapolated
            , sum(case when coalesce(visits_loggedin_events,0) =0 or coalesce(ex.share_tracked,0) = 0 then visits_loggedin_events
-                      else cast(( coalesce(visits_loggedin_events,0) =0 / coalesce(ex.share_tracked,0) ) as integer)
+                      else cast(( coalesce(visits_loggedin_events,0) / coalesce(ex.share_tracked,0) ) as integer)
                  end) as visits_loggedin_events_extrapolated
       from attribution_events a
       left join extrapolation_data ex on a.event_date = ex.login_date
