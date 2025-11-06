@@ -1,7 +1,7 @@
 {{
     config(
       unique_key='_timestamp',
-      properties={"partitioning": "ARRAY['_timestamp']"},
+      properties={"partitioning": "ARRAY['day(_timestamp)']"},
       tags=["starburst","level7","many"],
     )
 }}
