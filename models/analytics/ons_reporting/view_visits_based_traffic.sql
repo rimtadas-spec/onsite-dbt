@@ -42,6 +42,15 @@ group by 1
 )
 
 
+-- pull extrapolation data
+, extrapolation_data as (
+select login_date
+	 , customer_country_code
+	 , share_tracked
+from {{ ref("dt_extrapolation_factor_daily_country") }}
+where login_date between date( {{ start_date }} ) and date( {{ end_date }} )
+)
+
 , attribution_events as (
 select a.event_date
      , a.session_id
@@ -111,6 +120,8 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      --
      , cast(visit_events as integer) as visit_events
      , cast(visits_loggedin_events as integer) as visits_loggedin_events
+     , cast(visit_events_extrapolated as integer) as visit_events_extrapolated
+     , cast(visits_loggedin_events_extrapolated as integer) as visits_loggedin_events_extrapolated
 from (
       select 'raw' as traffic_parameter_type
            , event_date
@@ -126,7 +137,15 @@ from (
            , event_traffic_content
            , sum(visit_events) as visit_events
            , sum(visits_loggedin_events) as visits_loggedin_events
-      from attribution_events
+           , sum(case when coalesce(visit_events,0) =0 or coalesce(ex.share_tracked,0) = 0 then visit_events
+                      else cast(( coalesce(visit_events,0) / coalesce(ex.share_tracked,0) ) as integer)
+                 end)  as visit_events_extrapolated
+           , sum(case when coalesce(visits_loggedin_events,0) =0 or coalesce(ex.share_tracked,0) = 0 then visits_loggedin_events
+                      else cast(( coalesce(visits_loggedin_events,0) =0 / coalesce(ex.share_tracked,0) ) as integer)
+                 end) as visits_loggedin_events_extrapolated
+      from attribution_events a
+      left join extrapolation_data ex on a.event_date = ex.login_date
+      and a.application_country = ex.customer_country_code
       group by 1,2,3,4,5,6,7,8,9,10,11,12
       
       union all
@@ -145,7 +164,15 @@ from (
            , event_traffic_content_attributed as event_traffic_content
            , sum(visit_events) as visit_events
            , sum(visits_loggedin_events) as visits_loggedin_events
-      from attribution_events
+           , sum(case when coalesce(visit_events,0) =0 or coalesce(ex.share_tracked,0) = 0 then visit_events
+                      else cast(( coalesce(visit_events,0) / coalesce(ex.share_tracked,0) ) as integer)
+                 end)  as visit_events_extrapolated
+           , sum(case when coalesce(visits_loggedin_events,0) =0 or coalesce(ex.share_tracked,0) = 0 then visits_loggedin_events
+                      else cast(( coalesce(visits_loggedin_events,0) =0 / coalesce(ex.share_tracked,0) ) as integer)
+                 end) as visits_loggedin_events_extrapolated
+      from attribution_events a
+      left join extrapolation_data ex on a.event_date = ex.login_date
+      and a.application_country = ex.customer_country_code
       group by 1,2,3,4,5,6,7,8,9,10,11,12
      )
 
