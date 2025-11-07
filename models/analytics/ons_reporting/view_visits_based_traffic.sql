@@ -90,7 +90,50 @@ left join first_cohort fc	on a.user_id = fc.ga_customer_id
 where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
 )
+, raw_attributed_union as (
 
+      select 'raw' as traffic_parameter_type
+           , event_date
+           , application_environment 
+           , application_country
+           , customer_gender
+           , customer_registration_channel
+           , customer_club
+           , customer_type
+           , event_traffic_campaign
+           , event_traffic_source 
+           , event_traffic_medium
+           , event_traffic_content
+           , sum(visit_events) as visit_events
+           , sum(visits_loggedin_events) as visits_loggedin_events
+
+      from attribution_events a
+      left join extrapolation_data ex on a.event_date = ex.login_date
+      and a.application_country = ex.customer_country_code
+      group by 1,2,3,4,5,6,7,8,9,10,11,12
+      
+      union all
+      
+      select 'attributed' as traffic_parameter_type
+           , event_date
+           , application_environment 
+           , application_country
+           , customer_gender
+           , customer_registration_channel
+           , customer_club
+           , customer_type
+           , event_traffic_campaign_attributed as event_traffic_campaign
+           , event_traffic_source_attributed as event_traffic_source
+           , event_traffic_medium_attributed as event_traffic_medium
+           , event_traffic_content_attributed as event_traffic_content
+           , sum(visit_events) as visit_events
+           , sum(visits_loggedin_events) as visits_loggedin_events
+      from attribution_events a
+      left join extrapolation_data ex on a.event_date = ex.login_date
+      and a.application_country = ex.customer_country_code
+      group by 1,2,3,4,5,6,7,8,9,10,11,12
+
+)
 
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      , trim(concat(coalesce(lower(trim(event_traffic_source)),''),'-',coalesce(lower(event_traffic_medium),''),'-',coalesce(lower(trim(event_traffic_campaign)),'') )) as fcms_id
@@ -120,61 +163,12 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      --
      , cast(visit_events as integer) as visit_events
      , cast(visits_loggedin_events as integer) as visits_loggedin_events
-     , cast(visit_events_extrapolated as integer) as visit_events_extrapolated
-     , cast(visits_loggedin_events_extrapolated as integer) as visits_loggedin_events_extrapolated
-from (
-      select 'raw' as traffic_parameter_type
-           , event_date
-           , application_environment 
-           , application_country
-           , customer_gender
-           , customer_registration_channel
-           , customer_club
-           , customer_type
-           , event_traffic_campaign
-           , event_traffic_source 
-           , event_traffic_medium
-           , event_traffic_content
-           , sum(visit_events) as visit_events
-           , sum(visits_loggedin_events) as visits_loggedin_events
-           , sum(case when coalesce(visit_events,0) =0 or coalesce(ex.share_tracked,0) = 0 then visit_events
+     , cast(case when coalesce(visit_events,0) =0 or coalesce(ex.share_tracked,0) = 0 then visit_events
                       else cast(( coalesce(visit_events,0) / coalesce(ex.share_tracked,0) ) as integer)
-                 end)  as visit_events_extrapolated
-           , sum(case when coalesce(visits_loggedin_events,0) =0 or coalesce(ex.share_tracked,0) = 0 then visits_loggedin_events
+                 end as integer) as visit_events_extrapolated
+     , cast(case when coalesce(visits_loggedin_events,0) =0 or coalesce(ex.share_tracked,0) = 0 then visits_loggedin_events
                       else cast(( coalesce(visits_loggedin_events,0) / coalesce(ex.share_tracked,0) ) as integer)
-                 end) as visits_loggedin_events_extrapolated
-      from attribution_events a
+                 end as integer) as visits_loggedin_events_extrapolated
+from raw_attributed_union a
       left join extrapolation_data ex on a.event_date = ex.login_date
       and a.application_country = ex.customer_country_code
-      group by 1,2,3,4,5,6,7,8,9,10,11,12
-      
-      union all
-      
-      select 'attributed' as traffic_parameter_type
-           , event_date
-           , application_environment 
-           , application_country
-           , customer_gender
-           , customer_registration_channel
-           , customer_club
-           , customer_type
-           , event_traffic_campaign_attributed as event_traffic_campaign
-           , event_traffic_source_attributed as event_traffic_source
-           , event_traffic_medium_attributed as event_traffic_medium
-           , event_traffic_content_attributed as event_traffic_content
-           , sum(visit_events) as visit_events
-           , sum(visits_loggedin_events) as visits_loggedin_events
-           , sum(case when coalesce(visit_events,0) =0 or coalesce(ex.share_tracked,0) = 0 then visit_events
-                      else cast(( coalesce(visit_events,0) / coalesce(ex.share_tracked,0) ) as integer)
-                 end)  as visit_events_extrapolated
-           , sum(case when coalesce(visits_loggedin_events,0) =0 or coalesce(ex.share_tracked,0) = 0 then visits_loggedin_events
-                      else cast(( coalesce(visits_loggedin_events,0) / coalesce(ex.share_tracked,0) ) as integer)
-                 end) as visits_loggedin_events_extrapolated
-      from attribution_events a
-      left join extrapolation_data ex on a.event_date = ex.login_date
-      and a.application_country = ex.customer_country_code
-      group by 1,2,3,4,5,6,7,8,9,10,11,12
-     )
-
-
-
