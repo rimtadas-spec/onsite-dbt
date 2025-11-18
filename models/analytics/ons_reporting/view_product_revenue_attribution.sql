@@ -174,107 +174,107 @@ WITH extrapolation AS (
 SELECT 
     CAST(CURRENT_TIMESTAMP(6) AT TIME ZONE 'UTC' AS TIMESTAMP(6)) AS modified_at_timestamp_utc
     , a.*
-    , (CASE WHEN (amt_nmv_anticipated_attributed_first_touch) > 0 OR share_amt_nmv_anticipated_attributed_tracked > 0 
+    , (CASE WHEN (amt_nmv_anticipated_attributed_first_touch) = 0 OR share_amt_nmv_anticipated_attributed_tracked = 0 
         THEN (amt_nmv_anticipated_attributed_first_touch) 
         ELSE (amt_nmv_anticipated_attributed_first_touch) / share_amt_nmv_anticipated_attributed_tracked END)
       AS amt_nmv_anticipated_attributed_first_touch_extrapolated
 
-    , (CASE WHEN (amt_nmv_anticipated_attributed_last_touch) > 0 OR share_amt_nmv_anticipated_attributed_tracked > 0 
+    , (CASE WHEN (amt_nmv_anticipated_attributed_last_touch) = 0 OR share_amt_nmv_anticipated_attributed_tracked = 0 
         THEN (amt_nmv_anticipated_attributed_last_touch) 
         ELSE (amt_nmv_anticipated_attributed_last_touch) / share_amt_nmv_anticipated_attributed_tracked END)
       AS amt_nmv_anticipated_attributed_last_touch_extrapolated
 
-    , (CASE WHEN (amt_nmv_anticipated_attributed_first_touch_stories) > 0 OR share_amt_nmv_anticipated_attributed_tracked > 0 
+    , (CASE WHEN (amt_nmv_anticipated_attributed_first_touch_stories) = 0 OR share_amt_nmv_anticipated_attributed_tracked = 0 
         THEN (amt_nmv_anticipated_attributed_first_touch_stories) 
         ELSE (amt_nmv_anticipated_attributed_first_touch_stories) / share_amt_nmv_anticipated_attributed_tracked END)
       AS amt_nmv_anticipated_attributed_first_touch_stories_extrapolated
 
-    , (CASE WHEN (amt_nmv_before_return_attributed_first_touch) > 0 OR share_amt_nmv_before_return_attributed_tracked > 0 
+    , (CASE WHEN (amt_nmv_before_return_attributed_first_touch) = 0 OR share_amt_nmv_before_return_attributed_tracked = 0 
         THEN (amt_nmv_before_return_attributed_first_touch) 
         ELSE (amt_nmv_before_return_attributed_first_touch) / share_amt_nmv_before_return_attributed_tracked END)
       AS amt_nmv_before_return_attributed_first_touch_extrapolated
 
-    , (CASE WHEN (amt_nmv_before_return_attributed_last_touch) > 0 OR share_amt_nmv_before_return_attributed_tracked > 0 
+    , (CASE WHEN (amt_nmv_before_return_attributed_last_touch) = 0 OR share_amt_nmv_before_return_attributed_tracked = 0 
         THEN (amt_nmv_before_return_attributed_last_touch) 
         ELSE (amt_nmv_before_return_attributed_last_touch) / share_amt_nmv_before_return_attributed_tracked END)
       AS amt_nmv_before_return_attributed_last_touch_extrapolated
 
-    , (CASE WHEN (amt_nmv_before_return_attributed_first_touch_stories) > 0 OR share_amt_nmv_before_return_attributed_tracked > 0 
+    , (CASE WHEN (amt_nmv_before_return_attributed_first_touch_stories) = 0 OR share_amt_nmv_before_return_attributed_tracked = 0 
         THEN (amt_nmv_before_return_attributed_first_touch_stories) 
         ELSE (amt_nmv_before_return_attributed_first_touch_stories) / share_amt_nmv_before_return_attributed_tracked END)
       AS amt_nmv_before_return_attributed_first_touch_stories_extrapolated
 
-    , (CASE WHEN (amt_pc_2_reported_anticipated_attributed_first_touch) > 0 OR share_amt_pc_2_reported_anticipated_attributed_tracked > 0 
+    , (CASE WHEN (amt_pc_2_reported_anticipated_attributed_first_touch) = 0 OR share_amt_pc_2_reported_anticipated_attributed_tracked = 0 
         THEN (amt_pc_2_reported_anticipated_attributed_first_touch) 
         ELSE (amt_pc_2_reported_anticipated_attributed_first_touch) / share_amt_pc_2_reported_anticipated_attributed_tracked END)
       AS amt_pc_2_reported_anticipated_attributed_first_touch_extrapolated
 
-    , (CASE WHEN (amt_pc_2_reported_anticipated_attributed_last_touch) > 0 OR share_amt_pc_2_reported_anticipated_attributed_tracked > 0 
+    , (CASE WHEN (amt_pc_2_reported_anticipated_attributed_last_touch) = 0 OR share_amt_pc_2_reported_anticipated_attributed_tracked = 0 
         THEN (amt_pc_2_reported_anticipated_attributed_last_touch) 
         ELSE (amt_pc_2_reported_anticipated_attributed_last_touch) / share_amt_pc_2_reported_anticipated_attributed_tracked END)
       AS amt_pc_2_reported_anticipated_attributed_last_touch_extrapolated
 
-    , (CASE WHEN (amt_pc_2_reported_anticipated_attributed_first_touch_stories) > 0 OR share_amt_pc_2_reported_anticipated_attributed_tracked > 0 
+    , (CASE WHEN (amt_pc_2_reported_anticipated_attributed_first_touch_stories) = 0 OR share_amt_pc_2_reported_anticipated_attributed_tracked = 0 
         THEN (amt_pc_2_reported_anticipated_attributed_first_touch_stories) 
         ELSE (amt_pc_2_reported_anticipated_attributed_first_touch_stories) / share_amt_pc_2_reported_anticipated_attributed_tracked END)
       AS amt_pc_2_reported_anticipated_attributed_first_touch_stories_extrapolated
 
-    , (CASE WHEN (qty_items_sold_attributed_first_touch) > 0 OR share_qty_items_sold_attributed_tracked > 0 
+    , (CASE WHEN (qty_items_sold_attributed_first_touch) = 0 OR share_qty_items_sold_attributed_tracked = 0 
         THEN (qty_items_sold_attributed_first_touch) 
         ELSE (qty_items_sold_attributed_first_touch) / share_qty_items_sold_attributed_tracked END)
       AS qty_items_sold_attributed_first_touch_extrapolated
 
-    , (CASE WHEN (qty_items_sold_attributed_last_touch) > 0 OR share_qty_items_sold_attributed_tracked > 0 
+    , (CASE WHEN (qty_items_sold_attributed_last_touch) = 0 OR share_qty_items_sold_attributed_tracked = 0 
         THEN (qty_items_sold_attributed_last_touch) 
         ELSE (qty_items_sold_attributed_last_touch) / share_qty_items_sold_attributed_tracked END)
       AS qty_items_sold_attributed_last_touch_extrapolated
 
-    , (CASE WHEN (qty_items_sold_attributed_first_touch_stories) > 0 OR share_qty_items_sold_attributed_tracked > 0 
+    , (CASE WHEN (qty_items_sold_attributed_first_touch_stories) = 0 OR share_qty_items_sold_attributed_tracked = 0 
         THEN (qty_items_sold_attributed_first_touch_stories) 
         ELSE (qty_items_sold_attributed_first_touch_stories) / share_qty_items_sold_attributed_tracked END)
       AS qty_items_sold_attributed_first_touch_stories_extrapolated
 
-    , (CASE WHEN (qty_items_sold_anticipated_attributed_first_touch) > 0 OR share_qty_items_sold_anticipated_attributed_tracked > 0 
+    , (CASE WHEN (qty_items_sold_anticipated_attributed_first_touch) = 0 OR share_qty_items_sold_anticipated_attributed_tracked = 0 
         THEN (qty_items_sold_anticipated_attributed_first_touch) 
         ELSE (qty_items_sold_anticipated_attributed_first_touch) / share_qty_items_sold_anticipated_attributed_tracked END)
       AS qty_items_sold_anticipated_attributed_first_touch_extrapolated
 
-    , (CASE WHEN (qty_items_sold_anticipated_attributed_last_touch) > 0 OR share_qty_items_sold_anticipated_attributed_tracked > 0 
+    , (CASE WHEN (qty_items_sold_anticipated_attributed_last_touch) = 0 OR share_qty_items_sold_anticipated_attributed_tracked = 0 
         THEN (qty_items_sold_anticipated_attributed_last_touch) 
         ELSE (qty_items_sold_anticipated_attributed_last_touch) / share_qty_items_sold_anticipated_attributed_tracked END)
       AS qty_items_sold_anticipated_attributed_last_touch_extrapolated
 
-    , (CASE WHEN (qty_items_sold_anticipated_attributed_first_touch_stories) > 0 OR share_qty_items_sold_anticipated_attributed_tracked > 0 
+    , (CASE WHEN (qty_items_sold_anticipated_attributed_first_touch_stories) = 0 OR share_qty_items_sold_anticipated_attributed_tracked = 0 
         THEN (qty_items_sold_anticipated_attributed_first_touch_stories) 
         ELSE (qty_items_sold_anticipated_attributed_first_touch_stories) / share_qty_items_sold_anticipated_attributed_tracked END)
       AS qty_items_sold_anticipated_attributed_first_touch_stories_extrapolated
 
-    , (CASE WHEN (amt_discount_plus_voucher_attributed_first_touch) > 0 OR share_amt_discount_plus_voucher_attributed_tracked > 0 
+    , (CASE WHEN (amt_discount_plus_voucher_attributed_first_touch) = 0 OR share_amt_discount_plus_voucher_attributed_tracked = 0 
         THEN (amt_discount_plus_voucher_attributed_first_touch) 
         ELSE (amt_discount_plus_voucher_attributed_first_touch) / share_amt_discount_plus_voucher_attributed_tracked END)
       AS amt_discount_plus_voucher_attributed_first_touch_extrapolated
 
-    , (CASE WHEN (amt_discount_plus_voucher_attributed_last_touch) > 0 OR share_amt_discount_plus_voucher_attributed_tracked > 0 
+    , (CASE WHEN (amt_discount_plus_voucher_attributed_last_touch) = 0 OR share_amt_discount_plus_voucher_attributed_tracked = 0 
         THEN (amt_discount_plus_voucher_attributed_last_touch) 
         ELSE (amt_discount_plus_voucher_attributed_last_touch) / share_amt_discount_plus_voucher_attributed_tracked END)
       AS amt_discount_plus_voucher_attributed_last_touch_extrapolated
 
-    , (CASE WHEN (amt_discount_plus_voucher_attributed_first_touch_stories) > 0 OR share_amt_discount_plus_voucher_attributed_tracked > 0 
+    , (CASE WHEN (amt_discount_plus_voucher_attributed_first_touch_stories) = 0 OR share_amt_discount_plus_voucher_attributed_tracked = 0 
         THEN (amt_discount_plus_voucher_attributed_first_touch_stories) 
         ELSE (amt_discount_plus_voucher_attributed_first_touch_stories) / share_amt_discount_plus_voucher_attributed_tracked END)
       AS amt_discount_plus_voucher_attributed_first_touch_stories_extrapolated
 
-    , (CASE WHEN (amt_nmv_at_rrp_attributed_first_touch) > 0 OR share_amt_nmv_at_rrp_attributed_tracked > 0 
+    , (CASE WHEN (amt_nmv_at_rrp_attributed_first_touch) = 0 OR share_amt_nmv_at_rrp_attributed_tracked = 0 
         THEN (amt_nmv_at_rrp_attributed_first_touch) 
         ELSE (amt_nmv_at_rrp_attributed_first_touch) / share_amt_nmv_at_rrp_attributed_tracked END)
       AS amt_nmv_at_rrp_attributed_first_touch_extrapolated
 
-    , (CASE WHEN (amt_nmv_at_rrp_attributed_last_touch) > 0 OR share_amt_nmv_at_rrp_attributed_tracked > 0 
+    , (CASE WHEN (amt_nmv_at_rrp_attributed_last_touch) = 0 OR share_amt_nmv_at_rrp_attributed_tracked = 0 
         THEN (amt_nmv_at_rrp_attributed_last_touch) 
         ELSE (amt_nmv_at_rrp_attributed_last_touch) / share_amt_nmv_at_rrp_attributed_tracked END)
       AS amt_nmv_at_rrp_attributed_last_touch_extrapolated
 
-    , (CASE WHEN (amt_nmv_at_rrp_attributed_first_touch_stories) > 0 OR share_amt_nmv_at_rrp_attributed_tracked > 0 
+    , (CASE WHEN (amt_nmv_at_rrp_attributed_first_touch_stories) = 0 OR share_amt_nmv_at_rrp_attributed_tracked = 0 
         THEN (amt_nmv_at_rrp_attributed_first_touch_stories) 
         ELSE (amt_nmv_at_rrp_attributed_first_touch_stories) / share_amt_nmv_at_rrp_attributed_tracked END)
       AS amt_nmv_at_rrp_attributed_first_touch_stories_extrapolated
