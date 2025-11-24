@@ -7,10 +7,10 @@ az acr login --name bestsecretdockerregistry
 
 
 
-helm upgrade dbt-osa-daily-many oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
-    --install \
-    --namespace osa-prod \
-    --values helm/values.dbt-osa-daily-many.yaml
+# helm upgrade dbt-osa-daily-many oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
+#     --install \
+#     --namespace osa-prod \
+#     --values helm/values.dbt-osa-daily-many.yaml
 
 helm upgrade dbt-osa-daily oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
     --install \
@@ -22,7 +22,7 @@ helm upgrade dbt-osa-daily oci://bestsecretdockerregistry.azurecr.io/helm/infras
 
 
 
-helm upgrade dbt-osa-bq1 oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
-    --install \
-    --namespace osa-prod \
-    --values helm/values.dbt-osa-bq1.yaml
+# helm upgrade dbt-osa-bq1 oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
+#     --install \
+#     --namespace osa-prod \
+#     --values helm/values.dbt-osa-bq1.yaml
