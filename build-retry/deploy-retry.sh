@@ -2,6 +2,10 @@
 az login
 az acr login --name bestsecretdockerregistry
 
+
+helm uninstall dbt-osa-daily-retry-v2 -n osa-prod
+
+
 helm upgrade dbt-osa-daily-retry-v2 oci://bestsecretdockerregistry.azurecr.io/helm/infrastructure/best-secret-cron \
     --install \
     --namespace osa-prod \
