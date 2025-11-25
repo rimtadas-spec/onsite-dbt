@@ -134,12 +134,10 @@ daily_base as
     ,  a.customer_country_code 
     , cast ( at_timezone ( with_timezone (customer_registration_initiation_timestamp, 'Europe/Berlin'), 'UTC')as timestamp (6)) as customer_registration_initiation_timestamp_utc
     , cast ( at_timezone ( with_timezone (customer_activation_timestamp, 'Europe/Berlin'), 'UTC')as timestamp (6)) as customer_activation_timestamp_utc
-    , case when customer_subchannel_mapped = 'viral' then 'viral'
-    when customer_subchannel_mapped in ('influencer', 'podcast') then 'influencer'
-    when customer_subchannel_mapped in ('facebook', 'instagram', 'snapchat', 'tiktok', 'pinterest') then 'paid_social'
-    when customer_subchannel_mapped in ('affiliate', 'newsletter', 'print', 'parcelinserts') then 'partnership'
-    else 'other'
-    end as customer_marketing_channel
+    ,  CASE
+        WHEN customer_subchannel_mapped = 'viral' THEN 'viral'
+        WHEN customer_subchannel_mapped IN ('facebook', 'snapchat', 'youtube', 'pinterest', 'tiktok', 'instagram') THEN 'paid_social'
+        ELSE 'others' end as customer_marketing_channel
     , is_activated_account
     , b.cohort_timestamp_utc
     from {{ source('dat_core', 'dim_customer') }} a 

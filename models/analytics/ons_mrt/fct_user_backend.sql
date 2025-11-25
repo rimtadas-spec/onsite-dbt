@@ -65,12 +65,10 @@ dat_core_accounts AS (
         , a.customer_country_code
         , customer_registration_initiation_timestamp
         , customer_activation_timestamp
-        , CASE 
-            WHEN customer_subchannel_mapped = 'viral' THEN 'viral'
-            WHEN customer_subchannel_mapped IN ('influencer', 'podcast') THEN 'influencer'
-            WHEN customer_subchannel_mapped IN ('facebook', 'instagram', 'snapchat', 'tiktok', 'pinterest') THEN 'paid_social'
-            WHEN customer_subchannel_mapped IN ('affiliate', 'newsletter', 'print', 'parcelinserts') THEN 'partnership'
-            ELSE 'other'
+        ,  CASE
+        WHEN customer_subchannel_mapped = 'viral' THEN 'viral'
+        WHEN customer_subchannel_mapped IN ('facebook', 'snapchat', 'youtube', 'pinterest', 'tiktok', 'instagram') THEN 'paid_social'
+        ELSE 'others'
           END AS customer_marketing_channel
         , is_activated_account
         , b.cohort_timestamp
