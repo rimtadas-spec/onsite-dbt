@@ -5,12 +5,13 @@
     )
 }}
 
+
+
 -- set date variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-    -- start and end dates
-{% set end_date   = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
-   
+{% set end_date = var("start_dt_43") %}
+
+
+
    with
     -- Start with all wishlist adds
       wishlist_adds as (
@@ -34,7 +35,7 @@
              from iceberg.dat_core.fct_order_item a
              left join {{ source('dat_core', 'dim_customer') }} b on a.customer_id =b.customer_id
              left join {{ source('dat_core', 'dim_product_item') }}  p on a.product_variant_id = p.product_variant_id
-             where order_date  >= (date( {{ end_date }} ))
+             where order_date  >= date( {{ end_date }} )
              ) o
         on w.hyb_customer_id = o.hyb_customer_id
         and w.product_color_variant_id = o.product_color_variant_id

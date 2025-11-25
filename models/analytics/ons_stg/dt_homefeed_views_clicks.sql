@@ -7,6 +7,10 @@
 }}
 
 
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
 
 with 
 -- Get all campaign elements
@@ -28,11 +32,7 @@ min(case when event_name ='select_promotion' then event_timestamp_utc end) as ca
 from 
 {{ ref('ga_events') }}
 where event_name in ('view_promotion','select_promotion')
-{% if is_incremental() %}
-    and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-{% else %}
-    and event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-{% endif %}
+and event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and lower(creative_name) not in ('loyaltyheader') -- Loyaltyheader is handled in a coming step, because this is a mix of different event types
 group by 1,2,3,4,5,6
 )
@@ -130,17 +130,8 @@ on case when lower(a.promotion_id) like 'female/%'
         lower(a.item_list_name) = lower(b.item_list_name)  and
         a.item_id = b.item_id and
         lower(b.page_screen) like '%home%'
-        {% if is_incremental() %}
-            and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-        {% else %}
-            and a.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-        {% endif %}
-        {% if is_incremental() %}
-            and b.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-        {% else %}
-            and b.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-        {% endif %}
-
+        and a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+        and b.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
     where 
  (
     lower(a.item_list_name) in ( 'slider home',
@@ -157,11 +148,7 @@ on case when lower(a.promotion_id) like 'female/%'
      or lower(a.item_list_id) like '%product%slider%'
      or lower(a.item_list_name) like '%slider%home%') -- adjust what sliders are relevant for home here */
     and lower(a.page_screen) like '%home%'
-    {% if is_incremental() %}
-           and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-       {% else %}
-           and a.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-       {% endif %}
+    and a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
     group by 1,2,3,4,5,6
 )
 
@@ -186,11 +173,7 @@ on case when lower(a.promotion_id) like 'female/%'
   min(current_timestamp) as campaign_firstevent_click
   from {{ ref('ga_events') }}
   where   ( event_name in ('click_header_element') OR lower(creative_name) in ('loyaltyheader')) 
-    {% if is_incremental() %}
-    and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-    {% else %}
-    and event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-    {% endif %}
+  and event_date between date( {{ start_date }} ) and date( {{ end_date }} )
   group by 1,2,3,4,5,6
 )
 
@@ -203,11 +186,7 @@ select event_date
 , user_id
 , filter_value
 from {{ ref('ga_events') }}
-    {% if is_incremental() %}
-    where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-    {% else %}
-    where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-    {% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and event_name = 'apply_filter'
 and lower(page_screen) like '%home%'
 and lower(filter_group) = 'favourite designer new in'
@@ -222,11 +201,7 @@ select event_date
 , 'favourite designer new in' as impression_type
 , '' as designer_id
 from {{ ref('ga_events_view_item_list') }}
-    {% if is_incremental() %}
-    where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-    {% else %}
-    where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-    {% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and lower(page_screen) like '%home%'
 and lower(item_list_name) = 'favourite designer new in'
 group by 1,2,3,4,5,6
@@ -240,11 +215,7 @@ select event_date
 , 'favouritedesignerseeall' as impression_type
 , promotion_id as desgner_id
 from {{ ref('ga_events') }}
-    {% if is_incremental() %}
-    where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-    {% else %}
-    where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-    {% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and event_name = 'view_promotion'
 and lower(creative_name) = 'favouritedesignerseeall'
 and lower(page_screen) like '%home%'

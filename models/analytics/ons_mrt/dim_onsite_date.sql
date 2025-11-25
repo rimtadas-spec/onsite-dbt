@@ -9,18 +9,15 @@
 
 -- set date variables
 
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-
     -- start date - taking into account if the table runs for the first time or incrementaly
 {% if is_incremental() %}
-    {% set start_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+    {% set start_date = var("end_dt_1") %} -- here start_date = end_dt_1 on purpose - we only need to refresh today-1 for this table
 {% else %}
     {% set start_date = "'2024-01-01'" %}
 {% endif %}
 
     -- end date
-{% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = var("end_dt_1") %}
 
 
 

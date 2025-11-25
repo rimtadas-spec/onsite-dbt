@@ -7,6 +7,11 @@
 }}
 
 
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
+
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      , event_date
      , session_id
@@ -140,14 +145,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , cast(count(case when event_name = 'purchase' then event_timestamp_utc end) as double) as count_purchase
 
 from {{ ref('ga_events') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2025-03-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and item_id is not null
 and session_id is not null
 and event_name in (

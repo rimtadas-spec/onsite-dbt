@@ -3,10 +3,21 @@
       materialized='incremental',
       unique_key='report_date',
       incremental_strategy='delete+insert',
-      tags=["starburst","level0","bq"],
+      tags=["level0","bq"],
 	  on_schema_change='append_new_columns',
     )
 }}
+
+
+
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_2") %}
+{% else %}
+    {% set start_date = "'2023-11-01'" %}
+{% endif %}
+
+{% set end_date = var("end_dt_1") %}
 
 
 
@@ -90,13 +101,6 @@ select 'GA4' as ga_source
      , cast(users_w_homefeedclick_retained_7d as double) as users_w_homefeedclick_retained_7d
      , cast(users_w_campaignclick_retained_7d as double) as users_w_campaignclick_retained_7d
 from  {{ source('ga4_reporting', 'user_metrics') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    report_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    report_date between date('2023-11-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where report_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and applicationenvironment not in ('APP_nodevice')
 and applicationenvironment is not null

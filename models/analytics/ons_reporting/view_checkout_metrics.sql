@@ -8,12 +8,12 @@
 
 
 
--- set date variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-    -- start and end dates - final output
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
-{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
+
+
 with  cust_data as (
 select a.*, ga_customer_id 
 from {{ source('dat_core', 'dim_customer_vip_status_hist') }} a

@@ -9,6 +9,20 @@
 }}
 
 
+-- setup date variables
+{% if is_incremental() %}
+
+    {% set start_date = var("start_dt_46") %}
+    {% set end_date = var("end_dt_1") %}
+
+{% else %}
+
+    {% set start_date = "'2024-09-01'" %}
+    {% set end_date = var("end_dt_1") %}
+
+{% endif %}
+
+
 
 --####### BACKEND EXPERIMENT ASSIGNMENT #######--
 select distinct
@@ -32,15 +46,10 @@ and
  -- date(cast( cast ( at_timezone ( with_timezone (message_time, 'Europe/Berlin'),  'UTC')as timestamp (6))as timestamp(6))) between a.start_timestamp_utc and a.last_timestamp_utc
  message_time between a.start_timestamp_utc and a.last_timestamp_utc 
 
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	a.event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
-{% else %}
-	a.event_date between date('2024-09-01') and {{var("end_dt_1")}}
-{% endif %}
+where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 
 union all
+
 select distinct
        cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
      , event_timestamp_utc as message_time_utc
@@ -56,12 +65,5 @@ from {{ ref('dim_user_session') }}  a
 inner join 
 	 {{ ref('ga_events_assign_experiment') }} b
 on a.session_id_adj = b.session_id_adj
-and 
- 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	a.event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
-{% else %}
-	a.event_date between date('2024-09-01') and {{var("end_dt_1")}}
-{% endif %}
+and a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and b.acq_anonymous_id is null

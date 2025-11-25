@@ -7,18 +7,14 @@
 }}
 
 
-
--- set script variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-    -- start and end dates
-{% set start_date = "date_add('day', " ~ -8 ~ ", date(" ~ run_date ~ ") )" %}
-{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-
-
-
 -- This script extracts all traffic source events and put into on table. If we have sessions without any traffic source, we add them as well (these will be direct)
 -- Duplicate traffic sources are also removed in this step
+
+
+-- set script variables
+{% set start_date = var("start_dt_8") %}
+{% set end_date = var("end_dt_1") %}
+
 
 with base as (
 select distinct 

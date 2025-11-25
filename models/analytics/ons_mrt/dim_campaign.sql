@@ -11,19 +11,15 @@
 
 
 -- set date variables
-
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-
     -- start date - taking into account if the table runs for the first time or incrementaly
 {% if is_incremental() %}
-    {% set start_date = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
+    {% set start_date = var("start_dt_43") %}
 {% else %}
     {% set start_date = "'2022-01-01'" %}
 {% endif %}
 
     -- end date
-{% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+{% set end_date = var("end_dt_1") %}
 
 
 

@@ -8,6 +8,18 @@
 }}
 
 
+-- setup date variables
+{% if is_incremental() %}
+
+    {% set start_date = var("start_dt_2") %}
+    {% set end_date = var("end_dt_1") %}
+
+{% else %}
+
+    {% set start_date = "'2024-09-16'" %}
+    {% set end_date = var("end_dt_1") %}
+
+{% endif %}
 
 
 select data_source_
@@ -24,12 +36,5 @@ select data_source_
 	 , page_screen
 	 , item_list_name
 from {{ ref('ga_events') }}
-where
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-09-16') and {{var("end_dt_1")}}
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and (regexp_like(coalesce(screen_name_full, page_full),'(?i)magazine|styla') or regexp_like(item_list_name,'(?i)magazine'))

@@ -11,13 +11,10 @@
 
 
 
--- set date variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-    -- start and end dates
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
-{% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-{% set date_43    = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+{% set date_43 = var("start_dt_43") %}
 
 
 
@@ -70,7 +67,7 @@ select distinct
      , first_value(event_traffic_medium_attributed_w_excl)   over (partition by event_date, session_id, user_id order by event_timestamp_utc asc) as traffic_medium_attributed_w_excl
      --
 from {{ ref('dt_attribution_events_final') }}
-where (event_date = date( {{ date_43 }} ) or  event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
+where (event_date = date( {{ date_43 }} ) or event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 --
 and (days_since_previous_nondirect <=6 or days_since_previous_nondirect_or_excl <=6) -- we only use nondirect attributions if the last previous was up to 6 days before 
 and user_id is not null
@@ -144,7 +141,7 @@ and (adj.event_date = date( {{ date_43 }} ) or  adj.event_date between date( {{ 
 and (a.event_date = date( {{ date_43 }} ) or  a.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 
 left join 
-     traffic_attribution  tr --"bigquery"."ga4"."ga4_sessions_traffic_attribution"
+     traffic_attribution tr --"bigquery"."ga4"."ga4_sessions_traffic_attribution"
 on a.event_date = tr.event_date 
 and a.session_id = tr.session_id 
 and a.user_id = tr.user_id

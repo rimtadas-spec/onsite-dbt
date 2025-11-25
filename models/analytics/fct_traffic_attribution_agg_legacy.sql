@@ -4,10 +4,23 @@
       unique_key='order_timestamp',
       properties={"partitioning": "ARRAY['order_timestamp']"},
       incremental_strategy='delete+insert',
-      tags=["starburst","attribution","level4","bq"],
+      tags=["attribution","level4","bq"],
 	  on_schema_change='append_new_columns',
     )
 }}
+
+
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_43") %}
+{% else %}
+    {% set start_date = "'2024-02-12'" %}
+{% endif %}
+
+{% set end_date = var("end_dt_1") %}
+
+
+
 
 SELECT
       order_code
@@ -64,10 +77,5 @@ SELECT
       , sum(order_items_attributed_sessionvalue_v2_14d) as items_attributed_sessionvalue_14d
 
     FROM {{ ref('fct_traffic_attribution_legacy') }}--iceberg.ons_analytics_mrt.fct_traffic_attribution_legacy
-    where
-    {% if is_incremental() %}
-	order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-    {% else %}
-    order_date between date('2024-02-12') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 02.12.2024
-    {% endif %}
+    where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
     GROUP BY 1,2,3,4,5,6,7,8 ,9,10,11,12,13,14

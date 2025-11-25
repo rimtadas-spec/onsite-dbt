@@ -6,6 +6,13 @@
     )
 }}
 
+
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
+
+
 with page_screens as (
 select session_id_adj
 	 , session_id
@@ -15,12 +22,7 @@ select session_id_adj
      , page_screen = lag(page_screen) over (partition by session_id order by event_timestamp_utc asc) as same_as_previous
      , row_number() over (partition by session_id order by event_timestamp_utc asc) as rk
 FROM {{ ref('ga_events') }}
-where
-{% if is_incremental() %}
-    event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-{% else %}
-    event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-{% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and page_screen is not null
 )
 , final_page_screens as (
@@ -43,7 +45,6 @@ SELECT
      then page_screen end) 
      order by event_timestamp_utc), '|') as page_navigation
 FROM final_page_screens
-
 GROUP BY session_id_adj, event_date
 )
 
@@ -59,12 +60,7 @@ from (
            , row_number() over (partition by session_id_adj, event_date order by event_timestamp_utc) as rk_first
            , row_number() over (partition by session_id_adj, event_date order by event_timestamp_utc desc) as rk_last
       from {{ ref('ga_events') }}
-      where
-      {% if is_incremental() %}
-            event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-      {% else %}
-            event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-      {% endif %}
+      where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
       and page_screen is not null
      )
 group by 1,2 

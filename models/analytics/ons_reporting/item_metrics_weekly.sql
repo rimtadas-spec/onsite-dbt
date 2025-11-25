@@ -9,13 +9,9 @@
 
 
 -- set date variables
-    -- run date reference - today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-    -- start and end dates
     -- start date is calculated as the beginning of the week as of run_date - 43 and then as the beginning of the respective week.
-{% set start_date = "date_trunc('week', date_trunc('week', date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )) )" %}
-{% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-
+{% set start_date = "date_trunc('week', date(" ~ var("start_dt_43") ~ "))" %}
+{% set end_date = var("end_dt_1") %}
 
 
 -- get the data from view_item_metrics

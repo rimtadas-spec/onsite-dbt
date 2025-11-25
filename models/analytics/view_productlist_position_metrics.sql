@@ -4,10 +4,23 @@
       unique_key='event_date',
       incremental_strategy='delete+insert',
 	  partition_by={'field': 'event_date','data_type': 'date'},
-      tags=["starburst","level1","bq1","many"],
+      tags=["level1","bq1","many"],
 	  on_schema_change='append_new_columns',
     )
 }}
+
+
+
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_2") %}
+{% else %}
+    {% set start_date = "'2024-09-01'" %}
+{% endif %}
+
+{% set end_date = var("end_dt_1") %}
+
+
 
 with cust_data as (
 select a.*, ga_customer_id 
@@ -15,7 +28,8 @@ from {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} a
 inner join
 iceberg.dat_core.dim_customer b
 on a.webshop_customer_id = b.hyb_customer_id
-and report_date between {{var("start_dt_2")}} AND {{var("end_dt_1")}})
+and report_date between date( {{ start_date }} ) and date( {{ end_date }} )
+)
 
 
 , aggr_level as (
@@ -77,14 +91,8 @@ and report_date between {{var("start_dt_2")}} AND {{var("end_dt_1")}})
        and a.event_date = b.report_date
        where item_list_grp in ('campaigns','category','designers','search results')
        and item_list_index between 0 and 100
-       -- Conditional for incremental or full refresh
-       {% if is_incremental() %}
-           and a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-       {% else %}
-           and a.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-       {% endif %}
-    GROUP BY 
-        1, 2, 3, 4, 5, 6, 7, 8
+       and event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
 
     UNION ALL
 
@@ -138,14 +146,8 @@ and report_date between {{var("start_dt_2")}} AND {{var("end_dt_1")}})
        on a.user_id = b.ga_customer_id
        and a.event_date = b.report_date
        where item_list_grp in ('campaigns','category','designers','search results')
-       -- Conditional for incremental or full refresh
-       {% if is_incremental() %}
-           and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-       {% else %}
-           and event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-       {% endif %}
-    GROUP BY 
-        1, 2, 3, 4, 5, 6, 7, 8
+       and event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+    GROUP BY 1, 2, 3, 4, 5, 6, 7, 8
 )
 
 select 

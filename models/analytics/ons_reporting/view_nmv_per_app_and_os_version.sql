@@ -7,6 +7,16 @@
 }}
 
 
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_43") %}
+{% else %}
+    {% set start_date = "'2024-01-01'" %}
+{% endif %}
+
+{% set end_date = var("end_dt_1") %}
+
+
 
 with ga_sessions_data as (
 select event_date
@@ -31,14 +41,7 @@ select event_date
        end as operating_system_version_num
      --
 from {{ ref('dim_ga_sessions') }}
-where
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-01-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
@@ -51,14 +54,7 @@ select distinct
      , sum(qty_items_ordered) as qty_items_ordered
      , sum(amt_pc_2_operative_anticipated) as amt_pc_2_anticipated
 from {{ ref('fct_order') }}
-where
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-    order_date between date('2024-01-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2
 )
 

@@ -8,6 +8,12 @@
     )
 }}
 
+
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
+
 with listvisits_base as (
   SELECT
     a.event_date,
@@ -23,12 +29,7 @@ with listvisits_base as (
 WHERE
   lower(item_list_name) NOT LIKE '%wishlist%'
   AND user_id is not null
-         -- Conditional for incremental or full refresh
-       {% if is_incremental() %}
-           and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-       {% else %}
-           and event_date BETWEEN DATE('2024-07-01') AND {{var("end_dt_1")}}
-       {% endif %}
+  and event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4,5,6
 )
 , productclicks as (
@@ -45,12 +46,7 @@ is_luxury = true as is_luxury,
   min(event_timestamp_utc) as select_item_firsthit
   from {{ ref('ga_events_select_item') }} a  
   where user_id is not null 
-        -- Conditional for incremental or full refresh
-       {% if is_incremental() %}
-           and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-       {% else %}
-           and event_date BETWEEN DATE('2024-07-01') AND {{var("end_dt_1")}}
-       {% endif %}
+  and event_date between date( {{ start_date }} ) and date( {{ end_date }} )
  group by 1,2,3,4,5,6,7
 )
 ,views_and_clicks as (
@@ -74,14 +70,8 @@ select a.user_id, session_id_adj, a.event_date,
 item_id,
 min(event_timestamp_utc) as addtocart_firsthit
 from {{ ref('ga_events') }} a
-where 
-event_name='add_to_cart'
-       -- Conditional for incremental or full refresh
-       {% if is_incremental() %}
-           and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-       {% else %}
-           and event_date BETWEEN DATE('2024-07-01') AND {{var("end_dt_1")}}
-       {% endif %}
+where event_name='add_to_cart'
+and event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4
 )
 
@@ -91,14 +81,8 @@ select a.user_id, session_id_adj, a.event_date,
 item_id,
 min(event_timestamp_utc) as addtowishlist_firsthit
 from {{ ref('ga_events') }} a
-where 
-event_name='add_to_wishlist'
-       -- Conditional for incremental or full refresh
-       {% if is_incremental() %}
-           and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-       {% else %}
-           and event_date BETWEEN DATE('2024-07-01') AND {{var("end_dt_1")}}
-       {% endif %}
+where event_name='add_to_wishlist'
+and event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4
 )
 
@@ -113,13 +97,8 @@ select a.user_id, a.event_date, session_id_adj,
 item_id,
 min(event_timestamp_utc) as transaction_firsthit
 from {{ ref('ga_events') }} a
-where  event_name = 'purchase'
-       -- Conditional for incremental or full refresh
-       {% if is_incremental() %}
-           and event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-       {% else %}
-           and event_date BETWEEN DATE('2024-07-01') AND {{var("end_dt_1")}}
-       {% endif %}
+where event_name = 'purchase'
+and event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4
 )
 

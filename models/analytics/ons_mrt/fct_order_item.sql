@@ -8,6 +8,19 @@
 
 
 
+-- setup date variables
+-- start date depending on whther it's a first or incremental run of the table
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_43") %}
+{% else %}
+    {% set start_date = "'2024-01-01'" %}
+{% endif %}
+
+-- end date
+{% set end_date = var("end_dt_1") %}
+
+
+
 with order_prediction as (
 select order_date
      , order_code
@@ -20,14 +33,7 @@ select order_date
      , qty_items_sold as qty_items_sold_prediction
      , qty_items_returned_prediction
 from {{ source('dat_core', 'fct_order_item_return_prediction_product_variant') }}
---
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-	order_date between date('2024-01-01') and {{var("end_dt_1")}}
-{% endif %}
+where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
@@ -37,15 +43,7 @@ select distinct
      , a.transaction_id
      , max(a.session_id) as session_id
 from {{ ref('ga_transactions') }} a
---
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-	a.event_date between date('2024-01-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2
 )
 
@@ -118,14 +116,7 @@ left join
      {{ source('dat_core', 'dim_customer') }} cust 
 on o.customer_id = cust.customer_id
 --
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-	o.order_date between date('2024-01-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where o.order_date event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and o.is_webshop
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 )

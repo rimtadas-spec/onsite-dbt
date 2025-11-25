@@ -9,23 +9,21 @@
 
 
 -- set date variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-
-    -- start and end dates - depending on whether the run is incremental or not
+    -- start dates - depending on whether the run is incremental or not
 {% if is_incremental() %}
 
-    {% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
-    {% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-    {% set date_43    = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
+    {% set start_date = var("start_dt_2") %}
+    {% set date_43 = var("start_dt_43") %}
 
 {% else %}
 
     {% set start_date = "'2025-01-01'" %}
-    {% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
     {% set date_43    = "'2025-01-01'" %} -- dummy
 
 {% endif %}
+
+     -- end date
+{% set end_date = var("end_dt_1") %}
 
 
 

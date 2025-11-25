@@ -8,12 +8,23 @@
     on_schema_change='append_new_columns',
     )
 }}
-with 
+
+
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_2") %}
+{% else %}
+    {% set start_date = "'2024-07-01'" %}
+{% endif %}
+
+{% set end_date = var("end_dt_1") %}
+
+ 
 
 --Aggregate on session level
 
-session_aggr as
-(select 
+with session_aggr as (
+select 
 a.user_id,
 a.session_id,
 a.event_date,
@@ -42,14 +53,11 @@ device_category,
   sum(case when select_item_first_timestamp_utc > list_first_timestamp_utc then 1 end) as cnt_productclicks
 
   from {{ ref('dt_productlist_filtergroup') }}  a 
-           -- Conditional for incremental or full refresh
-       {% if is_incremental() %}
-           where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-       {% else %}
-           and event_date BETWEEN DATE('2024-07-01') AND {{var("end_dt_1")}}
-       {% endif %}
+  where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
   group by 1,2 ,3,4,5,6,7,8,9,10,11,12
 )
+
+
 , final as (
   select event_date,
   lower(item_list_name) as item_list_name,

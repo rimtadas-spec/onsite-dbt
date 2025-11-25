@@ -6,22 +6,23 @@
     )
 }}
 
+
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
+
+
 with view_item_list_index as (
     select *
          , concat(item_list_name, cast(is_luxury as varchar)) as list
          , concat(item_list_name,item_id, cast(is_luxury as varchar)) as list_itemid
          , concat(item_list_name,item_id,cast(item_list_index as varchar), cast(is_luxury as varchar)) as list_itemid_index
     from {{ ref('ga_events_view_item_list_index') }}
-where 
-
-
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-09-16') and {{var("end_dt_1")}}
-{% endif %}
-
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
+
+
 select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
      , event_date
 	 , session_id
@@ -65,5 +66,4 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
              end) as unique_list_itemid_index_impressions_category
     , count(distinct case when item_list_name_2 like '%diamond%' then list_itemid_index end) as unique_list_itemid_index_impressions_diamond   
 from view_item_list_index
-
 group by 2,3

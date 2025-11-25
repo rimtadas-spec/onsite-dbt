@@ -11,13 +11,10 @@
 
 
 
--- set date variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-    -- start and end dates
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
-{% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-{% set date_43    = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+{% set date_43 = var("start_dt_43") %}
 
 
 
@@ -184,8 +181,8 @@ on dim.session_id_adj = fct.session_id_adj
 and dim.event_date = fct.event_date
 and (dim.event_date = date( {{ date_43 }} ) or dim.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 and (fct.event_date = date( {{ date_43 }} ) or fct.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
-
+--
 where (dim.event_date = date( {{ date_43 }} ) or dim.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 and (fct.event_date = date( {{ date_43 }} ) or fct.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
-
+--
 group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26
