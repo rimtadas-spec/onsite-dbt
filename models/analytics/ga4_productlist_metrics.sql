@@ -102,7 +102,7 @@ from {{ source('dat_core', 'fct_product_inventory_variant') }} a
 left join
      {{ source('dat_core', 'dim_product_item') }} p 
 on a.product_variant_id = p.product_variant_id
-where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where a.report_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3
 )
 

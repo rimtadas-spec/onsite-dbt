@@ -54,7 +54,7 @@ select distinct
      , sum(qty_items_ordered) as qty_items_ordered
      , sum(amt_pc_2_operative_anticipated) as amt_pc_2_anticipated
 from {{ ref('fct_order') }}
-where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2
 )
 

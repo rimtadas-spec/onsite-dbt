@@ -116,7 +116,7 @@ left join
      {{ source('dat_core', 'dim_customer') }} cust 
 on o.customer_id = cust.customer_id
 --
-where o.order_date event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where o.order_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and o.is_webshop
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 )

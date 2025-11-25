@@ -20,7 +20,7 @@ select event_date
 from {{ ref('dim_ga_sessions') }}
 --
 {% if is_incremental() %}
-    where between date( {{ start_date }} ) and date( {{ end_date }} )
+    where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 {% endif %}
 --
 )
