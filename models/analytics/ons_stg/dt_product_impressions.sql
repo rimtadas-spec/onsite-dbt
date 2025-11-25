@@ -10,11 +10,9 @@
 
 
 -- set script variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-    -- start and end dates
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
-{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
 
 select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)))  as modified_at_timestamp_utc
      , event_date

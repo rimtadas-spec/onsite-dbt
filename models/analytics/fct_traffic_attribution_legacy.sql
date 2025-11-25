@@ -4,10 +4,25 @@
       unique_key='order_date',
       properties={"partitioning": "ARRAY['order_date']"},
       incremental_strategy='delete+insert',
-      tags=["ga4","starburst","attribution","level3","bq"],
+      tags=["ga4","attribution","level3","bq"],
 	  on_schema_change='append_new_columns',
     )
 }}
+
+
+
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_43") %}
+    {% set start_date_attr = var("start_dt_attr_14") %}
+    
+{% else %}
+    {% set start_date = "'2024-02-12'" %}
+    {% set start_date_attr = "'2024-01-29'" %}
+{% endif %}
+
+{% set end_date = var("end_dt_1") %}
+
 
 
 -- Step 1: Create base tables with data from Google analytics
@@ -25,20 +40,8 @@ left join
      {{ ref('dim_ga_sessions') }} b 
 on a.event_date = b.event_date 
 and a.session_id = b.session_id
--- adapt the date period depending on whether the load is incremental or not
-    {% if is_incremental() %}
-        and b.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-    {% else %}
-        and b.event_date between date('2024-02-12') and {{var("end_dt_1")}}
-    {% endif %}
---
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-    a.event_date between date('2024-02-12') and {{var("end_dt_1")}} -- only take data from 12.02.2024
-{% endif %}
+and b.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by a.transaction_id
 )
 
@@ -69,12 +72,7 @@ select user_id
      , cnt_productclick
 from {{ source('ga4_staging', 'ga4_attribution_events_final') }}
 where user_id is not null
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	and event_date between {{var("start_dt_attr_14")}} and {{var("end_dt_1")}}
-{% else %}
-    and event_date between date('2024-01-29') and {{var("end_dt_1")}} -- only take data from 29.01.2024
-{% endif %}
+and event_date between date( {{ start_dt_attr }} ) and date( {{ end_date }} )
 )
 
 
@@ -114,13 +112,7 @@ on o.order_code = ga.transaction_id
 left join 
      {{ source('dat_core', 'dim_customer') }} cust 
 on o.customer_id = cust.customer_id
-where
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-{% else %}
-    o.order_date between date('2024-02-12') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 02.12.2024
-{% endif %}
+where o.order_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and o.is_webshop
 and not o.is_cancelled
 and not o.is_return_only

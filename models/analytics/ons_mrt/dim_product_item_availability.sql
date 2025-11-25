@@ -8,6 +8,12 @@
 }}
 
 
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
+
+
 with dim_product_item as (
 select distinct
        product_id
@@ -34,7 +40,7 @@ and a.product_color_code = b.sap_style_id_with_cv_fallback
 --
 {% if is_incremental() %}
     -- adapt the date period depending on whether the load is incremental or not
-    where a.report_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+    where a.report_date between date( {{ start_date }} ) and date( {{ end_date }} )
 {% endif %}
 --
 )

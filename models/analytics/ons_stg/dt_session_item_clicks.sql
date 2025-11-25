@@ -8,6 +8,12 @@
 
 
 
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
+
+
 with base as (
 select event_date
      , session_id
@@ -52,14 +58,7 @@ select event_date
      , count(case when active_filter like '%length%' then event_timestamp_utc end) as count_item_clicks_w_ai_filter
 
 from {{ ref('ga_events_select_item') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2025-01-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and item_id is not null
 and session_id is not null
 group by 1,2,3,4,5,6,7,8,9

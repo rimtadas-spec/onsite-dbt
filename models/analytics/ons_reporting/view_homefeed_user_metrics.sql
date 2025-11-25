@@ -6,11 +6,23 @@
     )
 }}
 
-with 
+
+
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_2") %}
+{% else %}
+    {% set start_date = "'2024-09-01'" %}
+{% endif %}
+
+{% set end_date = var("end_dt_1") %}
+
+
+
 
 --# Three different aggregation layers; position, element and entire feed
 
-position_aggr as (
+with position_aggr as (
 select event_date,
         user_id,
         user_club, 
@@ -78,11 +90,7 @@ select event_date,
         sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
 
 from {{ ref('fct_homefeed_attribution_sessionlevel') }}
-    {% if is_incremental() %}
-        where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-    {% else %}
-        where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-    {% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
 )
 
@@ -155,11 +163,7 @@ select event_date,
         sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
 
 from {{ ref('fct_homefeed_attribution_sessionlevel') }}
-    {% if is_incremental() %}
-        where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-    {% else %}
-        where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-    {% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
 )
 
@@ -199,11 +203,7 @@ select event_date,
         sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
 
 from {{ ref('fct_homefeed_attribution_sessionlevel') }}
-    {% if is_incremental() %}
-        where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-    {% else %}
-        where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-    {% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and is_feed_element
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
 )
@@ -243,11 +243,7 @@ select event_date,
         sum(campaignproduct_total_productclicks) as campaignproduct_total_productclicks
 
 from {{ ref('fct_homefeed_attribution_sessionlevel') }}
-    {% if is_incremental() %}
-        where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-    {% else %}
-        where event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-    {% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and creative_name like '%campaignssub%'
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18
 )

@@ -7,6 +7,10 @@
 }}
 
 
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
 
 -- extract the page and screen view events
 -- we noticed that sometimes at a session reactivation, there might not be a page or a screen view
@@ -33,7 +37,7 @@ select data_source_
 	 , case when event_name in ('screen_view','page_view') then page_screen end as view_page_screen
 	 --
 from {{ ref('ga_events') }}
-where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and (
      event_name in ('screen_view','page_view')
 	 or

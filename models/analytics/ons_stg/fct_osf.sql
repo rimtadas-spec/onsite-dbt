@@ -7,6 +7,10 @@
 }}
 
 
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
 
 -- 1.
 -- CREATE SELECT VIEW ITEM BASE
@@ -27,14 +31,7 @@ select event_name
      , coalesce(active_filter,'undefined') as active_filter
      , active_filter_flag
 from {{ ref('ga_events_select_item') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-09-16') and date('2024-09-30')
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and session_id is not null
 and item_id is not null
 )
@@ -47,14 +44,7 @@ select event_name
      , event_timestamp_utc
      , item_id
 from {{ ref('ga_events') }}
-where
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-09-16') and date('2024-09-30')
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and event_name = 'view_item'
 and session_id is not null
 -- only events that have a correctly formatted item_id
@@ -128,14 +118,7 @@ select event_date
      , session_id
      , item_id
 from {{ ref('ga_events') }}
-where
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-09-16') and date('2024-09-30')
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and (
      (event_name in ('open_size_selector','select_size_from_selector','add_to_cart') and regexp_like(page_screen, 'product detail|\/product\.htm|\/cart_success\.htm'))
      or
@@ -261,14 +244,7 @@ from (
            , session_id
            , max(user_id) as user_id -- need this only to match the size profiles to the session - after that it can be dropped
       from {{ ref('dim_ga_sessions') }}
-      where
-      -- adapt the date period depending on whether the load is incremental or not
-      {% if is_incremental() %}
-          event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-      {% else %}
-          event_date between date('2024-09-16') and date('2024-09-30')
-      {% endif %}
-      --
+      where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
       group by 1,2
      ) a
 left join 

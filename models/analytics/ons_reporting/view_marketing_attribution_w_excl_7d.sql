@@ -9,11 +9,8 @@
 
 
 -- set date variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-    -- start and end dates - final output
-{% set start_date = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
-{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+{% set start_date = var("start_dt_43") %}
+{% set end_date = var("end_dt_1") %}
 
 
 

@@ -9,16 +9,12 @@
 
 -- setup date variables
 {% if is_incremental() %}
-
     {% set start_date = var("start_dt_2") %}
-    {% set end_date = var("end_dt_1") %}
-
 {% else %}
-
     {% set start_date = "'2024-01-01'" %}
-    {% set end_date = var("end_dt_1") %}
-
 {% endif %}
+
+{% set end_date = var("end_dt_1") %}
 
 
 

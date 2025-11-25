@@ -7,6 +7,16 @@
 }}
 
 
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_2") %}
+{% else %}
+    {% set start_date = "'2025-01-01'" %}
+{% endif %}
+
+{% set end_date = var("end_dt_1") %}
+
+
 with registrations as (
 select event_date
 , lower(SPLIT_PART(REGEXP_EXTRACT(page_full, '(?i)[&?]utm_source=([^&]+)'), '=', 2))  as registration_traffic_source
@@ -18,11 +28,7 @@ select event_date
 , session_id
 
 from {{ ref('ga_events') }}
-{% if is_incremental() %}
-    where event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-{% else %}
-    where event_date BETWEEN DATE('2025-01-01') AND {{var("end_dt_1")}}
-{% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and event_name = 'successful_user_registration'
 and lower(SPLIT_PART(REGEXP_EXTRACT(page_full, '(?i)[&?]utm_source=([^&]+)'), '=', 2)) = 'fb_g'--only paid social
 group by 1,2,3,4,5,6,7,8
@@ -47,18 +53,12 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
 , registration_url
 , count(distinct a.session_id) as registrations
 
-
-
 from registrations a
 left join
 {{ ref('dim_ga_sessions') }} b
 on a.event_date = b.event_date
 and a.session_id = b.session_id
-{% if is_incremental() %}
-    and b.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-{% else %}
-    and b.event_date BETWEEN DATE('2025-01-01') AND {{var("end_dt_1")}}
-{% endif %}
+and b.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4,5,6,7,8,9,10,11
 )
 select * from registration_dimensions

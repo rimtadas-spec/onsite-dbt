@@ -9,6 +9,17 @@
     )
 }}
 
+
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_2") %}
+    {% set end_date = var("end_dt_1") %}
+{% else %}
+    {% set start_date = "'2025-01-01'" %}
+    {% set end_date = var("end_dt_1") %}
+{% endif %}
+
+
 WITH page_sequence AS (
   SELECT 
       event_date,
@@ -20,12 +31,7 @@ WITH page_sequence AS (
       element,
       LAG(page_screen) OVER (PARTITION BY session_id ORDER BY event_timestamp_utc) AS prev_page
   FROM {{ ref('ga_events') }} ge 
-  WHERE 
-    {% if is_incremental() %}
-        event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-    {% else %}
-        event_date BETWEEN DATE('2025-01-01') AND {{var("end_dt_1")}}
-    {% endif %}
+  WHERE event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 , flags as (
 SELECT distinct

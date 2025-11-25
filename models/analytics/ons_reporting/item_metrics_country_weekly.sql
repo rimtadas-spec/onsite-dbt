@@ -9,12 +9,10 @@
 
 
 -- set date variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
     -- start and end dates
     -- start date is calculated as the beginning of the week as of run_date - 2. On Mon and Tue this will resolve to the beginning of the prebvious week.
-{% set start_date = "date_trunc('week', date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") ))" %}
-{% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+{% set start_date = "date_trunc('week', date(" ~ var("start_dt_2") ~ "))" %}
+{% set end_date = var("end_dt_1") %}
 
 
 

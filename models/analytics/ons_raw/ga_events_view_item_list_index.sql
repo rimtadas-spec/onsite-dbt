@@ -7,6 +7,13 @@
 }}
 
 
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
+
+
+
 with dim_ga_sessions as (
 select event_date
      , session_id
@@ -15,7 +22,7 @@ select event_date
 from {{ ref('dim_ga_sessions') }}
 --
 {% if is_incremental() %}
-    where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+    where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 {% endif %}
 --
 )
@@ -57,5 +64,5 @@ on a.event_date = b.event_date
 and a.session_id = b.session_id 
 --
 where a.event_name = 'view_item_list'
-and a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+and a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 --

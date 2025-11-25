@@ -7,6 +7,18 @@
     )
 }}
 
+
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = "date_add('day', " ~ -7 ~ ", date(" ~ var("start_dt_2") ~ ") )" %}
+{% else %}
+    {% set start_date = "'2024-10-13'" %}
+{% endif %}
+
+{% set end_date = var("end_dt_1") %}
+
+
+
 select 
  max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
 , a.event_date
@@ -22,22 +34,8 @@ left join
 {{ ref('dim_ga_sessions') }} b --iceberg.ons_analytics_stg.dim_ga_sessions
 on a.event_date = b.event_date
 and a.session_id = b.session_id
-and --a.event_date between date '2024-01-08' and date'2024-12-31'
-      {% if is_incremental() %}
-            a.event_date between date_add('day', -7, {{var("start_dt_2")}} ) and {{var("end_dt_1")}}
-      {% else %}
-            a.event_date between DATE('2024-01-01') and {{var("end_dt_1")}}
-      {% endif %}
-and --b.event_date between date '2024-01-08' and date'2024-12-31'
-      {% if is_incremental() %}
-            b.event_date between date_add('day', -7, {{var("start_dt_2")}} ) and {{var("end_dt_1")}}
-      {% else %}
-            b.event_date between DATE('2024-01-01') and {{var("end_dt_1")}}
-      {% endif %}
-where --a.event_date between date '2024-01-08' and date'2024-12-31'
-      {% if is_incremental() %}
-            a.event_date between date_add('day', -7, {{var("start_dt_2")}} ) and {{var("end_dt_1")}}
-      {% else %}
-            a.event_date between DATE('2024-01-01') and {{var("end_dt_1")}}
-      {% endif %}
+and a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+and b.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+--
+where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 2,3,4,5,6,7

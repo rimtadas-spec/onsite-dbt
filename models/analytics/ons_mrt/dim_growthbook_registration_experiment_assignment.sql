@@ -7,6 +7,20 @@
 }}
 
 
+-- setup date variables
+{% if is_incremental() %}
+
+    {% set start_date = var("start_dt_46") %}
+    {% set end_date = var("end_dt_1") %}
+
+{% else %}
+
+    {% set start_date = "'2024-08-01'" %}
+    {% set end_date = var("end_dt_1") %}
+
+{% endif %}
+
+
 
 -- get all experiment assignment data for the registration tests
 with registration_experiment_assignment as (
@@ -18,14 +32,7 @@ select distinct
      -- calcualte the first exposure timestamp per session_id, experiment_id and variation_id
      , min(event_timestamp_utc) as assign_experiment_timestamp_utc
 from {{ ref('ga_events_assign_experiment') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
-{% else %}
-	event_date between date('2024-08-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and acq_anonymous_id is not null -- registration tests
 and experiment_id not in (
                           'testcountryattribute', -- dummy test
@@ -40,14 +47,7 @@ select distinct
        event_date
      , session_id
 from {{ ref('ga_events') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
-{% else %}
-	event_date between date('2024-08-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and event_name in ('landing_form_registration', 'landing_registration')
 )
 
@@ -59,14 +59,7 @@ select distinct
      , event_timestamp_utc as reg_successful_timestamp_utc
      , registration_id
 from {{ ref('ga_events') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
-{% else %}
-	event_date between date('2024-08-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and event_name = 'successful_user_registration'
 )
 
@@ -77,14 +70,7 @@ select event_date
      , start_timestamp_utc
      , user_id
 from {{ ref('dim_ga_sessions') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
-{% else %}
-	event_date between date('2024-08-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 -- map the registration_id to the user_id, regardless of when it happened
@@ -95,14 +81,7 @@ select distinct
 from {{ ref('ga_events') }} a
 left join dim_ga_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
 --
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	a.event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
-{% else %}
-	a.event_date between date('2024-08-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and a.registration_id is not null
 and a.user_id is not null
 group by 1
@@ -116,14 +95,7 @@ select distinct
      , customer_activation_timestamp_utc
      , cohort_timestamp_utc
 from {{ ref('dim_user_session') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-	event_date between {{var("start_dt_46")}} and {{var("end_dt_1")}}
-{% else %}
-	event_date between date('2024-08-01') and {{var("end_dt_1")}}
-{% endif %}
---
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 -- identify sessions with duplicate assignment

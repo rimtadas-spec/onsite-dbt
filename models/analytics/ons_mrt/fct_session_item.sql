@@ -7,17 +7,21 @@
 }}
 
 
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_2") %}
+{% else %}
+    {% set start_date = "'2025-04-01'" %}
+{% endif %}
+
+{% set end_date = var("end_dt_1") %}
+
+
 -- pull impressions derived table
 with view_item_list as (
 select *
 from {{ ref('dt_session_item_impressions') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2025-04-01') and date('2025-04-02')
-{% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
@@ -25,13 +29,7 @@ where
 , select_item as (
 select *
 from {{ ref('dt_session_item_clicks') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2025-04-01') and date('2025-04-02')
-{% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
@@ -39,13 +37,7 @@ where
 , other_engagement as (
 select *
 from {{ ref('dt_session_item_engagement') }}
-where 
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2025-04-01') and date('2025-04-02')
-{% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 

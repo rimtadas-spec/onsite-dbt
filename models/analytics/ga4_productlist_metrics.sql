@@ -11,6 +11,17 @@
 
 
 
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_2") %}
+{% else %}
+    {% set start_date = "2024-12-08" %}
+{% endif %}
+
+{% set end_date = var("end_dt_1") %}
+
+
+
 with ga4 as (
 select 'GA4' as ga_source
      , event_date
@@ -61,13 +72,7 @@ select 'GA4' as ga_source
      , cast(distinct_item_impressions_w_filter as double) as distinct_item_impressions_w_filter
      , applicationlanguage
 from {{ source('ga4_reporting', 'productlist_metrics') }}
-where
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-12-08') and {{var("end_dt_1")}}
-{% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
@@ -83,13 +88,7 @@ select event_date
      , try(split(item_id,'__')[2]) as product_color_code
      , cast(impressions as double) as impressions
 from {{ source('ga4_reporting', 'productlist_impressions') }}
-where
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    event_date between date('2024-12-08') and {{var("end_dt_1")}}
-{% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 -- Get daily discount rates from inventory table
@@ -103,13 +102,7 @@ from {{ source('dat_core', 'fct_product_inventory_variant') }} a
 left join
      {{ source('dat_core', 'dim_product_item') }} p 
 on a.product_variant_id = p.product_variant_id
-where
--- adapt the date period depending on whether the load is incremental or not
-{% if is_incremental() %}
-    a.report_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
-{% else %}
-    a.report_date between date('2024-12-08') and {{var("end_dt_1")}}
-{% endif %}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3
 )
 

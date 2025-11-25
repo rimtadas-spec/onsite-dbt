@@ -4,56 +4,57 @@
       unique_key='order_date',
       properties={"partitioning": "ARRAY['order_date']"},
       incremental_strategy='delete+insert',
-      tags=["bq","starburst","attribution","level1"],
+      tags=["bq","attribution","level1"],
 	  on_schema_change='append_new_columns',
     )
 }}
 
 
-with
-      -- Step 1: Create base tables with data from Google analytics
-      --
-      -- Transactions from GA
-      ga_trans as
-          (
-            select distinct a.transaction_id,
-            max(a.user_pseudo_id) as user_pseudo_id,
-            max(b.session_id) as session_id,
-            max(cast(a.event_timestamp as timestamp)) as transaction_timestamp,
-            --max(b.applicationenvironment) as applicationenvironment,
-            max(case when b.applicationenvironment is null or
-                          regexp_like(b.applicationenvironment,'(?i)app_no') or
-                          (regexp_like(b.applicationenvironment,'(?i)web') and lower(b.device_category) = 'smart tv')
-                     then 'other'
-                     when regexp_like(b.applicationenvironment,'(?i)web') then concat('web_',lower(b.device_category))
-                     when regexp_like(b.applicationenvironment,'(?i)app_i') then 'APP iOS'
-                     else 'APP Android'
-                end) as applicationenvironment
-            from {{ source('ga4', 'ga4_transactions') }} a
-            left join {{ source('ga4', 'ga4_sessions_dim') }}  b 
-            on a.event_date =b.event_date and a.user_pseudo_id = b.user_pseudo_id
-            -- adapt the date period depending on whether the load is incremental or not
-              {% if is_incremental() %}
-                  and b.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-              {% else %}
-                  and b.event_date between date('2024-02-12') and {{var("end_dt_1")}}
-              {% endif %}
-          --
-            where 
-            -- adapt the date period depending on whether the load is incremental or not
-            {% if is_incremental() %}
-                a.event_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-            {% else %}
-                a.event_date between date('2024-02-12') and {{var("end_dt_1")}} -- only take data from 12.02.2024
-            {% endif %}
-            group by a.transaction_id
-            )
-      --
-      --Attribution events from GA
-      --  , replace(event_traffic_campaign,'%253A', ':') as event_traffic_campaign
-      --  , replace(event_traffic_campaign_attributed, '%253A', ':') as event_traffic_campaign_attributed
-      -- , replace(event_traffic_campaign_attributed_w_excl, '%253A', ':') as event_traffic_campaign_attributed_w_excl
-      ,attributions as (
+
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_43") %}
+    {% set start_date_attr = var("start_dt_attr_14") %}
+    
+{% else %}
+    {% set start_date = "'2024-02-12'" %}
+    {% set start_date_attr = "'2024-01-29'" %}
+{% endif %}
+
+{% set end_date = var("end_dt_1") %}
+
+
+-- Step 1: Create base tables with data from Google analytics
+--
+-- Transactions from GA
+with ga_trans as (
+select distinct a.transaction_id,
+max(a.user_pseudo_id) as user_pseudo_id,
+max(b.session_id) as session_id,
+max(cast(a.event_timestamp as timestamp)) as transaction_timestamp,
+--max(b.applicationenvironment) as applicationenvironment,
+max(case when b.applicationenvironment is null or
+              regexp_like(b.applicationenvironment,'(?i)app_no') or
+              (regexp_like(b.applicationenvironment,'(?i)web') and lower(b.device_category) = 'smart tv')
+         then 'other'
+         when regexp_like(b.applicationenvironment,'(?i)web') then concat('web_',lower(b.device_category))
+         when regexp_like(b.applicationenvironment,'(?i)app_i') then 'APP iOS'
+         else 'APP Android'
+    end) as applicationenvironment
+from {{ source('ga4', 'ga4_transactions') }} a
+left join {{ source('ga4', 'ga4_sessions_dim') }}  b 
+on a.event_date = b.event_date and a.user_pseudo_id = b.user_pseudo_id
+and b.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+group by a.transaction_id
+)
+
+--
+--Attribution events from GA
+--  , replace(event_traffic_campaign,'%253A', ':') as event_traffic_campaign
+--  , replace(event_traffic_campaign_attributed, '%253A', ':') as event_traffic_campaign_attributed
+-- , replace(event_traffic_campaign_attributed_w_excl, '%253A', ':') as event_traffic_campaign_attributed_w_excl
+, attributions as (
           select user_id, session_id, event_date, cast(event_timestamp as timestamp) as event_timestamp
           , event_name, app_env_eventpar,  event_traffic_source
           , regexp_replace(event_traffic_campaign,'%(25)*3A', ':') as event_traffic_campaign
@@ -71,12 +72,7 @@ with
           , cnt_addtocart , cnt_addtowishlist, cnt_productclick
           from {{ source('ga4_staging', 'ga4_attribution_events_final') }}
           where user_id is not null
-          -- adapt the date period depending on whether the load is incremental or not
-          {% if is_incremental() %}
-            and event_date between {{var("start_dt_attr_14")}} and {{var("end_dt_1")}}
-          {% else %}
-              and event_date between date('2024-01-29') and {{var("end_dt_1")}} -- only take data from 29.01.2024
-          {% endif %}
+          and event_date between date( {{ start_dt_attr }} ) and date( {{ end_date }} )
         )
     --
     -- ##########################################################################
@@ -121,13 +117,7 @@ with
       left join ga_trans ga on o.order_code = ga.transaction_id
       left join {{ source('dat_core', 'dim_customer') }} cust on o.customer_id = cust.customer_id
       -- where order_date  >= cast('2023-12-15' as date)
-      where
-      -- adapt the date period depending on whether the load is incremental or not
-      {% if is_incremental() %}
-        o.order_date between {{var("start_dt_43")}} and {{var("end_dt_1")}}
-      {% else %}
-          o.order_date between date('2024-02-12') and {{var("end_dt_1")}} -- in case it's not increamental it will only take data from 02.12.2024
-      {% endif %}
+      where o.order_date between date( {{ start_date }} ) and date( {{ end_date }} )
       and o.is_webshop
       and not o.is_cancelled
       and not o.is_return_only

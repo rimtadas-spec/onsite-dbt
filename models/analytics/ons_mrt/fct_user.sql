@@ -13,11 +13,8 @@
 
 
 -- set script variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-    -- start and end dates
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
-{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
 
 
 
@@ -134,12 +131,10 @@ daily_base as
     ,  a.customer_country_code 
     , cast ( at_timezone ( with_timezone (customer_registration_initiation_timestamp, 'Europe/Berlin'), 'UTC')as timestamp (6)) as customer_registration_initiation_timestamp_utc
     , cast ( at_timezone ( with_timezone (customer_activation_timestamp, 'Europe/Berlin'), 'UTC')as timestamp (6)) as customer_activation_timestamp_utc
-    , case when customer_subchannel_mapped = 'viral' then 'viral'
-    when customer_subchannel_mapped in ('influencer', 'podcast') then 'influencer'
-    when customer_subchannel_mapped in ('facebook', 'instagram', 'snapchat', 'tiktok', 'pinterest') then 'paid_social'
-    when customer_subchannel_mapped in ('affiliate', 'newsletter', 'print', 'parcelinserts') then 'partnership'
-    else 'other'
-    end as customer_marketing_channel
+    ,  CASE
+        WHEN customer_subchannel_mapped = 'viral' THEN 'viral'
+        WHEN customer_subchannel_mapped IN ('facebook', 'snapchat', 'youtube', 'pinterest', 'tiktok', 'instagram') THEN 'paid_social'
+        ELSE 'others' end as customer_marketing_channel
     , is_activated_account
     , b.cohort_timestamp_utc
     from {{ source('dat_core', 'dim_customer') }} a 
@@ -248,7 +243,7 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
 from daily_base a 
 left join product_impressions imp on a.user_id = imp.user_id and a.event_date = imp.event_date 
 left join dat_core_accounts acc on a.user_id = acc.ga_customer_id
-left join {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} segm on acc.hyb_customer_id = segm.hyb_customer_id
-and a.event_date between date(dbt_valid_from) and date(coalesce(dbt_valid_to, date'2030-12-31'))
+left join {{ ref('dim_customer_segment') }}  segm on acc.hyb_customer_id = segm.hyb_customer_id
+and a.event_date between date(dbt_valid_from) and date((dbt_valid_to))
 left join cust_data vip on a.user_id = vip.ga_customer_id 
 and a.event_date = vip.report_date

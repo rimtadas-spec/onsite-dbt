@@ -6,6 +6,18 @@
     )
 }}
 
+
+-- setup date variables
+{% if is_incremental() %}
+    {% set start_date = var("start_dt_2") %}
+    {% set end_date = var("end_dt_1") %}
+{% else %}
+    {% set start_date = "'2024-09-01'" %}
+    {% set end_date = var("end_dt_1") %}
+{% endif %}
+
+
+
 with 
 sessions_Aggr as
 (select 
@@ -31,12 +43,8 @@ location_id,
   sum(case when cast(productclick_firstevent as timestamp) > cast(first_view_timestamp as timestamp) then 1 end) as campaignproduct_total_productclicks
 
   from {{ ref('dt_homefeed_events_attribution') }} a 
-    {% if is_incremental() %}
-        where a.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-    {% else %}
-        where a.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-    {% endif %}
-  group by 1,2 ,3,4,5,6
+  where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+  group by 1,2,3,4,5,6
 )
 
 , new_customer as (
@@ -55,9 +63,9 @@ group by 1
 	left join
 	 {{ source('dat_core', 'dim_customer') }} b
 	on a.webshop_customer_id = b.hyb_customer_id
-	and report_date between {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-  
+	and report_date between date( {{ start_date }} ) and date( {{ end_date }} )
   )
+
 , new_account as (
 select ga_customer_id
      , customer_vip_level
@@ -71,7 +79,6 @@ select ga_customer_id
             else 'other'
        end as customer_marketing_channel
 from {{ source('dat_core', 'dim_customer') }}
-
 where ga_customer_id is not null
 group by 1,2,3,4,5,6
 ) 
@@ -107,11 +114,7 @@ customer_registration_initiation_timestamp_utc
 from sessions_Aggr a 
 left join {{ ref('dim_ga_sessions') }}  b 
 on a.event_date=b.event_date and a.session_id=b.session_id 
-{% if is_incremental() %}
-    and b.event_date BETWEEN {{var("start_dt_2")}} AND {{var("end_dt_1")}}
-{% else %}
-    and b.event_date BETWEEN DATE('2024-09-01') AND {{var("end_dt_1")}}
-{% endif %}
+and b.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 left join
 new_customer
 on a.user_id = new_customer.ga_customer_id

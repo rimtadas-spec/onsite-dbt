@@ -7,12 +7,9 @@
 }}
 
 
--- set date variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-    -- start and end dates
-{% set start_date = "date_add('day', " ~ -2 ~ ", date(" ~ run_date ~ ") )" %}
-{% set end_date   = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
 
 
 
@@ -35,7 +32,7 @@ group by 1,2,3,4,5
 	left join
 	 {{ source('dat_core', 'dim_customer') }} b
 	on a.webshop_customer_id = b.hyb_customer_id
-	and report_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+	and report_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 , dim_ga_session as (
 select 
@@ -122,6 +119,5 @@ left join
 cust_data club
 on a.user_id = club.ga_customer_id
 and a.event_date = club.report_date
-where 
-a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 2,3,4,5,6,7,8,9,10,11,12

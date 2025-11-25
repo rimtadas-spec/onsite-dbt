@@ -13,12 +13,8 @@
 
 
 -- set script variables
-    -- run date reference - usually today
-{% set run_date = modules.datetime.date.today().strftime("'%Y-%m-%d'") %}
-    -- start and end dates
-{% set start_date = "date_add('day', " ~ -43 ~ ", date(" ~ run_date ~ ") )" %}
-{% set end_date = "date_add('day', " ~ -1 ~ ", date(" ~ run_date ~ ") )" %}
-
+{% set start_date = var("start_dt_43") %}
+{% set end_date = var("end_dt_1") %}
 
 
 
@@ -65,12 +61,10 @@ dat_core_accounts AS (
         , a.customer_country_code
         , customer_registration_initiation_timestamp
         , customer_activation_timestamp
-        , CASE 
-            WHEN customer_subchannel_mapped = 'viral' THEN 'viral'
-            WHEN customer_subchannel_mapped IN ('influencer', 'podcast') THEN 'influencer'
-            WHEN customer_subchannel_mapped IN ('facebook', 'instagram', 'snapchat', 'tiktok', 'pinterest') THEN 'paid_social'
-            WHEN customer_subchannel_mapped IN ('affiliate', 'newsletter', 'print', 'parcelinserts') THEN 'partnership'
-            ELSE 'other'
+        ,  CASE
+        WHEN customer_subchannel_mapped = 'viral' THEN 'viral'
+        WHEN customer_subchannel_mapped IN ('facebook', 'snapchat', 'youtube', 'pinterest', 'tiktok', 'instagram') THEN 'paid_social'
+        ELSE 'others'
           END AS customer_marketing_channel
         , is_activated_account
         , b.cohort_timestamp
@@ -110,8 +104,8 @@ backend_logins AS (
             'na') AS user_club
     FROM logins_user_rk a
     LEFT JOIN dat_core_accounts acc ON a.hyb_customer_id = acc.hyb_customer_id
-    LEFT JOIN {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} segm ON acc.hyb_customer_id = segm.hyb_customer_id
-    AND a.report_date BETWEEN DATE(dbt_valid_from) AND DATE(COALESCE(dbt_valid_to, DATE '2030-12-31'))
+    LEFT JOIN {{ ref('dim_customer_segment') }} segm ON acc.hyb_customer_id = segm.hyb_customer_id
+    AND a.report_date BETWEEN DATE(dbt_valid_from) AND DATE(dbt_valid_to)
     LEFT JOIN cust_data vip ON a.hyb_customer_id = vip.webshop_customer_id 
     AND a.report_date = vip.report_date
 ),
@@ -119,8 +113,8 @@ backend_nmv AS (
     SELECT 
         order_date
         , hyb_customer_id
-        , SUM(amt_nmv_anticipated) AS amt_nmv_anticipated
-        , SUM(amt_pc_2_reported_anticipated) AS amt_pc_2_reported_anticipated
+        , SUM(case when NOT is_return_only then amt_nmv_anticipated end) AS amt_nmv_anticipated
+        , SUM(case when NOT is_return_only then amt_pc_2_reported_anticipated end) AS amt_pc_2_reported_anticipated
         , SUM(amt_nmv_before_return) AS amt_nmv_before_return
         , COUNT(DISTINCT order_code) AS orders
         , SUM(qty_items_ordered) AS qty_items_ordered
@@ -128,7 +122,7 @@ backend_nmv AS (
     FROM {{ ref('fct_order_item') }}
     WHERE order_date between date( {{ start_date }} ) and date( {{ end_date }} )
     AND NOT is_cancelled
-    AND NOT is_return_only
+    --AND NOT is_return_only
     GROUP BY 1, 2
 )
 SELECT 

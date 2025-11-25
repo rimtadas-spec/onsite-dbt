@@ -7,6 +7,13 @@
 }}
 
 
+
+-- set script variables
+{% set start_date = var("start_dt_2") %}
+{% set end_date = var("end_dt_1") %}
+
+
+
 with dim_sessions as (
 select event_date
      , session_id
@@ -15,7 +22,7 @@ select event_date
      , device_category
      , application_country
 from {{ ref('dim_ga_sessions') }}
-where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 , cust_data as (
 	select a.*, ga_customer_id
@@ -23,7 +30,7 @@ where event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
 	left join
 	 {{ source('dat_core', 'dim_customer') }} b
 	on a.webshop_customer_id = b.hyb_customer_id
-	and report_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+	and report_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 , base as (
 select distinct
@@ -56,7 +63,7 @@ from {{ ref('fct_osf') }} a
 left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
 left join cust_data c on b.user_id = c.ga_customer_id
 and a.event_date = c.report_date
-where a.event_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 )
 
@@ -64,7 +71,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14
 , dim_product_item_availability as (
 select *
 from {{ ref('dim_product_item_availability') }}
-where report_date between {{var("start_dt_2")}} and {{var("end_dt_1")}}
+where report_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 
 
