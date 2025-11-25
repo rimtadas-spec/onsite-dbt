@@ -110,8 +110,8 @@ backend_logins AS (
             'na') AS user_club
     FROM logins_user_rk a
     LEFT JOIN dat_core_accounts acc ON a.hyb_customer_id = acc.hyb_customer_id
-    LEFT JOIN {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} segm ON acc.hyb_customer_id = segm.hyb_customer_id
-    AND a.report_date BETWEEN DATE(dbt_valid_from) AND DATE(COALESCE(dbt_valid_to, DATE '2030-12-31'))
+    LEFT JOIN {{ ref('dim_customer_segment') }} segm ON acc.hyb_customer_id = segm.hyb_customer_id
+    AND a.report_date BETWEEN DATE(dbt_valid_from) AND DATE(dbt_valid_to)
     LEFT JOIN cust_data vip ON a.hyb_customer_id = vip.webshop_customer_id 
     AND a.report_date = vip.report_date
 ),

@@ -248,7 +248,7 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
 from daily_base a 
 left join product_impressions imp on a.user_id = imp.user_id and a.event_date = imp.event_date 
 left join dat_core_accounts acc on a.user_id = acc.ga_customer_id
-left join {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} segm on acc.hyb_customer_id = segm.hyb_customer_id
-and a.event_date between date(dbt_valid_from) and date(coalesce(dbt_valid_to, date'2030-12-31'))
+left join {{ ref('dim_customer_segment') }}  segm on acc.hyb_customer_id = segm.hyb_customer_id
+and a.event_date between date(dbt_valid_from) and date((dbt_valid_to))
 left join cust_data vip on a.user_id = vip.ga_customer_id 
 and a.event_date = vip.report_date
