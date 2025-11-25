@@ -119,8 +119,8 @@ backend_nmv AS (
     SELECT 
         order_date
         , hyb_customer_id
-        , SUM(amt_nmv_anticipated) AS amt_nmv_anticipated
-        , SUM(amt_pc_2_reported_anticipated) AS amt_pc_2_reported_anticipated
+        , SUM(case when NOT is_return_only then amt_nmv_anticipated end) AS amt_nmv_anticipated
+        , SUM(case when NOT is_return_only then amt_pc_2_reported_anticipated end) AS amt_pc_2_reported_anticipated
         , SUM(amt_nmv_before_return) AS amt_nmv_before_return
         , COUNT(DISTINCT order_code) AS orders
         , SUM(qty_items_ordered) AS qty_items_ordered
@@ -128,7 +128,7 @@ backend_nmv AS (
     FROM {{ ref('fct_order_item') }}
     WHERE order_date between date( {{ start_date }} ) and date( {{ end_date }} )
     AND NOT is_cancelled
-    AND NOT is_return_only
+    --AND NOT is_return_only
     GROUP BY 1, 2
 )
 SELECT 
