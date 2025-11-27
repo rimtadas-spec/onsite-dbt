@@ -63,7 +63,7 @@ select event_date,
         when lower(creative_name) in ('diamond article seeall','diamond article slider') then 'DiamondArticleSlider'
         when lower(creative_name) like '%/topseller/%' then 'TopsellerProductSlider'
         when lower(creative_name) like 'favouritedesignerseeall' or lower(creative_name) like 'favourite designer new in' then 'FavoriteDesignerSlider - NewIn'
-        when lower(creative_name) like 'wl low stock' or lower(creative_name) like 'wl price drop' then 'Wishlist - Hot Article'
+        when lower(creative_name) like 'wl low stock' or lower(creative_name) like 'wl price drop' or lower(creative_name) like 'wl promotion' then 'Wishlist - Hot Article'
         when lower(creative_name) like '%campaign%' or lower(promotion_id) like 'campaign_%' then 'Campaigns'
         else creative_name 
         end as homefeed_element,
@@ -136,7 +136,7 @@ select event_date,
         when lower(creative_name) in ('diamond article seeall','diamond article slider') then 'DiamondArticleSlider'
         when lower(creative_name) like '%/topseller/%' then 'TopsellerProductSlider'
         when lower(creative_name) like 'favouritedesignerseeall' or lower(creative_name) like 'favourite%designer%new%in' then 'FavoriteDesignerSlider - NewIn'
-        when lower(creative_name) like 'wl low stock' or lower(creative_name) like 'wl price drop' then 'Wishlist - Hot Article'
+        when lower(creative_name) like 'wl low stock' or lower(creative_name) like 'wl price drop' or lower(creative_name) like 'wl promotion' then 'Wishlist - Hot Article'
         when lower(creative_name) like '%campaign%' or lower(promotion_id) like 'campaign_%' then 'Campaigns'
         else creative_name 
         end as homefeed_element,

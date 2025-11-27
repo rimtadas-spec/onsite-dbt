@@ -154,8 +154,14 @@ daily_base as
 	 {{ source('dat_core', 'dim_customer') }} b
 	on a.webshop_customer_id = b.hyb_customer_id
 	and (report_date between date( {{ start_date }} ) and date( {{ end_date }}))
+), 
+inviter_flag as 
+(
+    select inviter_hybris_customer_id, min(customer_cre)
+    from  {{ source('dat_core', 'dim_customer') }} 
+    where inviter_hybris_customer_id is not null
+    group by 1
 )
-
 select 
 cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
 , a.event_date
