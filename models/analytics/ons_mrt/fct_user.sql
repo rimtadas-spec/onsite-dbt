@@ -137,6 +137,9 @@ daily_base as
         ELSE 'others' end as customer_marketing_channel
     , is_activated_account
     , b.cohort_timestamp_utc
+    , is_newsletter_daily 
+    , is_newsletter_weekly 
+    , is_newsletter_special 
     from {{ source('dat_core', 'dim_customer') }} a 
     left join 
     (select ga_customer_id
@@ -157,12 +160,13 @@ daily_base as
 ), 
 inviter_flag as 
 (
-    select inviter_hybris_customer_id, min(customer_cre)
+    select inviter_hyb_customer_id, min(date(customer_created_webshop)) as first_invitee_date
     from  {{ source('dat_core', 'dim_customer') }} 
-    where inviter_hybris_customer_id is not null
+    where inviter_hyb_customer_id is not null
     group by 1
 )
-select 
+
+select distinct
 cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
 , a.event_date
 , a.user_id
@@ -179,12 +183,13 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
 , acc.is_activated_account
 , acc.cohort_timestamp_utc
 
-, coalesce(case when customer_segment in ('SUPER_F', 'Super F') then 'Super F' else customer_segment end, 'undefined') as customer_segment
+, coalesce(case when segm.customer_segment in ('SUPER_F', 'Super F') then 'Super F' else segm.customer_segment end, 'undefined') as customer_segment
 
 , coalesce(case when vip.status_group is null then 'na'
             when vip.status_group !='nostatus' then vip.status_group
             else 'na' end, 'na') 
         as user_club
+
 
 , a.with_app
 , a.with_web
@@ -245,11 +250,26 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
 
 , a.count_diamond_article_seeall_clicks
 , a.count_diamond_article_slider_productclicks
+, is_newsletter_daily 
+, is_newsletter_weekly 
+, is_newsletter_special 
+, case when inv.inviter_hyb_customer_id is not null then true else false end as is_inviter
+, case
+            when seg.customer_ranking_percentile >= 0.97 then 0
+            when seg.customer_segment in ('F', 'SUPER_F', 'Super F') then 1
+            when seg.customer_ranking_percentile >0 then 2
+            else null
+        end as customer_access_tier
 
 from daily_base a 
 left join product_impressions imp on a.user_id = imp.user_id and a.event_date = imp.event_date 
 left join dat_core_accounts acc on a.user_id = acc.ga_customer_id
 left join {{ ref('dim_customer_segment') }}  segm on acc.hyb_customer_id = segm.hyb_customer_id
-and a.event_date between date(dbt_valid_from) and date((dbt_valid_to))
+and a.event_date >= DATE(dbt_valid_from) AND a.event_date < DATE(dbt_valid_to)
 left join cust_data vip on a.user_id = vip.ga_customer_id 
 and a.event_date = vip.report_date
+left join inviter_flag inv on acc.hyb_customer_id = inv.inviter_hyb_customer_id
+and a.event_date >= inv.first_invitee_date
+left join {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} seg
+on acc.hyb_customer_id = seg.hyb_customer_id
+and a.event_date >= date(seg.dbt_valid_from) and a.event_date < date(coalesce(seg.dbt_valid_to, date'9999-12-31')) 

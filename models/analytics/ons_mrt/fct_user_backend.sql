@@ -68,6 +68,9 @@ dat_core_accounts AS (
           END AS customer_marketing_channel
         , is_activated_account
         , b.cohort_timestamp
+        , is_newsletter_daily 
+        , is_newsletter_weekly 
+        , is_newsletter_special 
     FROM {{ source('dat_core', 'dim_customer') }} a
     LEFT JOIN (
         SELECT 
@@ -78,6 +81,13 @@ dat_core_accounts AS (
         GROUP BY 1
     ) b ON a.hyb_customer_id = b.hyb_customer_id
 ),
+inviter_flag as 
+(
+    select inviter_hyb_customer_id, min(date(customer_created_webshop)) as first_invitee_date
+    from  {{ source('dat_core', 'dim_customer') }} 
+    where inviter_hyb_customer_id is not null
+    group by 1
+),
 cust_data AS (
     SELECT 
         a.*
@@ -85,7 +95,7 @@ cust_data AS (
     WHERE report_date between date( {{ start_date }} ) and date( {{ end_date }} )
 ),
 backend_logins AS (
-    SELECT 
+    SELECT distinct
         a.*
         , acc.customer_country_code
         , acc.customer_registration_initiation_timestamp
@@ -102,12 +112,27 @@ backend_logins AS (
                  WHEN vip.status_group != 'nostatus' THEN vip.status_group
                  ELSE 'na' END, 
             'na') AS user_club
+        , is_newsletter_daily 
+        , is_newsletter_weekly 
+        , is_newsletter_special 
+        , case when inv.inviter_hyb_customer_id is not null then true else false end as is_inviter
+        , case
+            when seg.customer_ranking_percentile >= 0.97 then 0
+            when seg.customer_segment in ('F', 'SUPER_F', 'Super F') then 1
+            when seg.customer_ranking_percentile >0 then 2
+            else null
+        end as customer_access_tier
     FROM logins_user_rk a
     LEFT JOIN dat_core_accounts acc ON a.hyb_customer_id = acc.hyb_customer_id
     LEFT JOIN {{ ref('dim_customer_segment') }} segm ON acc.hyb_customer_id = segm.hyb_customer_id
-    AND a.report_date BETWEEN DATE(dbt_valid_from) AND DATE(dbt_valid_to)
+    AND a.report_date >= DATE(dbt_valid_from) AND a.report_date < DATE(dbt_valid_to)
     LEFT JOIN cust_data vip ON a.hyb_customer_id = vip.webshop_customer_id 
     AND a.report_date = vip.report_date
+    left join inviter_flag inv on acc.hyb_customer_id = inv.inviter_hyb_customer_id
+    and a.report_date >= inv.first_invitee_date
+    left join {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} seg
+    on acc.hyb_customer_id = seg.hyb_customer_id
+    and a.report_date >= date(seg.dbt_valid_from) and a.report_date < date(coalesce(seg.dbt_valid_to, date'9999-12-31'))    
 ),
 backend_nmv AS (
     SELECT 
@@ -125,7 +150,7 @@ backend_nmv AS (
     --AND NOT is_return_only
     GROUP BY 1, 2
 )
-SELECT 
+SELECT distinct
 cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
     , a.*
     , amt_nmv_anticipated
