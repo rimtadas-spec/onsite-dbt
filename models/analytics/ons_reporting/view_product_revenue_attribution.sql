@@ -154,7 +154,7 @@ WITH extrapolation AS (
     FROM base a
     LEFT JOIN {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} c
         ON a.hyb_customer_id = c.hyb_customer_id
-        AND order_date BETWEEN DATE(dbt_valid_from) AND COALESCE(DATE(dbt_valid_to), DATE '2199-12-31')
+        AND order_date >= DATE(dbt_valid_from) AND order_date < COALESCE(DATE(dbt_valid_to), DATE '2199-12-31')
     LEFT JOIN {{ ref('dim_onsite_user_club_id_pbi') }} d
         ON a.customer_club = d.customer_vip_level
     LEFT JOIN {{ ref('dim_onsite_device_category_id_pbi') }} e
