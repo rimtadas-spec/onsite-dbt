@@ -29,6 +29,11 @@ base as (
 (select a.*
 ,last_value(customer_segment) over (partition by user_id, reporting_week order by event_date asc) as last_customer_segment
 ,last_value(user_club) over (partition by user_id, reporting_week order by event_date asc) as last_user_club
+,last_value(is_newsletter_daily) over (partition by user_id, reporting_week order by event_date asc) as is_newsletter_daily
+,last_value(is_newsletter_weekly) over (partition by user_id, reporting_week order by event_date asc) as is_newsletter_weekly
+,last_value(is_newsletter_special) over (partition by user_id, reporting_week order by event_date asc) as is_newsletter_special
+, last_value(is_inviter) over (partition by user_id, reporting_week order by event_date asc) as is_inviter
+, last_value(customer_access_tier) over (partition by user_id, reporting_week order by event_date asc) as customer_access_tier
 from base a 
 )
 
@@ -48,6 +53,11 @@ max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_a
 ,max(last_user_club) as user_club
 ,max(with_app) as with_app
 ,max(with_web) as with_web
+,max(is_newsletter_daily) as is_newsletter_daily
+,max(is_newsletter_weekly) as is_newsletter_weekly
+,max(is_newsletter_special) as is_newsletter_special
+,max(is_inviter) as is_inviter
+,max(customer_access_tier) as customer_access_tier
 ,count(distinct event_date) as visit_days_per_week
 
 , SUM(unique_stories_click_per_session)                 AS unique_stories_click_per_session
