@@ -9,21 +9,19 @@
 
 
 
-{% set run_date = modules.datetime.date.today() %}  -- Keep as a date object
-{% set current_monday = modules.datetime.date.today() - modules.datetime.timedelta(days=modules.datetime.date.today().weekday()) %}  -- Determine the Monday of the current week
 
--- Set start_date to two weeks ago from Monday of this week
-{% set start_date = current_monday - modules.datetime.timedelta(weeks=2) %}
+-- set date variables
+    -- start date is calculated as the beginning of the week as of run_date - 43 and then as the beginning of the respective week.
+{% set start_date = "date_trunc('week', date(" ~ var("start_dt_43") ~ "))" %}
+{% set end_date = var("end_dt_1") %}
 
--- Set end_date to be the start of the current week, i.e., this Monday
-{% set end_date = current_monday %}
 
 with 
 base as ( 
     select date_trunc('week', event_date) as reporting_week, 
     a.* 
     from {{ ref('fct_user') }} a 
-    where event_date between date( '{{ start_date }}' ) and date( '{{ end_date }}' )
+    where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
 ,base2 as 
 (select a.*

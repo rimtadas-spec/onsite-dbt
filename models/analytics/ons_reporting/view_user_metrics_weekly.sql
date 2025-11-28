@@ -8,14 +8,12 @@
 }}
 
 
-{% set run_date = modules.datetime.date.today() %}  -- Keep as a date object
-{% set current_monday = modules.datetime.date.today() - modules.datetime.timedelta(days=modules.datetime.date.today().weekday()) %}  -- Determine the Monday of the current week
 
--- Set start_date to two weeks ago from Monday of this week
-{% set start_date = current_monday - modules.datetime.timedelta(weeks=2) %}
+-- set date variables
+    -- start date is calculated as the beginning of the week as of run_date - 43 and then as the beginning of the respective week.
+{% set start_date = "date_trunc('week', date(" ~ var("start_dt_43") ~ "))" %}
+{% set end_date = var("end_dt_1") %}
 
--- Set end_date to be the start of the current week, i.e., this Monday
-{% set end_date = current_monday %}
 
 select 
 reporting_week
@@ -156,5 +154,5 @@ as user_days_since_first_activation_group
                       THEN user_id END ) AS users_w_diamond_article_interaction
 
 from  {{ ref('dt_user_fct_weekly') }}
-where reporting_week between date( '{{ start_date }}' ) and date( '{{ end_date }}' )
+where reporting_week between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21
