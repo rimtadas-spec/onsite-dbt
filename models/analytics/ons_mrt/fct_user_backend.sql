@@ -133,33 +133,8 @@ backend_logins AS (
     left join {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} seg
     on acc.hyb_customer_id = seg.hyb_customer_id
     and a.report_date >= date(seg.dbt_valid_from) and a.report_date < date(coalesce(seg.dbt_valid_to, date'9999-12-31'))    
-),
-backend_nmv AS (
-    SELECT 
-        order_date
-        , hyb_customer_id
-        , SUM(case when NOT is_return_only then amt_nmv_anticipated end) AS amt_nmv_anticipated
-        , SUM(case when NOT is_return_only then amt_pc_2_reported_anticipated end) AS amt_pc_2_reported_anticipated
-        , SUM(amt_nmv_before_return) AS amt_nmv_before_return
-        , COUNT(DISTINCT order_code) AS orders
-        , SUM(qty_items_ordered) AS qty_items_ordered
-        , SUM(qty_items_sold) AS qty_items_sold
-    FROM {{ ref('fct_order_item') }}
-    WHERE order_date between date( {{ start_date }} ) and date( {{ end_date }} )
-    AND NOT is_cancelled
-    --AND NOT is_return_only
-    GROUP BY 1, 2
 )
 SELECT distinct
 cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
     , a.*
-    , amt_nmv_anticipated
-    , amt_pc_2_reported_anticipated
-    , amt_nmv_before_return
-    , orders
-    , qty_items_ordered
-    , qty_items_sold
 FROM backend_logins a
-LEFT JOIN backend_nmv b
-ON a.report_date = b.order_date
-AND a.hyb_customer_id = b.hyb_customer_id
