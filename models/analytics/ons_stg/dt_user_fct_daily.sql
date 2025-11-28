@@ -37,6 +37,11 @@ max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_a
 ,max(user_club) as user_club
 ,max(with_app) as with_app
 ,max(with_web) as with_web
+,max(is_newsletter_daily) as is_newsletter_daily
+,max(is_newsletter_weekly) as is_newsletter_weekly
+,max(is_newsletter_special) as is_newsletter_special
+,max(is_inviter) as is_inviter
+,max(customer_access_tier) as customer_access_tier
 --,count(distinct event_date) as visit_days_per_week
 
 , SUM(unique_stories_click_per_session)                 AS unique_stories_click_per_session
