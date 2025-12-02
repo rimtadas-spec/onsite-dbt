@@ -10,6 +10,7 @@
 
 -- set script variables
 {% set start_date = var("start_dt_2") %}
+--{% set start_date = "'2024-01-01'" %}
 {% set end_date = var("end_dt_1") %}
 
 
@@ -25,11 +26,11 @@ select
 max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
 ,event_date
 ,user_id
-,customer_country_code
-,application_environment
-,customer_marketing_channel
-,is_activated_account
-,cohort_timestamp_utc
+,max(customer_country_code) as customer_country_code
+,max(application_environment) as application_environment
+,max(customer_marketing_channel) as customer_marketing_channel
+,max(is_activated_account) as is_activated_account
+,max(cohort_timestamp_utc) as cohort_timestamp_utc
 ,max(user_days_since_registration) as user_days_since_registration
 ,max(user_days_since_first_purchase) as user_days_since_first_purchase
 ,max(user_days_since_activation) as user_days_since_activation
@@ -42,7 +43,7 @@ max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_a
 ,max(is_newsletter_special) as is_newsletter_special
 ,max(is_inviter) as is_inviter
 ,max(customer_access_tier) as customer_access_tier
---,count(distinct event_date) as visit_days_per_week
+,max(customer_type) as customer_type
 
 , SUM(unique_stories_click_per_session)                 AS unique_stories_click_per_session
 , SUM(sessions_w_addtocart)                             AS sessions_w_addtocart
@@ -88,13 +89,8 @@ max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_a
 , SUM(count_sessions)                                   AS count_sessions
 , sum(count_diamond_article_seeall_clicks)              AS count_diamond_article_seeall_clicks
 , sum(count_diamond_article_slider_productclicks)       AS count_diamond_article_slider_productclicks
+, sum(total_session_time_seconds)                       AS total_session_time_seconds
 from 
 base
 group by 
-event_date
-,user_id
-,customer_country_code
-,application_environment
-,customer_marketing_channel
-,is_activated_account
-,cohort_timestamp_utc
+2,3
