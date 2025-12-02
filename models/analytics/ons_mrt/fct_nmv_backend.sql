@@ -14,6 +14,7 @@
 
 -- set script variables
 {% set start_date = var("start_dt_43") %}
+--{% set start_date = "'2024-01-01'" %}
 {% set end_date = var("end_dt_1") %}
 
 
@@ -60,6 +61,7 @@ cust_data AS (
     FROM {{ source('dmd_marketing_mrt', 'fct_vip_status_history') }} a
     WHERE report_date between date( {{ start_date }} ) and date( {{ end_date }} )
 ),
+
 backend_nmv AS (
     SELECT 
         order_date
@@ -77,7 +79,8 @@ backend_nmv AS (
     AND NOT is_cancelled
     --AND NOT is_return_only
     GROUP BY 1, 2
-)
+),
+final_base as (
 SELECT distinct
 cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
     , a.order_date
@@ -99,7 +102,7 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
     , acc.customer_marketing_channel
     , acc.is_activated_account
     , acc.cohort_timestamp
-    , case when segm.customer_segment  in ('SUPER_F', 'Super F') then 'Super F' else segm.customer_segment end as customer_segment
+    , coalesce(case when segm.customer_segment  in ('SUPER_F', 'Super F') then 'Super F' else segm.customer_segment end,  'undefined') as customer_segment
     , COALESCE(
             CASE WHEN vip.status_group IS NULL THEN 'na'
                  WHEN vip.status_group != 'nostatus' THEN vip.status_group
@@ -114,6 +117,7 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
             when seg.customer_segment in ('F', 'SUPER_F', 'Super F') then 1
             when seg.customer_ranking_percentile >0 then 2
             else null end as customer_access_tier
+    , coalesce(ltm.customer_type, 'no customer') as customer_type
 FROM backend_nmv a
     LEFT JOIN dat_core_accounts acc ON a.hyb_customer_id = acc.hyb_customer_id
     LEFT JOIN {{ ref('dim_customer_segment') }} segm ON acc.hyb_customer_id = segm.hyb_customer_id
@@ -125,3 +129,47 @@ FROM backend_nmv a
     left join {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} seg
     on acc.hyb_customer_id = seg.hyb_customer_id
     and a.order_date >= date(seg.dbt_valid_from) and a.order_date < date(coalesce(seg.dbt_valid_to, date'9999-12-31'))  
+    left join {{ ref('dt_ltm_customer_flag') }} ltm
+    on acc.hyb_customer_id = ltm.hyb_customer_id
+    and a.order_date = ltm.report_date
+)
+select *
+    , 'total' as application_environment
+    , case 
+    when user_days_since_registration is null then 'n/a'
+    when user_days_since_registration <= 7   then '0-7'
+    when user_days_since_registration <= 30  then '8-30'
+    when user_days_since_registration <= 180 then '31-180'
+    when user_days_since_registration > 180  then '>180'
+    end 
+as user_days_since_registration_group
+,case 
+    when user_days_since_first_purchase is null then 'n/a'
+    when user_days_since_first_purchase <= 7   then '0-7'
+    when user_days_since_first_purchase <= 30  then '8-30'
+    when user_days_since_first_purchase <= 180 then '31-180'
+    when user_days_since_first_purchase > 180  then '>180'
+    end 
+as user_days_since_first_purchase_group
+
+,case 
+    when user_days_since_activation is null then 'n/a'
+    when user_days_since_activation <= 7   then '0-7'
+    when user_days_since_activation <= 30  then '8-30'
+    when user_days_since_activation <= 180 then '31-180'
+    when user_days_since_activation > 180  then '>180'
+    end 
+as user_days_since_activation_group
+-- Flags, so that we can define onsite segments (in power bi ) 
+, false as with_productclick
+, false as with_productview
+, false as with_3_or_more_productview
+
+, false as with_a2c
+, false as with_a2w
+, false as with_view_cart
+, false as with_transaction
+, false as with_checkout_shipping
+, false as with_checkout_summary
+, false as is_bouncer
+from final_base

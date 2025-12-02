@@ -14,6 +14,7 @@
 
 -- set script variables
 {% set start_date = var("start_dt_2") %}
+--{% set start_date = "'2024-01-01'" %}
 {% set end_date = var("end_dt_1") %}
 
 
@@ -165,6 +166,14 @@ inviter_flag as
     where inviter_hyb_customer_id is not null
     group by 1
 )
+, session_duration as (
+    select event_date
+    , user_id
+    , sum(date_diff('second', start_timestamp_utc, last_timestamp_utc)) as total_session_time_seconds
+    from {{ ref('dim_user_session') }} 
+    where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
+group by 1,2
+)
 
 select distinct
 cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
@@ -260,6 +269,8 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
             when seg.customer_ranking_percentile >0 then 2
             else null
         end as customer_access_tier
+, coalesce(ltm_seg.customer_type, 'no customer') as customer_type
+, sd.total_session_time_seconds
 
 from daily_base a 
 left join product_impressions imp on a.user_id = imp.user_id and a.event_date = imp.event_date 
@@ -273,3 +284,9 @@ and a.event_date >= inv.first_invitee_date
 left join {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} seg
 on acc.hyb_customer_id = seg.hyb_customer_id
 and a.event_date >= date(seg.dbt_valid_from) and a.event_date < date(coalesce(seg.dbt_valid_to, date'9999-12-31')) 
+left join {{ ref('dt_ltm_customer_flag') }} ltm_seg
+on acc.hyb_customer_id = ltm_seg.hyb_customer_id
+and a.event_date = ltm_seg.report_date
+left join session_duration sd
+on a.user_id = sd.user_id
+and a.event_date = sd.event_date
