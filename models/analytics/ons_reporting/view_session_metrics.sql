@@ -13,6 +13,7 @@
 
 -- set script variables
 {% set start_date = var("start_dt_2") %}
+--{% set start_date = "'2024-01-01'" %}
 {% set end_date = var("end_dt_1") %}
 {% set date_43 = var("start_dt_43") %}
 
@@ -174,6 +175,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
      , cast(count(distinct case when count_diamond_article_seeall_clicks>0 or count_diamond_article_slider_productclicks>0 then dim.session_id_adj end) as double) as sessions_w_diamond_article_slider_click
      , cast(count(distinct case when count_diamond_article_seeall_clicks>0 or count_diamond_article_slider_productclicks>0 or count_diamond_views>0 then dim.session_id_adj end) as double) as sessions_w_diamond_article_interation
 
+     , cast(sum(date_diff('second', dim.start_timestamp_utc, dim.last_timestamp_utc)) as double) as total_session_time_seconds
 from {{ ref('dim_user_session') }} dim
 
 left join  {{ ref('fct_user_session') }} fct

@@ -166,7 +166,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
 )
 , user_backend_base as (
     select *
-    , date_trunc('week', report_date) as reporting_week 
+    , cast(date_trunc('week', report_date) as timestamp) as reporting_week 
     , last_value(customer_segment) over w1 as last_customer_segment
     , last_value(user_club) over w1 as last_user_club
     , last_value(is_newsletter_daily) over w1 as last_is_newsletter_daily
@@ -220,7 +220,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
 )
 , nmv_backend_base as (
     select *
-    , date_trunc('week', order_date) as reporting_week 
+    , cast(date_trunc('week', order_date) as timestamp) as reporting_week 
     , last_value(customer_segment) over w1 as last_customer_segment
     , last_value(user_club) over w1 as last_user_club
     , last_value(is_newsletter_daily) over w1 as last_is_newsletter_daily
@@ -369,6 +369,7 @@ union distinct
 from weekly_nmv_metrics_backend
 )
 select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
+, CAST(format_datetime(a.reporting_week, 'yyyyMMdd') AS INTEGER) as reporting_week_id
 , a.reporting_week
 , a.customer_country_code
 , a.application_environment
@@ -532,6 +533,7 @@ and a.with_transaction = c.with_transaction
 and a.with_checkout_shipping = c.with_checkout_shipping
 and a.with_checkout_summary = c.with_checkout_summary
 and a.is_bouncer = c.is_bouncer
+
 left join weekly_nmv_metrics_backend d
 on a.reporting_week = d.reporting_week
 and a.customer_country_code = d.customer_country_code
@@ -560,4 +562,4 @@ and a.with_transaction = d.with_transaction
 and a.with_checkout_shipping = d.with_checkout_shipping
 and a.with_checkout_summary = d.with_checkout_summary
 and a.is_bouncer = d.is_bouncer
-group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28
+group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29
