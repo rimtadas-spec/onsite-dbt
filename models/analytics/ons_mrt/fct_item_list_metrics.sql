@@ -39,7 +39,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
             when split_part(item_list_name,'/',2) = 'designers' then 'designer list'
             when split_part(item_list_name,'/',2) = 'search results' then 'search list'
             when split_part(item_list_name,'/',2) = 'no search results' then 'no search result list'
-            when split_part(item_list_name,'/',2) like '%diamond%' then 'diamond article list'
+            when item_list_name like '%diamond%' then 'diamond article list'
             -- category PLPs
             when (coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1))) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') then 'category list'
             -- you might also like (with similar products)
@@ -49,7 +49,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
             -- matching products
             when item_list_name = 'matching products' then item_list_name
             -- favourite desinger
-            when regexp_like(item_list_name,'(?i)favourite designer') then 'favourite designer'
+            when regexp_like(item_list_name,'(?i)favourite designer|favourite designer new in') then 'favourite designer'
             -- standard desinger
             when regexp_like(item_list_name,'(?i)standard designer') then 'standard designer'
             -- wishlist
@@ -62,6 +62,10 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
             when item_list_name = 'wl low stock' then 'wl low stock'
             --wl price drop -home pdp slider
             when item_list_name = 'wl price drop' then 'wl price drop'
+            --wl promotion - home pdp slider
+            when item_list_name = 'wl promotion' then 'wl promotion'
+            -- continue browsing - home pdp slider
+            when item_list_name = 'continue browsing' then 'continue browsing'
             -- magazine
             when item_list_name like '%magazine%' then 'magazine'
             -- other - lists and also the view_item events
