@@ -10,7 +10,6 @@
 
 -- set script variables
 {% set start_date = var("start_dt_2") %}
---{% set start_date = "'2024-01-01'" %}
 {% set end_date = var("end_dt_1") %}
 
 
