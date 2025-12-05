@@ -85,7 +85,7 @@ case when a.campaign_clicked >0 then a.first_click_timestamp else null end as pr
 from {{ ref('dt_homefeed_views_clicks') }} a
 where element_type = 'sliders'
 and (a.promotion_id not like '%supercategory%' or a.promotion_id is null)
-and a.creative_name not in ('wl low stock', 'wl price drop')
+and a.creative_name not in ('wl low stock', 'wl price drop', 'wl promotion')
 and a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
 
 union all
@@ -133,7 +133,7 @@ case when a.campaign_clicked >0 then a.promotion_id else null end as item_id,
 case when a.campaign_clicked >0 then a.first_click_timestamp else null end as productclick_firstevent
 from {{ ref('dt_homefeed_views_clicks') }} a
 where element_type = 'sliders'
-and a.creative_name in ('wl low stock', 'wl price drop')
+and a.creative_name in ('wl low stock', 'wl price drop', 'wl promotion')
 and a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )   
 )
 

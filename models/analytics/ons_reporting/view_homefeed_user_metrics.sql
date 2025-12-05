@@ -193,11 +193,11 @@ select event_date,
         count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
         -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
         count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0) 
-                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0)
+                            or (creative_name in ('wl low stock', 'wl price drop', 'wl promotion') and campaign_viewed >0 and campaignproduct_with_addtocart >0)
                             then session_id end) as sessions_addtocart,
         count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
         count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
-                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop', 'wl promotion') and campaign_viewed >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
                             then session_id end) as sessions_transactions,
         sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
         sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
@@ -233,11 +233,11 @@ select event_date,
         count(distinct case when campaign_clicked >0 then session_id end) as sessions_clicked,
         -- for the a2c, a2w and transaction, we say that there has to be a campaign click in advance
         count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0) 
-                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0)
+                            or (creative_name in ('wl low stock', 'wl price drop' , 'wl promotion') and campaign_viewed >0 and campaignproduct_with_addtocart >0)
                             then session_id end) as sessions_addtocart,
         count(distinct case when campaign_clicked >0 and campaignproduct_with_addtowishlist >0 then session_id end) as sessions_addtowishlist,
         count(distinct case when (campaign_clicked >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
-                            or (creative_name in ('wl low stock', 'wl price drop') and campaign_viewed >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
+                            or (creative_name in ('wl low stock', 'wl price drop' , 'wl promotion') and campaign_viewed >0 and campaignproduct_with_addtocart >0 and campaignproduct_withtransaction >0) 
                             then session_id end) as sessions_transactions,
         sum(campaignproduct_total_addtocart) as campaignproduct_total_addtocart, 
         sum(campaignproduct_total_withtransaction) as campaignproduct_total_withtransaction,
