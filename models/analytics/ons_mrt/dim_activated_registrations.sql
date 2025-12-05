@@ -2,7 +2,7 @@
     config(
       unique_key='activation_date',
       properties={"partitioning": "ARRAY['activation_date']"},
-      tags=["level2"],
+      tags=["starburst","level2"],
     )
 }}
 
@@ -12,10 +12,8 @@
 {% set start_date = var("start_dt_2") %}
 {% set end_date = var("end_dt_1") %}
 
-{% set start_date = "'2025-06-23'" %}
-{% set end_date   = "'2025-06-30'" %}
-
 {% set start_date_46 = "date_add('day', " ~ -46 ~ ", date(" ~ start_date ~ ") )" %}
+
 
 
 -- extract all registrations - both sso and email
@@ -35,6 +33,9 @@ and event_name = 'successful_user_registration'
 )
 
 -- extract all activations
+-- usually we user sign_up_completed to identify activations - this event doesn't work since mid July, so we've changed to set_password_form
+-- as the data was quite volatile sinec end June, this script take effect since 23.06.25. All data prior this date is generated using the legacy script below.
+-- once the sign_up_completed event is fixed in tracking, we can revert back to using it
 , activations as (
 select distinct
        event_date
@@ -89,6 +90,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , a.registration_date
      , a.registration_invitation_campaign
      , a.registration_meta_platform
+     , a.registration_flow
      , b.operating_system as registration_operating_system
 from activations_base a
 left join
@@ -96,7 +98,7 @@ left join
 on a.registration_date = b.event_date
 and a.session_id = b.session_id   
 and b.event_date between date( {{ start_date_46 }} ) and date( {{ end_date }} )
-group by 1,2,3,4,5,6,7
+group by 1,2,3,4,5,6,7,8
 
 
 
