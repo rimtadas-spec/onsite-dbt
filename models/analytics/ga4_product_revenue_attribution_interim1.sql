@@ -4,7 +4,7 @@
       unique_key='order_date',
 	  incremental_strategy='delete+insert',
       properties={"partitioning": "ARRAY['order_date']"},
-      tags=["level3","many"],
+      tags=["starburst","level3","many"],
 	  on_schema_change='append_new_columns',
     )
 }}
