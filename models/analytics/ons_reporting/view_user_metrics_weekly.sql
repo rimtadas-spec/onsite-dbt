@@ -212,7 +212,8 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , coalesce(with_checkout_shipping, false) as with_checkout_shipping
     , coalesce(with_checkout_summary, false) as with_checkout_summary
     , coalesce(is_bouncer, false) as is_bouncer
-    , sum(case when rk_week = 1 then 1 end) as users_backend
+    -- , sum(case when rk_week = 1 then 1 end) as users_backend -- why is this calculated like this rather than a count distinct?
+    , count(distinct hyb_customer_id) as users_backend
     , sum(case when rk_week_desc = 1 and fullweek_to_nextlogin=1 then 1 end) as users_backend_returning
     from user_backend_base
     group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
