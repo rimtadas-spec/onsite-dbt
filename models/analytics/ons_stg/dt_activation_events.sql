@@ -25,5 +25,16 @@ select data_source_
      , registration_id
 from {{ ref('ga_events') }}
 where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
-and event_name = 'set_password_form'
-and registration_id is not null
+--
+-- select the activation event based on the time period
+-- 1. we didn't send the sign_up_completed event fully for the period 03.05.2025 - 05.05.2025
+-- 2. use sign_up completed before 23.06.2025 - this is an arbitrary date before the rollout of SSO
+-- this is needed because of tracking issues 
+{% if (start_date >= "'2025-05-03'" and start_date <= "'2025-05-05'") or start_date >= "'2025-06-23'" %}
+    and event_name = 'set_password_form'
+    and registration_id is not null
+{% else %}
+    and event_name = 'sign_up_completed'
+{% endif %}
+
+
