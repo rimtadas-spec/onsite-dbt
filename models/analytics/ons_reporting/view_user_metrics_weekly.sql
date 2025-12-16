@@ -14,6 +14,8 @@
 {% set start_date = "date_trunc('week', date(" ~ var("start_dt_43") ~ "))" %}
 {% set end_date = var("end_dt_1") %}
 
+
+
 with weekly_user_metrics as (   
 select 
 reporting_week
@@ -29,14 +31,14 @@ reporting_week
     when user_days_since_registration > 180  then '>180'
     end 
 as user_days_since_registration_group
-,case 
-    when user_days_since_first_purchase is null then 'n/a'
-    when user_days_since_first_purchase <= 7   then '0-7'
-    when user_days_since_first_purchase <= 30  then '8-30'
-    when user_days_since_first_purchase <= 180 then '31-180'
-    when user_days_since_first_purchase > 180  then '>180'
-    end 
-as user_days_since_first_purchase_group
+-- ,case 
+--     when user_days_since_first_purchase is null then 'n/a'
+--     when user_days_since_first_purchase <= 7   then '0-7'
+--     when user_days_since_first_purchase <= 30  then '8-30'
+--     when user_days_since_first_purchase <= 180 then '31-180'
+--     when user_days_since_first_purchase > 180  then '>180'
+--     end 
+-- as user_days_since_first_purchase_group
 
 ,case 
     when user_days_since_activation is null then 'n/a'
@@ -53,7 +55,7 @@ as user_days_since_activation_group
 , coalesce(is_newsletter_special, false) as is_newsletter_special
 , coalesce(is_inviter, false) as is_inviter
 , coalesce(cast(customer_access_tier as varchar), 'na') as customer_access_tier
-, coalesce(customer_type, 'no customer') as customer_type
+-- , coalesce(customer_type, 'no customer') as customer_type
 
 , case when with_app>0 then 1 else 0 end as with_app
 , case when with_web>0 then 1 else 0 end as with_web
@@ -71,6 +73,12 @@ as user_days_since_activation_group
 , coalesce(sessions_w_view_summary, 0) >0 as with_checkout_summary
 
 , coalesce(count_pagescreen_views, 0) <=1 as is_bouncer
+
+-- calculate cohort year grouping dimension
+, case when cohort_timestamp_utc is null then 'non-buyers'
+       when year(cohort_timestamp_utc) <= 2020 then '2020 or before'
+       else cast(year(cohort_timestamp_utc) as varchar)
+  end as cohort_year
 
 , SUM(visit_days_per_week)                             AS visit_days_per_week
 , SUM(unique_stories_click_per_session)                AS unique_stories_click_per_session
@@ -161,25 +169,26 @@ as user_days_since_activation_group
 
 from  {{ ref('dt_user_fct_weekly') }}
 where reporting_week between date( {{ start_date }} ) and date( {{ end_date }} )
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26--,27
 )
 , user_backend_base as (
-    select *
-    , cast(date_trunc('week', report_date) as timestamp) as reporting_week 
-    , last_value(customer_segment) over w1 as last_customer_segment
-    , last_value(user_club) over w1 as last_user_club
-    , last_value(is_newsletter_daily) over w1 as last_is_newsletter_daily
-    , last_value(is_newsletter_weekly) over w1 as last_is_newsletter_weekly
-    , last_value(is_newsletter_special) over w1 as last_is_newsletter_special
-    , last_value(is_inviter) over w1 as last_is_inviter
-    , last_value(customer_access_tier) over w1 as last_customer_access_tier
-    , last_value(customer_type) over w1 as last_customer_type
-	, last_value(user_days_since_registration_group) over w1 as last_user_days_since_registration_group
-	, last_value(user_days_since_first_purchase_group) over w1 as last_user_days_since_first_purchase_group
-	, last_value(user_days_since_activation_group) over w1 as last_user_days_since_activation_group	
-    from {{ ref('fct_user_backend') }} 
-    where date_trunc('week', report_date) between date( {{ start_date }} ) and date( {{ end_date }})
-	window w1 as (partition by hyb_customer_id, date_trunc('week', report_date) order by report_date asc ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
+select *
+     , cast(date_trunc('week', report_date) as timestamp) as reporting_week 
+     , last_value(customer_segment) over w1 as last_customer_segment
+     , last_value(user_club) over w1 as last_user_club
+     , last_value(is_newsletter_daily) over w1 as last_is_newsletter_daily
+     , last_value(is_newsletter_weekly) over w1 as last_is_newsletter_weekly
+     , last_value(is_newsletter_special) over w1 as last_is_newsletter_special
+     , last_value(is_inviter) over w1 as last_is_inviter
+     , last_value(customer_access_tier) over w1 as last_customer_access_tier
+     -- , last_value(customer_type) over w1 as last_customer_type
+	 , last_value(user_days_since_registration_group) over w1 as last_user_days_since_registration_group
+	 -- , last_value(user_days_since_first_purchase_group) over w1 as last_user_days_since_first_purchase_group
+	 , last_value(user_days_since_activation_group) over w1 as last_user_days_since_activation_group
+     , first_value( cast( at_timezone( with_timezone(cohort_timestamp, 'Europe/Berlin'), 'UTC') as timestamp (6))) over w1 as first_cohort_timestamp_utc
+from {{ ref('fct_user_backend') }}
+where date_trunc('week', report_date) between date( {{ start_date }} ) and date( {{ end_date }})
+window w1 as (partition by hyb_customer_id, date_trunc('week', report_date) order by report_date asc ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
 )
 , weekly_user_metrics_backend as (
     select 
@@ -188,7 +197,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , coalesce(application_environment, 'na') as application_environment
     , coalesce(customer_marketing_channel, 'others') as customer_marketing_channel
     , coalesce(last_user_days_since_registration_group, 'n/a') as user_days_since_registration_group
-    , coalesce(last_user_days_since_first_purchase_group, 'n/a') as user_days_since_first_purchase_group
+    -- , coalesce(last_user_days_since_first_purchase_group, 'n/a') as user_days_since_first_purchase_group
     , coalesce(last_user_days_since_activation_group, 'n/a') as user_days_since_activation_group
     , coalesce(last_customer_segment, 'undefined') as customer_segment
     , coalesce(last_user_club, 'na') as user_club
@@ -197,7 +206,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , coalesce(last_is_newsletter_special, false) as is_newsletter_special
     , coalesce(last_is_inviter, false) as is_inviter
     , coalesce(cast(last_customer_access_tier as varchar), 'na') as customer_access_tier
-    , coalesce(last_customer_type, 'no customer') as customer_type
+    -- , coalesce(last_customer_type, 'no customer') as customer_type
 -- Flags, which are all set to false as they are only meant for onsite metrics and not for backend data
     , case when with_app then 1 else 0 end as with_app
     , case when with_web then 1 else 0 end as with_web
@@ -212,11 +221,16 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , coalesce(with_checkout_shipping, false) as with_checkout_shipping
     , coalesce(with_checkout_summary, false) as with_checkout_summary
     , coalesce(is_bouncer, false) as is_bouncer
+    -- calculate cohort year grouping dimension
+    , case when first_cohort_timestamp_utc is null then 'non-buyers'
+           when year(first_cohort_timestamp_utc) <= 2020 then '2020 or before'
+           else cast(year(first_cohort_timestamp_utc) as varchar)
+      end as cohort_year
     -- , sum(case when rk_week = 1 then 1 end) as users_backend -- why is this calculated like this rather than a count distinct?
     , count(distinct hyb_customer_id) as users_backend
     , sum(case when rk_week_desc = 1 and fullweek_to_nextlogin=1 then 1 end) as users_backend_returning
     from user_backend_base
-    group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
+    group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26--,27
 )
 , nmv_backend_base as (
     select *
@@ -228,22 +242,23 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , last_value(is_newsletter_special) over w1 as last_is_newsletter_special
     , last_value(is_inviter) over w1 as last_is_inviter
     , last_value(customer_access_tier) over w1 as last_customer_access_tier
-    , last_value(customer_type) over w1 as last_customer_type
+    -- , last_value(customer_type) over w1 as last_customer_type
 	, last_value(user_days_since_registration_group) over w1 as last_user_days_since_registration_group
-	, last_value(user_days_since_first_purchase_group) over w1 as last_user_days_since_first_purchase_group
+	-- , last_value(user_days_since_first_purchase_group) over w1 as last_user_days_since_first_purchase_group
 	, last_value(user_days_since_activation_group) over w1 as last_user_days_since_activation_group	
+    , first_value( cast( at_timezone( with_timezone(cohort_timestamp, 'Europe/Berlin'), 'UTC') as timestamp (6))) over w1 as first_cohort_timestamp_utc
     from {{ ref('fct_nmv_backend') }} 
     where date_trunc('week', order_date) between date( {{ start_date }} ) and date( {{ end_date }})
 	window w1 as (partition by hyb_customer_id, date_trunc('week', order_date) order by order_date asc ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)
 )
 , weekly_nmv_metrics_backend as (
-    select 
+select 
     reporting_week
     , coalesce(customer_country_code, 'undefined') as customer_country_code
     , coalesce(application_environment, 'na') as application_environment
     , coalesce(customer_marketing_channel, 'others') as customer_marketing_channel
     , coalesce(last_user_days_since_registration_group, 'n/a') as user_days_since_registration_group
-    , coalesce(last_user_days_since_first_purchase_group, 'n/a') as user_days_since_first_purchase_group
+    -- , coalesce(last_user_days_since_first_purchase_group, 'n/a') as user_days_since_first_purchase_group
     , coalesce(last_user_days_since_activation_group, 'n/a') as user_days_since_activation_group
     , coalesce(last_customer_segment, 'undefined') as customer_segment
     , coalesce(last_user_club, 'na') as user_club
@@ -252,7 +267,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , coalesce(last_is_newsletter_special, false) as is_newsletter_special
     , coalesce(last_is_inviter, false) as is_inviter
     , coalesce(cast(last_customer_access_tier as varchar), 'na') as customer_access_tier
-    , coalesce(last_customer_type, 'no customer') as customer_type
+    -- , coalesce(last_customer_type, 'no customer') as customer_type
     -- Flags, which are all set to false as they are only meant for onsite metrics and not for backend data 
     , max(with_app) as with_app
     , max(with_web) as with_web
@@ -266,6 +281,11 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , coalesce(with_checkout_shipping, false) as with_checkout_shipping
     , coalesce(with_checkout_summary, false) as with_checkout_summary
     , coalesce(is_bouncer, false) as is_bouncer
+    -- calculate cohort year grouping dimension
+    , case when first_cohort_timestamp_utc is null then 'non-buyers'
+           when year(first_cohort_timestamp_utc) <= 2020 then '2020 or before'
+           else cast(year(first_cohort_timestamp_utc) as varchar)
+      end as cohort_year
     , sum(amt_nmv_anticipated) as amt_nmv_anticipated
     , sum(amt_pc_2_reported_anticipated) as amt_pc_2_reported_anticipated
     , sum(amt_nmv_before_return) as amt_nmv_before_return
@@ -273,16 +293,16 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , sum(qty_items_ordered) as qty_items_ordered
     , sum(qty_items_sold) as qty_items_sold
     , count(distinct hyb_customer_id) as buyers
-    from nmv_backend_base
-    group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18,19,20,21,22,23,24,25,26,27
+from nmv_backend_base
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,16,17,18,19,20,21,22,23,24,25,26--,27
 )
 , join_key_base as (
-    select reporting_week
+select reporting_week
     , customer_country_code
     , application_environment
     , customer_marketing_channel
     , user_days_since_registration_group
-    , user_days_since_first_purchase_group
+    -- , user_days_since_first_purchase_group
     , user_days_since_activation_group
     , customer_segment
     , user_club
@@ -291,7 +311,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , is_newsletter_special
     , is_inviter
     , customer_access_tier
-    , customer_type
+    -- , customer_type
     , with_app
     , with_web
     , with_productclick
@@ -304,16 +324,17 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , with_checkout_shipping
     , with_checkout_summary
     , is_bouncer
+    , cohort_year
 from weekly_user_metrics
 
 union distinct
 
-    select reporting_week
+select reporting_week
     , customer_country_code
     , application_environment
     , customer_marketing_channel
     , user_days_since_registration_group
-    , user_days_since_first_purchase_group
+    -- , user_days_since_first_purchase_group
     , user_days_since_activation_group
     , customer_segment
     , user_club
@@ -322,7 +343,7 @@ union distinct
     , is_newsletter_special
     , is_inviter
     , customer_access_tier
-    , customer_type
+    -- , customer_type
     , with_app
     , with_web
     , with_productclick
@@ -335,16 +356,17 @@ union distinct
     , with_checkout_shipping
     , with_checkout_summary
     , is_bouncer
+    , cohort_year
 from weekly_user_metrics_backend
 
 union distinct 
 
-    select reporting_week
+select reporting_week
     , customer_country_code
     , application_environment
     , customer_marketing_channel
     , user_days_since_registration_group
-    , user_days_since_first_purchase_group
+    -- , user_days_since_first_purchase_group
     , user_days_since_activation_group
     , customer_segment
     , user_club
@@ -353,7 +375,7 @@ union distinct
     , is_newsletter_special
     , is_inviter
     , customer_access_tier
-    , customer_type
+    -- , customer_type
     , with_app
     , with_web
     , with_productclick
@@ -366,6 +388,7 @@ union distinct
     , with_checkout_shipping
     , with_checkout_summary
     , is_bouncer
+    , cohort_year
 from weekly_nmv_metrics_backend
 )
 select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
@@ -375,7 +398,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
 , a.application_environment
 , a.customer_marketing_channel
 , a.user_days_since_registration_group
-, a.user_days_since_first_purchase_group
+-- , a.user_days_since_first_purchase_group
 , a.user_days_since_activation_group
 , a.customer_segment
 , a.user_club
@@ -384,7 +407,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
 , a.is_newsletter_special
 , a.is_inviter
 , a.customer_access_tier
-, a.customer_type
+-- , a.customer_type
 , a.with_app
 , a.with_web
 , a.with_productclick
@@ -397,6 +420,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
 , a.with_checkout_shipping
 , a.with_checkout_summary
 , a.is_bouncer
+, a.cohort_year
 , max(b.visit_days_per_week)                             AS visit_days_per_week
 , max(b.unique_stories_click_per_session)                AS unique_stories_click_per_session
 , max(b.sessions_w_addtocart)                            AS sessions_w_addtocart
@@ -476,13 +500,14 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
 , max(d.buyers)                                          AS buyers
 
 from join_key_base a
+
 left join weekly_user_metrics b
 on a.reporting_week = b.reporting_week
 and a.customer_country_code = b.customer_country_code
 and a.application_environment = b.application_environment
 and a.customer_marketing_channel = b.customer_marketing_channel
 and a.user_days_since_registration_group = b.user_days_since_registration_group
-and a.user_days_since_first_purchase_group = b.user_days_since_first_purchase_group
+-- and a.user_days_since_first_purchase_group = b.user_days_since_first_purchase_group
 and a.user_days_since_activation_group = b.user_days_since_activation_group
 and a.customer_segment = b.customer_segment
 and a.user_club = b.user_club
@@ -491,7 +516,7 @@ and a.is_newsletter_weekly = b.is_newsletter_weekly
 and a.is_newsletter_special = b.is_newsletter_special
 and a.is_inviter = b.is_inviter
 and a.customer_access_tier = b.customer_access_tier
-and a.customer_type = b.customer_type
+-- and a.customer_type = b.customer_type
 and a.with_app = b.with_app
 and a.with_web = b.with_web
 and a.with_productclick = b.with_productclick
@@ -504,6 +529,7 @@ and a.with_transaction = b.with_transaction
 and a.with_checkout_shipping = b.with_checkout_shipping
 and a.with_checkout_summary = b.with_checkout_summary
 and a.is_bouncer = b.is_bouncer
+and a.cohort_year = b.cohort_year
 
 left join weekly_user_metrics_backend c
 on a.reporting_week = c.reporting_week
@@ -511,7 +537,7 @@ and a.customer_country_code = c.customer_country_code
 and a.application_environment = c.application_environment
 and a.customer_marketing_channel = c.customer_marketing_channel
 and a.user_days_since_registration_group = c.user_days_since_registration_group
-and a.user_days_since_first_purchase_group = c.user_days_since_first_purchase_group
+-- and a.user_days_since_first_purchase_group = c.user_days_since_first_purchase_group
 and a.user_days_since_activation_group = c.user_days_since_activation_group
 and a.customer_segment = c.customer_segment
 and a.user_club = c.user_club
@@ -520,7 +546,7 @@ and a.is_newsletter_weekly = c.is_newsletter_weekly
 and a.is_newsletter_special = c.is_newsletter_special
 and a.is_inviter = c.is_inviter
 and a.customer_access_tier = c.customer_access_tier
-and a.customer_type = c.customer_type
+-- and a.customer_type = c.customer_type
 and a.with_app = c.with_app
 and a.with_web = c.with_web
 and a.with_productclick = c.with_productclick
@@ -533,6 +559,7 @@ and a.with_transaction = c.with_transaction
 and a.with_checkout_shipping = c.with_checkout_shipping
 and a.with_checkout_summary = c.with_checkout_summary
 and a.is_bouncer = c.is_bouncer
+and a.cohort_year = c.cohort_year
 
 left join weekly_nmv_metrics_backend d
 on a.reporting_week = d.reporting_week
@@ -540,7 +567,7 @@ and a.customer_country_code = d.customer_country_code
 and a.application_environment = d.application_environment
 and a.customer_marketing_channel = d.customer_marketing_channel
 and a.user_days_since_registration_group = d.user_days_since_registration_group
-and a.user_days_since_first_purchase_group = d.user_days_since_first_purchase_group
+-- and a.user_days_since_first_purchase_group = d.user_days_since_first_purchase_group
 and a.user_days_since_activation_group = d.user_days_since_activation_group
 and a.customer_segment = d.customer_segment
 and a.user_club = d.user_club
@@ -549,7 +576,7 @@ and a.is_newsletter_weekly = d.is_newsletter_weekly
 and a.is_newsletter_special = d.is_newsletter_special
 and a.is_inviter = d.is_inviter
 and a.customer_access_tier = d.customer_access_tier
-and a.customer_type = d.customer_type
+-- and a.customer_type = d.customer_type
 and a.with_app = d.with_app
 and a.with_web = d.with_web
 and a.with_productclick = d.with_productclick
@@ -562,4 +589,6 @@ and a.with_transaction = d.with_transaction
 and a.with_checkout_shipping = d.with_checkout_shipping
 and a.with_checkout_summary = d.with_checkout_summary
 and a.is_bouncer = d.is_bouncer
-group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29
+and a.cohort_year = d.cohort_year
+
+group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28--,29
