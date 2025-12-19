@@ -387,10 +387,6 @@ left join order_data o
     --and a.user_id = o.user_id
     and a.event_date = o.event_date
 --
---left join {{ ref('dt_top20positions_viewitemlist_sellingprice') }} top_20
---    on a.session_id_adj = top_20.session_id
---    and a.event_date = top_20.event_date
---
 left join {{ ref('dt_addtocarts_sellingprice') }} a2c
     on a.session_id_adj = a2c.session_id
     and a.event_date = a2c.event_date
