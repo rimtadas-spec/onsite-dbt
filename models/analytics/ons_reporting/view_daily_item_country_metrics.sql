@@ -38,7 +38,9 @@ select a.event_date
 	 , cast(count(distinct case when a.count_addtowishlist >0 then a.session_id_adj end) as double) as unique_addtowishlist
 	 , cast(count(distinct case when a.count_notify_me >0 then a.session_id_adj end) as double) as unique_notify_me
 from {{ ref("fct_session_item") }} a
+--
 left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
+--
 where (a.event_date = date( {{ date_43 }} ) or a.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 and (a.count_item_impressions >0 or a.count_item_clicks >0 or a.count_addtocart >0)
 group by 1,2,3,4
@@ -66,6 +68,8 @@ select order_date
 		   		end) 
 			as double) as qty_items_returned_anticipated
 	 --
+	 , sum(amt_nmv_anticipated) as amt_nmv_anticipated
+	 --
 from {{ ref("fct_order_item") }}
 where (order_date = date( {{ date_43 }} ) or order_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 group by 1,2,3,4
@@ -78,7 +82,8 @@ from (
 	  select event_date, product_id, product_color_code, application_country from engagement_agg group by 1,2,3,4
 	  union all
 	  select order_date as event_date, product_id, product_color_code, application_country from orders group by 1,2,3,4
-	 ) group by 1,2,3,4
+	 ) 
+group by 1,2,3,4
 )
 
 -- pull extrapolation data
@@ -147,6 +152,9 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
 	 		else coalesce(e.unique_notify_me,0) / coalesce(i.share_tracked,0) 
 	   end as unique_notify_me_extrapolated
 	 --
+	 , coalesce(o.amt_nmv_anticipated,0) as amt_nmv_anticipated
+	 --
+	 , coalesce(di.discount_rate,0) * coalesce(e.unique_item_view,0) as sum_item_view_discount_rate
 from base a
 --
 left join 
@@ -167,3 +175,9 @@ left join
 	 extrapolation_data i
 on a.event_date = i.login_date
 and a.application_country = i.customer_country_code
+--
+left join
+     {{ ref("dim_product_item_discount") }} di
+on a.event_date = di.report_date 
+and a.product_id = di.product_id
+and a.product_color_code = di.product_color_code
