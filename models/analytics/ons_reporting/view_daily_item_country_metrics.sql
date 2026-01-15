@@ -42,7 +42,14 @@ from {{ ref("fct_session_item") }} a
 left join dim_sessions b on a.event_date = b.event_date and a.session_id = b.session_id
 --
 where (a.event_date = date( {{ date_43 }} ) or a.event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
-and (a.count_item_impressions >0 or a.count_item_clicks >0 or a.count_addtocart >0)
+and (
+	 a.count_item_impressions >0 or 
+	 a.count_item_clicks >0 	 or
+	 a.count_view_item >0 		 or
+	 a.count_addtocart >0 		 or
+	 a.count_addtowishlist >0 	 or
+	 a.count_notify_me >0
+	)
 group by 1,2,3,4
 )
 
