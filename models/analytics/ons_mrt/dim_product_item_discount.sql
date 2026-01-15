@@ -113,9 +113,9 @@ select 'starburst' as data_source_
      , product_color
      , is_sap_color
      --
-     , cast(approx_percentile(amt_rrp, 0.5) as double) as amt_rrp
-     , cast(approx_percentile(amt_sales_price, 0.5) as double) as amt_sales_price
+     , cast(avg(amt_rrp) as double) as amt_rrp
+     , cast(avg(amt_sales_price) as double) as amt_sales_price
      --
-     , cast(approx_percentile(amt_rrp, 0.5) - approx_percentile(amt_sales_price, 0.5) as double) / cast(approx_percentile(amt_rrp, 0.5) as double) as discount_rate
+     , cast(avg(amt_rrp) - avg(amt_sales_price) as double) / cast(avg(amt_rrp) as double) as discount_rate
 from base
 group by 3,4,5,6,7,8
