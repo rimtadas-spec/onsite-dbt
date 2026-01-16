@@ -1,7 +1,7 @@
 {{
     config(
-      materialized='table',
-      unique_key=['event_date'],
+      materialized='incremental',
+      unique_key='event_date',
       tags=["starburst","level2"],
     )
 }}

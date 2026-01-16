@@ -37019,3 +37019,698 @@ alter table "iceberg"."ons_analytics_mrt"."dim_product_item__dbt_tmp" rename to 
 [0m16:32:00.563924 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
 [0m16:32:00.566308 [debug] [MainThread]: Command `dbt run` succeeded at 16:32:00.566308 after 264.52 seconds
 [0m16:32:00.566841 [debug] [MainThread]: Flushing usage events
+
+
+============================== 11:57:43.276125 | 6664cd99-78ea-4437-b313-79b9f9826177 ==============================
+[0m11:57:43.276125 [info ] [MainThread]: Running with dbt=1.10.15
+[0m11:57:43.282309 [debug] [MainThread]: running dbt with arguments {'target_path': 'None', 'profiles_dir': 'C:\\Users\\Angel.Aksentiev\\.dbt', 'printer_width': '80', 'no_print': 'None', 'invocation_command': 'dbt run -s fct_waitlist_funnel', 'warn_error': 'None', 'log_path': 'C:\\Users\\Angel.Aksentiev\\0_bs_repos\\onsite-dbt\\logs', 'fail_fast': 'False', 'indirect_selection': 'eager', 'send_anonymous_usage_stats': 'False', 'static_parser': 'True', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'partial_parse': 'True', 'use_experimental_parser': 'False', 'version_check': 'True', 'introspect': 'True', 'quiet': 'False', 'empty': 'False', 'log_cache_events': 'False', 'debug': 'False', 'log_format': 'default', 'use_colors': 'True', 'cache_selected_only': 'False', 'write_json': 'True'}
+[0m11:57:43.526303 [info ] [MainThread]: Registered adapter: trino=1.9.3
+[0m11:57:44.091275 [debug] [MainThread]: checksum: 14a228079bd6df63ba81633f9a3cf44ecfaa31056ac397c602753ec895dbf885, vars: {}, profile: , target: , version: 1.10.15
+[0m11:57:44.211837 [info ] [MainThread]: Unable to do partial parsing because of a version mismatch
+[0m11:57:48.279742 [debug] [MainThread]: Wrote artifact WritableManifest to C:\Users\Angel.Aksentiev\0_bs_repos\onsite-dbt\target\manifest.json
+[0m11:57:48.329614 [debug] [MainThread]: Wrote artifact SemanticManifest to C:\Users\Angel.Aksentiev\0_bs_repos\onsite-dbt\target\semantic_manifest.json
+[0m11:57:48.375849 [info ] [MainThread]: Found 143 models, 12 data tests, 56 sources, 457 macros
+[0m11:57:48.379431 [info ] [MainThread]: 
+[0m11:57:48.379431 [info ] [MainThread]: Concurrency: 3 threads (target='onsite_dbt')
+[0m11:57:48.380399 [info ] [MainThread]: 
+[0m11:57:48.381373 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m11:57:48.382381 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m11:57:58.483099 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m11:57:58.484107 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m11:57:58.484107 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:57:58.484107 [warn ] [ThreadPool]: [[33mWARNING[0m]: SSL certificate validation is disabled by default. It is legacy behavior which will be changed in future releases. It is strongly advised to enable `require_certificate_validation` flag or explicitly set `cert` configuration to `True` for security reasons. You may receive an error after that if your SSL setup is incorrect.
+You may opt into the new behavior sooner by setting `flags.require_certificate_validation` to `True` in `dbt_project.yml`.
+Visit https://docs.getdbt.com/reference/global-configs/behavior-changes for more information.
+[0m11:58:03.339008 [debug] [ThreadPool]: SQL status: SUCCESS in 4.854 seconds
+[0m11:58:03.341991 [debug] [ThreadPool]: On list_iceberg: Close
+[0m11:58:03.351267 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m11:58:03.359448 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m11:58:03.360450 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m11:58:03.360450 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m11:58:03.360450 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m11:58:03.363464 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m11:58:03.363464 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:58:03.413059 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m11:58:03.414059 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m11:58:03.415060 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m11:58:03.415060 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:58:03.416046 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m11:58:04.771164 [debug] [ThreadPool]: SQL status: SUCCESS in 1.355 seconds
+[0m11:58:04.773161 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m11:58:04.773161 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m11:58:04.774162 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now list_iceberg_ons_analytics_mrt)
+[0m11:58:04.778653 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m11:58:04.778653 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m11:58:04.779660 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m11:58:05.086770 [debug] [ThreadPool]: SQL status: SUCCESS in 1.723 seconds
+[0m11:58:05.089363 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m11:58:05.089363 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m11:58:05.090367 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_sandbox, now list_iceberg_ons_analytics_stg)
+[0m11:58:05.103902 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m11:58:05.104902 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m11:58:05.104902 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m11:58:05.113436 [debug] [ThreadPool]: SQL status: SUCCESS in 1.697 seconds
+[0m11:58:05.114453 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m11:58:05.114453 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m11:58:06.357264 [debug] [ThreadPool]: SQL status: SUCCESS in 1.253 seconds
+[0m11:58:06.359633 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m11:58:06.360630 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m11:58:06.406982 [debug] [ThreadPool]: SQL status: SUCCESS in 1.628 seconds
+[0m11:58:06.409085 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m11:58:06.409085 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m11:58:06.417640 [debug] [MainThread]: On master: COMMIT
+[0m11:58:06.422637 [debug] [Thread-1 (]: Began running node model.onsite_dbt.fct_waitlist_funnel
+[0m11:58:06.423635 [info ] [Thread-1 (]: 1 of 1 START sql table model ons_analytics_mrt.fct_waitlist_funnel ............. [RUN]
+[0m11:58:06.423635 [debug] [Thread-1 (]: Acquiring new trino connection 'model.onsite_dbt.fct_waitlist_funnel'
+[0m11:58:06.423635 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.fct_waitlist_funnel
+[0m11:58:06.428956 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.fct_waitlist_funnel"
+[0m11:58:06.429962 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.fct_waitlist_funnel
+[0m11:58:06.475133 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m11:58:06.476117 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+select * from (
+        
+
+
+-- set script variables
+
+
+
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.user_pseudo_id
+     , b.first_traffic_source
+     , b.first_traffic_medium
+     , b.first_traffic_campaign
+     , cast(count(case when a.event_name = 'join_waitlist' then a.event_timestamp_utc end) as double) as count_join_list
+     , cast(count(case when a.event_name = 'landing_form_registration' then a.event_timestamp_utc end) as double) as count_initiate_reg
+     , cast(count(case when a.event_name = 'successful_user_registration' then a.event_timestamp_utc end) as double) as count_success
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join
+     "iceberg"."ons_analytics_stg"."dim_ga_sessions" b
+on a.event_date = b.event_date
+and a.session_id = b.session_id
+where a.event_date between date( '2026-01-01' ) and date( date_add('day', -1, date( '2026-01-16' ) ) )
+group by 1,2,3,4,5,6
+having count(case when a.event_name = 'join_waitlist' then a.event_timestamp_utc end) > 0
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m11:58:06.476117 [debug] [Thread-1 (]: Opening a new connection, currently in state init
+[0m11:58:07.175176 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.699 seconds
+[0m11:58:07.197586 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m11:58:07.198591 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp(6))
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as user_pseudo_id, 
+      
+    cast(null as varchar)
+ as first_traffic_source, 
+      
+    cast(null as varchar)
+ as first_traffic_medium, 
+      
+    cast(null as varchar)
+ as first_traffic_campaign, 
+      
+    cast(null as double)
+ as count_join_list, 
+      
+    cast(null as double)
+ as count_initiate_reg, 
+      
+    cast(null as double)
+ as count_success
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m11:58:07.576854 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.378 seconds
+[0m11:58:07.591950 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.fct_waitlist_funnel"
+[0m11:58:07.598242 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m11:58:07.599242 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp(6),
+    event_date date,
+    user_pseudo_id varchar,
+    first_traffic_source varchar,
+    first_traffic_medium varchar,
+    first_traffic_campaign varchar,
+    count_join_list double,
+    count_initiate_reg double,
+    count_success double
+    
+    )
+
+    
+    
+    
+  
+[0m11:58:08.384533 [debug] [Thread-1 (]: SQL status: CREATE TABLE in 0.785 seconds
+[0m11:58:08.385986 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m11:58:08.385986 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: insert into "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, event_date, user_pseudo_id, first_traffic_source, first_traffic_medium, first_traffic_campaign, count_join_list, count_initiate_reg, count_success
+    from (
+        
+
+
+-- set script variables
+
+
+
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.user_pseudo_id
+     , b.first_traffic_source
+     , b.first_traffic_medium
+     , b.first_traffic_campaign
+     , cast(count(case when a.event_name = 'join_waitlist' then a.event_timestamp_utc end) as double) as count_join_list
+     , cast(count(case when a.event_name = 'landing_form_registration' then a.event_timestamp_utc end) as double) as count_initiate_reg
+     , cast(count(case when a.event_name = 'successful_user_registration' then a.event_timestamp_utc end) as double) as count_success
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join
+     "iceberg"."ons_analytics_stg"."dim_ga_sessions" b
+on a.event_date = b.event_date
+and a.session_id = b.session_id
+where a.event_date between date( '2026-01-01' ) and date( date_add('day', -1, date( '2026-01-16' ) ) )
+group by 1,2,3,4,5,6
+having count(case when a.event_name = 'join_waitlist' then a.event_timestamp_utc end) > 0
+    ) as model_subq
+    )
+  
+[0m11:59:16.327785 [debug] [Thread-1 (]: SQL status: INSERT (28_597 rows) in 67.941 seconds
+[0m11:59:16.331817 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m11:59:16.332792 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+alter table "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel" rename to "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel__dbt_backup"
+[0m11:59:16.879344 [debug] [Thread-1 (]: SQL status: RENAME TABLE in 0.546 seconds
+[0m11:59:16.881333 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m11:59:16.881333 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+alter table "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel__dbt_tmp" rename to "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel"
+[0m11:59:17.440606 [debug] [Thread-1 (]: SQL status: RENAME TABLE in 0.558 seconds
+[0m11:59:17.447140 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel__dbt_backup"
+[0m11:59:17.448130 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m11:59:17.449132 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel__dbt_backup"
+[0m11:59:18.452190 [debug] [Thread-1 (]: SQL status: DROP TABLE in 1.002 seconds
+[0m11:59:18.469603 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: ROLLBACK
+[0m11:59:18.470602 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: Close
+[0m11:59:18.473584 [info ] [Thread-1 (]: 1 of 1 OK created sql table model ons_analytics_mrt.fct_waitlist_funnel ........ [[32mINSERT (28_597 rows)[0m in 72.05s]
+[0m11:59:18.474584 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.fct_waitlist_funnel
+[0m11:59:18.475586 [debug] [MainThread]: On master: COMMIT
+[0m11:59:18.476587 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m11:59:18.476587 [debug] [MainThread]: Connection 'list_iceberg' was properly closed.
+[0m11:59:18.476587 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m11:59:18.477931 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m11:59:18.477931 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m11:59:18.477931 [debug] [MainThread]: Connection 'model.onsite_dbt.fct_waitlist_funnel' was properly closed.
+[0m11:59:18.477931 [info ] [MainThread]: 
+[0m11:59:18.478969 [info ] [MainThread]: Finished running 1 table model in 0 hours 1 minutes and 30.10 seconds (90.10s).
+[0m11:59:18.478969 [debug] [MainThread]: Command end result
+[0m11:59:18.655388 [debug] [MainThread]: Wrote artifact WritableManifest to C:\Users\Angel.Aksentiev\0_bs_repos\onsite-dbt\target\manifest.json
+[0m11:59:18.660045 [debug] [MainThread]: Wrote artifact SemanticManifest to C:\Users\Angel.Aksentiev\0_bs_repos\onsite-dbt\target\semantic_manifest.json
+[0m11:59:18.665259 [debug] [MainThread]: Wrote artifact RunExecutionResult to C:\Users\Angel.Aksentiev\0_bs_repos\onsite-dbt\target\run_results.json
+[0m11:59:18.666767 [info ] [MainThread]: 
+[0m11:59:18.666767 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m11:59:18.667773 [info ] [MainThread]: 
+[0m11:59:18.667773 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 TOTAL=1
+[0m11:59:18.667773 [debug] [MainThread]: Command `dbt run` succeeded at 11:59:18.667773 after 95.52 seconds
+[0m11:59:18.668920 [debug] [MainThread]: Flushing usage events
+
+
+============================== 12:00:24.758218 | 638285d8-aa7d-48b8-8e76-a2711d926401 ==============================
+[0m12:00:24.758218 [info ] [MainThread]: Running with dbt=1.10.15
+[0m12:00:24.762340 [debug] [MainThread]: running dbt with arguments {'target_path': 'None', 'log_format': 'default', 'use_colors': 'True', 'printer_width': '80', 'no_print': 'None', 'warn_error': 'None', 'log_path': 'C:\\Users\\Angel.Aksentiev\\0_bs_repos\\onsite-dbt\\logs', 'partial_parse': 'True', 'indirect_selection': 'eager', 'send_anonymous_usage_stats': 'False', 'fail_fast': 'False', 'warn_error_options': 'WarnErrorOptionsV2(error=[], warn=[], silence=[])', 'static_parser': 'True', 'version_check': 'True', 'use_experimental_parser': 'False', 'quiet': 'False', 'introspect': 'True', 'empty': 'False', 'log_cache_events': 'False', 'debug': 'False', 'profiles_dir': 'C:\\Users\\Angel.Aksentiev\\.dbt', 'invocation_command': 'dbt run -s fct_waitlist_funnel', 'cache_selected_only': 'False', 'write_json': 'True'}
+[0m12:00:24.981752 [info ] [MainThread]: Registered adapter: trino=1.9.3
+[0m12:00:25.160554 [debug] [MainThread]: checksum: 14a228079bd6df63ba81633f9a3cf44ecfaa31056ac397c602753ec895dbf885, vars: {}, profile: , target: , version: 1.10.15
+[0m12:00:25.285597 [info ] [MainThread]: Unable to do partial parsing because of a version mismatch
+[0m12:00:28.325724 [debug] [MainThread]: Wrote artifact WritableManifest to C:\Users\Angel.Aksentiev\0_bs_repos\onsite-dbt\target\manifest.json
+[0m12:00:28.329657 [debug] [MainThread]: Wrote artifact SemanticManifest to C:\Users\Angel.Aksentiev\0_bs_repos\onsite-dbt\target\semantic_manifest.json
+[0m12:00:28.371188 [info ] [MainThread]: Found 143 models, 12 data tests, 56 sources, 457 macros
+[0m12:00:28.374368 [info ] [MainThread]: 
+[0m12:00:28.374368 [info ] [MainThread]: Concurrency: 3 threads (target='onsite_dbt')
+[0m12:00:28.375674 [info ] [MainThread]: 
+[0m12:00:28.376678 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m12:00:28.377691 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m12:00:28.420907 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m12:00:28.420907 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m12:00:28.421909 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:00:28.421909 [warn ] [ThreadPool]: [[33mWARNING[0m]: SSL certificate validation is disabled by default. It is legacy behavior which will be changed in future releases. It is strongly advised to enable `require_certificate_validation` flag or explicitly set `cert` configuration to `True` for security reasons. You may receive an error after that if your SSL setup is incorrect.
+You may opt into the new behavior sooner by setting `flags.require_certificate_validation` to `True` in `dbt_project.yml`.
+Visit https://docs.getdbt.com/reference/global-configs/behavior-changes for more information.
+[0m12:00:31.609962 [debug] [ThreadPool]: SQL status: SUCCESS in 3.189 seconds
+[0m12:00:31.612962 [debug] [ThreadPool]: On list_iceberg: Close
+[0m12:00:31.623024 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m12:00:31.624006 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m12:00:31.631538 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m12:00:31.632561 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m12:00:31.634523 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m12:00:31.635523 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m12:00:31.691875 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m12:00:31.691875 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m12:00:31.691875 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:00:31.692876 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m12:00:31.692876 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:00:31.693875 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m12:00:33.480917 [debug] [ThreadPool]: SQL status: SUCCESS in 1.788 seconds
+[0m12:00:33.484917 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m12:00:33.486441 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m12:00:33.487456 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_stg, now list_iceberg_ons_analytics_sandbox)
+[0m12:00:33.490469 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m12:00:33.490469 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m12:00:33.490469 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m12:00:34.535023 [debug] [ThreadPool]: SQL status: SUCCESS in 2.841 seconds
+[0m12:00:34.538544 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m12:00:34.538544 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m12:00:34.540551 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_reporting, now list_iceberg_ons_analytics_raw)
+[0m12:00:34.547052 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m12:00:34.547052 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m12:00:34.547052 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m12:00:34.714656 [debug] [ThreadPool]: SQL status: SUCCESS in 3.022 seconds
+[0m12:00:34.717499 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m12:00:34.717499 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m12:00:36.156472 [debug] [ThreadPool]: SQL status: SUCCESS in 2.666 seconds
+[0m12:00:36.160480 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m12:00:36.161480 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m12:00:36.285864 [debug] [ThreadPool]: SQL status: SUCCESS in 1.738 seconds
+[0m12:00:36.289486 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m12:00:36.289486 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m12:00:36.292548 [debug] [MainThread]: On master: COMMIT
+[0m12:00:36.296484 [debug] [Thread-1 (]: Began running node model.onsite_dbt.fct_waitlist_funnel
+[0m12:00:36.297018 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.fct_waitlist_funnel ....... [RUN]
+[0m12:00:36.297018 [debug] [Thread-1 (]: Acquiring new trino connection 'model.onsite_dbt.fct_waitlist_funnel'
+[0m12:00:36.298030 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.fct_waitlist_funnel
+[0m12:00:36.304013 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:36.305013 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.fct_waitlist_funnel
+[0m12:00:36.349440 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:36.349440 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+select * from (
+        
+
+
+-- set script variables
+
+
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.user_pseudo_id
+     , b.first_traffic_source
+     , b.first_traffic_medium
+     , b.first_traffic_campaign
+     , cast(count(case when a.event_name = 'join_waitlist' then a.event_timestamp_utc end) as double) as count_join_list
+     , cast(count(case when a.event_name = 'landing_form_registration' then a.event_timestamp_utc end) as double) as count_initiate_reg
+     , cast(count(case when a.event_name = 'successful_user_registration' then a.event_timestamp_utc end) as double) as count_success
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join
+     "iceberg"."ons_analytics_stg"."dim_ga_sessions" b
+on a.event_date = b.event_date
+and a.session_id = b.session_id
+where a.event_date between date( date_add('day', -2, date( '2026-01-16' ) ) ) and date( date_add('day', -1, date( '2026-01-16' ) ) )
+group by 1,2,3,4,5,6
+having count(case when a.event_name = 'join_waitlist' then a.event_timestamp_utc end) > 0
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m12:00:36.350442 [debug] [Thread-1 (]: Opening a new connection, currently in state init
+[0m12:00:37.222702 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.873 seconds
+[0m12:00:37.235242 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:37.236229 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp(6))
+ as modified_at_timestamp_utc, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as user_pseudo_id, 
+      
+    cast(null as varchar)
+ as first_traffic_source, 
+      
+    cast(null as varchar)
+ as first_traffic_medium, 
+      
+    cast(null as varchar)
+ as first_traffic_campaign, 
+      
+    cast(null as double)
+ as count_join_list, 
+      
+    cast(null as double)
+ as count_initiate_reg, 
+      
+    cast(null as double)
+ as count_success
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m12:00:37.573142 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.336 seconds
+[0m12:00:37.593928 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:37.593928 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp(6),
+    event_date date,
+    user_pseudo_id varchar,
+    first_traffic_source varchar,
+    first_traffic_medium varchar,
+    first_traffic_campaign varchar,
+    count_join_list double,
+    count_initiate_reg double,
+    count_success double
+    
+    )
+
+    
+    
+    
+  
+[0m12:00:38.447898 [debug] [Thread-1 (]: SQL status: CREATE TABLE in 0.853 seconds
+[0m12:00:38.448880 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:38.449892 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: insert into "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, event_date, user_pseudo_id, first_traffic_source, first_traffic_medium, first_traffic_campaign, count_join_list, count_initiate_reg, count_success
+    from (
+        
+
+
+-- set script variables
+
+
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     --
+     , a.event_date
+     , a.user_pseudo_id
+     , b.first_traffic_source
+     , b.first_traffic_medium
+     , b.first_traffic_campaign
+     , cast(count(case when a.event_name = 'join_waitlist' then a.event_timestamp_utc end) as double) as count_join_list
+     , cast(count(case when a.event_name = 'landing_form_registration' then a.event_timestamp_utc end) as double) as count_initiate_reg
+     , cast(count(case when a.event_name = 'successful_user_registration' then a.event_timestamp_utc end) as double) as count_success
+from "iceberg"."ons_analytics_raw"."ga_events" a
+left join
+     "iceberg"."ons_analytics_stg"."dim_ga_sessions" b
+on a.event_date = b.event_date
+and a.session_id = b.session_id
+where a.event_date between date( date_add('day', -2, date( '2026-01-16' ) ) ) and date( date_add('day', -1, date( '2026-01-16' ) ) )
+group by 1,2,3,4,5,6
+having count(case when a.event_name = 'join_waitlist' then a.event_timestamp_utc end) > 0
+    ) as model_subq
+    )
+  
+[0m12:00:49.584356 [debug] [Thread-1 (]: SQL status: INSERT (3_594 rows) in 11.134 seconds
+[0m12:00:49.591877 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:49.591877 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'fct_waitlist_funnel__dbt_tmp'
+[0m12:00:50.093882 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.502 seconds
+[0m12:00:50.097411 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:50.097411 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'fct_waitlist_funnel'
+[0m12:00:50.543370 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.445 seconds
+[0m12:00:50.558804 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:50.559922 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'fct_waitlist_funnel__dbt_tmp'
+[0m12:00:51.102623 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.543 seconds
+[0m12:00:51.106606 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:51.107111 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'fct_waitlist_funnel'
+[0m12:00:51.614758 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.508 seconds
+[0m12:00:51.622296 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m12:00:51.628848 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:51.631836 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:51.631836 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+
+        
+            delete from "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel"
+            where (
+                event_date) in (
+                select event_date
+                from "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel__dbt_tmp"
+            )
+[0m12:00:53.461029 [debug] [Thread-1 (]: SQL status: DELETE (3_594 rows) in 1.829 seconds
+[0m12:00:53.461029 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:53.462046 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: insert into "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel" ("modified_at_timestamp_utc", "event_date", "user_pseudo_id", "first_traffic_source", "first_traffic_medium", "first_traffic_campaign", "count_join_list", "count_initiate_reg", "count_success")
+    (
+        select "modified_at_timestamp_utc", "event_date", "user_pseudo_id", "first_traffic_source", "first_traffic_medium", "first_traffic_campaign", "count_join_list", "count_initiate_reg", "count_success"
+        from "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel__dbt_tmp"
+    )
+[0m12:00:55.448251 [debug] [Thread-1 (]: SQL status: INSERT (3_594 rows) in 1.986 seconds
+[0m12:00:55.452265 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel__dbt_tmp"
+[0m12:00:55.453265 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.fct_waitlist_funnel"
+[0m12:00:55.454249 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: /* {"app": "dbt", "dbt_version": "1.10.15", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.fct_waitlist_funnel"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."fct_waitlist_funnel__dbt_tmp"
+[0m12:00:56.519446 [debug] [Thread-1 (]: SQL status: DROP TABLE in 1.065 seconds
+[0m12:00:56.534598 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: ROLLBACK
+[0m12:00:56.534598 [debug] [Thread-1 (]: On model.onsite_dbt.fct_waitlist_funnel: Close
+[0m12:00:56.536601 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_mrt.fct_waitlist_funnel .. [[32mINSERT (3_594 rows)[0m in 20.24s]
+[0m12:00:56.537599 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.fct_waitlist_funnel
+[0m12:00:56.538615 [debug] [MainThread]: On master: COMMIT
+[0m12:00:56.539615 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m12:00:56.539615 [debug] [MainThread]: Connection 'list_iceberg' was properly closed.
+[0m12:00:56.539615 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m12:00:56.539615 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m12:00:56.539615 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_raw' was properly closed.
+[0m12:00:56.539615 [debug] [MainThread]: Connection 'model.onsite_dbt.fct_waitlist_funnel' was properly closed.
+[0m12:00:56.540631 [info ] [MainThread]: 
+[0m12:00:56.540631 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 28.16 seconds (28.16s).
+[0m12:00:56.541615 [debug] [MainThread]: Command end result
+[0m12:00:56.761366 [debug] [MainThread]: Wrote artifact WritableManifest to C:\Users\Angel.Aksentiev\0_bs_repos\onsite-dbt\target\manifest.json
+[0m12:00:56.764384 [debug] [MainThread]: Wrote artifact SemanticManifest to C:\Users\Angel.Aksentiev\0_bs_repos\onsite-dbt\target\semantic_manifest.json
+[0m12:00:56.767931 [debug] [MainThread]: Wrote artifact RunExecutionResult to C:\Users\Angel.Aksentiev\0_bs_repos\onsite-dbt\target\run_results.json
+[0m12:00:56.767931 [info ] [MainThread]: 
+[0m12:00:56.769442 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m12:00:56.769442 [info ] [MainThread]: 
+[0m12:00:56.770449 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 NO-OP=0 TOTAL=1
+[0m12:00:56.770449 [debug] [MainThread]: Command `dbt run` succeeded at 12:00:56.770449 after 32.14 seconds
+[0m12:00:56.771477 [debug] [MainThread]: Flushing usage events
