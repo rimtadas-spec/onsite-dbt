@@ -162,6 +162,12 @@ select session_id
      , event_date
      , sum(campaign_viewed) as count_homefeed_element_views
      , sum(campaign_clicked) as count_homefeed_element_clicks
+     , sum(case when lower(creative_name) like 'favouritedesignerseeall' or lower(creative_name) like 'favourite%designer%new%in' then campaign_viewed else 0 end) as count_favouritedesignerslider_views
+     , sum(case when lower(creative_name) like 'favouritedesignerseeall' or lower(creative_name) like 'favourite%designer%new%in' then campaign_clicked else 0 end) as count_favouritedesignerslider_clicks
+     , sum(case when lower(creative_name) like 'wl low stock' or lower(creative_name) like 'wl price drop' or lower(creative_name) like 'wl promotion' then campaign_viewed else 0 end) as count_wishlisthotarticleslider_views
+     , sum(case when lower(creative_name) like 'wl low stock' or lower(creative_name) like 'wl price drop' or lower(creative_name) like 'wl promotion' then campaign_clicked else 0 end) as count_wishlisthotarticleslider_clicks
+     , sum(case when lower(creative_name) like '%continue browsing%'  or lower(creative_name) = 'continuebrowsingseeall' then campaign_viewed else 0 end) as count_continuebrowsingslider_views
+     , sum(case when lower(creative_name) like '%continue browsing%'  or lower(creative_name) = 'continuebrowsingseeall' then campaign_clicked else 0 end) as count_continuebrowsingslider_clicks
 from {{ ref('fct_homefeed_attribution_sessionlevel') }}-- iceberg.ons_analytics_mrt.fct_homefeed_attribution_sessionlevel
 where is_feed_element
 and (event_date = date( {{ date_43 }} ) or event_date between date( {{ start_date }} ) and date( {{ end_date }} ))
@@ -363,6 +369,13 @@ select distinct
      , cast(o.amt_gmv_before_return as double) as amt_gmv_before_return
      , cast(o.amt_pc_2_operative_anticipated as double) as amt_pc_2_operative_anticipated
      , cast(o.amt_pc_1_operative_anticipated as double) as amt_pc_1_operative_anticipated
+     ---new home product slider metrics
+     , cast(h.count_favouritedesignerslider_views as double) as count_favouritedesignerslider_views
+     , cast(h.count_favouritedesignerslider_clicks as double) as count_favouritedesignerslider_clicks
+     , cast(h.count_wishlisthotarticleslider_views as double) as count_wishlisthotarticleslider_views
+     , cast(h.count_wishlisthotarticleslider_clicks as double) as count_wishlisthotarticleslider_clicks
+     , cast(h.count_continuebrowsingslider_views as double) as count_continuebrowsingslider_views
+     , cast(h.count_continuebrowsingslider_clicks as double) as count_continuebrowsingslider_clicks
 
 from base a
 --

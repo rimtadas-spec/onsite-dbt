@@ -175,6 +175,15 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
      , cast(count(distinct case when count_diamond_article_seeall_clicks>0 or count_diamond_article_slider_productclicks>0 or count_diamond_views>0 then dim.session_id_adj end) as double) as sessions_w_diamond_article_interation
 
      , cast(sum(date_diff('second', dim.start_timestamp_utc, dim.last_timestamp_utc)) as double) as total_session_time_seconds
+
+     --new home slider metrics
+     , cast(count(distinct case when count_favouritedesignerslider_views>0 then dim.session_id_adj end) as double) as sessions_w_favouritedesignerslider_view
+     , cast(count(distinct case when count_favouritedesignerslider_clicks>0 then dim.session_id_adj end) as double) as sessions_w_favouritedesignerslider_click
+     , cast(count(distinct case when count_wishlisthotarticleslider_views>0 then dim.session_id_adj end) as double) as sessions_w_wishlisthotarticleslider_view
+     , cast(count(distinct case when count_wishlisthotarticleslider_clicks>0 then dim.session_id_adj end) as double) as sessions_w_wishlisthotarticleslider_click
+     , cast(count(distinct case when count_continuebrowsingslider_views>0 then dim.session_id_adj end) as double) as sessions_w_continuebrowsingslider_view
+     , cast(count(distinct case when count_continuebrowsingslider_clicks>0 then dim.session_id_adj end) as double) as sessions_w_continuebrowsingslider_click
+     
 from {{ ref('dim_user_session') }} dim
 
 left join  {{ ref('fct_user_session') }} fct
