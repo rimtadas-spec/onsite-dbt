@@ -183,6 +183,11 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
      , cast(count(distinct case when count_wishlisthotarticleslider_clicks>0 then dim.session_id_adj end) as double) as sessions_w_wishlisthotarticleslider_click
      , cast(count(distinct case when count_continuebrowsingslider_views>0 then dim.session_id_adj end) as double) as sessions_w_continuebrowsingslider_view
      , cast(count(distinct case when count_continuebrowsingslider_clicks>0 then dim.session_id_adj end) as double) as sessions_w_continuebrowsingslider_click
+
+     --loyalty metrics
+     , cast(count(distinct case when count_loyalty_program_views>0 then dim.session_id_adj end) as double) as sessions_w_loyalty_program_view
+     , cast(count(distinct case when count_points_history_views>0 then dim.session_id_adj end ) as double) as sessions_w_points_history_view
+     , cast(sum(count_clicks_on_collect_option) as double) as count_clicks_on_collect_option
      
 from {{ ref('dim_user_session') }} dim
 

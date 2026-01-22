@@ -154,6 +154,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      -- discount rate
      , cast(sum(a.amt_rrp_total) as double) as amt_rrp_total
      , cast(sum(a.amt_sales_price_total) as double) as amt_sales_price_total
+     , cast(sum(a.weighted_discount_rate) as double) as weighted_discount_rate
      -- 
 
 from {{ ref('fct_item_list_metrics') }} a

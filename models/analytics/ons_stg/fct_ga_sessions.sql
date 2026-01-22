@@ -183,6 +183,10 @@ select distinct
      , count(case when event_name = 'apply_filter' and filter_group like '%designer%' then event_timestamp_utc end) as count_apply_filter_designer
      , count(case when event_name ='select_promotion' and creative_name ='diamond article seeall' then event_timestamp_utc end) as count_diamond_article_seeall_clicks
      , count(case when event_name = 'select_item' and item_list_name ='diamond article slider' then event_timestamp_utc end ) as count_diamond_article_slider_productclicks
+     ---loyalty metrics
+     , count(case when event_name in ('screen_view', 'page_view') and page_screen = '/loyalty_program.htm' then event_timestamp_utc end) as count_loyalty_program_views
+     , count(case when event_name in ('screen_view', 'page_view') and page_screen = '/points_history.htm' then event_timestamp_utc end) as count_points_history_views
+     , count(case when event_name ='click_element' and element ='collect_options' and method in ('purchase', 'invite', 'app_download') then event_timestamp_utc end) as count_clicks_on_collect_option
 
 from base_data
 group by 1,2,3,5
@@ -382,6 +386,11 @@ select f.data_source_
 
      , cast(f.count_diamond_article_seeall_clicks as double) as count_diamond_article_seeall_clicks
      , cast(f.count_diamond_article_slider_productclicks as double) as count_diamond_article_slider_productclicks
+
+     ---loyalty metrics
+     , cast(f.count_loyalty_program_views as double) as count_loyalty_program_views
+     , cast(f.count_points_history_views as double) as count_points_history_views
+     , cast(f.count_clicks_on_collect_option as double) as count_clicks_on_collect_option
 
 from base f
 left join {{ ref('dim_session_page_screen') }} fl on f.session_id_adj = fl.session_id_adj   and f.event_date = fl.event_date

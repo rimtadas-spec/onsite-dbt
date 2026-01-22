@@ -149,6 +149,9 @@ select MAX(data_source_) AS data_source_
      , sum(count_apply_filter_designer) as count_apply_filter_designer
      , sum(count_diamond_article_seeall_clicks) as count_diamond_article_seeall_clicks
      , sum(count_diamond_article_slider_productclicks) as count_diamond_article_slider_productclicks
+     , sum(count_loyalty_program_views) as count_loyalty_program_views
+     , sum(count_points_history_views) as count_points_history_views
+     , sum(count_clicks_on_collect_option) as count_clicks_on_collect_option
 
 from {{ ref('fct_ga_sessions') }} --iceberg.ons_analytics_stg.fct_ga_sessions 
 where event_date = date( {{ date_43 }} ) 

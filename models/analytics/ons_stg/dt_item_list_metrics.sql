@@ -52,6 +52,7 @@ select report_date
      , product_color_code
      , amt_rrp
      , amt_sales_price
+     , discount_rate
 from {{ ref('dim_product_item_discount') }}
 where report_date between date( {{ start_date }} ) and date( {{ end_date }} )
 )
@@ -83,6 +84,7 @@ select a.event_date
      -- discount rate 
      , sum(amt_rrp * count_list_impressions) as amt_rrp_total
      , sum(amt_sales_price * count_list_impressions) as amt_sales_price_total
+     , avg(discount_rate) as avg_discount_rate
 from item_impressions a
 left join discount_rates b on a.event_date = b.report_date and a.product_id = b.product_id and a.product_color_code = b.product_color_code
 group by 1,2,3,4,5
@@ -207,6 +209,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      -- discount rate metrics - dedup by rn
      , cast(case when rn = 1 then a.amt_rrp_total end as double) as amt_rrp_total
      , cast(case when rn = 1 then a.amt_sales_price_total end as double) as amt_sales_price_total
+     , cast(case when rn = 1 then (a.avg_discount_rate * a.unique_item_impressions) end as double) as weighted_discount_rate
      --
 from views_and_clicks a 
 left join addtocart a2c     on a.event_date = a2c.event_date and a.session_id_adj = a2c.session_id_adj and a.item_id = a2c.item_id 

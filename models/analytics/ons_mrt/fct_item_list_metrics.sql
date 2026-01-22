@@ -98,6 +98,7 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      -- discount rate
      , cast(sum(amt_rrp_total) as double) as amt_rrp_total
      , cast(sum(amt_sales_price_total) as double) as amt_sales_price_total
+     , cast(sum(weighted_discount_rate) as double) as weighted_discount_rate
      --     
 from {{ ref('dt_item_list_metrics') }}
 where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
