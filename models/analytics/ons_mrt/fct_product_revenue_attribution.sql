@@ -110,6 +110,7 @@ select distinct
 	 , case when o.order_timestamp_utc <  date_add('day',-42, current_date) then o.qty_items_sold else qty_items_sold_prediction end as qty_items_sold_anticipated
      , o.amt_nmv_at_rrp
      , o.amt_discount_plus_voucher
+	 , o.amt_nmv_after_discount
 	 --
 	 , o.session_id as ga_order_session_id
 from  {{ ref('fct_order_item') }} o
@@ -519,5 +520,31 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
             when touch_cnt >= 3 and touch_rk_desc = 1 then (amt_nmv_at_rrp/no_of_filters)  * 0.4  	-- if >=3 and the last touch -> 40%
             when touch_cnt >= 3 then (amt_nmv_at_rrp/no_of_filters) * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
        end) end  amt_nmv_at_rrp_attributed_u_shape
+
+
+
+	   	 -- amt_nmv_after_discount
+	 , case when touch_rk_asc = 1 and filter_group ='no_filter' then amt_nmv_after_discount
+	 	when touch_rk_asc = 1 and filter_group !='no_filter' then (amt_nmv_after_discount/no_of_filters) end as amt_nmv_after_discount_attributed_first_touch
+
+	 , case when touch_rk_desc = 1 and filter_group ='no_filter' then amt_nmv_after_discount
+	 	when touch_rk_desc = 1 and filter_group !='no_filter' then (amt_nmv_after_discount/no_of_filters) end as amt_nmv_after_discount_attributed_last_touch
+	 , case when touch_rk_asc = 1 and filter_group ='no_filter' and item_list_grp = 'stories list' then amt_nmv_after_discount
+	 	when touch_rk_asc = 1 and filter_group !='no_filter' and item_list_grp = 'stories list' then (amt_nmv_after_discount/no_of_filters) end as amt_nmv_after_discount_attributed_first_touch_stories
+
+	 , case when filter_group ='no_filter' then 
+	 (case when coalesce(touch_cnt,0) <= 1 then amt_nmv_after_discount   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then amt_nmv_after_discount * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then amt_nmv_after_discount  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then amt_nmv_after_discount  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then amt_nmv_after_discount * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end)
+	   when filter_group !='no_filter' then
+	   (case when coalesce(touch_cnt,0) <= 1 then (amt_nmv_after_discount/no_of_filters)   					-- if only one, then everything attributed to this
+            when touch_cnt = 2 then (amt_nmv_after_discount/no_of_filters) * 0.5 							-- if 2 split 50/50
+            when touch_cnt >= 3 and touch_rk_asc = 1 then (amt_nmv_after_discount/no_of_filters)  * 0.4   	-- if >=3 and the first touch -> 40%
+            when touch_cnt >= 3 and touch_rk_desc = 1 then (amt_nmv_after_discount/no_of_filters)  * 0.4  	-- if >=3 and the last touch -> 40%
+            when touch_cnt >= 3 then (amt_nmv_after_discount/no_of_filters) * 0.2 / (touch_cnt - 2)   		-- if >=3 and all between -> split the rest 20% equal
+       end) end  amt_nmv_after_discount_attributed_u_shape
 
 from filter_split
