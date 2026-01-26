@@ -75,6 +75,11 @@ select product_id
      , l5_mh_merchandise_category_code
      , vendor_primary_size
      , vendor_secondary_size
+     , supply_seasonality
+     , supply_seasonality_group
+     , selling_season
+     , product_pricyness_rrp
+     , product_pricyness_sales_price
 from {{ source('dat_core', 'dim_product_item') }}
 )
 
@@ -127,6 +132,11 @@ select product_id
      , l5_mh_merchandise_category_code
      , vendor_primary_size
      , vendor_secondary_size
+     , supply_seasonality
+     , supply_seasonality_group
+     , selling_season
+     , product_pricyness_rrp
+     , product_pricyness_sales_price
 from {{ source('dat_core', 'dim_product_item') }}
 where length(sap_style_id_with_cv_fallback) > 2
 )
@@ -191,6 +201,11 @@ select a.product_id
      --
      , max(a.vendor_primary_size) as vendor_primary_size
      , max(a.vendor_secondary_size) as vendor_secondary_size
+     , max(a.supply_seasonality) as supply_seasonality
+     , max(a.supply_seasonality_group) as supply_seasonality_group
+     , max(a.selling_season) as selling_season
+     , max(a.product_pricyness_rrp) as product_pricyness_rrp
+     , max(a.product_pricyness_sales_price) as product_pricyness_sales_price
 from base a
 left join
      luxury_designers b
