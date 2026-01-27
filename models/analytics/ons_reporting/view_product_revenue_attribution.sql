@@ -30,6 +30,8 @@ WITH extrapolation AS (
           CAST(SUM(amt_discount_plus_voucher_attributed_first_touch) AS DOUBLE) AS share_amt_discount_plus_voucher_attributed_tracked
         , CAST(SUM(CASE WHEN with_attribution_touch THEN amt_nmv_at_rrp_attributed_first_touch END) AS DOUBLE) / 
           CAST(SUM(amt_nmv_at_rrp_attributed_first_touch) AS DOUBLE) AS share_amt_nmv_at_rrp_attributed_tracked
+        , CAST(SUM(CASE WHEN with_attribution_touch THEN amt_nmv_after_discount_attributed_first_touch END) AS DOUBLE) / 
+          CAST(SUM(amt_nmv_after_discount_attributed_first_touch) AS DOUBLE) AS share_amt_nmv_after_discount_attributed_tracked
     FROM {{ ref('fct_product_revenue_attribution') }}
     where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
     GROUP BY 1, 2
@@ -151,6 +153,10 @@ WITH extrapolation AS (
         , SUM(amt_nmv_at_rrp_attributed_last_touch) AS amt_nmv_at_rrp_attributed_last_touch
         , SUM(amt_nmv_at_rrp_attributed_first_touch_stories) AS amt_nmv_at_rrp_attributed_first_touch_stories
         , SUM(amt_nmv_at_rrp_attributed_u_shape) AS amt_nmv_at_rrp_attributed_u_shape
+        , SUM(amt_nmv_after_discount_attributed_first_touch) AS amt_nmv_after_discount_attributed_first_touch
+        , SUM(amt_nmv_after_discount_attributed_last_touch) AS amt_nmv_after_discount_attributed_last_touch
+        , SUM(amt_nmv_after_discount_attributed_first_touch_stories) AS amt_nmv_after_discount_attributed_first_touch_stories
+        , SUM(amt_nmv_after_discount_attributed_u_shape) AS amt_nmv_after_discount_attributed_u_shape
     FROM base a
     LEFT JOIN {{ source('dat_demand_mrt', 'fct_customer_segmentation_snapshot') }} c
         ON a.hyb_customer_id = c.hyb_customer_id
@@ -276,6 +282,21 @@ SELECT
         THEN (amt_nmv_at_rrp_attributed_first_touch_stories) 
         ELSE (amt_nmv_at_rrp_attributed_first_touch_stories) / share_amt_nmv_at_rrp_attributed_tracked END)
       AS amt_nmv_at_rrp_attributed_first_touch_stories_extrapolated
+
+    , (CASE WHEN (amt_nmv_after_discount_attributed_first_touch) = 0 OR share_amt_nmv_after_discount_attributed_tracked = 0 
+        THEN (amt_nmv_after_discount_attributed_first_touch) 
+        ELSE (amt_nmv_after_discount_attributed_first_touch) / share_amt_nmv_after_discount_attributed_tracked END)
+      AS amt_nmv_after_discount_attributed_first_touch_extrapolated
+
+    , (CASE WHEN (amt_nmv_after_discount_attributed_last_touch) = 0 OR share_amt_nmv_after_discount_attributed_tracked = 0 
+        THEN (amt_nmv_after_discount_attributed_last_touch) 
+        ELSE (amt_nmv_after_discount_attributed_last_touch) / share_amt_nmv_after_discount_attributed_tracked END)
+      AS amt_nmv_after_discount_attributed_last_touch_extrapolated
+
+    , (CASE WHEN (amt_nmv_after_discount_attributed_first_touch_stories) = 0 OR share_amt_nmv_after_discount_attributed_tracked = 0 
+        THEN (amt_nmv_after_discount_attributed_first_touch_stories) 
+        ELSE (amt_nmv_after_discount_attributed_first_touch_stories) / share_amt_nmv_after_discount_attributed_tracked END)
+      AS amt_nmv_after_discount_attributed_first_touch_stories_extrapolated
 FROM final_agg a
 LEFT JOIN extrapolation h
     ON a.order_date = h.order_date
