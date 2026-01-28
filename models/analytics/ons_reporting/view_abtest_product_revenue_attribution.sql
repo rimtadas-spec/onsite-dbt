@@ -23,6 +23,7 @@ with extrapolation as (
 	 , cast(sum(case when with_attribution_touch then qty_items_sold_anticipated_attributed_first_touch end) as double) / cast(sum(qty_items_sold_anticipated_attributed_first_touch) as double) as share_qty_items_sold_anticipated_attributed_tracked
 	 , cast(sum(case when with_attribution_touch then amt_discount_plus_voucher_attributed_first_touch end) as double) / cast(sum(amt_discount_plus_voucher_attributed_first_touch) as double) as share_amt_discount_plus_voucher_attributed_tracked
 	 , cast(sum(case when with_attribution_touch then amt_nmv_at_rrp_attributed_first_touch end) as double) / cast(sum(amt_nmv_at_rrp_attributed_first_touch) as double) as share_amt_nmv_at_rrp_attributed_tracked
+     , CAST(SUM(CASE WHEN with_attribution_touch THEN amt_nmv_after_discount_attributed_first_touch END) AS DOUBLE) / CAST(SUM(amt_nmv_after_discount_attributed_first_touch) AS DOUBLE) AS share_amt_nmv_after_discount_attributed_tracked
 
 from  {{ ref('fct_product_revenue_attribution') }}
 where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
@@ -265,6 +266,20 @@ max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_a
  as amt_nmv_at_rrp_attributed_first_touch_stories--_extrapolated
 --, sum(amt_nmv_at_rrp_attributed_first_touch_stories) as amt_nmv_at_rrp_attributed_first_touch_stories
 --, sum(amt_nmv_at_rrp_attributed_u_shape) as amt_nmv_at_rrp_attributed_u_shape
+, SUM(CASE WHEN (amt_nmv_after_discount_attributed_first_touch) = 0 OR share_amt_nmv_after_discount_attributed_tracked = 0 
+    THEN (amt_nmv_after_discount_attributed_first_touch) 
+    ELSE (amt_nmv_after_discount_attributed_first_touch) / share_amt_nmv_after_discount_attributed_tracked END)
+    AS amt_nmv_after_discount_attributed_first_touch
+
+, SUM(CASE WHEN (amt_nmv_after_discount_attributed_last_touch) = 0 OR share_amt_nmv_after_discount_attributed_tracked = 0 
+    THEN (amt_nmv_after_discount_attributed_last_touch) 
+    ELSE (amt_nmv_after_discount_attributed_last_touch) / share_amt_nmv_after_discount_attributed_tracked END)
+    AS amt_nmv_after_discount_attributed_last_touch
+
+, SUM(CASE WHEN (amt_nmv_after_discount_attributed_first_touch_stories) = 0 OR share_amt_nmv_after_discount_attributed_tracked = 0 
+    THEN (amt_nmv_after_discount_attributed_first_touch_stories) 
+    ELSE (amt_nmv_after_discount_attributed_first_touch_stories) / share_amt_nmv_after_discount_attributed_tracked END)
+    AS amt_nmv_after_discount_attributed_first_touch_stories
 
 from gb_assignment h
 inner join

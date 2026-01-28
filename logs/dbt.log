@@ -51455,3 +51455,2258 @@ LEFT JOIN extrapolation h
 [0m09:01:46.048024 [info ] [MainThread]: Warning: No packages were found in packages.yml
 [0m09:01:46.053380 [debug] [MainThread]: Command `cli deps` succeeded at 09:01:46.053380 after 0.38 seconds
 [0m09:01:46.053380 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:45:54.772993 | 1052012c-9857-4e38-adf6-73d603ac547e ==============================
+[0m14:45:54.772993 [info ] [MainThread]: Running with dbt=1.9.0
+[0m14:45:54.788003 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': 'C:\\Users\\Rimta.Das\\.dbt', 'version_check': 'True', 'debug': 'False', 'log_path': 'C:\\Users\\Rimta.Das\\OneDrive - Best Secret GmbH\\Desktop\\Git\\onsite-dbt\\logs', 'warn_error': 'None', 'fail_fast': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'empty': 'False', 'log_format': 'default', 'invocation_command': 'dbt run -s dim_onsite_date', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'static_parser': 'True', 'target_path': 'None', 'introspect': 'True', 'send_anonymous_usage_stats': 'False'}
+[0m14:45:55.183858 [info ] [MainThread]: Registered adapter: trino=1.9.3
+[0m14:45:55.812464 [debug] [MainThread]: checksum: c99e828bba267739642b5a3ce85f17518764ea526e0e6c4fdc649171c1a66bff, vars: {}, profile: , target: , version: 1.9.0
+[0m14:45:57.711624 [debug] [MainThread]: Partial parsing enabled: 0 files deleted, 0 files added, 0 files changed.
+[0m14:45:57.711624 [debug] [MainThread]: Partial parsing enabled, no changes found, skipping parsing
+[0m14:45:58.060014 [debug] [MainThread]: Wrote artifact WritableManifest to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\manifest.json
+[0m14:45:58.115366 [debug] [MainThread]: Wrote artifact SemanticManifest to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\semantic_manifest.json
+[0m14:45:58.254932 [info ] [MainThread]: Found 143 models, 12 data tests, 56 sources, 457 macros
+[0m14:45:58.270584 [info ] [MainThread]: 
+[0m14:45:58.270584 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m14:45:58.270584 [info ] [MainThread]: 
+[0m14:45:58.286200 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:45:58.290090 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:46:04.015802 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:46:04.015802 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:46:04.015802 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:46:04.015802 [warn ] [ThreadPool]: [[33mWARNING[0m]: SSL certificate validation is disabled by default. It is legacy behavior which will be changed in future releases. It is strongly advised to enable `require_certificate_validation` flag or explicitly set `cert` configuration to `True` for security reasons. You may receive an error after that if your SSL setup is incorrect.
+You may opt into the new behavior sooner by setting `flags.require_certificate_validation` to `True` in `dbt_project.yml`.
+Visit https://docs.getdbt.com/reference/global-configs/behavior-changes for more information.
+[0m14:46:08.560151 [debug] [ThreadPool]: SQL status: SUCCESS in 4.535 seconds
+[0m14:46:08.562216 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:46:08.562216 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m14:46:08.574231 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m14:46:08.574639 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m14:46:08.575667 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m14:46:08.585733 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:46:08.590763 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:46:08.594270 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:46:08.598271 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:46:08.598271 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:46:08.599269 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:46:08.600298 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:46:08.600298 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:46:08.600298 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:46:08.601270 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:46:08.601270 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:46:08.602274 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:46:09.819394 [debug] [ThreadPool]: SQL status: SUCCESS in 1.219 seconds
+[0m14:46:09.821410 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:46:09.822406 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:46:09.824561 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now list_iceberg_ons_analytics_sandbox)
+[0m14:46:09.834598 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:46:09.835608 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:46:09.836591 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:46:10.226321 [debug] [ThreadPool]: SQL status: SUCCESS in 1.627 seconds
+[0m14:46:10.231494 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:46:10.231494 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:46:10.342054 [debug] [ThreadPool]: SQL status: SUCCESS in 1.743 seconds
+[0m14:46:10.346067 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:46:10.346067 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:46:11.428011 [debug] [ThreadPool]: SQL status: SUCCESS in 2.833 seconds
+[0m14:46:11.428011 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:46:11.428011 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:46:11.879961 [debug] [ThreadPool]: SQL status: SUCCESS in 2.043 seconds
+[0m14:46:11.879961 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:46:11.879961 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:46:11.898703 [debug] [MainThread]: On master: COMMIT
+[0m14:46:11.906650 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_onsite_date
+[0m14:46:11.907649 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.dim_onsite_date ........... [RUN]
+[0m14:46:11.910659 [debug] [Thread-1 (]: Acquiring new trino connection 'model.onsite_dbt.dim_onsite_date'
+[0m14:46:11.912166 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_onsite_date
+[0m14:46:11.926902 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_onsite_date"
+[0m14:46:11.926902 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_onsite_date
+[0m14:46:11.987725 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:46:11.987725 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+select * from (
+        
+
+
+-- set date variables
+
+    -- start date - taking into account if the table runs for the first time or incrementaly
+
+     -- here start_date = end_dt_1 on purpose - we only need to refresh today-1 for this table
+
+
+    -- end date
+
+
+
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , cast(date_id as integer) as date_id
+     , report_date
+     , report_date_py
+     , report_date_ppy
+     , cast(report_year as integer) as report_year
+     , cast(report_year_iso as integer) as report_year_iso
+     , cast(report_month as integer) as report_month
+     , report_month_name
+     , report_year_month
+     , cast(report_month_number as integer) as report_month_number
+     , cast(report_week as integer) as report_week
+     , cast(adj_report_week as integer) as adj_report_week
+     , cast(report_week_iso as integer) as report_week_iso
+     , report_week_name
+     , report_week_name_iso
+     , report_year_week
+     , adj_report_year_week
+     , report_year_week_iso
+     , cast(report_quarter as integer) as report_quarter
+     , report_quarter_name
+     , cast(day_number_week as integer) as day_number_week
+     , day_name_week
+     , cast(day_number_month as integer) as day_number_month
+     , cast(day_number_year as integer) as day_number_year
+     , is_weekend
+     , is_first_day_of_year
+     , is_last_day_of_year
+     , is_first_day_of_month
+     , is_last_day_of_month
+     , is_first_day_of_week
+     , is_last_day_of_week
+     , report_year_week_content_creation
+from "iceberg"."dat_core"."dim_date"
+where report_date between date( date_add('day', -1, date( '2026-01-28' ) ) ) and date( date_add('day', -1, date( '2026-01-28' ) ) )
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m14:46:11.987725 [debug] [Thread-1 (]: Opening a new connection, currently in state init
+[0m14:46:12.597219 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.597 seconds
+[0m14:46:12.616788 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:46:12.617788 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as integer)
+ as date_id, 
+      
+    cast(null as date)
+ as report_date, 
+      
+    cast(null as date)
+ as report_date_py, 
+      
+    cast(null as date)
+ as report_date_ppy, 
+      
+    cast(null as integer)
+ as report_year, 
+      
+    cast(null as integer)
+ as report_year_iso, 
+      
+    cast(null as integer)
+ as report_month, 
+      
+    cast(null as varchar)
+ as report_month_name, 
+      
+    cast(null as varchar)
+ as report_year_month, 
+      
+    cast(null as integer)
+ as report_month_number, 
+      
+    cast(null as integer)
+ as report_week, 
+      
+    cast(null as integer)
+ as adj_report_week, 
+      
+    cast(null as integer)
+ as report_week_iso, 
+      
+    cast(null as varchar)
+ as report_week_name, 
+      
+    cast(null as varchar)
+ as report_week_name_iso, 
+      
+    cast(null as varchar)
+ as report_year_week, 
+      
+    cast(null as varchar)
+ as adj_report_year_week, 
+      
+    cast(null as varchar)
+ as report_year_week_iso, 
+      
+    cast(null as integer)
+ as report_quarter, 
+      
+    cast(null as varchar)
+ as report_quarter_name, 
+      
+    cast(null as integer)
+ as day_number_week, 
+      
+    cast(null as varchar)
+ as day_name_week, 
+      
+    cast(null as integer)
+ as day_number_month, 
+      
+    cast(null as integer)
+ as day_number_year, 
+      
+    cast(null as boolean)
+ as is_weekend, 
+      
+    cast(null as boolean)
+ as is_first_day_of_year, 
+      
+    cast(null as boolean)
+ as is_last_day_of_year, 
+      
+    cast(null as boolean)
+ as is_first_day_of_month, 
+      
+    cast(null as boolean)
+ as is_last_day_of_month, 
+      
+    cast(null as boolean)
+ as is_first_day_of_week, 
+      
+    cast(null as boolean)
+ as is_last_day_of_week, 
+      
+    cast(null as varchar)
+ as report_year_week_content_creation
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m14:46:12.995777 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.377 seconds
+[0m14:46:13.019110 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:46:13.030124 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."dim_onsite_date__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    date_id integer,
+    report_date date,
+    report_date_py date,
+    report_date_ppy date,
+    report_year integer,
+    report_year_iso integer,
+    report_month integer,
+    report_month_name varchar,
+    report_year_month varchar,
+    report_month_number integer,
+    report_week integer,
+    adj_report_week integer,
+    report_week_iso integer,
+    report_week_name varchar,
+    report_week_name_iso varchar,
+    report_year_week varchar,
+    adj_report_year_week varchar,
+    report_year_week_iso varchar,
+    report_quarter integer,
+    report_quarter_name varchar,
+    day_number_week integer,
+    day_name_week varchar,
+    day_number_month integer,
+    day_number_year integer,
+    is_weekend boolean,
+    is_first_day_of_year boolean,
+    is_last_day_of_year boolean,
+    is_first_day_of_month boolean,
+    is_last_day_of_month boolean,
+    is_first_day_of_week boolean,
+    is_last_day_of_week boolean,
+    report_year_week_content_creation varchar
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['report_date'])
+  
+[0m14:46:13.820566 [debug] [Thread-1 (]: SQL status: CREATE TABLE in 0.797 seconds
+[0m14:46:13.830512 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:46:13.831919 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: insert into "iceberg"."ons_analytics_mrt"."dim_onsite_date__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, date_id, report_date, report_date_py, report_date_ppy, report_year, report_year_iso, report_month, report_month_name, report_year_month, report_month_number, report_week, adj_report_week, report_week_iso, report_week_name, report_week_name_iso, report_year_week, adj_report_year_week, report_year_week_iso, report_quarter, report_quarter_name, day_number_week, day_name_week, day_number_month, day_number_year, is_weekend, is_first_day_of_year, is_last_day_of_year, is_first_day_of_month, is_last_day_of_month, is_first_day_of_week, is_last_day_of_week, report_year_week_content_creation
+    from (
+        
+
+
+-- set date variables
+
+    -- start date - taking into account if the table runs for the first time or incrementaly
+
+     -- here start_date = end_dt_1 on purpose - we only need to refresh today-1 for this table
+
+
+    -- end date
+
+
+
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , cast(date_id as integer) as date_id
+     , report_date
+     , report_date_py
+     , report_date_ppy
+     , cast(report_year as integer) as report_year
+     , cast(report_year_iso as integer) as report_year_iso
+     , cast(report_month as integer) as report_month
+     , report_month_name
+     , report_year_month
+     , cast(report_month_number as integer) as report_month_number
+     , cast(report_week as integer) as report_week
+     , cast(adj_report_week as integer) as adj_report_week
+     , cast(report_week_iso as integer) as report_week_iso
+     , report_week_name
+     , report_week_name_iso
+     , report_year_week
+     , adj_report_year_week
+     , report_year_week_iso
+     , cast(report_quarter as integer) as report_quarter
+     , report_quarter_name
+     , cast(day_number_week as integer) as day_number_week
+     , day_name_week
+     , cast(day_number_month as integer) as day_number_month
+     , cast(day_number_year as integer) as day_number_year
+     , is_weekend
+     , is_first_day_of_year
+     , is_last_day_of_year
+     , is_first_day_of_month
+     , is_last_day_of_month
+     , is_first_day_of_week
+     , is_last_day_of_week
+     , report_year_week_content_creation
+from "iceberg"."dat_core"."dim_date"
+where report_date between date( date_add('day', -1, date( '2026-01-28' ) ) ) and date( date_add('day', -1, date( '2026-01-28' ) ) )
+    ) as model_subq
+    )
+  
+[0m14:46:16.006813 [debug] [Thread-1 (]: SQL status: INSERT (1 rows) in 2.173 seconds
+[0m14:46:16.008415 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:46:16.008415 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'dim_onsite_date__dbt_tmp'
+[0m14:46:16.485235 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.470 seconds
+[0m14:46:16.489239 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:46:16.490233 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'dim_onsite_date'
+[0m14:46:17.073266 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.583 seconds
+[0m14:46:17.086101 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:46:17.086101 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'dim_onsite_date__dbt_tmp'
+[0m14:46:17.715910 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.629 seconds
+[0m14:46:17.724657 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:46:17.726654 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'dim_onsite_date'
+[0m14:46:18.234988 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.508 seconds
+[0m14:46:18.243980 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_mrt"."dim_onsite_date":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m14:46:18.254991 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dim_onsite_date"
+[0m14:46:18.257988 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:46:18.257988 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+        
+            delete from "iceberg"."ons_analytics_mrt"."dim_onsite_date"
+            where (
+                report_date) in (
+                select report_date
+                from "iceberg"."ons_analytics_mrt"."dim_onsite_date__dbt_tmp"
+            )
+[0m14:46:20.623433 [debug] [Thread-1 (]: SQL status: DELETE (1 rows) in 2.364 seconds
+[0m14:46:20.624434 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:46:20.624434 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: insert into "iceberg"."ons_analytics_mrt"."dim_onsite_date" ("modified_at_timestamp_utc", "date_id", "report_date", "report_date_py", "report_date_ppy", "report_year", "report_year_iso", "report_month", "report_month_name", "report_year_month", "report_month_number", "report_week", "adj_report_week", "report_week_iso", "report_week_name", "report_week_name_iso", "report_year_week", "adj_report_year_week", "report_year_week_iso", "report_quarter", "report_quarter_name", "day_number_week", "day_name_week", "day_number_month", "day_number_year", "is_weekend", "is_first_day_of_year", "is_last_day_of_year", "is_first_day_of_month", "is_last_day_of_month", "is_first_day_of_week", "is_last_day_of_week", "report_year_week_content_creation")
+    (
+        select "modified_at_timestamp_utc", "date_id", "report_date", "report_date_py", "report_date_ppy", "report_year", "report_year_iso", "report_month", "report_month_name", "report_year_month", "report_month_number", "report_week", "adj_report_week", "report_week_iso", "report_week_name", "report_week_name_iso", "report_year_week", "adj_report_year_week", "report_year_week_iso", "report_quarter", "report_quarter_name", "day_number_week", "day_name_week", "day_number_month", "day_number_year", "is_weekend", "is_first_day_of_year", "is_last_day_of_year", "is_first_day_of_month", "is_last_day_of_month", "is_first_day_of_week", "is_last_day_of_week", "report_year_week_content_creation"
+        from "iceberg"."ons_analytics_mrt"."dim_onsite_date__dbt_tmp"
+    )
+[0m14:46:22.672019 [debug] [Thread-1 (]: SQL status: INSERT (1 rows) in 2.046 seconds
+[0m14:46:22.685779 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."dim_onsite_date__dbt_tmp"
+[0m14:46:22.689779 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:46:22.690779 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.0", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."dim_onsite_date__dbt_tmp"
+[0m14:46:23.871410 [debug] [Thread-1 (]: SQL status: DROP TABLE in 1.179 seconds
+[0m14:46:23.894095 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: ROLLBACK
+[0m14:46:23.895092 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: Close
+[0m14:46:23.899098 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_mrt.dim_onsite_date ...... [[32mINSERT (1 rows)[0m in 11.99s]
+[0m14:46:23.901301 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_onsite_date
+[0m14:46:23.905297 [debug] [MainThread]: On master: COMMIT
+[0m14:46:23.906297 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:46:23.907296 [debug] [MainThread]: Connection 'list_iceberg' was properly closed.
+[0m14:46:23.908298 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:46:23.909297 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m14:46:23.910297 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m14:46:23.910297 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m14:46:23.911294 [debug] [MainThread]: Connection 'model.onsite_dbt.dim_onsite_date' was properly closed.
+[0m14:46:23.917330 [info ] [MainThread]: 
+[0m14:46:23.919306 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 25.64 seconds (25.64s).
+[0m14:46:23.920304 [debug] [MainThread]: Command end result
+[0m14:46:24.135332 [debug] [MainThread]: Wrote artifact WritableManifest to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\manifest.json
+[0m14:46:24.135332 [debug] [MainThread]: Wrote artifact SemanticManifest to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\semantic_manifest.json
+[0m14:46:24.151001 [debug] [MainThread]: Wrote artifact RunExecutionResult to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\run_results.json
+[0m14:46:24.152688 [info ] [MainThread]: 
+[0m14:46:24.152688 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m14:46:24.152688 [info ] [MainThread]: 
+[0m14:46:24.152688 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m14:46:24.159319 [debug] [MainThread]: Command `dbt run` succeeded at 14:46:24.152688 after 29.72 seconds
+[0m14:46:24.159319 [debug] [MainThread]: Flushing usage events
+
+
+============================== 14:51:37.833169 | eb4fefd4-2ef2-4209-9d52-fcfb70949f9a ==============================
+[0m14:51:37.833169 [info ] [MainThread]: Running with dbt=1.9.4
+[0m14:51:37.848848 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'log_cache_events': 'False', 'write_json': 'True', 'partial_parse': 'True', 'cache_selected_only': 'False', 'warn_error': 'None', 'debug': 'False', 'profiles_dir': 'C:\\Users\\Rimta.Das\\.dbt', 'log_path': 'C:\\Users\\Rimta.Das\\OneDrive - Best Secret GmbH\\Desktop\\Git\\onsite-dbt\\logs', 'version_check': 'True', 'fail_fast': 'False', 'use_colors': 'True', 'use_experimental_parser': 'False', 'empty': 'False', 'quiet': 'False', 'no_print': 'None', 'log_format': 'default', 'invocation_command': 'dbt run -s dim_onsite_date', 'introspect': 'True', 'static_parser': 'True', 'target_path': 'None', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'send_anonymous_usage_stats': 'False'}
+[0m14:51:38.183088 [info ] [MainThread]: Registered adapter: trino=1.9.3
+[0m14:51:38.443828 [debug] [MainThread]: checksum: b5597158181700c50f5bc1c71fe28b37a6fb85633dc5323885263678b6bc782c, vars: {}, profile: , target: , version: 1.9.4
+[0m14:51:38.553787 [info ] [MainThread]: Unable to do partial parsing because of a version mismatch
+[0m14:51:42.804212 [debug] [MainThread]: Wrote artifact WritableManifest to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\manifest.json
+[0m14:51:42.819837 [debug] [MainThread]: Wrote artifact SemanticManifest to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\semantic_manifest.json
+[0m14:51:42.866725 [info ] [MainThread]: Found 143 models, 12 data tests, 56 sources, 457 macros
+[0m14:51:42.882371 [info ] [MainThread]: 
+[0m14:51:42.882371 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m14:51:42.889030 [info ] [MainThread]: 
+[0m14:51:42.891724 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m14:51:42.892881 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m14:51:42.956479 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m14:51:42.956479 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m14:51:42.956479 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:51:42.956479 [warn ] [ThreadPool]: [[33mWARNING[0m]: SSL certificate validation is disabled by default. It is legacy behavior which will be changed in future releases. It is strongly advised to enable `require_certificate_validation` flag or explicitly set `cert` configuration to `True` for security reasons. You may receive an error after that if your SSL setup is incorrect.
+You may opt into the new behavior sooner by setting `flags.require_certificate_validation` to `True` in `dbt_project.yml`.
+Visit https://docs.getdbt.com/reference/global-configs/behavior-changes for more information.
+[0m14:51:47.988098 [debug] [ThreadPool]: SQL status: SUCCESS in 5.016 seconds
+[0m14:51:47.992125 [debug] [ThreadPool]: On list_iceberg: Close
+[0m14:51:48.003149 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_reporting'
+[0m14:51:48.003149 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m14:51:48.003149 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m14:51:48.003149 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m14:51:48.026613 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m14:51:48.030635 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m14:51:48.036609 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m14:51:48.039578 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m14:51:48.041581 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m14:51:48.044611 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m14:51:48.046585 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m14:51:48.048586 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m14:51:48.051643 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:51:48.051643 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:51:48.051643 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:51:48.051643 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m14:51:48.920341 [debug] [ThreadPool]: SQL status: SUCCESS in 0.871 seconds
+[0m14:51:48.920341 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m14:51:48.920341 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m14:51:48.920341 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now list_iceberg_ons_analytics_stg)
+[0m14:51:48.944444 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m14:51:48.945445 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m14:51:48.946449 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m14:51:49.251946 [debug] [ThreadPool]: SQL status: SUCCESS in 1.204 seconds
+[0m14:51:49.251946 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m14:51:49.251946 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m14:51:49.534555 [debug] [ThreadPool]: SQL status: SUCCESS in 1.489 seconds
+[0m14:51:49.534555 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m14:51:49.534555 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m14:51:49.891185 [debug] [ThreadPool]: SQL status: SUCCESS in 1.835 seconds
+[0m14:51:49.896750 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m14:51:49.898429 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m14:51:50.935986 [debug] [ThreadPool]: SQL status: SUCCESS in 1.990 seconds
+[0m14:51:50.935986 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m14:51:50.935986 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m14:51:50.947024 [debug] [MainThread]: On master: COMMIT
+[0m14:51:50.961602 [debug] [Thread-1 (]: Began running node model.onsite_dbt.dim_onsite_date
+[0m14:51:50.961602 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_mrt.dim_onsite_date ........... [RUN]
+[0m14:51:50.961602 [debug] [Thread-1 (]: Acquiring new trino connection 'model.onsite_dbt.dim_onsite_date'
+[0m14:51:50.961602 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.dim_onsite_date
+[0m14:51:50.961602 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.dim_onsite_date"
+[0m14:51:50.961602 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.dim_onsite_date
+[0m14:51:51.048148 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:51:51.060577 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+select * from (
+        
+
+
+-- set date variables
+
+    -- start date - taking into account if the table runs for the first time or incrementaly
+
+     -- here start_date = end_dt_1 on purpose - we only need to refresh today-1 for this table
+
+
+    -- end date
+
+
+
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , cast(date_id as integer) as date_id
+     , report_date
+     , report_date_py
+     , report_date_ppy
+     , cast(report_year as integer) as report_year
+     , cast(report_year_iso as integer) as report_year_iso
+     , cast(report_month as integer) as report_month
+     , report_month_name
+     , report_year_month
+     , cast(report_month_number as integer) as report_month_number
+     , cast(report_week as integer) as report_week
+     , cast(adj_report_week as integer) as adj_report_week
+     , cast(report_week_iso as integer) as report_week_iso
+     , report_week_name
+     , report_week_name_iso
+     , report_year_week
+     , adj_report_year_week
+     , report_year_week_iso
+     , cast(report_quarter as integer) as report_quarter
+     , report_quarter_name
+     , cast(day_number_week as integer) as day_number_week
+     , day_name_week
+     , cast(day_number_month as integer) as day_number_month
+     , cast(day_number_year as integer) as day_number_year
+     , is_weekend
+     , is_first_day_of_year
+     , is_last_day_of_year
+     , is_first_day_of_month
+     , is_last_day_of_month
+     , is_first_day_of_week
+     , is_last_day_of_week
+     , report_year_week_content_creation
+from "iceberg"."dat_core"."dim_date"
+where report_date between date( date_add('day', -1, date( '2026-01-28' ) ) ) and date( date_add('day', -1, date( '2026-01-28' ) ) )
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m14:51:51.062574 [debug] [Thread-1 (]: Opening a new connection, currently in state init
+[0m14:51:51.680429 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.617 seconds
+[0m14:51:51.694341 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:51:51.694341 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp)
+ as modified_at_timestamp_utc, 
+      
+    cast(null as integer)
+ as date_id, 
+      
+    cast(null as date)
+ as report_date, 
+      
+    cast(null as date)
+ as report_date_py, 
+      
+    cast(null as date)
+ as report_date_ppy, 
+      
+    cast(null as integer)
+ as report_year, 
+      
+    cast(null as integer)
+ as report_year_iso, 
+      
+    cast(null as integer)
+ as report_month, 
+      
+    cast(null as varchar)
+ as report_month_name, 
+      
+    cast(null as varchar)
+ as report_year_month, 
+      
+    cast(null as integer)
+ as report_month_number, 
+      
+    cast(null as integer)
+ as report_week, 
+      
+    cast(null as integer)
+ as adj_report_week, 
+      
+    cast(null as integer)
+ as report_week_iso, 
+      
+    cast(null as varchar)
+ as report_week_name, 
+      
+    cast(null as varchar)
+ as report_week_name_iso, 
+      
+    cast(null as varchar)
+ as report_year_week, 
+      
+    cast(null as varchar)
+ as adj_report_year_week, 
+      
+    cast(null as varchar)
+ as report_year_week_iso, 
+      
+    cast(null as integer)
+ as report_quarter, 
+      
+    cast(null as varchar)
+ as report_quarter_name, 
+      
+    cast(null as integer)
+ as day_number_week, 
+      
+    cast(null as varchar)
+ as day_name_week, 
+      
+    cast(null as integer)
+ as day_number_month, 
+      
+    cast(null as integer)
+ as day_number_year, 
+      
+    cast(null as boolean)
+ as is_weekend, 
+      
+    cast(null as boolean)
+ as is_first_day_of_year, 
+      
+    cast(null as boolean)
+ as is_last_day_of_year, 
+      
+    cast(null as boolean)
+ as is_first_day_of_month, 
+      
+    cast(null as boolean)
+ as is_last_day_of_month, 
+      
+    cast(null as boolean)
+ as is_first_day_of_week, 
+      
+    cast(null as boolean)
+ as is_last_day_of_week, 
+      
+    cast(null as varchar)
+ as report_year_week_content_creation
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m14:51:52.005065 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.311 seconds
+[0m14:51:52.028463 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:51:52.028463 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_mrt"."dim_onsite_date__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp,
+    date_id integer,
+    report_date date,
+    report_date_py date,
+    report_date_ppy date,
+    report_year integer,
+    report_year_iso integer,
+    report_month integer,
+    report_month_name varchar,
+    report_year_month varchar,
+    report_month_number integer,
+    report_week integer,
+    adj_report_week integer,
+    report_week_iso integer,
+    report_week_name varchar,
+    report_week_name_iso varchar,
+    report_year_week varchar,
+    adj_report_year_week varchar,
+    report_year_week_iso varchar,
+    report_quarter integer,
+    report_quarter_name varchar,
+    day_number_week integer,
+    day_name_week varchar,
+    day_number_month integer,
+    day_number_year integer,
+    is_weekend boolean,
+    is_first_day_of_year boolean,
+    is_last_day_of_year boolean,
+    is_first_day_of_month boolean,
+    is_last_day_of_month boolean,
+    is_first_day_of_week boolean,
+    is_last_day_of_week boolean,
+    report_year_week_content_creation varchar
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['report_date'])
+  
+[0m14:51:52.775411 [debug] [Thread-1 (]: SQL status: CREATE TABLE in 0.746 seconds
+[0m14:51:52.775411 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:51:52.775411 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: insert into "iceberg"."ons_analytics_mrt"."dim_onsite_date__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, date_id, report_date, report_date_py, report_date_ppy, report_year, report_year_iso, report_month, report_month_name, report_year_month, report_month_number, report_week, adj_report_week, report_week_iso, report_week_name, report_week_name_iso, report_year_week, adj_report_year_week, report_year_week_iso, report_quarter, report_quarter_name, day_number_week, day_name_week, day_number_month, day_number_year, is_weekend, is_first_day_of_year, is_last_day_of_year, is_first_day_of_month, is_last_day_of_month, is_first_day_of_week, is_last_day_of_week, report_year_week_content_creation
+    from (
+        
+
+
+-- set date variables
+
+    -- start date - taking into account if the table runs for the first time or incrementaly
+
+     -- here start_date = end_dt_1 on purpose - we only need to refresh today-1 for this table
+
+
+    -- end date
+
+
+
+
+
+select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+     , cast(date_id as integer) as date_id
+     , report_date
+     , report_date_py
+     , report_date_ppy
+     , cast(report_year as integer) as report_year
+     , cast(report_year_iso as integer) as report_year_iso
+     , cast(report_month as integer) as report_month
+     , report_month_name
+     , report_year_month
+     , cast(report_month_number as integer) as report_month_number
+     , cast(report_week as integer) as report_week
+     , cast(adj_report_week as integer) as adj_report_week
+     , cast(report_week_iso as integer) as report_week_iso
+     , report_week_name
+     , report_week_name_iso
+     , report_year_week
+     , adj_report_year_week
+     , report_year_week_iso
+     , cast(report_quarter as integer) as report_quarter
+     , report_quarter_name
+     , cast(day_number_week as integer) as day_number_week
+     , day_name_week
+     , cast(day_number_month as integer) as day_number_month
+     , cast(day_number_year as integer) as day_number_year
+     , is_weekend
+     , is_first_day_of_year
+     , is_last_day_of_year
+     , is_first_day_of_month
+     , is_last_day_of_month
+     , is_first_day_of_week
+     , is_last_day_of_week
+     , report_year_week_content_creation
+from "iceberg"."dat_core"."dim_date"
+where report_date between date( date_add('day', -1, date( '2026-01-28' ) ) ) and date( date_add('day', -1, date( '2026-01-28' ) ) )
+    ) as model_subq
+    )
+  
+[0m14:51:54.699595 [debug] [Thread-1 (]: SQL status: INSERT (1 rows) in 1.916 seconds
+[0m14:51:54.716943 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:51:54.717943 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'dim_onsite_date__dbt_tmp'
+[0m14:51:55.186984 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.479 seconds
+[0m14:51:55.202842 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:51:55.203853 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'dim_onsite_date'
+[0m14:51:55.657395 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.453 seconds
+[0m14:51:55.667952 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:51:55.669991 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'dim_onsite_date__dbt_tmp'
+[0m14:51:57.290168 [debug] [Thread-1 (]: SQL status: SUCCESS in 1.620 seconds
+[0m14:51:57.293173 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:51:57.294173 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_mrt'
+      and table_name = 'dim_onsite_date'
+[0m14:51:57.784741 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.489 seconds
+[0m14:51:57.794793 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_mrt"."dim_onsite_date":
+        Schema changed: False
+        Source columns not in target: []
+        Target columns not in source: []
+        New column types: []
+  
+[0m14:51:57.802253 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.dim_onsite_date"
+[0m14:51:57.806431 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:51:57.806431 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+        
+            delete from "iceberg"."ons_analytics_mrt"."dim_onsite_date"
+            where (
+                report_date) in (
+                select report_date
+                from "iceberg"."ons_analytics_mrt"."dim_onsite_date__dbt_tmp"
+            )
+[0m14:51:59.970593 [debug] [Thread-1 (]: SQL status: DELETE (1 rows) in 2.163 seconds
+[0m14:51:59.971593 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:51:59.972593 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: insert into "iceberg"."ons_analytics_mrt"."dim_onsite_date" ("modified_at_timestamp_utc", "date_id", "report_date", "report_date_py", "report_date_ppy", "report_year", "report_year_iso", "report_month", "report_month_name", "report_year_month", "report_month_number", "report_week", "adj_report_week", "report_week_iso", "report_week_name", "report_week_name_iso", "report_year_week", "adj_report_year_week", "report_year_week_iso", "report_quarter", "report_quarter_name", "day_number_week", "day_name_week", "day_number_month", "day_number_year", "is_weekend", "is_first_day_of_year", "is_last_day_of_year", "is_first_day_of_month", "is_last_day_of_month", "is_first_day_of_week", "is_last_day_of_week", "report_year_week_content_creation")
+    (
+        select "modified_at_timestamp_utc", "date_id", "report_date", "report_date_py", "report_date_ppy", "report_year", "report_year_iso", "report_month", "report_month_name", "report_year_month", "report_month_number", "report_week", "adj_report_week", "report_week_iso", "report_week_name", "report_week_name_iso", "report_year_week", "adj_report_year_week", "report_year_week_iso", "report_quarter", "report_quarter_name", "day_number_week", "day_name_week", "day_number_month", "day_number_year", "is_weekend", "is_first_day_of_year", "is_last_day_of_year", "is_first_day_of_month", "is_last_day_of_month", "is_first_day_of_week", "is_last_day_of_week", "report_year_week_content_creation"
+        from "iceberg"."ons_analytics_mrt"."dim_onsite_date__dbt_tmp"
+    )
+[0m14:52:01.850899 [debug] [Thread-1 (]: SQL status: INSERT (1 rows) in 1.877 seconds
+[0m14:52:01.852633 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_mrt"."dim_onsite_date__dbt_tmp"
+[0m14:52:01.869984 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.dim_onsite_date"
+[0m14:52:01.870509 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.dim_onsite_date"} */
+
+    drop table if exists "iceberg"."ons_analytics_mrt"."dim_onsite_date__dbt_tmp"
+[0m14:52:02.903199 [debug] [Thread-1 (]: SQL status: DROP TABLE in 1.030 seconds
+[0m14:52:02.911567 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: ROLLBACK
+[0m14:52:02.911567 [debug] [Thread-1 (]: On model.onsite_dbt.dim_onsite_date: Close
+[0m14:52:02.921209 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_mrt.dim_onsite_date ...... [[32mINSERT (1 rows)[0m in 11.96s]
+[0m14:52:02.921209 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.dim_onsite_date
+[0m14:52:02.921209 [debug] [MainThread]: On master: COMMIT
+[0m14:52:02.921209 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m14:52:02.921209 [debug] [MainThread]: Connection 'list_iceberg' was properly closed.
+[0m14:52:02.921209 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m14:52:02.931159 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m14:52:02.931159 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m14:52:02.933681 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m14:52:02.935893 [debug] [MainThread]: Connection 'model.onsite_dbt.dim_onsite_date' was properly closed.
+[0m14:52:02.936842 [info ] [MainThread]: 
+[0m14:52:02.938844 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 0 minutes and 20.05 seconds (20.05s).
+[0m14:52:02.940135 [debug] [MainThread]: Command end result
+[0m14:52:03.056172 [debug] [MainThread]: Wrote artifact WritableManifest to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\manifest.json
+[0m14:52:03.091276 [debug] [MainThread]: Wrote artifact SemanticManifest to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\semantic_manifest.json
+[0m14:52:03.101394 [debug] [MainThread]: Wrote artifact RunExecutionResult to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\run_results.json
+[0m14:52:03.101394 [info ] [MainThread]: 
+[0m14:52:03.111347 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m14:52:03.111466 [info ] [MainThread]: 
+[0m14:52:03.111466 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m14:52:03.115624 [debug] [MainThread]: Command `dbt run` succeeded at 14:52:03.111466 after 25.49 seconds
+[0m14:52:03.115890 [debug] [MainThread]: Flushing usage events
+
+
+============================== 15:29:14.006000 | a124c4b2-961b-476d-a80c-6b5554cc9b84 ==============================
+[0m15:29:14.006000 [info ] [MainThread]: Running with dbt=1.9.4
+[0m15:29:14.006000 [debug] [MainThread]: running dbt with arguments {'printer_width': '80', 'indirect_selection': 'eager', 'write_json': 'True', 'log_cache_events': 'False', 'partial_parse': 'True', 'cache_selected_only': 'False', 'profiles_dir': 'C:\\Users\\Rimta.Das\\.dbt', 'debug': 'False', 'warn_error': 'None', 'log_path': 'C:\\Users\\Rimta.Das\\OneDrive - Best Secret GmbH\\Desktop\\Git\\onsite-dbt\\logs', 'fail_fast': 'False', 'version_check': 'True', 'use_colors': 'True', 'use_experimental_parser': 'False', 'no_print': 'None', 'quiet': 'False', 'empty': 'False', 'log_format': 'default', 'static_parser': 'True', 'warn_error_options': 'WarnErrorOptions(include=[], exclude=[])', 'introspect': 'True', 'target_path': 'None', 'invocation_command': 'dbt run -s view_abtest_product_revenue_attribution', 'send_anonymous_usage_stats': 'False'}
+[0m15:29:14.523086 [info ] [MainThread]: Registered adapter: trino=1.9.3
+[0m15:29:15.195875 [debug] [MainThread]: checksum: b5597158181700c50f5bc1c71fe28b37a6fb85633dc5323885263678b6bc782c, vars: {}, profile: , target: , version: 1.9.4
+[0m15:29:15.306061 [info ] [MainThread]: Unable to do partial parsing because of a version mismatch
+[0m15:29:19.008133 [debug] [MainThread]: Wrote artifact WritableManifest to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\manifest.json
+[0m15:29:19.080604 [debug] [MainThread]: Wrote artifact SemanticManifest to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\semantic_manifest.json
+[0m15:29:19.133001 [info ] [MainThread]: Found 143 models, 12 data tests, 56 sources, 457 macros
+[0m15:29:19.133001 [info ] [MainThread]: 
+[0m15:29:19.133001 [info ] [MainThread]: Concurrency: 4 threads (target='onsite_dbt')
+[0m15:29:19.133001 [info ] [MainThread]: 
+[0m15:29:19.133001 [debug] [MainThread]: Acquiring new trino connection 'master'
+[0m15:29:19.147871 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg'
+[0m15:29:26.195343 [debug] [ThreadPool]: Using trino connection "list_iceberg"
+[0m15:29:26.195343 [debug] [ThreadPool]: On list_iceberg: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg"} */
+
+    select schema_name
+    from "iceberg".INFORMATION_SCHEMA.schemata
+[0m15:29:26.195343 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:29:26.195343 [warn ] [ThreadPool]: [[33mWARNING[0m]: SSL certificate validation is disabled by default. It is legacy behavior which will be changed in future releases. It is strongly advised to enable `require_certificate_validation` flag or explicitly set `cert` configuration to `True` for security reasons. You may receive an error after that if your SSL setup is incorrect.
+You may opt into the new behavior sooner by setting `flags.require_certificate_validation` to `True` in `dbt_project.yml`.
+Visit https://docs.getdbt.com/reference/global-configs/behavior-changes for more information.
+[0m15:29:30.019477 [debug] [ThreadPool]: SQL status: SUCCESS in 3.814 seconds
+[0m15:29:30.021884 [debug] [ThreadPool]: On list_iceberg: Close
+[0m15:29:30.033733 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_stg'
+[0m15:29:30.034945 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_raw'
+[0m15:29:30.046981 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_stg"
+[0m15:29:30.047587 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_mrt'
+[0m15:29:30.048092 [debug] [ThreadPool]: Acquiring new trino connection 'list_iceberg_ons_analytics_sandbox'
+[0m15:29:30.052099 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_raw"
+[0m15:29:30.052099 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_stg"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_stg') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_stg'
+[0m15:29:30.056096 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_mrt"
+[0m15:29:30.060278 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_sandbox"
+[0m15:29:30.060278 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_raw"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_raw') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_raw'
+[0m15:29:30.060278 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:29:30.060278 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_mrt"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_mrt') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_mrt'
+[0m15:29:30.063284 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_sandbox"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_sandbox') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_sandbox'
+[0m15:29:30.063284 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:29:30.063284 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:29:30.063284 [debug] [ThreadPool]: Opening a new connection, currently in state init
+[0m15:29:30.904379 [debug] [ThreadPool]: SQL status: SUCCESS in 0.842 seconds
+[0m15:29:30.904379 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: ROLLBACK
+[0m15:29:30.904379 [debug] [ThreadPool]: On list_iceberg_ons_analytics_raw: Close
+[0m15:29:30.904379 [debug] [ThreadPool]: Re-using an available connection from the pool (formerly list_iceberg_ons_analytics_raw, now list_iceberg_ons_analytics_reporting)
+[0m15:29:30.916363 [debug] [ThreadPool]: Using trino connection "list_iceberg_ons_analytics_reporting"
+[0m15:29:30.916363 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "connection_name": "list_iceberg_ons_analytics_reporting"} */
+select
+      t.table_catalog as database,
+      t.table_name as name,
+      t.table_schema as schema,
+      case when mv.name is not null then 'materialized_view'
+           when t.table_type = 'BASE TABLE' then 'table'
+           when t.table_type = 'VIEW' then 'view'
+           else t.table_type
+      end as table_type
+    from "iceberg".INFORMATION_SCHEMA.tables t
+    left join (
+            select * from system.metadata.materialized_views
+            where catalog_name = 'iceberg'
+              and schema_name = 'ons_analytics_reporting') mv
+          on mv.catalog_name = t.table_catalog and mv.schema_name = t.table_schema and mv.name = t.table_name
+    where t.table_schema = 'ons_analytics_reporting'
+[0m15:29:30.916363 [debug] [ThreadPool]: Opening a new connection, currently in state closed
+[0m15:29:31.139659 [debug] [ThreadPool]: SQL status: SUCCESS in 1.083 seconds
+[0m15:29:31.145123 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: ROLLBACK
+[0m15:29:31.145123 [debug] [ThreadPool]: On list_iceberg_ons_analytics_stg: Close
+[0m15:29:31.512110 [debug] [ThreadPool]: SQL status: SUCCESS in 1.445 seconds
+[0m15:29:31.513850 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: ROLLBACK
+[0m15:29:31.513850 [debug] [ThreadPool]: On list_iceberg_ons_analytics_mrt: Close
+[0m15:29:31.732639 [debug] [ThreadPool]: SQL status: SUCCESS in 1.668 seconds
+[0m15:29:31.732639 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: ROLLBACK
+[0m15:29:31.732639 [debug] [ThreadPool]: On list_iceberg_ons_analytics_sandbox: Close
+[0m15:29:31.865226 [debug] [ThreadPool]: SQL status: SUCCESS in 0.950 seconds
+[0m15:29:31.865226 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: ROLLBACK
+[0m15:29:31.865226 [debug] [ThreadPool]: On list_iceberg_ons_analytics_reporting: Close
+[0m15:29:31.879719 [debug] [MainThread]: On master: COMMIT
+[0m15:29:31.906355 [debug] [Thread-1 (]: Began running node model.onsite_dbt.view_abtest_product_revenue_attribution
+[0m15:29:31.907357 [info ] [Thread-1 (]: 1 of 1 START sql incremental model ons_analytics_reporting.view_abtest_product_revenue_attribution  [RUN]
+[0m15:29:31.909034 [debug] [Thread-1 (]: Acquiring new trino connection 'model.onsite_dbt.view_abtest_product_revenue_attribution'
+[0m15:29:31.910031 [debug] [Thread-1 (]: Began compiling node model.onsite_dbt.view_abtest_product_revenue_attribution
+[0m15:29:31.923422 [debug] [Thread-1 (]: Writing injected SQL for node "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:29:31.926399 [debug] [Thread-1 (]: Began executing node model.onsite_dbt.view_abtest_product_revenue_attribution
+[0m15:29:32.000023 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:29:32.001027 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_abtest_product_revenue_attribution"} */
+select * from (
+        
+
+
+
+
+
+
+
+
+with extrapolation as (
+    select order_date
+	 , customer_country_code
+	 , cast(sum(case when with_attribution_touch then amt_nmv_anticipated_attributed_first_touch end) as double) / cast(sum(amt_nmv_anticipated_attributed_first_touch) as double) as share_amt_nmv_anticipated_attributed_tracked
+	 , cast(sum(case when with_attribution_touch then amt_nmv_before_return_attributed_first_touch end) as double) / cast(sum(amt_nmv_before_return_attributed_first_touch) as double) as share_amt_nmv_before_return_attributed_tracked
+	 , cast(sum(case when with_attribution_touch then amt_pc_2_reported_anticipated_attributed_first_touch end) as double) / cast(sum(amt_pc_2_reported_anticipated_attributed_first_touch) as double) as share_amt_pc_2_reported_anticipated_attributed_tracked
+	 , cast(sum(case when with_attribution_touch then qty_items_sold_attributed_first_touch end) as double) / cast(sum(qty_items_sold_attributed_first_touch) as double) as share_qty_items_sold_attributed_tracked
+	 , cast(sum(case when with_attribution_touch then qty_items_sold_anticipated_attributed_first_touch end) as double) / cast(sum(qty_items_sold_anticipated_attributed_first_touch) as double) as share_qty_items_sold_anticipated_attributed_tracked
+	 , cast(sum(case when with_attribution_touch then amt_discount_plus_voucher_attributed_first_touch end) as double) / cast(sum(amt_discount_plus_voucher_attributed_first_touch) as double) as share_amt_discount_plus_voucher_attributed_tracked
+	 , cast(sum(case when with_attribution_touch then amt_nmv_at_rrp_attributed_first_touch end) as double) / cast(sum(amt_nmv_at_rrp_attributed_first_touch) as double) as share_amt_nmv_at_rrp_attributed_tracked
+     , CAST(SUM(CASE WHEN with_attribution_touch THEN amt_nmv_after_discount_attributed_first_touch END) AS DOUBLE) / CAST(SUM(amt_nmv_after_discount_attributed_first_touch) AS DOUBLE) AS share_amt_nmv_after_discount_attributed_tracked
+
+from  "iceberg"."ons_analytics_mrt"."fct_product_revenue_attribution"
+where order_date between date( date_add('day', -43, date( '2026-01-28' ) ) ) and date( date_add('day', -1, date( '2026-01-28' ) ) )
+group by 1,2
+)
+, assignments as (
+    select distinct min(date(start_timestamp_utc)) as start_date
+     , user_id
+     , experiment_id
+     , variation_id
+    from iceberg.ons_analytics_mrt.dim_growthbook_experiment_assignment
+    group by 2,3,4)
+    , dup_variation as (
+    select user_id
+    , experiment_id
+    , count(distinct variation_id) as no_of_variations
+    from assignments
+    group by 1,2)
+    , gb_assignment as (
+    select start_date
+    , a.user_id
+    , a.experiment_id
+    , variation_id
+    , no_of_variations>1 as double_assignment
+    from
+    assignments a
+    left join
+    dup_variation b
+    on a.user_id = b.user_id
+    and a.experiment_id = b.experiment_id
+    )
+select 
+max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
+--a.hyb_customer_id
+--, a.ga_customer_id 
+, experiment_id
+, cast(variation_id as integer) as variation_id
+, double_assignment
+--, 
+, application_country_id as customer_country_code_id
+, case when customer_gender like 'male' or customer_gender like 'men' then 1
+    when customer_gender like 'female' or  customer_gender like 'women'  then 2
+    when customer_gender like 'kids' then 3
+    else 999 end as customer_gender_id
+, customer_registration_channel
+, case when regexp_like(order_application_environment,'(?i)web') then 1
+	    when regexp_like(order_application_environment,'(?i)app_i') then 2
+	    when regexp_like(order_application_environment,'(?i)app_android') then 3
+	    else 999 end as order_application_environment_id
+, e.device_category_id as order_device_category_id
+, coalesce(user_club_id, 8) as customer_club_id
+--, cohort_timestamp_utc
+, a.order_date
+, cast(a.order_date as timestamp) as _timestamp
+--, order_code
+, product_id
+--, product_color_code
+--, sap_style_id_with_cv_fallback
+--, product_variant_id
+--, order_timestamp_utc
+, a.event_date
+, item_id as touch_item_id
+--, item_list_id
+, item_list_index
+, item_list_is_luxury
+, search_source
+, item_list_name_1
+, item_list_name_2
+, item_list_name_3
+, item_list_name
+, creative_name
+, promotion_id
+, is_homefeed_element_click
+, homefeed_element
+, case when regexp_like(application_environment,'(?i)web') then 1
+	    when regexp_like(application_environment,'(?i)app_i') then 2
+	    when regexp_like(application_environment,'(?i)app_android') then 3
+	    else 999 end as application_environment_id
+, f.device_category_id
+, application_language
+, first_traffic_campaign
+, first_traffic_medium
+, first_traffic_source
+, item_list_grp as item_list_type
+, days_before_transaction
+, with_attribution_touch
+, filter_group
+, attribution_level_1
+, attribution_grouped
+, case when gender like 'male' or gender like 'men' then 1
+    when gender like 'female' or  gender like 'women'  then 2
+    when gender like 'kids' then 3
+    else 999 end as item_list_gender
+, category_level_1
+, category_level_2
+, category_level_3
+, category_levels
+, story_id
+, coalesce(designer_id, 'undefined') as designer_id
+, has_search_result
+, search_term
+, search_term_word_count
+, customer_segment as latest_ltv_segment
+, concat(cast(a.event_date as varchar), product_id) as product_event_date_key
+
+, sum(case when (amt_nmv_anticipated_attributed_first_touch) = 0 or share_amt_nmv_anticipated_attributed_tracked = 0 
+    then (amt_nmv_anticipated_attributed_first_touch) 
+    else (amt_nmv_anticipated_attributed_first_touch)/share_amt_nmv_anticipated_attributed_tracked end)
+ as amt_nmv_anticipated_attributed_first_touch--_extrapolated
+--, sum(amt_nmv_anticipated_attributed_first_touch) as amt_nmv_anticipated_attributed_first_touch
+
+, sum(case when (amt_nmv_anticipated_attributed_first_touch) = 0 or share_amt_nmv_anticipated_attributed_tracked = 0 
+    then (amt_nmv_anticipated_attributed_last_touch) 
+    else (amt_nmv_anticipated_attributed_last_touch)/share_amt_nmv_anticipated_attributed_tracked end)
+ as amt_nmv_anticipated_attributed_last_touch--_extrapolated
+--, sum(amt_nmv_anticipated_attributed_last_touch) as amt_nmv_anticipated_attributed_last_touch
+
+, sum(case when (amt_nmv_anticipated_attributed_first_touch_stories) = 0 or share_amt_nmv_anticipated_attributed_tracked = 0 
+    then (amt_nmv_anticipated_attributed_first_touch_stories) 
+    else (amt_nmv_anticipated_attributed_first_touch_stories)/share_amt_nmv_anticipated_attributed_tracked end)
+ as amt_nmv_anticipated_attributed_first_touch_stories--_extrapolated
+--, sum(amt_nmv_anticipated_attributed_first_touch_stories) as amt_nmv_anticipated_attributed_first_touch_stories
+--, sum(amt_nmv_anticipated_attributed_u_shape) as amt_nmv_anticipated_attributed_u_shape
+
+, sum(case when (amt_nmv_before_return_attributed_first_touch) = 0 or share_amt_nmv_before_return_attributed_tracked = 0 
+    then (amt_nmv_before_return_attributed_first_touch) 
+    else (amt_nmv_before_return_attributed_first_touch)/share_amt_nmv_before_return_attributed_tracked end)
+ as amt_nmv_before_return_attributed_first_touch--_extrapolated
+--, sum(amt_nmv_before_return_attributed_first_touch) as amt_nmv_before_return_attributed_first_touch
+
+, sum(case when (amt_nmv_before_return_attributed_last_touch) = 0 or share_amt_nmv_before_return_attributed_tracked = 0 
+    then (amt_nmv_before_return_attributed_last_touch) 
+    else (amt_nmv_before_return_attributed_last_touch)/share_amt_nmv_before_return_attributed_tracked end)
+ as amt_nmv_before_return_attributed_last_touch--_extrapolated
+--, sum(amt_nmv_before_return_attributed_last_touch) as amt_nmv_before_return_attributed_last_touch
+
+, sum(case when (amt_nmv_before_return_attributed_first_touch_stories) = 0 or share_amt_nmv_before_return_attributed_tracked = 0 
+    then (amt_nmv_before_return_attributed_first_touch_stories) 
+    else (amt_nmv_before_return_attributed_first_touch_stories)/share_amt_nmv_before_return_attributed_tracked end)
+ as amt_nmv_before_return_attributed_first_touch_stories--_extrapolated
+--, sum(amt_nmv_before_return_attributed_first_touch_stories) as amt_nmv_before_return_attributed_first_touch_stories
+
+--, sum(amt_nmv_before_return_attributed_u_shape) as amt_nmv_before_return_attributed_u_shape
+, sum(case when (amt_pc_2_reported_anticipated_attributed_first_touch) = 0 or share_amt_pc_2_reported_anticipated_attributed_tracked = 0 
+    then (amt_pc_2_reported_anticipated_attributed_first_touch) 
+    else (amt_pc_2_reported_anticipated_attributed_first_touch)/share_amt_pc_2_reported_anticipated_attributed_tracked end)
+ as amt_pc_2_reported_anticipated_attributed_first_touch--_extrapolated
+--, sum(amt_pc_2_reported_anticipated_attributed_first_touch) as amt_pc_2_reported_anticipated_attributed_first_touch
+
+, sum(case when (amt_pc_2_reported_anticipated_attributed_last_touch) = 0 or share_amt_pc_2_reported_anticipated_attributed_tracked = 0 
+    then (amt_pc_2_reported_anticipated_attributed_last_touch) 
+    else (amt_pc_2_reported_anticipated_attributed_last_touch)/share_amt_pc_2_reported_anticipated_attributed_tracked end)
+ as amt_pc_2_reported_anticipated_attributed_last_touch--_extrapolated
+--, sum(amt_pc_2_reported_anticipated_attributed_last_touch) as amt_pc_2_reported_anticipated_attributed_last_touch
+
+, sum(case when (amt_pc_2_reported_anticipated_attributed_first_touch_stories) = 0 or share_amt_pc_2_reported_anticipated_attributed_tracked = 0 
+    then (amt_pc_2_reported_anticipated_attributed_first_touch_stories) 
+    else (amt_pc_2_reported_anticipated_attributed_first_touch_stories)/share_amt_pc_2_reported_anticipated_attributed_tracked end)
+ as amt_pc_2_reported_anticipated_attributed_first_touch_stories--_extrapolated
+--, sum(amt_pc_2_reported_anticipated_attributed_first_touch_stories) as amt_pc_2_reported_anticipated_attributed_first_touch_stories
+
+--, sum(amt_pc_2_reported_anticipated_attributed_u_shape) as amt_pc_2_reported_anticipated_attributed_u_shape
+--, sum(amt_pc_2_operative_anticipated_attributed_first_touch) as amt_pc_2_operative_anticipated_attributed_first_touch
+--, sum(amt_pc_2_operative_anticipated_attributed_last_touch) as amt_pc_2_operative_anticipated_attributed_last_touch
+--, sum(amt_pc_2_operative_anticipated_attributed_first_touch_stories) as amt_pc_2_operative_anticipated_attributed_first_touch_stories
+--, sum(amt_pc_2_operative_anticipated_attributed_u_shape) as amt_pc_2_operative_anticipated_attributed_u_shape
+
+, sum(case when (qty_items_sold_attributed_first_touch) = 0 or share_qty_items_sold_attributed_tracked = 0 
+    then (qty_items_sold_attributed_first_touch) 
+    else (qty_items_sold_attributed_first_touch)/share_qty_items_sold_attributed_tracked end)
+ as qty_items_sold_attributed_first_touch--_extrapolated
+--, sum(qty_items_sold_attributed_first_touch) as qty_items_sold_attributed_first_touch
+
+, sum(case when (qty_items_sold_attributed_last_touch) = 0 or share_qty_items_sold_attributed_tracked = 0 
+    then (qty_items_sold_attributed_last_touch) 
+    else (qty_items_sold_attributed_last_touch)/share_qty_items_sold_attributed_tracked end)
+ as qty_items_sold_attributed_last_touch--_extrapolated
+--, sum(qty_items_sold_attributed_last_touch) as qty_items_sold_attributed_last_touch
+
+, sum(case when (qty_items_sold_attributed_first_touch_stories) = 0 or share_qty_items_sold_attributed_tracked = 0 
+    then (qty_items_sold_attributed_first_touch_stories) 
+    else (qty_items_sold_attributed_first_touch_stories)/share_qty_items_sold_attributed_tracked end)
+ as qty_items_sold_attributed_first_touch_stories--_extrapolated
+--, sum(qty_items_sold_attributed_first_touch_stories) as qty_items_sold_attributed_first_touch_stories
+
+--, sum(qty_items_sold_attributed_u_shape) as qty_items_sold_attributed_u_shape
+, sum(case when (qty_items_sold_anticipated_attributed_first_touch) = 0 or share_qty_items_sold_anticipated_attributed_tracked = 0 
+    then (qty_items_sold_anticipated_attributed_first_touch) 
+    else (qty_items_sold_anticipated_attributed_first_touch)/share_qty_items_sold_anticipated_attributed_tracked end)
+ as qty_items_sold_anticipated_attributed_first_touch--_extrapolated
+--, sum(qty_items_sold_anticipated_attributed_first_touch) as qty_items_sold_anticipated_attributed_first_touch
+
+, sum(case when (qty_items_sold_anticipated_attributed_last_touch) = 0 or share_qty_items_sold_anticipated_attributed_tracked = 0 
+    then (qty_items_sold_anticipated_attributed_last_touch) 
+    else (qty_items_sold_anticipated_attributed_last_touch)/share_qty_items_sold_anticipated_attributed_tracked end)
+ as qty_items_sold_anticipated_attributed_last_touch--_extrapolated
+--, sum(qty_items_sold_anticipated_attributed_last_touch) as qty_items_sold_anticipated_attributed_last_touch
+--
+, sum(case when (qty_items_sold_anticipated_attributed_first_touch_stories) = 0 or share_qty_items_sold_anticipated_attributed_tracked = 0 
+    then (qty_items_sold_anticipated_attributed_first_touch_stories) 
+    else (qty_items_sold_anticipated_attributed_first_touch_stories)/share_qty_items_sold_anticipated_attributed_tracked end)
+ as qty_items_sold_anticipated_attributed_first_touch_stories--_extrapolated
+--, sum(qty_items_sold_anticipated_attributed_first_touch_stories) as qty_items_sold_anticipated_attributed_first_touch_stories
+
+--, sum(qty_items_sold_anticipated_attributed_u_shape) as qty_items_sold_anticipated_attributed_u_shape
+, sum(case when (amt_discount_plus_voucher_attributed_first_touch) = 0 or share_amt_discount_plus_voucher_attributed_tracked = 0 
+    then (amt_discount_plus_voucher_attributed_first_touch) 
+    else (amt_discount_plus_voucher_attributed_first_touch)/share_amt_discount_plus_voucher_attributed_tracked end)
+ as amt_discount_plus_voucher_attributed_first_touch--_extrapolated
+--, sum(amt_discount_plus_voucher_attributed_first_touch) as amt_discount_plus_voucher_attributed_first_touch
+
+, sum(case when (amt_discount_plus_voucher_attributed_last_touch) = 0 or share_amt_discount_plus_voucher_attributed_tracked = 0 
+    then (amt_discount_plus_voucher_attributed_last_touch) 
+    else (amt_discount_plus_voucher_attributed_last_touch)/share_amt_discount_plus_voucher_attributed_tracked end)
+ as amt_discount_plus_voucher_attributed_last_touch--_extrapolated
+--, sum(amt_discount_plus_voucher_attributed_last_touch) as amt_discount_plus_voucher_attributed_last_touch
+
+, sum(case when (amt_discount_plus_voucher_attributed_first_touch_stories) = 0 or share_amt_discount_plus_voucher_attributed_tracked = 0 
+    then (amt_discount_plus_voucher_attributed_first_touch_stories) 
+    else (amt_discount_plus_voucher_attributed_first_touch_stories)/share_amt_discount_plus_voucher_attributed_tracked end)
+ as amt_discount_plus_voucher_attributed_first_touch_stories--_extrapolated
+--, sum(amt_discount_plus_voucher_attributed_first_touch_stories) as amt_discount_plus_voucher_attributed_first_touch_stories
+
+--, sum(amt_discount_plus_voucher_attributed_u_shape) as amt_discount_plus_voucher_attributed_u_shape
+, sum(case when (amt_nmv_at_rrp_attributed_first_touch) = 0 or share_amt_nmv_at_rrp_attributed_tracked = 0 
+    then (amt_nmv_at_rrp_attributed_first_touch) 
+    else (amt_nmv_at_rrp_attributed_first_touch)/share_amt_nmv_at_rrp_attributed_tracked end)
+ as amt_nmv_at_rrp_attributed_first_touch--_extrapolated
+--, sum(amt_nmv_at_rrp_attributed_first_touch) as amt_nmv_at_rrp_attributed_first_touch
+
+, sum(case when (amt_nmv_at_rrp_attributed_last_touch) = 0 or share_amt_nmv_at_rrp_attributed_tracked = 0 
+    then (amt_nmv_at_rrp_attributed_last_touch) 
+    else (amt_nmv_at_rrp_attributed_last_touch)/share_amt_nmv_at_rrp_attributed_tracked end)
+ as amt_nmv_at_rrp_attributed_last_touch--_extrapolated
+--, sum(amt_nmv_at_rrp_attributed_last_touch) as amt_nmv_at_rrp_attributed_last_touch
+
+, sum(case when (amt_nmv_at_rrp_attributed_first_touch_stories) = 0 or share_amt_nmv_at_rrp_attributed_tracked = 0 
+    then (amt_nmv_at_rrp_attributed_first_touch_stories) 
+    else (amt_nmv_at_rrp_attributed_first_touch_stories)/share_amt_nmv_at_rrp_attributed_tracked end)
+ as amt_nmv_at_rrp_attributed_first_touch_stories--_extrapolated
+--, sum(amt_nmv_at_rrp_attributed_first_touch_stories) as amt_nmv_at_rrp_attributed_first_touch_stories
+--, sum(amt_nmv_at_rrp_attributed_u_shape) as amt_nmv_at_rrp_attributed_u_shape
+, SUM(CASE WHEN (amt_nmv_after_discount_attributed_first_touch) = 0 OR share_amt_nmv_after_discount_attributed_tracked = 0 
+    THEN (amt_nmv_after_discount_attributed_first_touch) 
+    ELSE (amt_nmv_after_discount_attributed_first_touch) / share_amt_nmv_after_discount_attributed_tracked END)
+    AS amt_nmv_after_discount_attributed_first_touch
+
+, SUM(CASE WHEN (amt_nmv_after_discount_attributed_last_touch) = 0 OR share_amt_nmv_after_discount_attributed_tracked = 0 
+    THEN (amt_nmv_after_discount_attributed_last_touch) 
+    ELSE (amt_nmv_after_discount_attributed_last_touch) / share_amt_nmv_after_discount_attributed_tracked END)
+    AS amt_nmv_after_discount_attributed_last_touch
+
+, SUM(CASE WHEN (amt_nmv_after_discount_attributed_first_touch_stories) = 0 OR share_amt_nmv_after_discount_attributed_tracked = 0 
+    THEN (amt_nmv_after_discount_attributed_first_touch_stories) 
+    ELSE (amt_nmv_after_discount_attributed_first_touch_stories) / share_amt_nmv_after_discount_attributed_tracked END)
+    AS amt_nmv_after_discount_attributed_first_touch_stories
+
+from gb_assignment h
+inner join
+ "iceberg"."ons_analytics_mrt"."fct_product_revenue_attribution" a
+on h.user_id = a.ga_customer_id
+and a.event_date>= h.start_date
+left join 
+"iceberg"."dat_demand_mrt"."fct_customer_segmentation_snapshot" c
+on a.hyb_customer_id = c.hyb_customer_id
+and order_date between date(dbt_valid_from) and coalesce(date(dbt_valid_to), date'2199-12-31')
+left join "iceberg"."ons_analytics_mrt"."dim_onsite_user_club_id_pbi" d
+on a.customer_club = d.customer_vip_level
+left join "iceberg"."ons_analytics_mrt"."dim_onsite_device_category_id_pbi" e
+on a.order_device_category = e.device_category
+left join  "iceberg"."ons_analytics_mrt"."dim_onsite_device_category_id_pbi" f
+on a.device_category = f.device_category
+left join "iceberg"."ons_analytics_mrt"."dim_onsite_application_country_id_pbi" g
+on a.customer_country_code = g.application_country
+left join 
+extrapolation h
+on a.order_date = h.order_date
+and a.customer_country_code = h.customer_country_code
+where a.order_date between date( date_add('day', -43, date( '2026-01-28' ) ) ) and date( date_add('day', -1, date( '2026-01-28' ) ) )
+and with_attribution_touch
+group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,
+31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m15:29:32.003026 [debug] [Thread-1 (]: Opening a new connection, currently in state init
+[0m15:29:34.128538 [debug] [Thread-1 (]: SQL status: SUCCESS in 2.125 seconds
+[0m15:29:34.153394 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:29:34.160552 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_abtest_product_revenue_attribution"} */
+select * from (
+        select
+    
+      
+    cast(null as timestamp(6))
+ as modified_at_timestamp_utc, 
+      
+    cast(null as varchar)
+ as experiment_id, 
+      
+    cast(null as integer)
+ as variation_id, 
+      
+    cast(null as boolean)
+ as double_assignment, 
+      
+    cast(null as integer)
+ as customer_country_code_id, 
+      
+    cast(null as integer)
+ as customer_gender_id, 
+      
+    cast(null as varchar)
+ as customer_registration_channel, 
+      
+    cast(null as integer)
+ as order_application_environment_id, 
+      
+    cast(null as integer)
+ as order_device_category_id, 
+      
+    cast(null as integer)
+ as customer_club_id, 
+      
+    cast(null as date)
+ as order_date, 
+      
+    cast(null as timestamp(6))
+ as _timestamp, 
+      
+    cast(null as varchar)
+ as product_id, 
+      
+    cast(null as date)
+ as event_date, 
+      
+    cast(null as varchar)
+ as touch_item_id, 
+      
+    cast(null as bigint)
+ as item_list_index, 
+      
+    cast(null as boolean)
+ as item_list_is_luxury, 
+      
+    cast(null as varchar)
+ as search_source, 
+      
+    cast(null as varchar)
+ as item_list_name_1, 
+      
+    cast(null as varchar)
+ as item_list_name_2, 
+      
+    cast(null as varchar)
+ as item_list_name_3, 
+      
+    cast(null as varchar)
+ as item_list_name, 
+      
+    cast(null as varchar)
+ as creative_name, 
+      
+    cast(null as varchar)
+ as promotion_id, 
+      
+    cast(null as boolean)
+ as is_homefeed_element_click, 
+      
+    cast(null as varchar)
+ as homefeed_element, 
+      
+    cast(null as integer)
+ as application_environment_id, 
+      
+    cast(null as integer)
+ as device_category_id, 
+      
+    cast(null as varchar)
+ as application_language, 
+      
+    cast(null as varchar)
+ as first_traffic_campaign, 
+      
+    cast(null as varchar)
+ as first_traffic_medium, 
+      
+    cast(null as varchar)
+ as first_traffic_source, 
+      
+    cast(null as varchar)
+ as item_list_type, 
+      
+    cast(null as bigint)
+ as days_before_transaction, 
+      
+    cast(null as boolean)
+ as with_attribution_touch, 
+      
+    cast(null as varchar)
+ as filter_group, 
+      
+    cast(null as varchar)
+ as attribution_level_1, 
+      
+    cast(null as varchar)
+ as attribution_grouped, 
+      
+    cast(null as integer)
+ as item_list_gender, 
+      
+    cast(null as varchar)
+ as category_level_1, 
+      
+    cast(null as varchar)
+ as category_level_2, 
+      
+    cast(null as varchar)
+ as category_level_3, 
+      
+    cast(null as varchar)
+ as category_levels, 
+      
+    cast(null as varchar)
+ as story_id, 
+      
+    cast(null as varchar)
+ as designer_id, 
+      
+    cast(null as boolean)
+ as has_search_result, 
+      
+    cast(null as varchar)
+ as search_term, 
+      
+    cast(null as bigint)
+ as search_term_word_count, 
+      
+    cast(null as varchar)
+ as latest_ltv_segment, 
+      
+    cast(null as varchar)
+ as product_event_date_key, 
+      
+    cast(null as double)
+ as amt_nmv_anticipated_attributed_first_touch, 
+      
+    cast(null as double)
+ as amt_nmv_anticipated_attributed_last_touch, 
+      
+    cast(null as double)
+ as amt_nmv_anticipated_attributed_first_touch_stories, 
+      
+    cast(null as double)
+ as amt_nmv_before_return_attributed_first_touch, 
+      
+    cast(null as double)
+ as amt_nmv_before_return_attributed_last_touch, 
+      
+    cast(null as double)
+ as amt_nmv_before_return_attributed_first_touch_stories, 
+      
+    cast(null as double)
+ as amt_pc_2_reported_anticipated_attributed_first_touch, 
+      
+    cast(null as double)
+ as amt_pc_2_reported_anticipated_attributed_last_touch, 
+      
+    cast(null as double)
+ as amt_pc_2_reported_anticipated_attributed_first_touch_stories, 
+      
+    cast(null as double)
+ as qty_items_sold_attributed_first_touch, 
+      
+    cast(null as double)
+ as qty_items_sold_attributed_last_touch, 
+      
+    cast(null as double)
+ as qty_items_sold_attributed_first_touch_stories, 
+      
+    cast(null as double)
+ as qty_items_sold_anticipated_attributed_first_touch, 
+      
+    cast(null as double)
+ as qty_items_sold_anticipated_attributed_last_touch, 
+      
+    cast(null as double)
+ as qty_items_sold_anticipated_attributed_first_touch_stories, 
+      
+    cast(null as double)
+ as amt_discount_plus_voucher_attributed_first_touch, 
+      
+    cast(null as double)
+ as amt_discount_plus_voucher_attributed_last_touch, 
+      
+    cast(null as double)
+ as amt_discount_plus_voucher_attributed_first_touch_stories, 
+      
+    cast(null as double)
+ as amt_nmv_at_rrp_attributed_first_touch, 
+      
+    cast(null as double)
+ as amt_nmv_at_rrp_attributed_last_touch, 
+      
+    cast(null as double)
+ as amt_nmv_at_rrp_attributed_first_touch_stories, 
+      
+    cast(null as double)
+ as amt_nmv_after_discount_attributed_first_touch, 
+      
+    cast(null as double)
+ as amt_nmv_after_discount_attributed_last_touch, 
+      
+    cast(null as double)
+ as amt_nmv_after_discount_attributed_first_touch_stories
+    ) as __dbt_sbq
+    where false
+    limit 0
+[0m15:29:34.550909 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.389 seconds
+[0m15:29:34.606920 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:29:34.606920 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_abtest_product_revenue_attribution"} */
+
+  
+    create table
+    "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution__dbt_tmp"
+    
+  (
+    modified_at_timestamp_utc timestamp(6),
+    experiment_id varchar,
+    variation_id integer,
+    double_assignment boolean,
+    customer_country_code_id integer,
+    customer_gender_id integer,
+    customer_registration_channel varchar,
+    order_application_environment_id integer,
+    order_device_category_id integer,
+    customer_club_id integer,
+    order_date date,
+    _timestamp timestamp(6),
+    product_id varchar,
+    event_date date,
+    touch_item_id varchar,
+    item_list_index bigint,
+    item_list_is_luxury boolean,
+    search_source varchar,
+    item_list_name_1 varchar,
+    item_list_name_2 varchar,
+    item_list_name_3 varchar,
+    item_list_name varchar,
+    creative_name varchar,
+    promotion_id varchar,
+    is_homefeed_element_click boolean,
+    homefeed_element varchar,
+    application_environment_id integer,
+    device_category_id integer,
+    application_language varchar,
+    first_traffic_campaign varchar,
+    first_traffic_medium varchar,
+    first_traffic_source varchar,
+    item_list_type varchar,
+    days_before_transaction bigint,
+    with_attribution_touch boolean,
+    filter_group varchar,
+    attribution_level_1 varchar,
+    attribution_grouped varchar,
+    item_list_gender integer,
+    category_level_1 varchar,
+    category_level_2 varchar,
+    category_level_3 varchar,
+    category_levels varchar,
+    story_id varchar,
+    designer_id varchar,
+    has_search_result boolean,
+    search_term varchar,
+    search_term_word_count bigint,
+    latest_ltv_segment varchar,
+    product_event_date_key varchar,
+    amt_nmv_anticipated_attributed_first_touch double,
+    amt_nmv_anticipated_attributed_last_touch double,
+    amt_nmv_anticipated_attributed_first_touch_stories double,
+    amt_nmv_before_return_attributed_first_touch double,
+    amt_nmv_before_return_attributed_last_touch double,
+    amt_nmv_before_return_attributed_first_touch_stories double,
+    amt_pc_2_reported_anticipated_attributed_first_touch double,
+    amt_pc_2_reported_anticipated_attributed_last_touch double,
+    amt_pc_2_reported_anticipated_attributed_first_touch_stories double,
+    qty_items_sold_attributed_first_touch double,
+    qty_items_sold_attributed_last_touch double,
+    qty_items_sold_attributed_first_touch_stories double,
+    qty_items_sold_anticipated_attributed_first_touch double,
+    qty_items_sold_anticipated_attributed_last_touch double,
+    qty_items_sold_anticipated_attributed_first_touch_stories double,
+    amt_discount_plus_voucher_attributed_first_touch double,
+    amt_discount_plus_voucher_attributed_last_touch double,
+    amt_discount_plus_voucher_attributed_first_touch_stories double,
+    amt_nmv_at_rrp_attributed_first_touch double,
+    amt_nmv_at_rrp_attributed_last_touch double,
+    amt_nmv_at_rrp_attributed_first_touch_stories double,
+    amt_nmv_after_discount_attributed_first_touch double,
+    amt_nmv_after_discount_attributed_last_touch double,
+    amt_nmv_after_discount_attributed_first_touch_stories double
+    
+    )
+
+    
+    
+    WITH (partitioning = ARRAY['day(_timestamp)'])
+  
+[0m15:29:35.454356 [debug] [Thread-1 (]: SQL status: CREATE TABLE in 0.849 seconds
+[0m15:29:35.454356 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:29:35.460554 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: insert into "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution__dbt_tmp"
+    (
+      
+    select modified_at_timestamp_utc, experiment_id, variation_id, double_assignment, customer_country_code_id, customer_gender_id, customer_registration_channel, order_application_environment_id, order_device_category_id, customer_club_id, order_date, _timestamp, product_id, event_date, touch_item_id, item_list_index, item_list_is_luxury, search_source, item_list_name_1, item_list_name_2, item_list_name_3, item_list_name, creative_name, promotion_id, is_homefeed_element_click, homefeed_element, application_environment_id, device_category_id, application_language, first_traffic_campaign, first_traffic_medium, first_traffic_source, item_list_type, days_before_transaction, with_attribution_touch, filter_group, attribution_level_1, attribution_grouped, item_list_gender, category_level_1, category_level_2, category_level_3, category_levels, story_id, designer_id, has_search_result, search_term, search_term_word_count, latest_ltv_segment, product_event_date_key, amt_nmv_anticipated_attributed_first_touch, amt_nmv_anticipated_attributed_last_touch, amt_nmv_anticipated_attributed_first_touch_stories, amt_nmv_before_return_attributed_first_touch, amt_nmv_before_return_attributed_last_touch, amt_nmv_before_return_attributed_first_touch_stories, amt_pc_2_reported_anticipated_attributed_first_touch, amt_pc_2_reported_anticipated_attributed_last_touch, amt_pc_2_reported_anticipated_attributed_first_touch_stories, qty_items_sold_attributed_first_touch, qty_items_sold_attributed_last_touch, qty_items_sold_attributed_first_touch_stories, qty_items_sold_anticipated_attributed_first_touch, qty_items_sold_anticipated_attributed_last_touch, qty_items_sold_anticipated_attributed_first_touch_stories, amt_discount_plus_voucher_attributed_first_touch, amt_discount_plus_voucher_attributed_last_touch, amt_discount_plus_voucher_attributed_first_touch_stories, amt_nmv_at_rrp_attributed_first_touch, amt_nmv_at_rrp_attributed_last_touch, amt_nmv_at_rrp_attributed_first_touch_stories, amt_nmv_after_discount_attributed_first_touch, amt_nmv_after_discount_attributed_last_touch, amt_nmv_after_discount_attributed_first_touch_stories
+    from (
+        
+
+
+
+
+
+
+
+
+with extrapolation as (
+    select order_date
+	 , customer_country_code
+	 , cast(sum(case when with_attribution_touch then amt_nmv_anticipated_attributed_first_touch end) as double) / cast(sum(amt_nmv_anticipated_attributed_first_touch) as double) as share_amt_nmv_anticipated_attributed_tracked
+	 , cast(sum(case when with_attribution_touch then amt_nmv_before_return_attributed_first_touch end) as double) / cast(sum(amt_nmv_before_return_attributed_first_touch) as double) as share_amt_nmv_before_return_attributed_tracked
+	 , cast(sum(case when with_attribution_touch then amt_pc_2_reported_anticipated_attributed_first_touch end) as double) / cast(sum(amt_pc_2_reported_anticipated_attributed_first_touch) as double) as share_amt_pc_2_reported_anticipated_attributed_tracked
+	 , cast(sum(case when with_attribution_touch then qty_items_sold_attributed_first_touch end) as double) / cast(sum(qty_items_sold_attributed_first_touch) as double) as share_qty_items_sold_attributed_tracked
+	 , cast(sum(case when with_attribution_touch then qty_items_sold_anticipated_attributed_first_touch end) as double) / cast(sum(qty_items_sold_anticipated_attributed_first_touch) as double) as share_qty_items_sold_anticipated_attributed_tracked
+	 , cast(sum(case when with_attribution_touch then amt_discount_plus_voucher_attributed_first_touch end) as double) / cast(sum(amt_discount_plus_voucher_attributed_first_touch) as double) as share_amt_discount_plus_voucher_attributed_tracked
+	 , cast(sum(case when with_attribution_touch then amt_nmv_at_rrp_attributed_first_touch end) as double) / cast(sum(amt_nmv_at_rrp_attributed_first_touch) as double) as share_amt_nmv_at_rrp_attributed_tracked
+     , CAST(SUM(CASE WHEN with_attribution_touch THEN amt_nmv_after_discount_attributed_first_touch END) AS DOUBLE) / CAST(SUM(amt_nmv_after_discount_attributed_first_touch) AS DOUBLE) AS share_amt_nmv_after_discount_attributed_tracked
+
+from  "iceberg"."ons_analytics_mrt"."fct_product_revenue_attribution"
+where order_date between date( date_add('day', -43, date( '2026-01-28' ) ) ) and date( date_add('day', -1, date( '2026-01-28' ) ) )
+group by 1,2
+)
+, assignments as (
+    select distinct min(date(start_timestamp_utc)) as start_date
+     , user_id
+     , experiment_id
+     , variation_id
+    from iceberg.ons_analytics_mrt.dim_growthbook_experiment_assignment
+    group by 2,3,4)
+    , dup_variation as (
+    select user_id
+    , experiment_id
+    , count(distinct variation_id) as no_of_variations
+    from assignments
+    group by 1,2)
+    , gb_assignment as (
+    select start_date
+    , a.user_id
+    , a.experiment_id
+    , variation_id
+    , no_of_variations>1 as double_assignment
+    from
+    assignments a
+    left join
+    dup_variation b
+    on a.user_id = b.user_id
+    and a.experiment_id = b.experiment_id
+    )
+select 
+max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
+--a.hyb_customer_id
+--, a.ga_customer_id 
+, experiment_id
+, cast(variation_id as integer) as variation_id
+, double_assignment
+--, 
+, application_country_id as customer_country_code_id
+, case when customer_gender like 'male' or customer_gender like 'men' then 1
+    when customer_gender like 'female' or  customer_gender like 'women'  then 2
+    when customer_gender like 'kids' then 3
+    else 999 end as customer_gender_id
+, customer_registration_channel
+, case when regexp_like(order_application_environment,'(?i)web') then 1
+	    when regexp_like(order_application_environment,'(?i)app_i') then 2
+	    when regexp_like(order_application_environment,'(?i)app_android') then 3
+	    else 999 end as order_application_environment_id
+, e.device_category_id as order_device_category_id
+, coalesce(user_club_id, 8) as customer_club_id
+--, cohort_timestamp_utc
+, a.order_date
+, cast(a.order_date as timestamp) as _timestamp
+--, order_code
+, product_id
+--, product_color_code
+--, sap_style_id_with_cv_fallback
+--, product_variant_id
+--, order_timestamp_utc
+, a.event_date
+, item_id as touch_item_id
+--, item_list_id
+, item_list_index
+, item_list_is_luxury
+, search_source
+, item_list_name_1
+, item_list_name_2
+, item_list_name_3
+, item_list_name
+, creative_name
+, promotion_id
+, is_homefeed_element_click
+, homefeed_element
+, case when regexp_like(application_environment,'(?i)web') then 1
+	    when regexp_like(application_environment,'(?i)app_i') then 2
+	    when regexp_like(application_environment,'(?i)app_android') then 3
+	    else 999 end as application_environment_id
+, f.device_category_id
+, application_language
+, first_traffic_campaign
+, first_traffic_medium
+, first_traffic_source
+, item_list_grp as item_list_type
+, days_before_transaction
+, with_attribution_touch
+, filter_group
+, attribution_level_1
+, attribution_grouped
+, case when gender like 'male' or gender like 'men' then 1
+    when gender like 'female' or  gender like 'women'  then 2
+    when gender like 'kids' then 3
+    else 999 end as item_list_gender
+, category_level_1
+, category_level_2
+, category_level_3
+, category_levels
+, story_id
+, coalesce(designer_id, 'undefined') as designer_id
+, has_search_result
+, search_term
+, search_term_word_count
+, customer_segment as latest_ltv_segment
+, concat(cast(a.event_date as varchar), product_id) as product_event_date_key
+
+, sum(case when (amt_nmv_anticipated_attributed_first_touch) = 0 or share_amt_nmv_anticipated_attributed_tracked = 0 
+    then (amt_nmv_anticipated_attributed_first_touch) 
+    else (amt_nmv_anticipated_attributed_first_touch)/share_amt_nmv_anticipated_attributed_tracked end)
+ as amt_nmv_anticipated_attributed_first_touch--_extrapolated
+--, sum(amt_nmv_anticipated_attributed_first_touch) as amt_nmv_anticipated_attributed_first_touch
+
+, sum(case when (amt_nmv_anticipated_attributed_first_touch) = 0 or share_amt_nmv_anticipated_attributed_tracked = 0 
+    then (amt_nmv_anticipated_attributed_last_touch) 
+    else (amt_nmv_anticipated_attributed_last_touch)/share_amt_nmv_anticipated_attributed_tracked end)
+ as amt_nmv_anticipated_attributed_last_touch--_extrapolated
+--, sum(amt_nmv_anticipated_attributed_last_touch) as amt_nmv_anticipated_attributed_last_touch
+
+, sum(case when (amt_nmv_anticipated_attributed_first_touch_stories) = 0 or share_amt_nmv_anticipated_attributed_tracked = 0 
+    then (amt_nmv_anticipated_attributed_first_touch_stories) 
+    else (amt_nmv_anticipated_attributed_first_touch_stories)/share_amt_nmv_anticipated_attributed_tracked end)
+ as amt_nmv_anticipated_attributed_first_touch_stories--_extrapolated
+--, sum(amt_nmv_anticipated_attributed_first_touch_stories) as amt_nmv_anticipated_attributed_first_touch_stories
+--, sum(amt_nmv_anticipated_attributed_u_shape) as amt_nmv_anticipated_attributed_u_shape
+
+, sum(case when (amt_nmv_before_return_attributed_first_touch) = 0 or share_amt_nmv_before_return_attributed_tracked = 0 
+    then (amt_nmv_before_return_attributed_first_touch) 
+    else (amt_nmv_before_return_attributed_first_touch)/share_amt_nmv_before_return_attributed_tracked end)
+ as amt_nmv_before_return_attributed_first_touch--_extrapolated
+--, sum(amt_nmv_before_return_attributed_first_touch) as amt_nmv_before_return_attributed_first_touch
+
+, sum(case when (amt_nmv_before_return_attributed_last_touch) = 0 or share_amt_nmv_before_return_attributed_tracked = 0 
+    then (amt_nmv_before_return_attributed_last_touch) 
+    else (amt_nmv_before_return_attributed_last_touch)/share_amt_nmv_before_return_attributed_tracked end)
+ as amt_nmv_before_return_attributed_last_touch--_extrapolated
+--, sum(amt_nmv_before_return_attributed_last_touch) as amt_nmv_before_return_attributed_last_touch
+
+, sum(case when (amt_nmv_before_return_attributed_first_touch_stories) = 0 or share_amt_nmv_before_return_attributed_tracked = 0 
+    then (amt_nmv_before_return_attributed_first_touch_stories) 
+    else (amt_nmv_before_return_attributed_first_touch_stories)/share_amt_nmv_before_return_attributed_tracked end)
+ as amt_nmv_before_return_attributed_first_touch_stories--_extrapolated
+--, sum(amt_nmv_before_return_attributed_first_touch_stories) as amt_nmv_before_return_attributed_first_touch_stories
+
+--, sum(amt_nmv_before_return_attributed_u_shape) as amt_nmv_before_return_attributed_u_shape
+, sum(case when (amt_pc_2_reported_anticipated_attributed_first_touch) = 0 or share_amt_pc_2_reported_anticipated_attributed_tracked = 0 
+    then (amt_pc_2_reported_anticipated_attributed_first_touch) 
+    else (amt_pc_2_reported_anticipated_attributed_first_touch)/share_amt_pc_2_reported_anticipated_attributed_tracked end)
+ as amt_pc_2_reported_anticipated_attributed_first_touch--_extrapolated
+--, sum(amt_pc_2_reported_anticipated_attributed_first_touch) as amt_pc_2_reported_anticipated_attributed_first_touch
+
+, sum(case when (amt_pc_2_reported_anticipated_attributed_last_touch) = 0 or share_amt_pc_2_reported_anticipated_attributed_tracked = 0 
+    then (amt_pc_2_reported_anticipated_attributed_last_touch) 
+    else (amt_pc_2_reported_anticipated_attributed_last_touch)/share_amt_pc_2_reported_anticipated_attributed_tracked end)
+ as amt_pc_2_reported_anticipated_attributed_last_touch--_extrapolated
+--, sum(amt_pc_2_reported_anticipated_attributed_last_touch) as amt_pc_2_reported_anticipated_attributed_last_touch
+
+, sum(case when (amt_pc_2_reported_anticipated_attributed_first_touch_stories) = 0 or share_amt_pc_2_reported_anticipated_attributed_tracked = 0 
+    then (amt_pc_2_reported_anticipated_attributed_first_touch_stories) 
+    else (amt_pc_2_reported_anticipated_attributed_first_touch_stories)/share_amt_pc_2_reported_anticipated_attributed_tracked end)
+ as amt_pc_2_reported_anticipated_attributed_first_touch_stories--_extrapolated
+--, sum(amt_pc_2_reported_anticipated_attributed_first_touch_stories) as amt_pc_2_reported_anticipated_attributed_first_touch_stories
+
+--, sum(amt_pc_2_reported_anticipated_attributed_u_shape) as amt_pc_2_reported_anticipated_attributed_u_shape
+--, sum(amt_pc_2_operative_anticipated_attributed_first_touch) as amt_pc_2_operative_anticipated_attributed_first_touch
+--, sum(amt_pc_2_operative_anticipated_attributed_last_touch) as amt_pc_2_operative_anticipated_attributed_last_touch
+--, sum(amt_pc_2_operative_anticipated_attributed_first_touch_stories) as amt_pc_2_operative_anticipated_attributed_first_touch_stories
+--, sum(amt_pc_2_operative_anticipated_attributed_u_shape) as amt_pc_2_operative_anticipated_attributed_u_shape
+
+, sum(case when (qty_items_sold_attributed_first_touch) = 0 or share_qty_items_sold_attributed_tracked = 0 
+    then (qty_items_sold_attributed_first_touch) 
+    else (qty_items_sold_attributed_first_touch)/share_qty_items_sold_attributed_tracked end)
+ as qty_items_sold_attributed_first_touch--_extrapolated
+--, sum(qty_items_sold_attributed_first_touch) as qty_items_sold_attributed_first_touch
+
+, sum(case when (qty_items_sold_attributed_last_touch) = 0 or share_qty_items_sold_attributed_tracked = 0 
+    then (qty_items_sold_attributed_last_touch) 
+    else (qty_items_sold_attributed_last_touch)/share_qty_items_sold_attributed_tracked end)
+ as qty_items_sold_attributed_last_touch--_extrapolated
+--, sum(qty_items_sold_attributed_last_touch) as qty_items_sold_attributed_last_touch
+
+, sum(case when (qty_items_sold_attributed_first_touch_stories) = 0 or share_qty_items_sold_attributed_tracked = 0 
+    then (qty_items_sold_attributed_first_touch_stories) 
+    else (qty_items_sold_attributed_first_touch_stories)/share_qty_items_sold_attributed_tracked end)
+ as qty_items_sold_attributed_first_touch_stories--_extrapolated
+--, sum(qty_items_sold_attributed_first_touch_stories) as qty_items_sold_attributed_first_touch_stories
+
+--, sum(qty_items_sold_attributed_u_shape) as qty_items_sold_attributed_u_shape
+, sum(case when (qty_items_sold_anticipated_attributed_first_touch) = 0 or share_qty_items_sold_anticipated_attributed_tracked = 0 
+    then (qty_items_sold_anticipated_attributed_first_touch) 
+    else (qty_items_sold_anticipated_attributed_first_touch)/share_qty_items_sold_anticipated_attributed_tracked end)
+ as qty_items_sold_anticipated_attributed_first_touch--_extrapolated
+--, sum(qty_items_sold_anticipated_attributed_first_touch) as qty_items_sold_anticipated_attributed_first_touch
+
+, sum(case when (qty_items_sold_anticipated_attributed_last_touch) = 0 or share_qty_items_sold_anticipated_attributed_tracked = 0 
+    then (qty_items_sold_anticipated_attributed_last_touch) 
+    else (qty_items_sold_anticipated_attributed_last_touch)/share_qty_items_sold_anticipated_attributed_tracked end)
+ as qty_items_sold_anticipated_attributed_last_touch--_extrapolated
+--, sum(qty_items_sold_anticipated_attributed_last_touch) as qty_items_sold_anticipated_attributed_last_touch
+--
+, sum(case when (qty_items_sold_anticipated_attributed_first_touch_stories) = 0 or share_qty_items_sold_anticipated_attributed_tracked = 0 
+    then (qty_items_sold_anticipated_attributed_first_touch_stories) 
+    else (qty_items_sold_anticipated_attributed_first_touch_stories)/share_qty_items_sold_anticipated_attributed_tracked end)
+ as qty_items_sold_anticipated_attributed_first_touch_stories--_extrapolated
+--, sum(qty_items_sold_anticipated_attributed_first_touch_stories) as qty_items_sold_anticipated_attributed_first_touch_stories
+
+--, sum(qty_items_sold_anticipated_attributed_u_shape) as qty_items_sold_anticipated_attributed_u_shape
+, sum(case when (amt_discount_plus_voucher_attributed_first_touch) = 0 or share_amt_discount_plus_voucher_attributed_tracked = 0 
+    then (amt_discount_plus_voucher_attributed_first_touch) 
+    else (amt_discount_plus_voucher_attributed_first_touch)/share_amt_discount_plus_voucher_attributed_tracked end)
+ as amt_discount_plus_voucher_attributed_first_touch--_extrapolated
+--, sum(amt_discount_plus_voucher_attributed_first_touch) as amt_discount_plus_voucher_attributed_first_touch
+
+, sum(case when (amt_discount_plus_voucher_attributed_last_touch) = 0 or share_amt_discount_plus_voucher_attributed_tracked = 0 
+    then (amt_discount_plus_voucher_attributed_last_touch) 
+    else (amt_discount_plus_voucher_attributed_last_touch)/share_amt_discount_plus_voucher_attributed_tracked end)
+ as amt_discount_plus_voucher_attributed_last_touch--_extrapolated
+--, sum(amt_discount_plus_voucher_attributed_last_touch) as amt_discount_plus_voucher_attributed_last_touch
+
+, sum(case when (amt_discount_plus_voucher_attributed_first_touch_stories) = 0 or share_amt_discount_plus_voucher_attributed_tracked = 0 
+    then (amt_discount_plus_voucher_attributed_first_touch_stories) 
+    else (amt_discount_plus_voucher_attributed_first_touch_stories)/share_amt_discount_plus_voucher_attributed_tracked end)
+ as amt_discount_plus_voucher_attributed_first_touch_stories--_extrapolated
+--, sum(amt_discount_plus_voucher_attributed_first_touch_stories) as amt_discount_plus_voucher_attributed_first_touch_stories
+
+--, sum(amt_discount_plus_voucher_attributed_u_shape) as amt_discount_plus_voucher_attributed_u_shape
+, sum(case when (amt_nmv_at_rrp_attributed_first_touch) = 0 or share_amt_nmv_at_rrp_attributed_tracked = 0 
+    then (amt_nmv_at_rrp_attributed_first_touch) 
+    else (amt_nmv_at_rrp_attributed_first_touch)/share_amt_nmv_at_rrp_attributed_tracked end)
+ as amt_nmv_at_rrp_attributed_first_touch--_extrapolated
+--, sum(amt_nmv_at_rrp_attributed_first_touch) as amt_nmv_at_rrp_attributed_first_touch
+
+, sum(case when (amt_nmv_at_rrp_attributed_last_touch) = 0 or share_amt_nmv_at_rrp_attributed_tracked = 0 
+    then (amt_nmv_at_rrp_attributed_last_touch) 
+    else (amt_nmv_at_rrp_attributed_last_touch)/share_amt_nmv_at_rrp_attributed_tracked end)
+ as amt_nmv_at_rrp_attributed_last_touch--_extrapolated
+--, sum(amt_nmv_at_rrp_attributed_last_touch) as amt_nmv_at_rrp_attributed_last_touch
+
+, sum(case when (amt_nmv_at_rrp_attributed_first_touch_stories) = 0 or share_amt_nmv_at_rrp_attributed_tracked = 0 
+    then (amt_nmv_at_rrp_attributed_first_touch_stories) 
+    else (amt_nmv_at_rrp_attributed_first_touch_stories)/share_amt_nmv_at_rrp_attributed_tracked end)
+ as amt_nmv_at_rrp_attributed_first_touch_stories--_extrapolated
+--, sum(amt_nmv_at_rrp_attributed_first_touch_stories) as amt_nmv_at_rrp_attributed_first_touch_stories
+--, sum(amt_nmv_at_rrp_attributed_u_shape) as amt_nmv_at_rrp_attributed_u_shape
+, SUM(CASE WHEN (amt_nmv_after_discount_attributed_first_touch) = 0 OR share_amt_nmv_after_discount_attributed_tracked = 0 
+    THEN (amt_nmv_after_discount_attributed_first_touch) 
+    ELSE (amt_nmv_after_discount_attributed_first_touch) / share_amt_nmv_after_discount_attributed_tracked END)
+    AS amt_nmv_after_discount_attributed_first_touch
+
+, SUM(CASE WHEN (amt_nmv_after_discount_attributed_last_touch) = 0 OR share_amt_nmv_after_discount_attributed_tracked = 0 
+    THEN (amt_nmv_after_discount_attributed_last_touch) 
+    ELSE (amt_nmv_after_discount_attributed_last_touch) / share_amt_nmv_after_discount_attributed_tracked END)
+    AS amt_nmv_after_discount_attributed_last_touch
+
+, SUM(CASE WHEN (amt_nmv_after_discount_attributed_first_touch_stories) = 0 OR share_amt_nmv_after_discount_attributed_tracked = 0 
+    THEN (amt_nmv_after_discount_attributed_first_touch_stories) 
+    ELSE (amt_nmv_after_discount_attributed_first_touch_stories) / share_amt_nmv_after_discount_attributed_tracked END)
+    AS amt_nmv_after_discount_attributed_first_touch_stories
+
+from gb_assignment h
+inner join
+ "iceberg"."ons_analytics_mrt"."fct_product_revenue_attribution" a
+on h.user_id = a.ga_customer_id
+and a.event_date>= h.start_date
+left join 
+"iceberg"."dat_demand_mrt"."fct_customer_segmentation_snapshot" c
+on a.hyb_customer_id = c.hyb_customer_id
+and order_date between date(dbt_valid_from) and coalesce(date(dbt_valid_to), date'2199-12-31')
+left join "iceberg"."ons_analytics_mrt"."dim_onsite_user_club_id_pbi" d
+on a.customer_club = d.customer_vip_level
+left join "iceberg"."ons_analytics_mrt"."dim_onsite_device_category_id_pbi" e
+on a.order_device_category = e.device_category
+left join  "iceberg"."ons_analytics_mrt"."dim_onsite_device_category_id_pbi" f
+on a.device_category = f.device_category
+left join "iceberg"."ons_analytics_mrt"."dim_onsite_application_country_id_pbi" g
+on a.customer_country_code = g.application_country
+left join 
+extrapolation h
+on a.order_date = h.order_date
+and a.customer_country_code = h.customer_country_code
+where a.order_date between date( date_add('day', -43, date( '2026-01-28' ) ) ) and date( date_add('day', -1, date( '2026-01-28' ) ) )
+and with_attribution_touch
+group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,
+31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49
+    ) as model_subq
+    )
+  
+[0m15:36:39.200201 [debug] [Thread-1 (]: SQL status: INSERT (111_992_406 rows) in 423.751 seconds
+[0m15:36:39.216076 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:36:39.216076 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_abtest_product_revenue_attribution"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_reporting'
+      and table_name = 'view_abtest_product_revenue_attribution__dbt_tmp'
+[0m15:36:39.752170 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.526 seconds
+[0m15:36:39.756169 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:36:39.756169 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_abtest_product_revenue_attribution"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_reporting'
+      and table_name = 'view_abtest_product_revenue_attribution'
+[0m15:36:40.280356 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.524 seconds
+[0m15:36:40.288368 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:36:40.294319 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_abtest_product_revenue_attribution"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_reporting'
+      and table_name = 'view_abtest_product_revenue_attribution__dbt_tmp'
+[0m15:36:40.861061 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.567 seconds
+[0m15:36:40.865233 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:36:40.866233 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_abtest_product_revenue_attribution"} */
+
+    select column_name, data_type
+    from "iceberg".INFORMATION_SCHEMA.columns
+    where
+      table_catalog = 'iceberg'
+      and table_schema = 'ons_analytics_reporting'
+      and table_name = 'view_abtest_product_revenue_attribution'
+[0m15:36:41.363737 [debug] [Thread-1 (]: SQL status: SUCCESS in 0.502 seconds
+[0m15:36:41.377971 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution":
+        Schema changed: True
+        Source columns not in target: [TrinoColumn(column='amt_nmv_after_discount_attributed_first_touch', dtype='double', char_size=None, numeric_precision=None, numeric_scale=None), TrinoColumn(column='amt_nmv_after_discount_attributed_last_touch', dtype='double', char_size=None, numeric_precision=None, numeric_scale=None), TrinoColumn(column='amt_nmv_after_discount_attributed_first_touch_stories', dtype='double', char_size=None, numeric_precision=None, numeric_scale=None)]
+        Target columns not in source: []
+        New column types: []
+  
+[0m15:36:41.394162 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:36:41.394162 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_abtest_product_revenue_attribution"} */
+
+    alter table "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution" add column "amt_nmv_after_discount_attributed_first_touch" double
+[0m15:36:42.326752 [debug] [Thread-1 (]: SQL status: ADD COLUMN in 0.931 seconds
+[0m15:36:42.326752 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:36:42.326752 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_abtest_product_revenue_attribution"} */
+
+    alter table "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution" add column "amt_nmv_after_discount_attributed_last_touch" double
+[0m15:36:43.353269 [debug] [Thread-1 (]: SQL status: ADD COLUMN in 1.031 seconds
+[0m15:36:43.362777 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:36:43.362777 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_abtest_product_revenue_attribution"} */
+
+    alter table "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution" add column "amt_nmv_after_discount_attributed_first_touch_stories" double
+[0m15:36:44.355959 [debug] [Thread-1 (]: SQL status: ADD COLUMN in 1.000 seconds
+[0m15:36:44.364502 [debug] [Thread-1 (]: 
+    In "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution":
+        Schema change approach: append_new_columns
+        Columns added: [TrinoColumn(column='amt_nmv_after_discount_attributed_first_touch', dtype='double', char_size=None, numeric_precision=None, numeric_scale=None), TrinoColumn(column='amt_nmv_after_discount_attributed_last_touch', dtype='double', char_size=None, numeric_precision=None, numeric_scale=None), TrinoColumn(column='amt_nmv_after_discount_attributed_first_touch_stories', dtype='double', char_size=None, numeric_precision=None, numeric_scale=None)]
+        Columns removed: 
+        Data types changed: 
+  
+[0m15:36:44.372034 [debug] [Thread-1 (]: Writing runtime sql for node "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:36:44.372034 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:36:44.372034 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_abtest_product_revenue_attribution"} */
+
+        
+            delete from "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution"
+            where (
+                _timestamp) in (
+                select _timestamp
+                from "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution__dbt_tmp"
+            )
+[0m15:37:00.187978 [debug] [Thread-1 (]: SQL status: DELETE (111_992_406 rows) in 15.804 seconds
+[0m15:37:00.189975 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:37:00.192953 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: insert into "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution" ("modified_at_timestamp_utc", "experiment_id", "variation_id", "double_assignment", "customer_country_code_id", "customer_gender_id", "customer_registration_channel", "order_application_environment_id", "order_device_category_id", "customer_club_id", "order_date", "_timestamp", "product_id", "event_date", "touch_item_id", "item_list_index", "item_list_is_luxury", "search_source", "item_list_name_1", "item_list_name_2", "item_list_name_3", "item_list_name", "creative_name", "promotion_id", "is_homefeed_element_click", "homefeed_element", "application_environment_id", "device_category_id", "application_language", "first_traffic_campaign", "first_traffic_medium", "first_traffic_source", "item_list_type", "days_before_transaction", "with_attribution_touch", "filter_group", "attribution_level_1", "attribution_grouped", "item_list_gender", "category_level_1", "category_level_2", "category_level_3", "category_levels", "story_id", "designer_id", "has_search_result", "search_term", "search_term_word_count", "latest_ltv_segment", "product_event_date_key", "amt_nmv_anticipated_attributed_first_touch", "amt_nmv_anticipated_attributed_last_touch", "amt_nmv_anticipated_attributed_first_touch_stories", "amt_nmv_before_return_attributed_first_touch", "amt_nmv_before_return_attributed_last_touch", "amt_nmv_before_return_attributed_first_touch_stories", "amt_pc_2_reported_anticipated_attributed_first_touch", "amt_pc_2_reported_anticipated_attributed_last_touch", "amt_pc_2_reported_anticipated_attributed_first_touch_stories", "qty_items_sold_attributed_first_touch", "qty_items_sold_attributed_last_touch", "qty_items_sold_attributed_first_touch_stories", "qty_items_sold_anticipated_attributed_first_touch", "qty_items_sold_anticipated_attributed_last_touch", "qty_items_sold_anticipated_attributed_first_touch_stories", "amt_discount_plus_voucher_attributed_first_touch", "amt_discount_plus_voucher_attributed_last_touch", "amt_discount_plus_voucher_attributed_first_touch_stories", "amt_nmv_at_rrp_attributed_first_touch", "amt_nmv_at_rrp_attributed_last_touch", "amt_nmv_at_rrp_attributed_first_touch_stories", "amt_nmv_after_discount_attributed_first_touch", "amt_nmv_after_discount_attributed_last_touch", "amt_nmv_after_discount_attributed_first_touch_stories")
+    (
+        select "modified_at_timestamp_utc", "experiment_id", "variation_id", "double_assignment", "customer_country_code_id", "customer_gender_id", "customer_registration_channel", "order_application_environment_id", "order_device_category_id", "customer_club_id", "order_date", "_timestamp", "product_id", "event_date", "touch_item_id", "item_list_index", "item_list_is_luxury", "search_source", "item_list_name_1", "item_list_name_2", "item_list_name_3", "item_list_name", "creative_name", "promotion_id", "is_homefeed_element_click", "homefeed_element", "application_environment_id", "device_category_id", "application_language", "first_traffic_campaign", "first_traffic_medium", "first_traffic_source", "item_list_type", "days_before_transaction", "with_attribution_touch", "filter_group", "attribution_level_1", "attribution_grouped", "item_list_gender", "category_level_1", "category_level_2", "category_level_3", "category_levels", "story_id", "designer_id", "has_search_result", "search_term", "search_term_word_count", "latest_ltv_segment", "product_event_date_key", "amt_nmv_anticipated_attributed_first_touch", "amt_nmv_anticipated_attributed_last_touch", "amt_nmv_anticipated_attributed_first_touch_stories", "amt_nmv_before_return_attributed_first_touch", "amt_nmv_before_return_attributed_last_touch", "amt_nmv_before_return_attributed_first_touch_stories", "amt_pc_2_reported_anticipated_attributed_first_touch", "amt_pc_2_reported_anticipated_attributed_last_touch", "amt_pc_2_reported_anticipated_attributed_first_touch_stories", "qty_items_sold_attributed_first_touch", "qty_items_sold_attributed_last_touch", "qty_items_sold_attributed_first_touch_stories", "qty_items_sold_anticipated_attributed_first_touch", "qty_items_sold_anticipated_attributed_last_touch", "qty_items_sold_anticipated_attributed_first_touch_stories", "amt_discount_plus_voucher_attributed_first_touch", "amt_discount_plus_voucher_attributed_last_touch", "amt_discount_plus_voucher_attributed_first_touch_stories", "amt_nmv_at_rrp_attributed_first_touch", "amt_nmv_at_rrp_attributed_last_touch", "amt_nmv_at_rrp_attributed_first_touch_stories", "amt_nmv_after_discount_attributed_first_touch", "amt_nmv_after_discount_attributed_last_touch", "amt_nmv_after_discount_attributed_first_touch_stories"
+        from "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution__dbt_tmp"
+    )
+[0m15:37:48.932045 [debug] [Thread-1 (]: SQL status: INSERT (111_992_406 rows) in 48.740 seconds
+[0m15:37:48.950855 [debug] [Thread-1 (]: Applying DROP to: "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution__dbt_tmp"
+[0m15:37:48.956860 [debug] [Thread-1 (]: Using trino connection "model.onsite_dbt.view_abtest_product_revenue_attribution"
+[0m15:37:48.959856 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: /* {"app": "dbt", "dbt_version": "1.9.4", "profile_name": "onsite_dbt", "target_name": "onsite_dbt", "node_id": "model.onsite_dbt.view_abtest_product_revenue_attribution"} */
+
+    drop table if exists "iceberg"."ons_analytics_reporting"."view_abtest_product_revenue_attribution__dbt_tmp"
+[0m15:38:10.969991 [debug] [Thread-1 (]: SQL status: DROP TABLE in 22.013 seconds
+[0m15:38:10.998165 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: ROLLBACK
+[0m15:38:11.013801 [debug] [Thread-1 (]: On model.onsite_dbt.view_abtest_product_revenue_attribution: Close
+[0m15:38:11.013801 [info ] [Thread-1 (]: 1 of 1 OK created sql incremental model ons_analytics_reporting.view_abtest_product_revenue_attribution  [[32mINSERT (111_992_406 rows)[0m in 519.10s]
+[0m15:38:11.013801 [debug] [Thread-1 (]: Finished running node model.onsite_dbt.view_abtest_product_revenue_attribution
+[0m15:38:11.031819 [debug] [MainThread]: On master: COMMIT
+[0m15:38:11.031819 [debug] [MainThread]: Connection 'master' was properly closed.
+[0m15:38:11.031819 [debug] [MainThread]: Connection 'list_iceberg' was properly closed.
+[0m15:38:11.031819 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_stg' was properly closed.
+[0m15:38:11.031819 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_reporting' was properly closed.
+[0m15:38:11.038005 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_mrt' was properly closed.
+[0m15:38:11.038005 [debug] [MainThread]: Connection 'list_iceberg_ons_analytics_sandbox' was properly closed.
+[0m15:38:11.038005 [debug] [MainThread]: Connection 'model.onsite_dbt.view_abtest_product_revenue_attribution' was properly closed.
+[0m15:38:11.038005 [info ] [MainThread]: 
+[0m15:38:11.038005 [info ] [MainThread]: Finished running 1 incremental model in 0 hours 8 minutes and 51.91 seconds (531.91s).
+[0m15:38:11.038005 [debug] [MainThread]: Command end result
+[0m15:38:11.448377 [debug] [MainThread]: Wrote artifact WritableManifest to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\manifest.json
+[0m15:38:11.448377 [debug] [MainThread]: Wrote artifact SemanticManifest to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\semantic_manifest.json
+[0m15:38:11.464411 [debug] [MainThread]: Wrote artifact RunExecutionResult to C:\Users\Rimta.Das\OneDrive - Best Secret GmbH\Desktop\Git\onsite-dbt\target\run_results.json
+[0m15:38:11.465577 [info ] [MainThread]: 
+[0m15:38:11.466672 [info ] [MainThread]: [32mCompleted successfully[0m
+[0m15:38:11.467766 [info ] [MainThread]: 
+[0m15:38:11.468928 [info ] [MainThread]: Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+[0m15:38:11.470568 [debug] [MainThread]: Command `dbt run` succeeded at 15:38:11.470568 after 537.64 seconds
+[0m15:38:11.472137 [debug] [MainThread]: Flushing usage events
