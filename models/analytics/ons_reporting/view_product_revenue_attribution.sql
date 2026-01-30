@@ -174,10 +174,26 @@ WITH extrapolation AS (
         20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 
         37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55
 )
+, order_product_relaized_discount_rate as (
+  select order_date
+        , product_id
+        , 1 - COALESCE(SUM(AMT_NMV_AFTER_DISCOUNT) / NULLIF(SUM(AMT_NMV_AT_RRP), 0), 0) as realized_discount
+        from {{ ref('fct_order_item') }}
+        where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
+        and not is_cancelled 
+        group by 1,2
+)
 
 SELECT 
     CAST(CURRENT_TIMESTAMP(6) AT TIME ZONE 'UTC' AS TIMESTAMP(6)) AS modified_at_timestamp_utc
     , a.*
+    , case when b.realized_discount > 0 and b.realized_discount <= 0.4 then '1. 0-40%'
+           when b.realized_discount > 0.4 and b.realized_discount <= 0.5 then '2. 41-50%'
+           when b.realized_discount > 0.5 and b.realized_discount <= 0.6 then '3. 51-60%'
+           when b.realized_discount > 0.6 and b.realized_discount <= 0.7 then '4. 61-70%'
+           when b.realized_discount > 0.7 then '5. >70%'
+           else '6. No Discount'
+      end as realized_discount_rate_group
     , (CASE WHEN (amt_nmv_anticipated_attributed_first_touch) = 0 OR share_amt_nmv_anticipated_attributed_tracked = 0 
         THEN (amt_nmv_anticipated_attributed_first_touch) 
         ELSE (amt_nmv_anticipated_attributed_first_touch) / share_amt_nmv_anticipated_attributed_tracked END)
@@ -301,3 +317,6 @@ FROM final_agg a
 LEFT JOIN extrapolation h
     ON a.order_date = h.order_date
     AND a.customer_country_code = h.customer_country_code
+LEFT JOIN order_product_relaized_discount_rate b
+    ON a.order_date = b.order_date
+    AND a.product_id = b.product_id
