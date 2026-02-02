@@ -102,6 +102,18 @@ from {{ ref("dt_extrapolation_factor_daily_country") }}
 where (login_date = date( {{ date_43 }} ) or login_date between date( {{ start_date }} ) and date( {{ end_date }} ))
 )
 
+-- pull discount rate data
+, discount_rate as (
+select report_date
+	 , product_id
+	 , product_color_code
+	 , avg(discount_rate) as discount_rate
+from {{ ref("dim_product_item_discount") }}
+where report_date = date( {{ date_43 }} ) 
+or report_date between date( {{ start_date }} ) and date( {{ end_date }} )
+group by 1,2,3
+)
+
 
 -- final table
 select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
@@ -184,7 +196,7 @@ on a.event_date = i.login_date
 and a.application_country = i.customer_country_code
 --
 left join
-     {{ ref("dim_product_item_discount") }} di
+     discount_rate di
 on a.event_date = di.report_date 
 and a.product_id = di.product_id
 and a.product_color_code = di.product_color_code
