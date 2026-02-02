@@ -66,7 +66,7 @@ cronJob:
   ################################################################################
   logging:
     # logging.enabled -- Sets the logging annotation required for logs to be forwarded
-    enabled: true # Enables logging
+    enabled: false # Enables logging
     # logging.json -- If your application does not log in JSON set this to false
     json: false # Toggles JSON log parsing
     # logging.json_message_key -- If your application does not log in JSON set this to false
@@ -101,6 +101,9 @@ cronJob:
     - name: tmp
       mountPath: /tmp
       readOnly: false
+    - name: dbt-target
+      mountPath: /dbt/target
+      readOnly: false
 
 
     # persistence.volumes --  Here you can define your `Volumes`.
@@ -114,6 +117,8 @@ cronJob:
     - name: var-cache
       emptyDir: { }
     - name: tmp
+      emptyDir: { }
+    - name: dbt-target
       emptyDir: { }
 
     # persistence.volumeClaims -- Here you can define `PersistentVolumeClaims` for your application to mount.
@@ -153,16 +158,16 @@ cronJob:
   # Azure Workload Identity. If enabled it will be used to operate with Azure Services (like Keyvault) depending on your Service Principal permissions. You have to indicate the Service Account created by the custom namespaces pipeline that matches the proper service principal to use in your workload.
   azwiServiceAccount: "sa-4b94-osa-prod"
 
-  # command -- Command used as entrypoint of the container
-  # See [container command and args](https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/)
-  command: ["/bin/sh", "-c"]
+  # # command -- Command used as entrypoint of the container
+  # # See [container command and args](https://kubernetes.io/docs/tasks/inject-data-application/define-command-argument-container/)
+  # command: ["/bin/sh", "-c"]
 
-  # To define arguments for the command, include the args field in the configuration file. 
-  # The command and arguments that you define cannot be changed after the Pod is created
+  # # To define arguments for the command, include the args field in the configuration file. 
+  # # The command and arguments that you define cannot be changed after the Pod is created
 
-  # args -- Arguments for the command
-  args:
-    - dbt run --select "+tag:starburst" --target prod
+  # # args -- Arguments for the command
+  # args:
+  #   - dbt run --select "+tag:starburst" --target prod
 
   # extraEnvsFrom -- Set environment variables backed by a Config Map or Secret.
   # More info here [Reference](https://kubernetes.io/docs/reference/generated/kubernetes-api/v1.19/#envfromsource-v1-core)
@@ -178,14 +183,14 @@ cronJob:
           key: starburst-password
     - name: DBT_LOG_PATH
       value: /tmp
-    - name: DBT_TARGET_PATH
-      value: /tmp
     - name: SELECTOR
       value: "+tag:starburst"
     - name: MAX_RETRIES
       value: "20"
     - name: TARGET
       value: "prod"
+    - name: RAISE_ERROR
+      value: "true"
 
   securityContext: {}
 
