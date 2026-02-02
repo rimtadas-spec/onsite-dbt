@@ -78,7 +78,7 @@ as user_days_since_activation_group
        when year(cohort_timestamp_utc) <= 2020 then '2020 or before'
        else cast(year(cohort_timestamp_utc) as varchar)
   end as cohort_year
-
+, 'na' as cohort_age
 , SUM(visit_days_per_month)                             AS visit_days_per_month
 , SUM(unique_stories_click_per_session)                AS unique_stories_click_per_session
 , SUM(sessions_w_addtocart)                            AS sessions_w_addtocart
@@ -168,7 +168,7 @@ as user_days_since_activation_group
 
 from  {{ ref('dt_user_fct_monthly') }}
 where reporting_month between date( {{ start_date }} ) and date( {{ end_date }} )
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26--,27
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
 )
 , user_backend_base as (
     select *
@@ -225,9 +225,10 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26--,
            when year(first_cohort_timestamp_utc) <= 2020 then '2020 or before'
            else cast(year(first_cohort_timestamp_utc) as varchar)
       end as cohort_year
+    , 'na' as cohort_age
     , sum(case when rk_month = 1 then 1 end) as users_backend
     from user_backend_base
-    group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26--,27
+    group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
 )
 , nmv_backend_base as (
     select *
@@ -283,6 +284,16 @@ select
            when year(first_cohort_timestamp_utc) <= 2020 then '2020 or before'
            else cast(year(first_cohort_timestamp_utc) as varchar)
       end as cohort_year
+    , case 
+            when orders > 0 then 
+                case
+                    when year(reporting_month) - year(first_cohort_timestamp_utc) <= 6 then
+                        cast(year(reporting_month) - year(first_cohort_timestamp_utc) as varchar)
+                    else 
+                        'older'
+                end
+            else 'na'
+          end as cohort_age
     , sum(amt_nmv_anticipated) as amt_nmv_anticipated
     , sum(amt_pc_2_reported_anticipated) as amt_pc_2_reported_anticipated
     , sum(amt_nmv_before_return) as amt_nmv_before_return
@@ -291,7 +302,7 @@ select
     , sum(qty_items_sold) as qty_items_sold
     , count(distinct hyb_customer_id) as buyers
 from nmv_backend_base
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,16,17,18,19,20,21,22,23,24,25,26--,27
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,16,17,18,19,20,21,22,23,24,25,26,27
 )
 , join_key_base as (
 select reporting_month
@@ -322,6 +333,7 @@ select reporting_month
     , with_checkout_summary
     , is_bouncer
     , cohort_year
+    , cohort_age
 from monthly_user_metrics
 
 union distinct
@@ -354,6 +366,7 @@ select reporting_month
     , with_checkout_summary
     , is_bouncer
     , cohort_year
+    , cohort_age
 from monthly_user_metrics_backend
 
 union distinct 
@@ -386,6 +399,7 @@ select reporting_month
     , with_checkout_summary
     , is_bouncer
     , cohort_year
+    , cohort_age
 from monthly_nmv_metrics_backend
 )
 select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
@@ -418,6 +432,7 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
 , a.with_checkout_summary
 , a.is_bouncer
 , a.cohort_year
+, a.cohort_age
 , max(b.visit_days_per_month)                            AS visit_days_per_month
 , max(b.unique_stories_click_per_session)                AS unique_stories_click_per_session
 , max(b.sessions_w_addtocart)                            AS sessions_w_addtocart
@@ -526,6 +541,7 @@ and a.with_checkout_shipping = b.with_checkout_shipping
 and a.with_checkout_summary = b.with_checkout_summary
 and a.is_bouncer = b.is_bouncer
 and a.cohort_year = b.cohort_year
+and a.cohort_age = b.cohort_age
 
 left join monthly_user_metrics_backend c
 on a.reporting_month = c.reporting_month
@@ -556,6 +572,7 @@ and a.with_checkout_shipping = c.with_checkout_shipping
 and a.with_checkout_summary = c.with_checkout_summary
 and a.is_bouncer = c.is_bouncer
 and a.cohort_year = c.cohort_year
+and a.cohort_age = c.cohort_age
 
 left join monthly_nmv_metrics_backend d
 on a.reporting_month = d.reporting_month
@@ -586,5 +603,6 @@ and a.with_checkout_shipping = d.with_checkout_shipping
 and a.with_checkout_summary = d.with_checkout_summary
 and a.is_bouncer = d.is_bouncer
 and a.cohort_year = d.cohort_year
+and a.cohort_age = b.cohort_age
 
-group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28--,29
+group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29
