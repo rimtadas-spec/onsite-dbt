@@ -184,6 +184,9 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
 , 'total' as application_environment
 , acc.customer_registration_initiation_timestamp_utc
 , DATE_DIFF('day', date(customer_registration_initiation_timestamp_utc), a.event_date) as user_days_since_registration
+, case when customer_registration_initiation_timestamp_utc is null then 'unknown'
+    when year(customer_registration_initiation_timestamp_utc) <= 2022 then '2022 and before'
+     else cast(year(customer_registration_initiation_timestamp_utc) as varchar) end as user_registration_year
 , DATE_DIFF('day', date(cohort_timestamp_utc), a.event_date) as user_days_since_first_purchase
 , DATE_DIFF('day', date(customer_activation_timestamp_utc), a.event_date) as user_days_since_activation
 , acc.customer_activation_timestamp_utc
