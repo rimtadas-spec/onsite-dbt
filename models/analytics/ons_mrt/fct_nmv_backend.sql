@@ -119,7 +119,7 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
             when seg.customer_segment in ('F', 'SUPER_F', 'Super F') then 1
             when seg.customer_ranking_percentile >0 then 2
             else null end as customer_access_tier
-    , coalesce(ltm.customer_type, 'no customer') as customer_type
+    , coalesce(ltm.customer_type, 'non-buyer') as customer_type
 FROM backend_nmv a
     LEFT JOIN dat_core_accounts acc ON a.hyb_customer_id = acc.hyb_customer_id
     LEFT JOIN {{ ref('dim_customer_segment') }} segm ON acc.hyb_customer_id = segm.hyb_customer_id

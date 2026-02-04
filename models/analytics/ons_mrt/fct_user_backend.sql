@@ -125,7 +125,7 @@ backend_logins AS (
             when seg.customer_ranking_percentile >0 then 2
             else null
         end as customer_access_tier
-        , coalesce(ltm.customer_type, 'no customer') as customer_type
+        , coalesce(ltm.customer_type, 'non-buyer') as customer_type
     FROM logins_user_rk a
     LEFT JOIN dat_core_accounts acc ON a.hyb_customer_id = acc.hyb_customer_id
     LEFT JOIN {{ ref('dim_customer_segment') }} segm ON acc.hyb_customer_id = segm.hyb_customer_id

@@ -271,7 +271,7 @@ cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_tim
             when seg.customer_ranking_percentile >0 then 2
             else null
         end as customer_access_tier
-, coalesce(ltm_seg.customer_type, 'no customer') as customer_type
+, coalesce(ltm_seg.customer_type, 'non-buyer') as customer_type
 , sd.total_session_time_seconds
 
 from daily_base a 
