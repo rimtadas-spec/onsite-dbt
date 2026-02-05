@@ -92,6 +92,7 @@ select b.data_source_
 	 , a.event_traffic_content_raw     
 	 , a.event_traffic_content
 	 , a.with_vendor_size
+	 , a.item_brand
 from {{ ref('tmp_ga_daily_raw') }} a
 left join 
 	 dim_ga_sessions b

@@ -112,4 +112,5 @@ select 'ga4' as data_source_
              {{ transform_traffic_content( "split_part(event_traffic_content,':',5)" ) }}
             ) as event_traffic_content
      , with_vendor_size
+     , item_brand
 from base
