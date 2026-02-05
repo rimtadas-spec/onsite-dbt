@@ -603,6 +603,6 @@ and a.with_checkout_shipping = d.with_checkout_shipping
 and a.with_checkout_summary = d.with_checkout_summary
 and a.is_bouncer = d.is_bouncer
 and a.cohort_year = d.cohort_year
-and a.cohort_age = b.cohort_age
+and a.cohort_age = d.cohort_age
 
 group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29
