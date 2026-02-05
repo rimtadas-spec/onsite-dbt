@@ -12,7 +12,7 @@
 
 -- set date variables
     -- start date is calculated as the beginning of the week as of run_date - 43 and then as the beginning of the respective week.
-{% set start_date = "date_trunc('week', date(" ~ var("start_dt_43") ~ "))" %}
+{% set start_date = "date_trunc('month', date(" ~ var("start_dt_43") ~ "))" %}
 {% set end_date = var("end_dt_1") %}
 
 
