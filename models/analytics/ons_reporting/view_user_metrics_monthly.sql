@@ -226,7 +226,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
            else cast(year(first_cohort_timestamp_utc) as varchar)
       end as cohort_year
     , 'na' as cohort_age
-    , sum(case when rk_month = 1 then 1 end) as users_backend
+    , count(distinct hyb_customer_id) as users_backend
     from user_backend_base
     group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
 )
