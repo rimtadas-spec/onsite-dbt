@@ -9,6 +9,7 @@ before_script:
 
 stages:
   - build
+  - pages
 
 build:
   stage: build
@@ -37,3 +38,25 @@ build:
   # Use this only for testing
   only:
     - branches
+
+pages:
+  stage: pages
+  only:
+    - main
+  image: bestsecretdockerregistry.azurecr.io/bi/dbt:main
+  variables:
+    DBT_PROFILES_DIR: "${CI_PROJECT_DIR}/profile"
+  allow_failure: true
+  script:
+    - export DBT_ENV_SECRET_TRINO_PASSWORD=$TRINO_PASSWORD
+    - cd ${CI_PROJECT_DIR}
+    - dbt deps
+    - dbt docs generate || FAILED=true
+    - |
+      if [ $FAILED ]
+        then echo "ignoring FAILED=$FAILED"
+      fi
+    - mv target public
+  artifacts:
+    paths:
+      - public
