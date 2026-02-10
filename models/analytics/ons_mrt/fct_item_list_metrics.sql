@@ -39,7 +39,8 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
             when split_part(item_list_name,'/',2) = 'designers' then 'designer list'
             when split_part(item_list_name,'/',2) = 'search results' then 'search list'
             when split_part(item_list_name,'/',2) = 'no search results' then 'no search result list'
-            when item_list_name like '%diamond%' then 'diamond article list'
+            when split_part(item_list_name,'/',2) like '%diamond%' then 'diamond article list'
+            when item_list_name like '%diamond%' then 'diamond article slider'
             -- category PLPs
             when (coalesce(split_part(item_list_name,'/',2), split_part(item_list_name,'/',1))) in ('clothing','accessories','shoes','sports','women','men','kids','babies','girls','boys') then 'category list'
             -- you might also like (with similar products)
