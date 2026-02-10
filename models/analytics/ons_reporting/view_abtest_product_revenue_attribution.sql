@@ -29,32 +29,6 @@ from  {{ ref('fct_product_revenue_attribution') }}
 where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
 group by 1,2
 )
-, assignments as (
-    select distinct min(date(start_timestamp_utc)) as start_date
-     , user_id
-     , experiment_id
-     , variation_id
-    from iceberg.ons_analytics_mrt.dim_growthbook_experiment_assignment
-    group by 2,3,4)
-    , dup_variation as (
-    select user_id
-    , experiment_id
-    , count(distinct variation_id) as no_of_variations
-    from assignments
-    group by 1,2)
-    , gb_assignment as (
-    select start_date
-    , a.user_id
-    , a.experiment_id
-    , variation_id
-    , no_of_variations>1 as double_assignment
-    from
-    assignments a
-    left join
-    dup_variation b
-    on a.user_id = b.user_id
-    and a.experiment_id = b.experiment_id
-    )
 select 
 max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
 --a.hyb_customer_id
@@ -281,7 +255,7 @@ max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_a
     ELSE (amt_nmv_after_discount_attributed_first_touch_stories) / share_amt_nmv_after_discount_attributed_tracked END)
     AS amt_nmv_after_discount_attributed_first_touch_stories
 
-from gb_assignment h
+from {{ ref('dim_growthbook_experiment_double_assignment_flag') }} h
 inner join
  {{ ref('fct_product_revenue_attribution') }} a
 on h.user_id = a.ga_customer_id
@@ -304,5 +278,6 @@ on a.order_date = h.order_date
 and a.customer_country_code = h.customer_country_code
 where a.order_date between date( {{ start_date }} ) and date( {{ end_date }} )
 and with_attribution_touch
+and not double_assignment
 group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,
 31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49

@@ -13,46 +13,9 @@
 {% set end_date   = var("end_dt_1") %}
 
 
-
--- extract UE experiment assignments per user
-with assignments as (
-select user_id
-  	, experiment_id
-  	, variation_id
-     , min(date(start_timestamp_utc)) as start_date
-from {{ ref('dim_growthbook_experiment_assignment') }}
-where experiment_id like '%ue%'
-group by 1,2,3
-)
-
--- identify duplicates (if applicable)
-, dup_variation as (
-select user_id
-     , experiment_id
-     , count(distinct variation_id) as no_of_variations
-from assignments
-group by 1,2
-)
-
--- flag users with duplicate assignments per experiment
-, gb_assignment as (
-select start_date
-     , a.user_id
-     , a.experiment_id
-     , a.variation_id
-     , b.no_of_variations > 1 as double_assignment
-from assignments a
-left join
-     dup_variation b
-on a.user_id = b.user_id
-and a.experiment_id = b.experiment_id
-)
-
-
--- extract and aggregate homefeed metrics on daily-user level
--- join the application country and device dimension ids
-, homefeed as (
-select a.event_date
+with homefeed_metrics as (
+select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
+     , a.event_date
      , a.user_id
      , a.user_club
      , b.application_country_id
@@ -105,11 +68,11 @@ left join
 on a.device_category = c.device_category
 --
 where a.event_date between date( {{ start_date }} ) and date( {{ end_date }} )
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14
+group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15
 )
 
 -- join the homefeed and ab test data and drop user-level granularity
-select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified_at_timestamp_utc
+select modified_at_timestamp_utc
      , a.event_date
      , cast(a.event_date as timestamp) as _timestamp
      , b.experiment_id
@@ -135,9 +98,11 @@ select cast(current_timestamp(6) at time zone 'UTC' as timestamp(6)) as modified
      , cast(sum(a.sessions_transactions) as int) as sessions_transactions
      , cast(sum(a.sessions_product_clicked) as int) as sessions_product_clicked
      , cast(count(distinct a.user_id) as int) as users
-from homefeed a
+from homefeed_metrics a
 inner join
-     gb_assignment b
+     {{ ref('dim_growthbook_experiment_double_assignment_flag') }} b
 on a.user_id = b.user_id
 and a.event_date >= b.start_date
+and b.experiment_id like '%ue%'
+and not double_assignment
 group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19
