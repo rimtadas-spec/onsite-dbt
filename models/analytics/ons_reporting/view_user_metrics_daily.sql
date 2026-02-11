@@ -71,6 +71,12 @@ as user_days_since_activation_group
 , coalesce(sessions_w_view_summary, 0) >0 as with_checkout_summary
 
 , coalesce(count_pagescreen_views, 0) <=1 as is_bouncer
+-- calculate cohort year grouping dimension
+, case when cohort_timestamp_utc is null then 'non-buyers'
+       when year(cohort_timestamp_utc) <= 2020 then '2020 or before'
+       else cast(year(cohort_timestamp_utc) as varchar)
+  end as cohort_year
+, 'na' as cohort_age
 
 , SUM(unique_stories_click_per_session)                AS unique_stories_click_per_session
 , SUM(sessions_w_addtocart)                            AS sessions_w_addtocart
@@ -160,7 +166,7 @@ as user_days_since_activation_group
 
 from  {{ ref('dt_user_fct_daily') }}
 where event_date between date( {{ start_date }} ) and date( {{ end_date }} )
-group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
+group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29
 )
 
 , daily_user_metrics_backend as (
@@ -194,10 +200,15 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , coalesce(with_checkout_shipping, false) as with_checkout_shipping
     , coalesce(with_checkout_summary, false) as with_checkout_summary
     , coalesce(is_bouncer, false) as is_bouncer
+    , case when cohort_timestamp is null then 'non-buyers'
+           when year(cohort_timestamp) <= 2020 then '2020 or before'
+           else cast(year(cohort_timestamp) as varchar)
+      end as cohort_year
+    , 'na' as cohort_age   
     , count(distinct hyb_customer_id) as users_backend
     from {{ ref('fct_user_backend') }}
     where report_date between date( {{ start_date }} ) and date( {{ end_date }} )
-    group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
+    group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29
 )
 
 , daily_nmv_metrics_backend as (
@@ -230,6 +241,20 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , coalesce(with_checkout_shipping, false) as with_checkout_shipping
     , coalesce(with_checkout_summary, false) as with_checkout_summary
     , coalesce(is_bouncer, false) as is_bouncer
+    , case when cohort_timestamp is null then 'non-buyers'
+           when year(cohort_timestamp) <= 2020 then '2020 or before'
+           else cast(year(cohort_timestamp) as varchar)
+      end as cohort_year
+    , case 
+            when orders > 0 then 
+                case
+                    when year(order_date) - year(cohort_timestamp) <= 6 then
+                        cast(year(order_date) - year(cohort_timestamp) as varchar)
+                    else 
+                        'older'
+                end
+            else 'na'
+          end as cohort_age
     , sum(amt_nmv_anticipated) as amt_nmv_anticipated
     , sum(amt_pc_2_reported_anticipated) as amt_pc_2_reported_anticipated
     , sum(amt_nmv_before_return) as amt_nmv_before_return
@@ -239,7 +264,7 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , count(distinct hyb_customer_id) as buyers
     from {{ ref('fct_nmv_backend') }}
     where order_date between date( {{ start_date }} ) and date( {{ end_date }} )
-    group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18,19,20,21,22,23,24,25,26,27
+    group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18,19,20,21,22,23,24,25,26,27,28,29
 )
 , join_key_base as (
     select event_date
@@ -269,6 +294,8 @@ group by 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
     , with_checkout_shipping
     , with_checkout_summary
     , is_bouncer
+    , cohort_year
+    , cohort_age
 from daily_user_metrics
 
 union distinct
@@ -300,6 +327,8 @@ union distinct
     , with_checkout_shipping
     , with_checkout_summary
     , is_bouncer
+    , cohort_year
+    , cohort_age
 from daily_user_metrics_backend
 
 union distinct 
@@ -331,6 +360,8 @@ union distinct
     , with_checkout_shipping
     , with_checkout_summary
     , is_bouncer
+    , cohort_year
+    , cohort_age
 from daily_nmv_metrics_backend
 )
 select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as modified_at_timestamp_utc
@@ -362,6 +393,8 @@ select max(cast(current_timestamp(6) at time zone 'UTC' as timestamp(6))) as mod
 , a.with_checkout_shipping
 , a.with_checkout_summary
 , a.is_bouncer
+, a.cohort_year
+, a.cohort_age
 , max(b.unique_stories_click_per_session)                AS unique_stories_click_per_session
 , max(b.sessions_w_addtocart)                            AS sessions_w_addtocart
 , max(b.count_addtocarts)                                AS count_addtocarts
@@ -467,6 +500,8 @@ and a.with_transaction = b.with_transaction
 and a.with_checkout_shipping = b.with_checkout_shipping
 and a.with_checkout_summary = b.with_checkout_summary
 and a.is_bouncer = b.is_bouncer
+and a.cohort_year = b.cohort_year
+and a.cohort_age = b.cohort_age
 
 left join daily_user_metrics_backend c
 on a.event_date = c.event_date
@@ -496,6 +531,8 @@ and a.with_transaction = c.with_transaction
 and a.with_checkout_shipping = c.with_checkout_shipping
 and a.with_checkout_summary = c.with_checkout_summary
 and a.is_bouncer = c.is_bouncer
+and a.cohort_year = c.cohort_year
+and a.cohort_age = c.cohort_age
 
 left join daily_nmv_metrics_backend d
 on a.event_date = d.event_date
@@ -525,4 +562,6 @@ and a.with_transaction = d.with_transaction
 and a.with_checkout_shipping = d.with_checkout_shipping
 and a.with_checkout_summary = d.with_checkout_summary
 and a.is_bouncer = d.is_bouncer
-group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29
+and a.cohort_year = d.cohort_year
+and a.cohort_age = d.cohort_age
+group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31
