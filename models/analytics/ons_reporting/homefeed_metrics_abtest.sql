@@ -72,7 +72,7 @@ group by 2,3,4,5,6,7,8,9,10,11,12,13,14,15
 )
 
 -- join the homefeed and ab test data and drop user-level granularity
-select modified_at_timestamp_utc
+select a.modified_at_timestamp_utc
      , a.event_date
      , cast(a.event_date as timestamp) as _timestamp
      , b.experiment_id
