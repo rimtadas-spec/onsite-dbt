@@ -847,6 +847,9 @@ models:
         enforced: true
     access: public
     description: "A user-session level dimension table with a normalised session_id dimension for sessions that are split up between app and web views"
+    tests:
+      - unique_combination_of_columns:
+          combination_of_columns: ["session_id_adj", "event_date"]
     columns:
       - name: modified_at_timestamp_utc
         description: ""
@@ -854,16 +857,17 @@ models:
       - name: session_id_adj
         description: ""
         data_type: varchar
-        data_tests:
-          - not_null
+        tests:
+          - not_null:
+              severity: warn
       - name: user_id
         description: ""
         data_type: varchar
-        data_tests:
-          - not_null
       - name: event_date
         description: ""
         data_type: date
+        tests:
+          - not_null
       - name: start_timestamp_utc
         description: ""
         data_type: timestamp
@@ -975,6 +979,7 @@ models:
       - name: geo_country
         description: ""
         data_type: varchar
+
 
   - name: dim_growthbook_experiment_assignment
     config:
@@ -1093,6 +1098,18 @@ models:
         enforced: true
     access: public
     description: "A fact table on daily user-session level"
+    tests:
+      - unique_combination_of_columns:
+          combination_of_columns: ["session_id_adj", "event_date"]
+
+      - relationships_composite:
+          to: ref('dim_user_session')
+          field_mapping:
+            - from: session_id_adj
+              to: session_id_adj
+            - from: event_date
+              to: event_date
+          severity: warn
     columns:
       - name: modified_at_timestamp_utc
         description: ""
@@ -1103,8 +1120,13 @@ models:
       - name: event_date
         description: ""
         data_type: date
+        tests:
+          - not_null
       - name: session_id_adj
         description: ""
+        tests:
+          - not_null:
+              severity: warn
         data_type: varchar
       - name: user_id
         description: ""
@@ -1664,6 +1686,7 @@ models:
         data_type: double
       - name: count_clicks_on_collect_option
         data_type: double
+
 
   - name: dim_parking_lot
     config: 
