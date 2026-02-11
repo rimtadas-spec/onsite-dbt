@@ -19,7 +19,7 @@
 {% endif %}
 
     -- end date
-{% set end_date = var("end_dt_1") %}
+{% set end_date = var("run_dt") %}
 
 
 
