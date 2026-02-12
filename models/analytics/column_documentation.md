@@ -10085,3 +10085,24 @@ Unique Product Impressions Category [No description provided]
 Unique Product Impressions Diamond [No description provided]
 
 {% enddocs %}
+
+
+{% docs count_events %}
+
+The total number of events
+
+{% enddocs %}
+
+
+{% docs unique_sessions %}
+
+The number of unique sessions
+
+{% enddocs %}
+
+
+{% docs unique_users %}
+
+The number of unique users
+
+{% enddocs %}
